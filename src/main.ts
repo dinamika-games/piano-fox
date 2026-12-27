@@ -1,5 +1,6 @@
 // The entry of the page; for now only a placeholder.
 
+import { describeApplied, readApplied } from "./input/applied.ts";
 import { type Microphone, openMicrophone } from "./input/microphone.ts";
 import "./style.css";
 
@@ -31,16 +32,25 @@ let microphone: Microphone | undefined;
 const microphoneButton = document.createElement("button");
 microphoneButton.textContent = "Turn on the microphone";
 const microphoneStatus = document.createElement("p");
+const microphoneSettings = document.createElement("ul");
 microphoneButton.addEventListener("click", async () => {
   if (microphone !== undefined) {
     microphone.stop();
     microphone = undefined;
+    microphoneSettings.replaceChildren();
     microphoneStatus.textContent = "The microphone is off.";
   } else {
     microphoneButton.disabled = true;
     try {
       microphone = await openMicrophone();
-      microphoneStatus.textContent = `The microphone is on: ${microphone.track.label}`;
+      microphoneStatus.textContent = microphone.fellBack
+        ? "The microphone is on, but the browser refused to open it as we asked. It says:"
+        : "The microphone is on. The browser says:";
+      for (const [name, value] of describeApplied(readApplied(microphone.track))) {
+        const item = document.createElement("li");
+        item.textContent = `${name}: ${value}`;
+        microphoneSettings.append(item);
+      }
     } catch (error) {
       microphoneStatus.textContent = String(error);
     }
@@ -49,4 +59,4 @@ microphoneButton.addEventListener("click", async () => {
   microphoneButton.textContent = `Turn ${microphone === undefined ? "on" : "off"} the microphone`;
 });
 
-app.append(title, status, checks, microphoneButton, microphoneStatus);
+app.append(title, status, checks, microphoneButton, microphoneStatus, microphoneSettings);
