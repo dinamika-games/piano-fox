@@ -1,0 +1,163 @@
+// All texts which tell of a problem with the microphone, in English. They are
+// only data and nothing is put together from pieces, so that they can be
+// translated in step 5 of TODO.md.
+//
+// NOTE: The reader is a parent, not a developer. Each text says first what is
+// wrong, then what to do next. The names of the menus are those of Chrome, see
+// https://support.google.com/chrome/answer/2693767 and
+// https://support.google.com/chrome/answer/114662.
+
+import type { Platform, Problem } from "./input/problems.ts";
+
+export interface ProblemText {
+  title: string;
+  /** What to do, in this order; the same everywhere, or for each platform. */
+  steps: readonly string[] | Readonly<Record<Platform, readonly string[]>>;
+}
+
+export const PROBLEM_TEXTS: Readonly<Record<Problem, ProblemText>> = {
+  insecure: {
+    title: "This page may not use the microphone, because its address is not secure.",
+    steps: [
+      "Look at the address of this page: it has to start with “https://”.",
+      "If it starts with “http://”, or with neither, type “https://” in front of it and open it again.",
+    ],
+  },
+  unsupported: {
+    title: "This browser does not let the page use a microphone.",
+    steps: {
+      android: [
+        "If you opened the page from inside another app, such as a chat or e-mail app, open it in Chrome instead.",
+        "If this is already Chrome, update it in the Play Store.",
+      ],
+      apple: [
+        "If you opened the page from inside another app, such as a chat or e-mail app, open it in Safari instead.",
+        "If this is already Safari, update the iPhone or iPad.",
+      ],
+      computer: ["Open the page in a current version of Chrome, Edge, Firefox or Safari."],
+    },
+  },
+  dismissed: {
+    title: "The browser asked for the microphone, but got no answer.",
+    steps: ["Turn on the microphone once more. When the browser asks, choose to allow it."],
+  },
+  denied: {
+    title: "The browser does not allow this page to use the microphone.",
+    steps: {
+      android: [
+        "In Chrome, tap ⋮ at the top right, then “Site controls”, then “Permissions”. Allow the microphone.",
+        "If you do not find it there: tap ⋮, then “Settings”, “Site settings”, “Microphone”. If this page is listed as blocked, tap it and choose “Allow”.",
+        "If it still does not work, Chrome itself may lack the permission: open the settings of the phone or tablet, then “Apps”, “Chrome”, “Permissions”, “Microphone”, and allow it.",
+        "Then load this page again and turn on the microphone.",
+      ],
+      apple: [
+        "Open the settings of the iPhone or iPad, look for your browser among the apps, and allow the microphone.",
+        "Then load this page again and turn on the microphone.",
+      ],
+      computer: [
+        "In Chrome or Edge, click the icon just to the left of the address of this page, then “Site settings” or “Permissions for this site”. Set the microphone to “Allow”.",
+        "In another browser, look in its settings for the permissions of this page.",
+        "Then load this page again and turn on the microphone.",
+      ],
+    },
+  },
+  deniedBySystem: {
+    title: "This device does not allow the browser to use the microphone.",
+    steps: {
+      android: [
+        "Open the settings of the phone or tablet, then “Apps”, “Chrome”, “Permissions”, “Microphone”, and allow it.",
+        "Then load this page again and turn on the microphone.",
+      ],
+      apple: [
+        "Open the settings of the iPhone or iPad, look for your browser among the apps, and allow the microphone.",
+        "Then load this page again and turn on the microphone.",
+      ],
+      computer: [
+        "On Windows, open “Settings”, “Privacy & security”, “Microphone”. Let apps, also desktop apps, use the microphone.",
+        "On a Mac, open “System Settings”, “Privacy & Security”, “Microphone”, and switch on your browser.",
+        "Then close the browser completely, open this page again and turn on the microphone.",
+      ],
+    },
+  },
+  missing: {
+    title: "No microphone was found.",
+    steps: {
+      android: [
+        "If you use a headset, unplug it or turn it off, so that the built-in microphone is used.",
+        "Restart the phone or tablet, open this page again and turn on the microphone.",
+      ],
+      apple: [
+        "If you use a headset, unplug it or turn it off, so that the built-in microphone is used.",
+        "Restart the iPhone or iPad, open this page again and turn on the microphone.",
+      ],
+      computer: [
+        "Many desktop computers have no microphone of their own. Plug one in, or a headset or webcam which has one.",
+        "If one is there, check in the sound settings of the computer that it is switched on.",
+        "Then turn on the microphone here once more.",
+      ],
+    },
+  },
+  busy: {
+    title: "The microphone does not start. Another app may be using it.",
+    steps: {
+      android: [
+        "End any phone or video call, and close apps which record sound or listen for your voice.",
+        "Turn on the microphone here once more.",
+        "If it still does not start, restart the phone or tablet.",
+      ],
+      apple: [
+        "End any phone or video call, and close apps which record sound.",
+        "Turn on the microphone here once more.",
+        "If it still does not start, restart the iPhone or iPad.",
+      ],
+      computer: [
+        "Close other programs and browser tabs which may use the microphone, such as Zoom, Teams or a recorder.",
+        "If the microphone has a cable, unplug it and plug it in again.",
+        "Turn on the microphone here once more. If it still does not start, restart the computer.",
+      ],
+    },
+  },
+  lost: {
+    title: "The microphone was turned off, so the game cannot hear you any more.",
+    steps: [
+      "If the microphone or headset was unplugged or ran out of battery, connect it again.",
+      "Turn on the microphone here once more. If the browser asks, allow it.",
+    ],
+  },
+  silent: {
+    title: "The microphone is on, but no sound comes from it.",
+    steps: {
+      android: [
+        "End any phone or video call, and close other apps which use the microphone.",
+        "Swipe down from the top of the screen. If you see a button for the microphone access, make sure that it is on.",
+        "This message goes away as soon as the sound is back. If it stays, turn the microphone off and on again here.",
+      ],
+      apple: [
+        "End any phone or video call, and close other apps which use the microphone.",
+        "This message goes away as soon as the sound is back. If it stays, turn the microphone off and on again here.",
+      ],
+      computer: [
+        "Look for a mute button on the microphone, the headset or the keyboard, and switch the sound on.",
+        "Check in the sound settings of the computer that the microphone is not muted.",
+        "This message goes away as soon as the sound is back. If it stays, turn the microphone off and on again here.",
+      ],
+    },
+  },
+  broken: {
+    title: "The microphone works, but the game cannot listen to it.",
+    steps: [
+      "Load this page again and turn on the microphone.",
+      "If it happens again, update the browser, or try another one.",
+    ],
+  },
+  unknown: {
+    title: "The microphone could not be turned on, and we do not know why.",
+    steps: [
+      "Load this page again and turn on the microphone.",
+      "If it does not help, restart the browser, then the device.",
+      "If it still happens, please report it, together with the small text below.",
+    ],
+  },
+};
+
+export const DETAILS_LABEL = "Details for a bug report:";

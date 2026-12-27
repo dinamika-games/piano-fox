@@ -439,6 +439,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/game/` | Fox, worlds, screens | SVG for the staff, a canvas around it |
 | `src/progress/` | Sessions, stars, the morning round (section 11) | localStorage, as *Learn by Boxing* |
 | `songs/` | One text file per song, with phrases, fingers, source and rights | ABC notation |
+| `src/texts.ts` | The texts which people read, apart from the code, for the translations | Plain data |
 
 * **The songs are data.** ABC notation is plain text which one can read, compare and correct, so a new song needs no programming.
 * **Privacy.** The sound is processed in memory; it is never saved or sent. The only exception is the tool for the test recordings, which an adult starts.
