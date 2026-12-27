@@ -223,6 +223,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] Try the current Chrome, Edge, Firefox and Safari
 - [ ] README with a picture, how to play, the privacy ("the sound never leaves the device") and the licenses
 - [ ] Notices for the third-party software, the network, sounds and pictures
+- [ ] Check that [docs/REFERENCES.md](docs/REFERENCES.md) is complete: every paper, dataset and idea of others in the code and in DESIGN.md, with working links
 - [ ] Licenses: code MIT, our arrangements CC0
 - [ ] Publish on GitHub Pages from a tag `v*`, as *Learn by Boxing*
 

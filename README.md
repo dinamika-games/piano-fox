@@ -3,7 +3,7 @@
 Small fox games for children who start to play the piano: the child reads the notes and plays them on the real piano, or claps the rhythm, and the browser listens through the microphone.
 
 **Status:** just started, there is nothing to play yet.
-[DESIGN.md](DESIGN.md) describes the game, [TODO.md](TODO.md) the steps to it, and [docs/SURVEY.md](docs/SURVEY.md) what others did.
+[DESIGN.md](DESIGN.md) describes the game, [TODO.md](TODO.md) the steps to it, [docs/SURVEY.md](docs/SURVEY.md) what others did, and [docs/REFERENCES.md](docs/REFERENCES.md) the papers and ideas we build on.
 
 ## Running
 

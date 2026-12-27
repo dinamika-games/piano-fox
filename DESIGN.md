@@ -4,14 +4,14 @@
 A little fox runs, jumps over hurdles, sneaks past a sleeping bear, digs, climbs, rafts and dances. It does so because the child reads a note and plays it on the piano at home, or claps a rhythm; the computer, tablet or phone listens through its microphone. Everything runs in the browser.
 There are five worlds with ten levels each, and every level is a different old, famous song. The right hand starts, then the left, then the two take turns, and finally they play together.
 
-**Status:** step 0 (section 13) has begun, there is nothing to play yet (2026-12-27). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md). The decisions we need from you are in section 14.
+**Status:** step 0 (section 13) has begun, there is nothing to play yet (2026-12-27). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md); the works we build on are listed in [docs/REFERENCES.md](docs/REFERENCES.md). The decisions we need from you are in section 14.
 
 # Game design
 
 ## 1. Pillars
 
 1. **The piano and the hands are the controller.** The fox moves because the child plays or claps, never because of the mouse. As in *Mario Teaches Typing*, playing the game *is* the skill.
-2. **Read the staff.** The cue is always a normal staff. There are no falling notes, no coloured notes and no letters in the note heads. A picture of the keyboard is a help which comes when needed and goes away again.
+2. **Read the staff.** The cue is always a normal staff. There are no falling notes, no coloured notes and no letters in the note heads. A picture of the keyboard is a help which comes when needed and goes away again. (Deja et al., 2022: a falling-note display may teach a song, but not necessarily reading.)
 3. **The music never runs away.** On a missed or wrong tone the song stops. The phrase is repeated until it is right. The game never drags a child through a song they cannot play.
 4. **Never "wrong" when we are not sure.** A false "wrong" destroys the trust of a child. If the computer has not heard clearly, it says so and asks again.
 5. **Small steps, always a way on.** Each level brings one new thing. Whoever is stuck gets a slower beat, a shorter piece and more help, never a "game over".
@@ -42,7 +42,7 @@ It has six **sublevels**, each about two to four minutes long. Each can be repea
 | 5 | **Phrase by phrase** | All together | Piano | The run, Mother and cub |
 | 6 | **The concert** | All together | Piano | The band; in level 10, the big adventure of the world |
 
-* **The ear comes before the eye.** The child knows how the song sounds before reading it (survey, section 3).
+* **The ear comes before the eye.** The child knows how the song sounds before reading it. Training the ear was among the few things which improved sight-reading in the meta-analysis of Mishra (2014; survey, section 3).
 * In the sublevels 2 to 4 the child **chooses between two games**, as soon as it knows two. Both use the same notes of the song, so either is fine.
 * The first level starts with the four simplest games. After that, a level introduces at most **one new game**, and never together with a difficult new note.
 
@@ -138,7 +138,7 @@ A wrong suspicion costs nothing: the fox shakes its head, and the witness repeat
 
 ## 4. When a tone is missed
 
-This is the heart of the game.
+This is the heart of the game. It follows what the best pianists did in the study of Duke, Simmons and Cash (2009): find the exact place, slow down, and repeat until the mistake is gone.
 
 **In reading and ear games (no beat):** the fox waits. A wrong tone makes it wobble, and the game says what it heard, by showing that note on the staff next to the right one: "That was E. We need D, one step down." The child tries again until it is right. The phrase then counts as *helped*, and comes again later in the same sublevel. It is won when it is played without a mistake.
 
@@ -162,8 +162,8 @@ This is the heart of the game.
 * In the **concert**, the finished phrases are checkpoints: after a mistake the song goes on from the start of the current phrase, not from the beginning of the song.
 * **The game never moves on by itself after failures.** Only an adult can skip, on the page for the parents.
 * If a tone was missed because the computer was not sure (section 9), it asks for it again without counting a mistake.
-* **Hesitating is allowed on the first tries** of a phrase: a tone which is right but late makes the fox balance on its note, and the beat waits. The best pianists slow down before a hard spot, too. To win the phrase, it must be in time.
-* **Slower is not always easier for children.** Below about 80 beats a minute the game counts the eighths as well ("1-and-2-and").
+* **Hesitating is allowed on the first tries** of a phrase: a tone which is right but late makes the fox balance on its note, and the beat waits. Two of the three best pianists in Duke et al. (2009) slowed down before a hard spot, too. To win the phrase, it must be in time.
+* **Slower is not always easier for children.** In Kertész and Honbolygó (2023), third graders were further from the beat at 80 beats a minute than at 120 or 150. Below about 80 beats a minute the game counts the eighths as well ("1-and-2-and").
 * There are no lives, no points taken away, and no angry sounds.
 
 ## 5. Stars and progress
@@ -176,7 +176,7 @@ Each level has three stars:
 
 The third star needs another day on purpose: what counts is what stays.
 
-* **The morning round.** A session starts with two or three short phrases from earlier levels, chosen by how long ago and how shaky they were. That mixes old and new.
+* **The morning round.** A session starts with two or three short phrases from earlier levels, chosen by how long ago and how shaky they were. That mixes old and new: beginners on the clarinet who practised in mixed order played faster at a later test (Stambaugh, 2011).
 * **What the fox collects:** each song won brings a clue for the notebook, and its animal into the band of the world. At the end of the world, the band plays the ten songs with the child.
 * **No** coins, shop, daily streaks, leaderboards or advertising.
 
@@ -319,11 +319,11 @@ All of them give the same event, `{ pitch or clap, time, certainty }`, so the ga
 
 ### The method: a neural network which knows pianos, and the score
 
-We use **[online_amt](https://github.com/jdasam/online_amt)**, a neural network trained on many piano recordings, which hears all 88 keys at once and works live.
+We use **[online_amt](https://github.com/jdasam/online_amt)**, a neural network by Jeong (2020) after the model of Kwon, Jeong and Nam (2020), trained on many piano recordings (MAESTRO; Hawthorne et al., 2019), which hears all 88 keys at once and works live.
 It has been [ported to the browser](https://github.com/claudeberg/piano-listener) with ONNX Runtime, which *Learn by Boxing* uses already.
 On top of it, our own code compares what it hears with what the score expects.
 
-| | online_amt (chosen) | Templates of the own piano | Onsets and Velocities | Plain FFT |
+| | online_amt (chosen) | Templates of the own piano (as Cheng et al., 2008) | Onsets and Velocities (Fernandez, 2023) | Plain FFT |
 |---|---|---|---|---|
 | Several keys at once | Yes | Yes | Yes | Poorly |
 | Works without preparation | Yes | No: each key must be played first | Yes | Yes |
@@ -349,7 +349,7 @@ The speed looks sufficient: the port reports 6–8 ms of computing for each 32 m
 | **Wrong** | Another key was *clearly* struck | Section 4 |
 | **Not sure** | Anything else: noise, talking, an octave which could be either | "Once more, please!", never counted as a mistake |
 
-An expected key needs less evidence than an unexpected one.
+An expected key needs less evidence than an unexpected one, as with the two thresholds of Benetos et al. (2012).
 The answer comes about 0.2 s after the strike. For the rhythm that does not matter, since the onset is measured separately.
 
 ### Clapping
@@ -359,7 +359,7 @@ A clap is easier to recognize than a tone: it is short, sudden and bright, and h
 
 1. The onset detector finds a sudden rise in the high frequencies and its exact moment.
 2. In the 50 ms after it, a few numbers are measured: how suddenly it starts, how quickly it fades, how much is high and how noise-like it is.
-3. From these it is a **clap**, a **piano tone** or **something else**. A small classifier decides, trained on our own recordings.
+3. From these it is a **clap**, a **piano tone** or **something else**. A small classifier decides, trained on our own recordings (the idea is from the hobby project [esp32-clap-detection](https://huggingface.co/MartynU/esp32-clap-detection)).
 4. After a clap, nothing is accepted for about 90 ms, so that the echo of the room does not count. The fastest rhythm for clapping, sixteenths at 120, leaves 125 ms.
 
 | Situation | What we do |
@@ -388,9 +388,9 @@ It is kept for the device, not for the child, and is offered again when the reco
 ### Timing
 
 A tone or a clap is on time **within a quarter of a beat**, and never stricter than ±120 ms.
-In a study with 37 children, first graders were on average 13–16% of a beat away from a metronome, with large differences between the children (survey, section 3). A quarter of a beat lets most of them pass. The tolerance shrinks slowly for whoever plays steadily, and an adult can widen it.
+In a study with 37 children (Kertész and Honbolygó, 2023), first graders were on average 13–16% of a beat away from a metronome, with large differences between the children (survey, section 3). A quarter of a beat lets most of them pass. The tolerance shrinks slowly for whoever plays steadily, and an adult can widen it.
 The constant delay of the device and of the child is estimated from the last notes and taken out.
-The songs of the first worlds have 80 to 120 beats a minute, where children of this age are steadier than at 150.
+The songs of the first worlds have 80 to 120 beats a minute, where the children of the same study were steadier than at 150.
 Two notes of a chord count as together within 150 ms, more at the start of world 4.
 
 ### How good it has to be
@@ -407,9 +407,9 @@ We measure it on recordings of the real piano, with the played keys written down
 | A clap not heard | below 1 in 50 |
 | Something else taken for a clap, while the child counts aloud | below 1 a minute |
 
-These goals are our guesses of what feels fair, not values from the literature. For two hands, the published results suggest that wrong extra notes will be the weakest point; so in worlds 4 and 5 a missing expected note always stops the song, but an extra one only when it is clearly heard.
+These goals are our guesses of what feels fair, not values from the literature. For two hands, the published results (Ewert et al., 2016; Wang et al., 2017) suggest that wrong extra notes will be the weakest point; so in worlds 4 and 5 a missing expected note always stops the song, but an extra one only when it is clearly heard.
 
-**Plan B:** if the network confuses neighbouring keys on your piano, the child plays each key of the world once, and the game also compares with these recorded sounds (survey, section 4). The rest of the game does not notice the difference.
+**Plan B:** if the network confuses neighbouring keys on your piano, the child plays each key of the world once, and the game also compares with these recorded sounds, as Cheng et al. (2008) did (survey, section 4). The rest of the game does not notice the difference.
 
 # Software
 

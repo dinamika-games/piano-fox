@@ -4,6 +4,9 @@
 // Each sample of the output is the input around its moment, weighted with a
 // sinc under a Kaiser window: a low-pass filter which can be read at any
 // moment between two samples, so the ratio of the rates can be any number.
+//
+// The method, with a table and interpolation, is that of Smith and Gossett
+// (1984); the window is that of Kaiser (1974). See `docs/REFERENCES.md`.
 
 /** How much is left of what lies above the new range, in dB below its level. */
 const SUPPRESSION = 80;
@@ -49,7 +52,7 @@ export class Resampler {
     if (!(fromRate > 0 && toRate > 0)) throw new RangeError(`Bad sample rates: ${fromRate}, ${toRate}`);
     this.fromRate = fromRate;
     this.toRate = toRate;
-    // The usual estimate for the length of a Kaiser window.
+    // Kaiser's estimate for the length of the filter (1974).
     const taps = (SUPPRESSION - 7.95) / (2.285 * 2 * Math.PI * this.transition());
     this.delayFrames = Math.ceil(taps / 2);
     this.weights = new Float32Array((PHASES + 1) * 2 * this.delayFrames);
@@ -151,6 +154,7 @@ export class Resampler {
     // Nothing may pass above half of the lower rate. The middle of the
     // transition is where the filter halves the level.
     const cutoff = Math.min(1, 1 / this.step) / 2 - this.transition() / 2;
+    // Kaiser's formula, valid for a suppression above 50 dB.
     const beta = 0.1102 * (SUPPRESSION - 8.7);
     const top = bessel(beta);
     for (let row = 0; row <= PHASES; row++) {

@@ -9,7 +9,7 @@ import type { Block } from "./blocks.ts";
 import { Resampler } from "./resampler.ts";
 
 export const NETWORK_RATE = 16000;
-/** The network works in steps of 32 ms. */
+/** The network works in steps of 32 ms (Kwon, Jeong and Nam, 2020). */
 export const STEP_SIZE = 512;
 
 export interface SoundHandlers {
