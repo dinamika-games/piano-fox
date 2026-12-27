@@ -328,12 +328,14 @@ On top of it, our own code compares what it hears with what the score expects.
 | Several keys at once | Yes | Yes | Yes | Poorly |
 | Works without preparation | Yes | No: each key must be played first | Yes | Yes |
 | Answer after | About 0.2 s | About 0.2 s | Seconds | Quick |
-| Download | 54 MB, once | Nothing | 12 MB | Nothing |
+| Download | 55 MB, once, and 15 MB for ONNX Runtime | Nothing | 12 MB | Nothing |
 | License | Code MIT; weights MIT, but trained on non-commercial recordings, see below | Our own | GPL-3.0, does not fit | – |
 
-**The rights are not fully clear** ([docs/LICENSES.md](docs/LICENSES.md)). The weights were trained on MAESTRO, whose license is non-commercial, and the port has no LICENSE file. So the weights are not published before a person has decided how, and no code is copied from the port.
+**The rights are not fully clear** ([docs/LICENSES.md](docs/LICENSES.md)). The weights were trained on MAESTRO, whose license is non-commercial, and the port has no LICENSE file. So the weights are in the repository apart from our MIT license, with [their own notice](public/network/NOTICE.md), the game stays free of charge and without advertising, and no code is copied from the port.
 
-The speed looks sufficient: the port reports 6–8 ms of computing for each 32 ms of sound, on two processor cores. **We have not tried it yet**, neither on a phone nor with your piano; this is step 0 (section 13).
+The network runs in the browser and answers as the original does: on half a minute of recorded piano tones, no probability differs by more than 0.0001. Each answer tells about the moment 160 ms before the end of the sound which it needs.
+
+**Whether it is fast enough is open.** The port reports 6–8 ms of computing for each 32 ms of sound, on two processor cores. We could only measure on a laptop which was busy with other programs (12 threads, load of about 20): there, a step took about 30 to 60 ms, which is too slow for live sound, and the file of the port was as slow. Most of the time goes into the two large layers, thus into reading some 50 MB of weights for each step; smaller weights should help. A quiet computer and the phone are still to be measured, and nobody has played a real piano to it yet (section 13).
 
 ### From the sound to the tone
 
@@ -476,7 +478,7 @@ There one can skip a level, set the tolerance of the rhythm, repeat "Hello, pian
 * **Songs:** each file names the composer with the year of death, or an old printed source, and is CC0 for our arrangement. A song is free for us if its authors died over 70 years ago. To be looked at with special care: *Happy Birthday*, *When the Saints*, *We Wish You a Merry Christmas* and *Scarborough Fair*, which have well-known later versions.
 * **Piano sounds, pictures and voices:** our own, or CC0.
 * **Code:** MIT, as the repository.
-* **The network:** the weights are not ours, and our MIT license must not seem to cover them. What we found, and the ways out, are in [docs/LICENSES.md](docs/LICENSES.md).
+* **The network:** the weights are not ours, and our MIT license must not seem to cover them. It has its own notice in `public/network/`; what we found is in [docs/LICENSES.md](docs/LICENSES.md).
 
 ## 13. The way there
 

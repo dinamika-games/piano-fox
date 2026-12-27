@@ -8,10 +8,10 @@ Checked on 2026-12-27, in the repositories themselves. We are not lawyers: *Fact
 | Part | License found | Fits? |
 |---|---|---|
 | Code of `online_amt` | MIT, in a LICENSE file | **Yes**, with its notice |
-| Weights of `online_amt` | No license of their own; they lie in the repository under the same MIT license. **Trained on MAESTRO, which is CC BY-NC-SA 4.0 (non-commercial)** | **Open.** Probably fine for a free game, but we should not promise others that the weights are free for commercial use |
-| Port `piano-listener` | **No LICENSE file.** The README and `package.json` only say "MIT" | **Not yet.** Copy no code from it until there is one, or do without it |
+| Weights of `online_amt` | No license of their own; they lie in the repository under the same MIT license. **Trained on MAESTRO, which is CC BY-NC-SA 4.0 (non-commercial)** | **With a notice of their own.** Probably fine for a free game, but we should not promise others that the weights are free for commercial use |
+| Port `piano-listener` | **No LICENSE file.** The README and `package.json` only say "MIT" | **No.** We do without it |
 
-**To decide by a person, before the weights are committed:** this repository is public, so committing them already publishes them. The ways out are [below](#ways-out).
+**Decided on 2026-12-27 by the owner of Piano Fox:** the weights are in this repository, through Git LFS, and are served from our own page (way 1 [below](#ways-out)). Only our ONNX export is here, in `public/network/`, with a [notice of its own](../public/network/NOTICE.md) which says that our MIT license does not cover it. We copy no code from the port.
 
 ## Facts
 
@@ -68,14 +68,14 @@ Another network does not simply solve this: MAESTRO is the usual training set. B
 
 ### For the weights
 
-1. **Publish them apart from our MIT license (our recommendation).** They get a directory of their own with a notice: the MIT text of `online_amt`, "trained on MAESTRO v2.0.0 (CC BY-NC-SA 4.0)", credit to MAESTRO, and "not covered by the MIT license of Piano Fox; use them non-commercially unless you have cleared it yourself". README and the page say the same. The game stays free of charge, without advertising. A small risk remains.
+1. **Publish them apart from our MIT license (our recommendation).** They get a directory of their own with a notice: the MIT text of `online_amt`, "trained on MAESTRO v2.0.0 (CC BY-NC-SA 4.0)", credit to MAESTRO, and "not covered by the MIT license of Piano Fox; use them non-commercially unless you have cleared it yourself". README and the page say the same. The game stays free of charge, without advertising. A small risk remains. **Chosen.**
 2. **Ask Dasaem Jeong** whether MIT is meant for the weights too, and whether the co-authors agree. Worth doing along with 1, but the author cannot change the license of MAESTRO.
 3. **Do without these weights:** plan B (§9 of [DESIGN.md](../DESIGN.md)), the recorded keys of the child's own piano. No question of rights at all, but each key must be played first.
 4. **Train a network of our own** on recordings with a free license. Clean, but much work, and the accuracy is unknown.
 
 ### For the port
 
-1. **Do without its code (our recommendation).** Write our own streaming code after `transcribe.py` of `online_amt`, which is MIT, and export the ONNX file ourselves from `model-180000.pt`. Nothing then depends on the port.
+1. **Do without its code (our recommendation).** Write our own streaming code after `transcribe.py` of `online_amt`, which is MIT, and export the ONNX file ourselves from `model-180000.pt`. Nothing then depends on the port. **Done:** see `tools/network/`; the notices are in [NOTICES.md](NOTICES.md).
 2. **Ask claudeberg to add a LICENSE file** with a copyright line. After that, its code can be copied with the notice.
 
 ## What stays uncertain

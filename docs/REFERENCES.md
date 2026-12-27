@@ -22,17 +22,19 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
 ## The network which hears the piano
 
 * **Kwon, T., Jeong, D., and Nam, J. (2020).** Polyphonic piano transcription using autoregressive multi-state note model. *Proc. ISMIR 2020*. [doi:10.5281/zenodo.4245466](https://doi.org/10.5281/zenodo.4245466), [arXiv:2010.01104](https://arxiv.org/abs/2010.01104)
-  The model behind `online_amt` (§9); its steps of 512 samples at 16 kHz are in `src/hearing/soundstream.ts`. The network itself is planned. [read, in parts]
+  The model behind `online_amt` (§9); its layers and the states of a key are in `tools/network/streaming.py` and `src/hearing/network.ts`, its steps of 512 samples at 16 kHz in `src/hearing/soundstream.ts`. [read, in parts]
 * **Jeong, D. (2020).** Real-time automatic piano music transcription system. *Extended Abstracts for the Late-Breaking Demo Session of ISMIR 2020*. [PDF](https://program.ismir2020.net/static/lbd/ISMIR2020-LBD-444-abstract.pdf), [code](https://github.com/jdasam/online_amt)
-  `online_amt` itself: the same model on live sound, and the weights we chose (§9). Planned. [read]
+  `online_amt` itself: the same model on live sound, and the weights we chose (§9). We follow its code, step by step, in `tools/network/streaming.py`, and compare with it in `tools/network/check.py`. [read, also the code]
 * **Hawthorne, C., Elsen, E., Song, J., Roberts, A., Simon, I., Raffel, C., Engel, J., Oore, S., and Eck, D. (2018).** Onsets and Frames: Dual-objective piano transcription. *Proc. ISMIR 2018*. [doi:10.5281/zenodo.1492341](https://doi.org/10.5281/zenodo.1492341), [arXiv:1710.11153](https://arxiv.org/abs/1710.11153)
-  The work on which Kwon et al. build: strikes and sounding tones are recognized separately. The code of `online_amt` started from [a version of it](https://github.com/jongwook/onsets-and-frames) by Jong Wook Kim. [abstract]
+  The work on which Kwon et al. build: strikes and sounding tones are recognized separately. The code of `online_amt` started from [a version of it](https://github.com/jongwook/onsets-and-frames) by Jong Wook Kim, and so ours in `tools/network/streaming.py` goes back to it. [abstract]
 * **Hawthorne, C., Stasyuk, A., Roberts, A., Simon, I., Huang, C.-Z. A., Dieleman, S., Elsen, E., Engel, J., and Eck, D. (2019).** Enabling factorized piano music modeling and generation with the MAESTRO dataset. *ICLR 2019*. [OpenReview](https://openreview.net/forum?id=r1lYRjC9F7), [arXiv:1810.12247](https://arxiv.org/abs/1810.12247)
   MAESTRO, the recordings on which the weights were trained (§9). [abstract]
 * **Fernandez, A. (2023).** Onsets and Velocities: Affordable real-time piano transcription using convolutional neural networks. *Proc. EUSIPCO 2023*, 151–155. [doi:10.23919/EUSIPCO58844.2023.10290067](https://doi.org/10.23919/EUSIPCO58844.2023.10290067), [arXiv:2303.04485](https://arxiv.org/abs/2303.04485)
   Only compared, in the table of §9; not used. [read, in parts]
 * **claudeberg (2026).** [piano-listener](https://github.com/claudeberg/piano-listener), a port of `online_amt` to the browser.
   Shows that the network runs in a browser, and gives the times we hope for (§9). We copy no code from it. [read: README]
+* **Versilian Studios (2016).** [VSCO 2: Community Edition](https://github.com/sgossner/VSCO-2-CE), CC0. Its upright piano was recorded by Simon Dalzell of Ivy Audio.
+  Real piano tones to try out the network without a piano: `tools/network/tune.py`. They are not in our repository. [read: the descriptions]
 
 ## Comparing with the score
 

@@ -37,10 +37,15 @@ const contentSecurityPolicy: Plugin = {
 
 export default defineConfig({
   base: "./",
+  // NOTE: Without this, a missing file (such as the network) would be answered
+  // with index.html instead of an error 404, unlike on GitHub Pages.
+  appType: "mpa",
   plugins: [contentSecurityPolicy],
   server: { headers: isolation },
   preview: { headers: isolation },
   worker: { format: "es" },
   build: { target: "es2022" },
+  // Its files are loaded by their address, see `src/hearing/runtime.ts`.
+  optimizeDeps: { exclude: ["onnxruntime-web"] },
   test: { include: ["test/**/*.test.ts"] },
 });

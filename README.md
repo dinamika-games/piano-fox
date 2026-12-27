@@ -35,15 +35,34 @@ npm run phone:dev  # the development server instead: changes show at once
 * The certificate and its private key are made on your computer, in `node_modules/.vite/basic-ssl/`, and are valid for a year. Never commit them, and do not install them on the phone. Chrome asks again after some days, or when the certificate is new.
 * It works with Chrome on the computer, over its address in the network, and on the Galaxy A15. The words of the warning may differ on other phones.
 
+### The network which hears the piano
+
+It is one file of 55 MB, `public/network/piano.onnx`, and comes with Git LFS. If the page says that the file is missing, install [Git LFS](https://git-lfs.com) and run `git lfs pull`. Without it, all but the recognition of the piano works.
+**The file is not under our MIT license**, see its [notice](public/network/NOTICE.md).
+
+You need the following only to make the file anew from the original weights, or to check it. It takes [Python](https://www.python.org) 3.14 with pip and 2 GB of space. On Windows, write `.venv\Scripts\python` instead of `.venv/bin/python`.
+
+```
+python3 -m venv .venv
+.venv/bin/python -m pip install -r tools/network/requirements.txt
+.venv/bin/python tools/network/fetch.py     # the original weights (179 MB), with their SHA-256 checked
+.venv/bin/python tools/network/tune.py      # a tune from recorded piano tones (CC0; gets about 50 MB)
+.venv/bin/python tools/network/check.py     # our file against the original
+.venv/bin/python tools/network/export.py    # makes the file anew
+```
+
+`npm test` compares the file in ONNX Runtime Web with the original, too.
+To play the tune to the page without a piano, start Chrome with `--use-fake-device-for-media-stream --use-file-for-fake-audio-capture=<full path>/tools/network/downloads/tune.wav`.
+
 ## Development
 
 * `npm test` runs the tests in `test/`; `npx vitest` runs them again on every change.
 * `npm run typecheck` checks the types.
-* GitHub runs the tests, the type check and the build on every push (see `.github/workflows/ci.yml`).
+* GitHub runs the tests, the type check and the build on every push (see `.github/workflows/ci.yml`). Only one of its jobs fetches the network, and keeps it in a cache, as downloads from Git LFS are limited.
 * The code is in `src/`, and its parts are listed in [DESIGN.md, section 10](DESIGN.md#10-technical-outline). Keep the logic apart from the browser, so that it can be tested without one.
 * The built page has a Content Security Policy (see `vite.config.ts`): it runs only its own scripts and talks to no other site.
 * The development server sends the headers for cross-origin isolation, so that WebAssembly can use several threads.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The notices for the work of others are in [docs/NOTICES.md](docs/NOTICES.md). The network in `public/network/` is not ours and **not covered by this license**: it was trained on recordings for non-commercial use, see its [notice](public/network/NOTICE.md).

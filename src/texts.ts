@@ -1,6 +1,6 @@
-// All texts which tell of a problem with the microphone, in English. They are
-// only data and nothing is put together from pieces, so that they can be
-// translated in step 5 of TODO.md.
+// All texts which tell of a problem or of the network, in English. They are only
+// data and nothing is put together from pieces, so that they can be translated
+// in step 5 of TODO.md.
 //
 // NOTE: The reader is a parent, not a developer. Each text says first what is
 // wrong, then what to do next. The names of the menus are those of Chrome, see
@@ -161,3 +161,25 @@ export const PROBLEM_TEXTS: Readonly<Record<Problem, ProblemText>> = {
 };
 
 export const DETAILS_LABEL = "Details for a bug report:";
+
+/** What the page says about the network which hears the piano. */
+export const NETWORK_TEXTS = {
+  loading: "Getting ready to hear the piano. The first time, this may take a minute.",
+  ready: "Ready: play a key on the piano.",
+  missing:
+    "This copy of the page cannot recognize the keys of a piano, as a file is missing: network/piano.onnx. Everything else works. README.md tells how to get the file.",
+  broken: "The keys of the piano cannot be recognized. Everything else works. Load this page again, or try another browser.",
+} as const;
+
+/** Under the page, as docs/LICENSES.md asks for; it links to the notice of the network. */
+export const NETWORK_NOTICE =
+  "The piano is recognized by online_amt of Dasaem Jeong, trained on the recordings of MAESTRO. For non-commercial use only; not under the license of Piano Fox.";
+
+// NOTE: Provisional. How the notes are called becomes a setting, see section 10
+// of DESIGN.md.
+const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+
+/** The name of a key from its MIDI number: 60 is C4, the middle C. */
+export function keyName(key: number): string {
+  return `${NOTE_NAMES[key % 12]}${Math.floor(key / 12) - 1}`;
+}

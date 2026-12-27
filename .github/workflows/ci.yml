@@ -21,8 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # Models, sounds and pictures are in Git LFS.
-          lfs: true
+          # NOTE: The network is in Git LFS, whose downloads are limited. Only
+          # the job below gets it.
+          lfs: false
           persist-credentials: false
 
       - uses: actions/setup-node@v7
@@ -41,3 +42,37 @@ jobs:
 
       - name: Build the game
         run: npm run build
+
+  # The network in the ONNX Runtime of the browser against the original. It gets
+  # the files in Git LFS from the cache, and downloads them only after a change.
+  network:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      - name: List the files in Git LFS
+        run: git lfs ls-files --long | cut -d ' ' -f 1 | sort > .lfs-files
+
+      - uses: actions/cache@v6
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-files') }}
+
+      - name: Get what the cache does not have
+        run: git lfs pull
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install the tools
+        run: npm ci
+
+      - name: Test the network
+        run: npx vitest run test/network.test.ts
+        env:
+          NEEDS_NETWORK: "1"

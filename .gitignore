@@ -3,3 +3,10 @@ dist/
 *.tsbuildinfo
 *.pem
 *.key
+
+.venv/
+
+# What the tools in tools/network/ download, above all the original weights.
+tools/network/downloads/
+__pycache__/
+*.pt

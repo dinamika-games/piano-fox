@@ -45,12 +45,12 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 ### Piano
 
-- [ ] Check the licenses of `online_amt`, its weights and the port `piano-listener` in their own LICENSE files
-  - Checked, but not all is well: see [docs/LICENSES.md](docs/LICENSES.md). The code of `online_amt` is MIT. The port has no LICENSE file, so copy no code from it. The weights are under MIT, but were trained on MAESTRO (non-commercial)
-  - 👤 Missing: decide how the weights are published. Proposed: apart from our MIT license, with a notice of their own. Until then, do not commit them, as the repository is public
-- [ ] Run the network with ONNX Runtime Web in a worker, on live sound
+- [x] Check the licenses of `online_amt`, its weights and the port `piano-listener` in their own LICENSE files
+  - Decided: the weights are in the repository through Git LFS and served by our own page, apart from our MIT license, with [their own notice](public/network/NOTICE.md). No code comes from the port. See [docs/LICENSES.md](docs/LICENSES.md)
+- [x] Run the network with ONNX Runtime Web in a worker, on live sound
+  - Checked in Chrome with recorded piano tones as the microphone: it answers as the original on the same sound. Not yet seen: a real piano, and that it keeps up with live sound. On a busy laptop it did not (30 to 60 ms for each 32 ms), and sound was lost
 - [ ] **Early:** measure the time for each 32 ms of sound on the Galaxy A15, for ten minutes, as phones slow down when warm. It must stay below 20 ms
-- [ ] Try to shrink the 54 MB (e.g., 16-bit weights) without losing accuracy
+- [ ] Try to shrink the 55 MB without losing accuracy. ONNX Runtime advises 8-bit weights, as 16-bit floats are [slow on the processor](https://onnxruntime.ai/docs/tutorials/web/performance-diagnosis.html)
 - [ ] Onset detector with the exact time of the strike
 - [ ] Tuning: measure how far the piano is off, and correct it
 - [ ] Decision *right / wrong / not sure* from the expected tones, with a strict threshold for "wrong" and a relaxed one for "right"

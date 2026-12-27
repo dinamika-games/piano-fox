@@ -1,11 +1,13 @@
 // The entry of the page; for now only a placeholder.
 
 import { type Hearing, startHearing } from "./hearing/hearing.ts";
-import type { Report } from "./hearing/worker.ts";
+import type { KeysHeard } from "./hearing/listener.ts";
+import { soundingKeys, StrikeFinder } from "./hearing/strikes.ts";
+import type { NetworkState, Report } from "./hearing/worker.ts";
 import { describeApplied, readApplied } from "./input/applied.ts";
 import { type Microphone, openMicrophone } from "./input/microphone.ts";
 import { describeProblem, detailsOf, type Problem, platformOf, problemOf, watchMicrophone } from "./input/problems.ts";
-import { DETAILS_LABEL } from "./texts.ts";
+import { DETAILS_LABEL, keyName, NETWORK_NOTICE, NETWORK_TEXTS } from "./texts.ts";
 import "./style.css";
 
 const app = document.querySelector<HTMLElement>("#app")!;
@@ -47,11 +49,59 @@ levelMeter.max = 0;
 levelMeter.hidden = true;
 const levelText = document.createElement("p");
 
+// What the network hears.
+const LISTED_STRIKES = 20;
+const networkStatus = document.createElement("p");
+const networkTimes = document.createElement("p");
+const soundingText = document.createElement("p");
+const strikeList = document.createElement("ol");
+const networkNotice = document.createElement("footer");
+const noticeLink = document.createElement("a");
+noticeLink.href = "./network/NOTICE.md";
+noticeLink.textContent = NETWORK_NOTICE;
+networkNotice.append(noticeLink);
+let strikeFinder = new StrikeFinder();
+let computeTimes: number[] = [];
+
 function showReport({ seconds, level, networkLevel, lostSeconds }: Report): void {
   levelMeter.value = Math.max(level, levelMeter.min);
   levelText.textContent =
     `Level ${level.toFixed(1)} dB, at 16 kHz ${networkLevel.toFixed(1)} dB; ` +
     `heard until ${seconds.toFixed(1)} s, lost ${lostSeconds.toFixed(2)} s`;
+}
+
+function showNetwork(network: NetworkState): void {
+  networkStatus.textContent = NETWORK_TEXTS[network.state];
+  if (network.state === "ready") networkStatus.textContent += ` (Threads: ${network.threads})`;
+  if (network.state === "broken") networkStatus.textContent += ` ${DETAILS_LABEL} ${network.message}`;
+}
+
+function showHeard(heard: KeysHeard): void {
+  for (const { key, seconds, certainty } of strikeFinder.find(heard)) {
+    const item = document.createElement("li");
+    item.textContent = `${keyName(key)} at ${seconds.toFixed(2)} s, ${Math.round(100 * certainty)}%`;
+    strikeList.prepend(item);
+    while (strikeList.children.length > LISTED_STRIKES) strikeList.lastElementChild!.remove();
+  }
+
+  // About once a second.
+  computeTimes.push(heard.computeMs);
+  if (computeTimes.length === 32) {
+    const mean = computeTimes.reduce((sum, time) => sum + time, 0) / computeTimes.length;
+    const late = hearing === undefined ? 0 : hearing.context.currentTime - heard.seconds;
+    networkTimes.textContent =
+      `Computing for each 32 ms: ${mean.toFixed(1)} ms, at most ${Math.max(...computeTimes).toFixed(1)} ms; ` +
+      `the answer comes ${late.toFixed(2)} s after the sound`;
+    computeTimes = [];
+  }
+  soundingText.textContent = `Sounding: ${soundingKeys(heard).map(keyName).join(" ") || "nothing"}`;
+}
+
+function forgetHeard(): void {
+  strikeFinder = new StrikeFinder();
+  computeTimes = [];
+  strikeList.replaceChildren();
+  for (const text of [networkStatus, networkTimes, soundingText]) text.textContent = "";
 }
 
 function showProblem(problem: Problem, details: string): void {
@@ -81,6 +131,7 @@ function turnOff(): void {
   microphoneSettings.replaceChildren();
   levelMeter.hidden = true;
   levelText.textContent = "";
+  forgetHeard();
   microphoneStatus.textContent = "The microphone is off.";
   microphoneProblem.replaceChildren();
   nameButton();
@@ -116,6 +167,8 @@ async function turnOn(): Promise<void> {
 
   const started = await startHearing(opened, {
     onReport: showReport,
+    onNetwork: showNetwork,
+    onHeard: showHeard,
     onFailure: (message) => giveUp("broken", message),
   });
   // The microphone may have been lost in the meantime.
@@ -152,4 +205,9 @@ app.append(
   microphoneSettings,
   levelMeter,
   levelText,
+  networkStatus,
+  networkTimes,
+  soundingText,
+  strikeList,
+  networkNotice,
 );
