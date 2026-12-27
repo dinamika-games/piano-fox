@@ -92,6 +92,8 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
   Shows that the network runs in a browser, and gives the times we hope for (§9). We copy no code from it. [read: README]
 * **Versilian Studios (2016).** [VSCO 2: Community Edition](https://github.com/sgossner/VSCO-2-CE), CC0. Its upright piano was recorded by Simon Dalzell of Ivy Audio.
   Real piano tones to try out the network without a piano: `tools/network/tune.py`; strikes with known times for the onsets: `tools/onsets/`; and tones out of tune by known amounts: `tools/tuning/`. They are not in our repository. [read: the descriptions]
+* **Versilian Studios (2019).** [Versilian Community Sample Library](https://github.com/sgossner/VCSL), CC0.
+  The tones of four pianos, from which we make right and wrong answers: `tools/decision/`. They are not in our repository. Its upright piano *Knight* is the one of VSCO 2. [read: the descriptions]
 
 * **Jacob, B., Kligys, S., Chen, B., Zhu, M., Tang, M., Howard, A., Adam, H., and Kalenichenko, D. (2018).** Quantization and training of neural networks for efficient integer-arithmetic-only inference. *Proc. CVPR 2018*, 2704–2713. [doi:10.1109/CVPR.2018.00286](https://doi.org/10.1109/CVPR.2018.00286), [arXiv:1712.05877](https://arxiv.org/abs/1712.05877)
   Whole numbers of 8 bits with a scale and a zero point, as ONNX Runtime computes with them; we tried it and do not use it: `tools/network/shrink.py`, [NETWORK-SIZE.md](NETWORK-SIZE.md). [abstract]
@@ -100,16 +102,21 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
 
 ## Comparing with the score
 
-All planned, for the decision *right / wrong / not sure* (§9).
+For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) tells how it works, and what we measured. Plan B is only planned.
 
 * **Benetos, E., Klapuri, A., and Dixon, S. (2012).** Score-informed transcription for automatic piano tutoring. *Proc. EUSIPCO 2012*, 2153–2157. [Open access](https://openaccess.city.ac.uk/id/eprint/2094/)
-  Two thresholds, a strict and a relaxed one; and that it helps to know the sound of the very piano (plan B). [read]
+  Two thresholds, a strict and a relaxed one: `src/hearing/decision.ts`. And that it helps to know the sound of the very piano (plan B). [read]
 * **Ewert, S., Wang, S., Müller, M., and Sandler, M. (2016).** Score-informed identification of missing and extra notes in piano recordings. *Proc. ISMIR 2016*. [doi:10.5281/zenodo.1418317](https://doi.org/10.5281/zenodo.1418317), [PDF](https://archives.ismir.net/ismir2016/paper/000123.pdf)
-  Extra notes are the hardest to find, so with two hands an extra note must be clearly heard; neighbouring keys are confused when their sound is unknown (plan B). [read]
+  Extra notes are the hardest to find, so with two hands an extra note must be clearly heard: `src/hearing/decision.ts`; neighbouring keys are confused when their sound is unknown (plan B). [read]
 * **Wang, S., Ewert, S., and Dixon, S. (2017).** Identifying missing and extra notes in piano recordings using score-informed dictionary learning. *IEEE/ACM Transactions on Audio, Speech, and Language Processing* 25(10), 1877–1889. [doi:10.1109/TASLP.2017.2724203](https://doi.org/10.1109/TASLP.2017.2724203)
   The same, improved: extra notes stay the hardest. [read, in parts, for the survey]
 * **Cheng, C.-C., Hu, D. J., and Saul, L. K. (2008).** Nonnegative matrix factorization for real time musical analysis and sight-reading evaluation. *Proc. ICASSP 2008*, 2017–2020. [doi:10.1109/ICASSP.2008.4518035](https://doi.org/10.1109/ICASSP.2008.4518035), [poster](https://cseweb.ucsd.edu/~dhu/docs/icassp08_poster.pdf)
   Recording each key of the piano once and comparing with it: plan B. [read: the poster, not the paper]
+
+* **Wilson, E. B. (1927).** Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association* 22(158), 209–212. [doi:10.1080/01621459.1927.10502953](https://doi.org/10.1080/01621459.1927.10502953)
+  The interval of a share, so that few cases are not oversold: `tools/decision/measure.mjs`. [not read; textbook knowledge]
+* **Panayotov, V., Chen, G., Povey, D., and Khudanpur, S. (2015).** Librispeech: An ASR corpus based on public domain audio books. *Proc. ICASSP 2015*, 5206–5210. [doi:10.1109/ICASSP.2015.7178964](https://doi.org/10.1109/ICASSP.2015.7178964)
+  Read speech, to find out what the decision makes of talking: `tools/decision/scenes.mjs`. We use the small part [Mini LibriSpeech](https://www.openslr.org/31/) (CC BY 4.0), which is not in our repository. [not read: only the page of the data]
 
 ## Learning and practising
 

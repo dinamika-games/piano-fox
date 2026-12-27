@@ -270,6 +270,26 @@ export const TUNING_TEXTS = {
   forget: "Forget it: take the piano for tuned",
 } as const;
 
+/** Right, wrong or not sure, in `src/decisionpanel.ts`. `{…}` is filled in by `fill`. */
+export const DECISION_TEXTS = {
+  title: "Right, wrong or not sure?",
+  introduction:
+    "Choose the key which you want to play, or several to play together. Then play it, or another one, and see what the page says. It asks for the same again and again.",
+  needsMicrophone: "Turn on the microphone first.",
+  choice: "Expected key {number}",
+  noMore: "–",
+  play: "Play {keys}.",
+  results: { right: "✅ Right", wrong: "❌ Another key", "not sure": "🤔 Not sure: once more, please!" },
+  listed: {
+    right: "Right ({expected}) at {seconds} s, {certainty}%. Heard: {heard}",
+    wrong: "Not {expected}, at {seconds} s, {certainty}%. Heard: {heard}",
+    "not sure": "Not sure whether {expected}, from {seconds} s on. Heard: {heard}",
+  },
+  heard: "{key} {certainty}%",
+  clap: "a clap",
+  nothing: "no key",
+} as const;
+
 /** Puts the values into the `{…}` of a text. */
 export function fill(text: string, values: Readonly<Record<string, string | number>>): string {
   return text.replace(/\{(\w+)\}/g, (whole, name: string) => String(values[name] ?? whole));

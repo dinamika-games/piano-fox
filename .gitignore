@@ -11,3 +11,4 @@ tools/network/downloads/
 __pycache__/
 *.pt
 tools/onsets/downloads/
+tools/decision/downloads/

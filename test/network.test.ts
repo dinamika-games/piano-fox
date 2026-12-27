@@ -8,8 +8,12 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { env, InferenceSession } from "onnxruntime-web/wasm";
 import { describe, expect, it } from "vitest";
-import { Network } from "../src/hearing/network.ts";
-import { STEP_SIZE } from "../src/hearing/soundstream.ts";
+import { Decision } from "../src/hearing/decision.ts";
+import { Evidence } from "../src/hearing/evidence.ts";
+import { Network, NETWORK_DELAY } from "../src/hearing/network.ts";
+import { OnsetDetector } from "../src/hearing/onsets.ts";
+import { NETWORK_RATE, STEP_SIZE } from "../src/hearing/soundstream.ts";
+import { addTone, silence } from "./sounds.ts";
 
 const file = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const MODEL = file("public/network/piano.onnx");
@@ -53,5 +57,39 @@ describe.skipIf(!fetched && process.env.NEEDS_NETWORK === undefined)("the networ
     expect(await largestDifference(sound.length / STEP_SIZE)).toBeLessThan(0.002);
     network.reset();
     expect(await largestDifference(60)).toBeLessThan(0.002);
+  });
+
+  it("leads to the right decision, from the sound on", { timeout: 300_000 }, async () => {
+    const sound = silence(4.5, NETWORK_RATE);
+    // Middle C, the D beside it, C again, and C with E.
+    for (const [key, start] of [[60, 0.8], [62, 1.6], [60, 2.4], [60, 3.2], [64, 3.2]]) {
+      addTone(sound, NETWORK_RATE, start, key, 0.2, 0.6);
+    }
+
+    env.wasm.wasmBinary = readFileSync(WASM);
+    env.wasm.numThreads = 1;
+    const network = new Network(await InferenceSession.create(readFileSync(MODEL)));
+    const verdicts: [string, number][] = [];
+    const questions = [[60], [60], [60], [60, 64]];
+    const decision = new Decision(({ result, seconds, until }) => {
+      verdicts.push([result, seconds]);
+      const keys = questions.shift();
+      decision.ask(keys && { keys, since: until });
+    });
+    decision.ask({ keys: questions.shift()!, since: 0 });
+    const evidence = new Evidence({
+      onPlayed: (played) => decision.addPlayed(played),
+      onUnclear: (seconds) => decision.addUnclear(seconds),
+      onComplete: (seconds) => decision.setComplete(seconds),
+    });
+    const onsets = new OnsetDetector(NETWORK_RATE, (onset) => evidence.addOnset(onset));
+    for (let at = 0; at + STEP_SIZE <= sound.length; at += STEP_SIZE) {
+      const samples = sound.slice(at, at + STEP_SIZE);
+      onsets.add(samples, at);
+      const seconds = (at + STEP_SIZE - NETWORK_DELAY) / NETWORK_RATE;
+      evidence.add({ ...(await network.step(samples)), seconds, computeMs: 0 });
+    }
+    expect(verdicts.map(([result]) => result)).toEqual(["right", "wrong", "right", "right"]);
+    [0.8, 1.6, 2.4, 3.2].forEach((start, i) => expect(Math.abs(verdicts[i][1] - start)).toBeLessThan(0.03));
   });
 });

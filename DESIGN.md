@@ -298,7 +298,7 @@ What the loudspeaker plays, the microphone hears. Therefore:
 
 * **The game and the child take turns.** While the fox plays, the computer does not listen.
 * While the child plays, there is **no accompaniment**, only a visible beat and a soft tick.
-* A tick and a clap are both short. The tick is therefore a soft, low tone (below 1 kHz), and claps are looked for well above it (from 2 kHz).
+* A tick and a clap are both short. The tick is therefore a soft, low tone (below 1 kHz), but above A5, the highest key of the songs, as the network takes it for a key (about 960 Hz; [docs/DECISION.md](docs/DECISION.md)). And claps are looked for well above it (from 2 kHz).
 * With **headphones or a MIDI cable**, the band accompanies the child. This is an option for the set-up.
 * The tones of the game are tuned to the child's piano, since old pianos are often a little flat.
 
@@ -352,8 +352,9 @@ The page can measure it, for ten minutes, on a generated sound at the pace of li
 | **Wrong** | Another key was *clearly* struck | Section 4 |
 | **Not sure** | Anything else: noise, talking, an octave which could be either | "Once more, please!", never counted as a mistake |
 
-An expected key needs less evidence than an unexpected one, as with the two thresholds of Benetos et al. (2012).
-The answer comes about 0.2 s after the strike. For the rhythm that does not matter, since the onset is measured separately.
+An expected key needs less evidence than an unexpected one, as with the two thresholds of Benetos et al. (2012): 20% against 90%, and 70% for a key too many. [docs/DECISION.md](docs/DECISION.md) tells how they were chosen.
+The answer comes about 0.3 s after the strike, as we wait 0.1 s to see whether the key rings on; a voice often does not. For the rhythm that does not matter, since the onset is measured separately.
+"Not sure" leaves the question open, and comes only when nothing clearer follows. An octave is never "wrong", but the game knows what was heard and can say "the same note, but higher".
 
 ### Clapping
 
@@ -388,7 +389,7 @@ It is kept for the device, not for the child, and is offered again when the reco
 * **How long a key is held** is not judged, as the end of a piano tone is hard to hear. The game shows the length; only the starts count. With MIDI it can be judged later.
 * **Which finger or hand** played cannot be heard.
 * **The pedal** blurs the tones. The game asks not to use it.
-* **A TV or a sibling singing** next to the piano will lead to many "not sure".
+* **A TV or a sibling singing** next to the piano will lead to many "not sure", and now and then to a wrong verdict: while somebody talked, 1 in 40 right tones was called wrong in our trial.
 
 ### Timing
 
@@ -413,6 +414,8 @@ We measure it on recordings of the real piano, with the played keys written down
 | Something else taken for a clap, while the child counts aloud | below 1 a minute |
 
 These goals are our guesses of what feels fair, not values from the literature. For two hands, the published results (Ewert et al., 2016; Wang et al., 2017) suggest that wrong extra notes will be the weakest point; so in worlds 4 and 5 a missing expected note always stops the song, but an extra one only when it is clearly heard.
+
+**So far, on made-up answers from recorded tones** of two pianos which were held out ([docs/DECISION.md](docs/DECISION.md)): no right single tone was called wrong in 2240, as long as nobody talked; wrong ones were accepted in 1 of 116. But 1 of 12 right tones got "not sure", mostly the softest. With two hands, right answers got it in almost every second case, and a key too many was accepted in every third. The real piano is still to be measured.
 
 **Plan B:** if the network confuses neighbouring keys on your piano, the child plays each key of the world once, and the game also compares with these recorded sounds, as Cheng et al. (2008) did (survey, section 4). The rest of the game does not notice the difference.
 
@@ -439,6 +442,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | Part | Contents | Built with |
 |---|---|---|
 | `src/hearing/` | The network, onsets, claps, tuning, decision; the decision is testable without a browser | AudioWorklet, ONNX Runtime Web in a web worker |
+| `src/decisionpanel.ts` | Tries out the decision: choose the expected keys, and see the verdict | The same recognition |
 | `src/tuningpanel.ts` | Tries out the measurement of the tuning, until the fox asks for the five keys | The same recognition |
 | `src/speed/` | Measures whether a device is fast enough for the network | The same network in a web worker of its own |
 | `src/input/` | Microphone, MIDI, keys: the same events | Web Audio, Web MIDI |

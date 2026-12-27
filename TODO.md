@@ -61,7 +61,11 @@ A bare test page, no game (§9). It answers the biggest risk.
   - *Is the piano in tune?* on the page asks for five keys. On recorded tones shifted by known amounts, it is right within 2 cents. It matters early: the network misses a fifth of the keys at 20 cents, and at 100 cents hears the neighbouring ones; corrected, it hears as many as before. See [docs/TUNING.md](docs/TUNING.md)
   - The same five keys set a fixed gain for a soft piano, before the network only
   - Not yet seen: a real old piano, whose keys are off by different amounts. That comes with the recordings below
-- [ ] Decision *right / wrong / not sure* from the expected tones, with a strict threshold for "wrong" and a relaxed one for "right"
+- [x] Decision *right / wrong / not sure* from the expected tones, with a strict threshold for "wrong" and a relaxed one for "right"
+  - *Right, wrong or not sure?* on the page: choose the expected keys, and see the verdict. All inputs give the events of `src/input/played.ts`
+  - Measured on made-up answers from recorded tones, on two pianos which were held out ([docs/DECISION.md](docs/DECISION.md)). **Met there:** no right single tone called wrong in 2240 while nobody talks; wrong ones accepted in 1 of 116. **Not met:** 1 in 12 right tones gets "not sure" (mostly the softest); 1 in 40 is called wrong while somebody talks
+  - **Two hands are not good enough:** right answers get "not sure" in almost every second case, and a key too many is accepted in every third, as the network does not hear all keys of a chord. For step 4, or plan B
+  - Not yet seen: a real piano, a real room, children. That comes with the recordings below
 - [ ] The keys of the computer, with the same events
 
 ### Clapping
@@ -107,7 +111,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] Hesitating on the first tries; counting eighths below 80 beats a minute
 - [ ] "Not sure" asks again and never counts as a mistake
 - [ ] Tests with made-up events, above all: **a missed tone never moves on**
-- [ ] The game does not listen while it plays; low, soft tick; visible beat
+- [ ] The game does not listen while it plays; low, soft tick, but above A5 (about 960 Hz, §8), told to `Evidence.addTick`; visible beat
 
 ### Fox and games
 

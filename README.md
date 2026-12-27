@@ -92,6 +92,18 @@ node tools/tuning/gain.mjs                  # what it hears when the sound is so
 
 The last two run the network for many minutes; they take part of the work as an argument.
 
+### Right, wrong or not sure
+
+*Right, wrong or not sure?* on the page lets you choose one or several expected keys, and gives the verdict on what you play. [docs/DECISION.md](docs/DECISION.md) tells how it decides, and how often it errs. To measure that again, you need [FFmpeg](https://ffmpeg.org), then:
+
+```
+node tools/decision/fetch.mjs --speech      # recorded tones of four pianos, and speech (about 380 MB)
+node tools/decision/listen.mjs              # runs the network on 80 minutes of sound, which takes long
+node tools/decision/measure.mjs             # the tables; --sweep compares thresholds
+```
+
+`node tools/decision/listen.mjs 0 4` does only the first of four parts, so that several processes can share the work.
+
 ## Development
 
 * `npm test` runs the tests in `test/`; `npx vitest` runs them again on every change.

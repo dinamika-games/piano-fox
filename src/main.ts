@@ -1,5 +1,6 @@
 // The entry of the page; for now only a placeholder.
 
+import { createDecisionPanel } from "./decisionpanel.ts";
 import { type Hearing, startHearing } from "./hearing/hearing.ts";
 import type { KeysHeard } from "./hearing/listener.ts";
 import { matchStrikes } from "./hearing/matching.ts";
@@ -96,6 +97,7 @@ function prepend(list: HTMLOListElement, text: string): void {
 }
 
 function showOnset(onset: Onset): void {
+  decisionPanel.addOnset(onset);
   const { range, seconds, strength } = onset;
   const last = lastOnset[range];
   lastOnset[range] = seconds;
@@ -124,6 +126,7 @@ function showNetwork(network: NetworkState): void {
 }
 
 function showHeard(heard: KeysHeard): void {
+  decisionPanel.addHeard(heard);
   const isRecent = ({ seconds }: { seconds: number }) => seconds > heard.seconds - REMEMBERED_SECONDS;
   recentOnsets = recentOnsets.filter(isRecent);
   recentStrikes = recentStrikes.filter(isRecent);
@@ -185,6 +188,7 @@ function turnOff(): void {
   stopWatching?.();
   stopWatching = undefined;
   tuningPanel.setListening(false);
+  decisionPanel.setListening(false);
   hearing?.stop();
   hearing = undefined;
   microphone?.stop();
@@ -244,6 +248,7 @@ async function turnOn(): Promise<void> {
   // It may have been changed since.
   hearing.correctPiano(tuningPanel.piano());
   tuningPanel.setListening(true);
+  decisionPanel.setListening(true);
   levelMeter.hidden = false;
   onsetPanel.hidden = false;
 }
@@ -263,6 +268,7 @@ microphoneButton.addEventListener("click", async () => {
   nameButton();
 });
 
+const decisionPanel = createDecisionPanel();
 const tuningPanel = createTuningPanel({
   onMeasureKey: (key) => hearing?.measureKey(key),
   onPiano: (piano) => hearing?.correctPiano(piano),
@@ -292,6 +298,7 @@ app.append(
   soundingText,
   strikeList,
   onsetPanel,
+  decisionPanel.element,
   tuningPanel.element,
   speedPanel,
   networkNotice,

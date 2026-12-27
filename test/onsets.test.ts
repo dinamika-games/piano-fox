@@ -21,7 +21,8 @@ function errors(onsets: Onset[], strikes: number[]): number[] {
   return onsets.map(({ seconds }, i) => 1000 * Math.abs(seconds - strikes[i]));
 }
 
-describe("OnsetDetector", () => {
+// NOTE: Some take seconds on a busy computer.
+describe("OnsetDetector", { timeout: 60_000 }, () => {
   for (const rate of [16000, 44100, 48000, 96000]) {
     it(`finds the exact time of keys and claps at ${rate} Hz`, () => {
       const random = randomNumbers(1);
