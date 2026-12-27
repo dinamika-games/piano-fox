@@ -33,7 +33,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 ### Project
 
 - [x] Set up TypeScript, Vite and Vitest as in `../learn-by-boxing`; `npm run dev`, `test`, `typecheck` and `build`
-- [ ] Continuous integration: tests, types and build on every push
+- [x] Continuous integration: tests, types and build on every push
 - [ ] HTTPS for testing on phones (the microphone needs it)
 
 ### Microphone
