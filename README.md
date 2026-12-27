@@ -33,7 +33,7 @@ npm run phone:dev  # the development server instead: changes show at once
 * If the page does not load, a firewall on the computer may block the port (4173, or 5173 for `phone:dev`), or the Wi-Fi keeps its devices apart, as guest networks often do.
 * While it runs, everybody in the network can open the page, so use it at home, not in a public Wi-Fi. `npm run dev` and `npm run preview` can be reached only from the computer itself.
 * The certificate and its private key are made on your computer, in `node_modules/.vite/basic-ssl/`, and are valid for a year. Never commit them, and do not install them on the phone. Chrome asks again after some days, or when the certificate is new.
-* We tried this with Chrome on the computer, over its address in the network, but not yet on the Galaxy A15; the words of the warning may differ there.
+* It works with Chrome on the computer, over its address in the network, and on the Galaxy A15. The words of the warning may differ on other phones.
 
 ## Development
 

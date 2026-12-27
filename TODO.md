@@ -34,9 +34,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 - [x] Set up TypeScript, Vite and Vitest as in `../learn-by-boxing`; `npm run dev`, `test`, `typecheck` and `build`
 - [x] Continuous integration: tests, types and build on every push
-- [ ] HTTPS for testing on phones (the microphone needs it)
-  * There: `npm run phone` serves the build and `npm run phone:dev` the development server, both over HTTPS to the home network (README, "On a phone"). Tried with Chrome on the computer, over its address in the network: microphone, AudioWorklet and SharedArrayBuffer work.
-  * 👤 Missing: open it once on the Galaxy A15, accept the warning, and see four ✅ on the page. Then tick this.
+- [x] HTTPS for testing on phones (the microphone needs it)
 
 ### Microphone
 
