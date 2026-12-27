@@ -21,6 +21,8 @@ export interface Setup {
   /** The file of the network, to tell versions apart. */
   modelName: string;
   modelBytes: number;
+  /** Its SHA-256, of which the report has the beginning. */
+  modelHash: string;
   runtimeVersion: string;
   clockMs: number;
 }
@@ -83,6 +85,7 @@ export function writeReport(
       threads: measurement.threads,
       model: setup.modelName,
       bytes: setup.modelBytes,
+      hash: setup.modelHash.slice(0, 12),
       runtime: setup.runtimeVersion,
       clock: setup.clockMs.toFixed(3),
     }),

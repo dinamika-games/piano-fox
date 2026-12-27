@@ -146,6 +146,7 @@ describe("the result as text", () => {
     browser: "Chrome 140; Android 15; SM-A155F",
     modelName: "network/piano.onnx",
     modelBytes: 54820859,
+    modelHash: "8cf7a7d701d89c5a3a9a7a93d44adca0b2f125ce7bed0d80a452fd819931609f",
     runtimeVersion: "1.31.1",
     clockMs: 0.1,
   };
@@ -158,7 +159,7 @@ describe("the result as text", () => {
     expect(text).toContain("goal of 20 ms is met");
     expect(text).toContain("12.0 ms in minute 1. It has to be below 20 ms");
     expect(text).toContain("Only a trial (full minutes: 2, threads: 1)");
-    expect(text).toContain("SM-A155F\nProcessor threads: 8, used: 1\nNetwork: network/piano.onnx, 54820859 bytes");
+    expect(text).toContain("SM-A155F\nProcessor threads: 8, used: 1\nNetwork: network/piano.onnx, 54820859 bytes, SHA-256 8cf7a7d701d8…");
     expect(text).toContain("Full speed, 3 steps: mean 9.0, median 9.0");
     expect(text).toContain("Minute 2: median 12.0, 95% 12.0, 99% 12.0, max 12.0 ms; over 20 ms 0.0%");
     expect(text).not.toMatch(/[{}]|undefined|NaN/);

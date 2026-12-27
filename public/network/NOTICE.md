@@ -2,7 +2,7 @@
 
 `piano.onnx` in this directory is **not covered by the MIT license of Piano Fox**.
 
-* It contains the weights of [online_amt](https://github.com/jdasam/online_amt) by Dasaem Jeong, the file `model-180000.pt` at the commit `ad12550`, turned into another format by `tools/network/export.py` of [Piano Fox](https://github.com/dinamika-games/piano-fox). The weights lie in the repository of online_amt under the MIT license below.
+* It contains the weights of [online_amt](https://github.com/jdasam/online_amt) by Dasaem Jeong, the file `model-180000.pt` at the commit `ad12550`, turned into another format, and rounded to 16 bits, by `tools/network/export.py` of [Piano Fox](https://github.com/dinamika-games/piano-fox). The weights lie in the repository of online_amt under the MIT license below.
 * The weights were trained on [MAESTRO v2.0.0](https://magenta.tensorflow.org/datasets/maestro) by Hawthorne et al. (2019), which Google LLC makes available under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), thus only for non-commercial use.
 * Whether the license of the recordings reaches the weights is not settled. So **use them non-commercially, unless you have cleared it yourself**. Piano Fox is free of charge and has no advertising.
 

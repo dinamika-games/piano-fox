@@ -78,6 +78,7 @@ export function createSpeedPanel({ onStart, onEnd }: SpeedPanelHandlers): HTMLEl
       browser: navigator.userAgent,
       modelName: NETWORK_FILE,
       modelBytes: 0,
+      modelHash: "?",
       runtimeVersion: "?",
       clockMs: 0,
     };
@@ -125,6 +126,7 @@ export function createSpeedPanel({ onStart, onEnd }: SpeedPanelHandlers): HTMLEl
           measurement.threads = data.threads;
           Object.assign(setup, {
             modelBytes: data.modelBytes,
+            modelHash: data.modelHash,
             runtimeVersion: data.runtimeVersion,
             clockMs: data.clockMs,
           });

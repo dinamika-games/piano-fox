@@ -1,17 +1,27 @@
 """Makes the ONNX model for the browser from the original weights.
 
-    .venv/bin/python tools/network/export.py
+    .venv/bin/python tools/network/export.py            # the one which the page loads
+    .venv/bin/python tools/network/export.py float32    # another version in its place
+    .venv/bin/python tools/network/export.py --all      # all versions, to compare them
+
+The versions are those of shrink.py. With --all, they go to
+tools/network/downloads/candidates/, which Git ignores.
 
 NOTE: The model contains the weights of online_amt, which are not under our
 license: see public/network/NOTICE.md. It is in Git LFS, where every version
 stays for good, so commit a new one only when it is needed.
 """
 
+import argparse
+import tempfile
+from pathlib import Path
+
 import onnx
 import torch
 
 from checkpoint import sha256
-from paths import CHECKPOINT, MODEL
+from paths import CANDIDATES, CHECKPOINT, MODEL
+from shrink import CHOSEN, VERSIONS, make
 from streaming import STEP, StreamingTranscriber
 
 
@@ -31,27 +41,45 @@ def without_traces(model: onnx.ModelProto) -> onnx.ModelProto:
     return model
 
 
-def main() -> None:
+def full() -> onnx.ModelProto:
+    """With the weights as they are, in 32 bits."""
     model = StreamingTranscriber.load(CHECKPOINT)
     state = model.initial_state()
-    MODEL.parent.mkdir(parents=True, exist_ok=True)
-    torch.onnx.export(
-        model,
-        (torch.zeros(1, STEP), *state.values()),
-        MODEL,
-        dynamo=True,
-        external_data=False,
-        opset_version=20,
-        # `src/hearing/network.ts` relies on these names: the output "next_x" is
-        # the state "x" of the next step.
-        input_names=["samples", *state],
-        output_names=["probabilities", *(f"next_{name}" for name in state)],
-    )
-    exported = without_traces(onnx.load(MODEL))
-    onnx.save(exported, MODEL)
-    onnx.checker.check_model(MODEL, full_check=True)
-    print("Operators:", ", ".join(sorted({node.op_type for node in exported.graph.node})))
-    print(f"{MODEL}: {MODEL.stat().st_size / 1e6:.1f} MB, SHA-256 {sha256(MODEL)}")
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "full.onnx"
+        torch.onnx.export(
+            model,
+            (torch.zeros(1, STEP), *state.values()),
+            path,
+            dynamo=True,
+            external_data=False,
+            opset_version=20,
+            # `src/hearing/network.ts` relies on these names: the output "next_x" is
+            # the state "x" of the next step.
+            input_names=["samples", *state],
+            output_names=["probabilities", *(f"next_{name}" for name in state)],
+        )
+        return without_traces(onnx.load(path))
+
+
+def save(model: onnx.ModelProto, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    onnx.save(model, path)
+    onnx.checker.check_model(path, full_check=True)
+    print(f"{path}: {path.stat().st_size / 1e6:.1f} MB, SHA-256 {sha256(path)}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("version", nargs="?", choices=VERSIONS, default=CHOSEN)
+    parser.add_argument("--all", action="store_true")
+    arguments = parser.parse_args()
+    model = full()
+    if arguments.all:
+        for name in VERSIONS:
+            save(make(name, model), CANDIDATES / f"{name}.onnx")
+    else:
+        save(make(arguments.version, model), MODEL)
 
 
 if __name__ == "__main__":

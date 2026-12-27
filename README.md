@@ -50,7 +50,7 @@ To see first whether all works, tick *Only 1 minute, to try it out*. If you like
 
 ### The network which hears the piano
 
-It is one file of 55 MB, `public/network/piano.onnx`, and comes with Git LFS. If the page says that the file is missing, install [Git LFS](https://git-lfs.com) and run `git lfs pull`. Without it, all but the recognition of the piano works.
+It is one file of 28 MB, `public/network/piano.onnx`, and comes with Git LFS. If the page says that the file is missing, install [Git LFS](https://git-lfs.com) and run `git lfs pull`. Without it, all but the recognition of the piano works.
 **The file is not under our MIT license**, see its [notice](public/network/NOTICE.md).
 
 You need the following only to make the file anew from the original weights, or to check it. It takes [Python](https://www.python.org) 3.14 with pip and 2 GB of space. On Windows, write `.venv\Scripts\python` instead of `.venv/bin/python`.
@@ -63,6 +63,8 @@ python3 -m venv .venv
 .venv/bin/python tools/network/check.py     # our file against the original
 .venv/bin/python tools/network/export.py    # makes the file anew
 ```
+
+The file stores its weights with 16 bits. [docs/NETWORK-SIZE.md](docs/NETWORK-SIZE.md) tells why, how it compares with other versions, and how to go back to the one of 55 MB.
 
 `npm test` compares the file in ONNX Runtime Web with the original, too.
 To play the tune to the page without a piano, start Chrome with `--use-fake-device-for-media-stream --use-file-for-fake-audio-capture=<full path>/tools/network/downloads/tune.wav`.

@@ -24,7 +24,7 @@ const LFS_POINTER = "version https://git-lfs";
 export async function loadNetwork(
   url: string,
   threads?: number,
-): Promise<{ network: Network; threads: number; modelBytes: number }> {
+): Promise<{ network: Network; threads: number; model: Uint8Array<ArrayBuffer> }> {
   const response = await fetch(url);
   if (response.status === 404) throw new NetworkMissing(`There is no ${url}.`);
   if (!response.ok) throw new Error(`The network could not be loaded: ${response.status} ${response.statusText}`);
@@ -43,5 +43,5 @@ export async function loadNetwork(
   // The first step is slow, as it still gets its memory.
   await network.step(new Float32Array(STEP_SIZE));
   network.reset();
-  return { network, threads: env.wasm.numThreads ?? 1, modelBytes: model.length };
+  return { network, threads: env.wasm.numThreads ?? 1, model };
 }

@@ -328,14 +328,14 @@ On top of it, our own code compares what it hears with what the score expects.
 | Several keys at once | Yes | Yes | Yes | Poorly |
 | Works without preparation | Yes | No: each key must be played first | Yes | Yes |
 | Answer after | About 0.2 s | About 0.2 s | Seconds | Quick |
-| Download | 55 MB, once, and 15 MB for ONNX Runtime | Nothing | 12 MB | Nothing |
+| Download | 28 MB, once (25 MB compressed), and 15 MB for ONNX Runtime | Nothing | 12 MB | Nothing |
 | License | Code MIT; weights MIT, but trained on non-commercial recordings, see below | Our own | GPL-3.0, does not fit | – |
 
 **The rights are not fully clear** ([docs/LICENSES.md](docs/LICENSES.md)). The weights were trained on MAESTRO, whose license is non-commercial, and the port has no LICENSE file. So the weights are in the repository apart from our MIT license, with [their own notice](public/network/NOTICE.md), the game stays free of charge and without advertising, and no code is copied from the port.
 
-The network runs in the browser and answers as the original does: on half a minute of recorded piano tones, no probability differs by more than 0.0001. Each answer tells about the moment 160 ms before the end of the sound which it needs.
+The network runs in the browser and answers as the original does: on half a minute of recorded piano tones, no probability differs by more than 0.001. Each answer tells about the moment 160 ms before the end of the sound which it needs. It hears clearly less when the sound is soft: of 183 single recorded tones, it found 175, but 141 with 20 dB less and 90 with 40 dB less. So a soft microphone may have to be made louder before the network.
 
-**Whether it is fast enough is open.** The port reports 6–8 ms of computing for each 32 ms of sound, on two processor cores. We could only measure on a laptop which was busy with other programs (12 threads, load of about 20): there, a step took about 30 to 60 ms, which is too slow for live sound, and the file of the port was as slow. Most of the time goes into the two large layers, thus into reading some 50 MB of weights for each step; smaller weights should help. A quiet computer and the phone are still to be measured, and nobody has played a real piano to it yet (section 13).
+**Whether it is fast enough is open.** The port reports 6–8 ms of computing for each 32 ms of sound, on two processor cores. We could only measure on a laptop with 12 threads: while other programs kept it busy (load of about 20), a step took about 30 to 60 ms, which is too slow for live sound, and the file of the port was as slow; when it was quieter (load of 5 to 3), about 17 ms. Most of the time goes into two convolutions, the large dense layer and the two LSTMs. Computing with weights of 8 bits is even slower there in the runtime of the browser, so the file only got smaller, not quicker ([docs/NETWORK-SIZE.md](docs/NETWORK-SIZE.md)). The phone is still to be measured, and nobody has played a real piano to it yet (section 13).
 The page can measure it, for ten minutes, on a generated sound at the pace of live sound. The goal is met if the 95th percentile of the time for a step stays below 20 ms in each minute, with one thread, as GitHub Pages allows no more. A single late step does no harm, since the sound waits for it.
 
 ### From the sound to the tone

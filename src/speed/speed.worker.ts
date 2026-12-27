@@ -15,7 +15,14 @@ export interface SpeedStart {
 }
 
 export type SpeedMessage =
-  | { type: "ready"; threads: number; modelBytes: number; runtimeVersion: string; clockMs: number }
+  | {
+      type: "ready";
+      threads: number;
+      modelBytes: number;
+      modelHash: string;
+      runtimeVersion: string;
+      clockMs: number;
+    }
   | { type: "fullSpeed"; computeMs: number[]; totalMs: number }
   /** About once a second. */
   | { type: "steps"; steps: StepTime[] }
@@ -36,12 +43,19 @@ const clock: Clock = {
   },
 };
 
+/** The same as `sha256sum` tells, and as Git LFS calls the file. */
+async function sha256(data: Uint8Array<ArrayBuffer>): Promise<string> {
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+  return Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 async function measure({ networkUrl, threads, durationMs }: SpeedStart): Promise<void> {
   const loaded = await loadNetwork(networkUrl, threads);
   tell({
     type: "ready",
     threads: loaded.threads,
-    modelBytes: loaded.modelBytes,
+    modelBytes: loaded.model.length,
+    modelHash: await sha256(loaded.model),
     runtimeVersion: env.versions.web ?? "?",
     clockMs: clockResolution(clock.now),
   });

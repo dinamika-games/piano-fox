@@ -41,6 +41,11 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
 * **Versilian Studios (2016).** [VSCO 2: Community Edition](https://github.com/sgossner/VSCO-2-CE), CC0. Its upright piano was recorded by Simon Dalzell of Ivy Audio.
   Real piano tones to try out the network without a piano: `tools/network/tune.py`. They are not in our repository. [read: the descriptions]
 
+* **Jacob, B., Kligys, S., Chen, B., Zhu, M., Tang, M., Howard, A., Adam, H., and Kalenichenko, D. (2018).** Quantization and training of neural networks for efficient integer-arithmetic-only inference. *Proc. CVPR 2018*, 2704–2713. [doi:10.1109/CVPR.2018.00286](https://doi.org/10.1109/CVPR.2018.00286), [arXiv:1712.05877](https://arxiv.org/abs/1712.05877)
+  Whole numbers of 8 bits with a scale and a zero point, as ONNX Runtime computes with them; we tried it and do not use it: `tools/network/shrink.py`, [NETWORK-SIZE.md](NETWORK-SIZE.md). [abstract]
+* **Moorer, J. A. (1979).** About this reverberation business. *Computer Music Journal* 3(2), 13–28. [doi:10.2307/3680280](https://doi.org/10.2307/3680280)
+  The echo of a room as noise which fades away exponentially, to test the network in one: `tools/network/sounds.py`. [read, in parts]
+
 ## Comparing with the score
 
 All planned, for the decision *right / wrong / not sure* (§9).

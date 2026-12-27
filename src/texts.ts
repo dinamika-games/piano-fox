@@ -210,7 +210,7 @@ export const SPEED_TEXTS = {
   onlyTrial:
     "Only a trial (full minutes: {minutes}, threads: {threads}). What decides is {goalMinutes} minutes with 1 thread.",
   setup:
-    "Device: {browser}\nProcessor threads: {processorThreads}, used: {threads}\nNetwork: {model}, {bytes} bytes; ONNX Runtime Web {runtime}; clock in steps of {clock} ms",
+    "Device: {browser}\nProcessor threads: {processorThreads}, used: {threads}\nNetwork: {model}, {bytes} bytes, SHA-256 {hash}…; ONNX Runtime Web {runtime}; clock in steps of {clock} ms",
   endings: {
     running: "Still running.",
     done: "Measured to the end.",

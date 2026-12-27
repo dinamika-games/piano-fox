@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 # repository, see docs/LICENSES.md.
 DOWNLOADS = ROOT / "tools" / "network" / "downloads"
 MODEL = ROOT / "public" / "network" / "piano.onnx"
+# All versions of the network, to compare them; see shrink.py.
+CANDIDATES = DOWNLOADS / "candidates"
 REFERENCE = ROOT / "test" / "network-reference.json"
 
 # The original repository, https://github.com/jdasam/online_amt (Jeong, 2020),

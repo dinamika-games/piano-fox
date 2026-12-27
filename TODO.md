@@ -52,7 +52,9 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] **Early:** measure the time for each 32 ms of sound on the Galaxy A15, for ten minutes, as phones slow down when warm. It must stay below 20 ms
   - The measurement is there: *Is this device fast enough?* on the page, see [README.md](README.md#is-the-phone-fast-enough). It asks that in each minute, 95 of 100 steps take less than 20 ms, with 1 thread as on GitHub Pages
   - 👤 Missing: the numbers from the Galaxy A15. Paste the result here, then decide
-- [ ] Try to shrink the 55 MB without losing accuracy. ONNX Runtime advises 8-bit weights, as 16-bit floats are [slow on the processor](https://onnxruntime.ai/docs/tutorials/web/performance-diagnosis.html)
+- [x] Try to shrink the 55 MB without losing accuracy
+  - Done: 28 MB (25 MB over the wire), as the weights are stored with 16 bits. It finds the same strikes, and is about as fast as before. Weights of 8 bits would halve it again, but change what is heard at low volume, and computing with them is slower on our laptop: see [docs/NETWORK-SIZE.md](docs/NETWORK-SIZE.md)
+  - A measurement on the phone with either file counts; its result names the file by its size, and from now on by its SHA-256
 - [ ] Onset detector with the exact time of the strike
 - [ ] Tuning: measure how far the piano is off, and correct it
 - [ ] Decision *right / wrong / not sure* from the expected tones, with a strict threshold for "wrong" and a relaxed one for "right"
