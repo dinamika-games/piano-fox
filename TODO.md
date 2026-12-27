@@ -17,10 +17,10 @@ What has to be built for the full Piano Fox, in order. The *why* is in [DESIGN.m
 
 ## Decisions first
 
-👤 The first two change what is built in steps 0 and 1; the others can wait until step 2 (§14).
+👤 The first two are decided; the others can wait until step 2 (§14).
 
-- [ ] Is the piano acoustic or digital (with USB)?
-- [ ] Which phone and tablet are there to test with? We need at least one Android device and one iPhone or iPad.
+- [x] Is the piano acoustic or digital (with USB)? **Acoustic**: the microphone is the main way, MIDI comes later
+- [x] Which phone and tablet are there to test with? **Samsung Galaxy A15** (Android), and the computer. No Apple device: iPhone and iPad stay untested until one can be borrowed
 - [ ] How old are the children, and can they read?
 - [ ] Names of the notes: H, B, or do re mi?
 - [ ] Is the detective the story of the whole game, or only one game?
@@ -47,11 +47,12 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 - [ ] Check the licenses of `online_amt`, its weights and the port `piano-listener` in their own LICENSE files
 - [ ] Run the network with ONNX Runtime Web in a worker, on live sound
+- [ ] **Early:** measure the time for each 32 ms of sound on the Galaxy A15, for ten minutes, as phones slow down when warm. It must stay below 20 ms
 - [ ] Try to shrink the 54 MB (e.g., 16-bit weights) without losing accuracy
 - [ ] Onset detector with the exact time of the strike
 - [ ] Tuning: measure how far the piano is off, and correct it
 - [ ] Decision *right / wrong / not sure* from the expected tones, with a strict threshold for "wrong" and a relaxed one for "right"
-- [ ] MIDI input, and the keys of the computer, with the same events
+- [ ] The keys of the computer, with the same events
 
 ### Clapping
 
@@ -69,10 +70,10 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 ### Gate 0
 
-- [ ] The goals of §9 are met for **single notes and claps** on a computer, an Android device and an iPhone or iPad
+- [ ] The goals of §9 are met for **single notes and claps** on the computer and on the Galaxy A15, with the acoustic piano
 - [ ] We know the numbers for **two hands**, even if the goals are not met yet
-- [ ] The network keeps up with live sound on the slowest device
-- [ ] Otherwise: plan B (record each key of the piano once and compare), then test again. If an Apple device spoils the sound, decide: MIDI is not possible there, so support it for clapping only, or not at all
+- [ ] The network keeps up with live sound on the Galaxy A15
+- [ ] Otherwise: plan B (record each key of the piano once and compare), then test again. If only the phone is too slow: a smaller network, or plan B alone on phones
 
 ## Step 1: One real level
 
@@ -132,6 +133,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] Save after each phrase; continue at the same phrase
 - [ ] Back up to a file and restore, replacing or merging
 - [ ] Ask the browser to keep the data; explain the home screen on iPhone and iPad
+- [ ] MIDI input for digital pianos, with the same events
 - [ ] Version number of the saved data, and reading of older versions
 - [ ] Three stars, the third only on another day (§5)
 - [ ] The morning round: choose old phrases by age and shakiness
@@ -215,6 +217,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] Accessibility: without telling red from green, large text, reduced movement
 - [ ] Print the songs
 - [ ] Try at least two other pianos, one of them digital 👤
+- [ ] Borrow an iPhone or iPad and repeat the test of step 0 👤. Until then, the README says that Apple devices are untested
 - [ ] Try the current Chrome, Edge, Firefox and Safari
 - [ ] README with a picture, how to play, the privacy ("the sound never leaves the device") and the licenses
 - [ ] Notices for the third-party software, the network, sounds and pictures

@@ -423,7 +423,9 @@ We chose the web over Godot because one page serves all these devices, and becau
 | Microphone | Yes | Yes | Yes, but see below |
 | MIDI | Yes, not in Safari | Yes in Chrome | No |
 
-**The risk is the iPhone and the iPad.** A report of December 2026 suggests that Safari may process the microphone for speech even when told not to. The game takes turns with the child instead of playing along (section 8), which should soften this, but only a test on a real device can tell. It is part of step 0.
+**The risk is the iPhone and the iPad.** A report of December 2026 suggests that Safari may process the microphone for speech even when told not to. The game takes turns with the child instead of playing along (section 8), which should soften this, but only a test on a real device can tell. We have none for now, so Apple devices count as untested.
+
+**The slowest device we test is a Samsung Galaxy A15**, an inexpensive phone. The network must handle 32 ms of sound in clearly less than 32 ms there. The figure of 6–8 ms was measured on a computer, so this is the first thing to measure in step 0. If it is too slow, phones use a smaller network or plan B; clapping needs no network and is not affected.
 
 The network is downloaded once, when the first game with a piano and the microphone starts, with a progress bar; afterwards it comes from the cache. With MIDI, and for clapping, it is never needed.
 
@@ -478,7 +480,7 @@ The biggest risk comes first, and each step ends with something to try at the pi
 
 | Step | What | Done when |
 |---|---|---|
-| **0. The ears** | A bare page with online_amt and the clap detector: play or clap, and see what was heard. Tried with your piano on a computer, an Android device and an iPhone or iPad; you record right and wrong tones | The goals of section 9 for single notes and claps are met on each of them, and we know how two hands do. Otherwise plan B |
+| **0. The ears** | A bare page with online_amt and the clap detector: play or clap, and see what was heard. Tried with your acoustic piano on the computer and on the Galaxy A15; you record right and wrong tones | The goals of section 9 for single notes and claps are met on each of them, and we know how two hands do. Otherwise plan B |
 | **1. One real level** | *Hot Cross Buns*, with all six sublevels, the repetition, and four games: Stepping stones, Hurdles, Hide and seek, The run | Your children play it, and want to play it again |
 | **2. World 1** | Ten songs, Woodpecker, Fox detective, Sleeping bear, The fox's own song, the story of the meadow, stars, sessions with backup, the morning round; layouts for computer, tablet and phone | A child gets through the world without the help of an adult |
 | **3. Worlds 2 and 3** | Bass clef, grand staff, black keys; their games | |
@@ -494,8 +496,8 @@ Our assumption is in the last column; it holds unless you say otherwise.
 | | Question | Why it matters | Assumed |
 |---|---|---|---|
 | 1 | How old are the children, and can they read? | Voices, tempo, the size of the steps | 5–10, not all can read |
-| 2 | Is the piano acoustic or digital? | Digital with USB: MIDI makes the recognition nearly trivial | Acoustic, with a microphone |
-| 3 | Which phone and tablet do you have to test with? | Safari and Chrome treat the microphone differently | One Android, one Apple |
+| 2 | Is the piano acoustic or digital? | Digital with USB: MIDI makes the recognition nearly trivial | **Decided: acoustic**, with the microphone |
+| 3 | Which phone and tablet do you have to test with? | Safari and Chrome treat the microphone differently | **Decided: Samsung Galaxy A15**, and the computer; no Apple device for now |
 | 4 | Which names of the notes do they learn: B, H, or do re mi? | It is spoken in every level | H, as in German and Croatian |
 | 5 | Do they have a teacher or a method book? | We could follow the same order | No |
 | 6 | Must a whole phrase be repeated after one mistake, or from the missed note on? | Strictness against frustration | The whole phrase, 2–4 bars |
