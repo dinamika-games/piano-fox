@@ -1,0 +1,33 @@
+{
+  "name": "piano-fox",
+  "version": "0.0.0",
+  "description": "Small fox games for children who start to play the piano, steered by a real piano and by clapping.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dinamika-games/piano-fox.git"
+  },
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/dinamika-games/piano-fox/issues"
+  },
+  "homepage": "https://github.com/dinamika-games/piano-fox#readme",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "private": true
+}

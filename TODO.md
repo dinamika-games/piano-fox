@@ -8,7 +8,7 @@ What has to be built for the full Piano Fox, in order. The *why* is in [DESIGN.m
 
 | Step | Result | Status |
 |---|---|---|
-| [0. The ears](#step-0-the-ears) | We know that piano and claps are recognized on all devices | Not started |
+| [0. The ears](#step-0-the-ears) | We know that piano and claps are recognized on all devices | In progress |
 | [1. One real level](#step-1-one-real-level) | *Hot Cross Buns*, complete, with four games | Not started |
 | [2. World 1](#step-2-world-1-the-meadow) | Ten songs, eight games, sessions, stars, the story | Not started |
 | [3. Worlds 2 and 3](#step-3-worlds-2-and-3-the-burrow-and-the-river) | Left hand, then taking turns; five more games | Not started |
@@ -32,7 +32,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 ### Project
 
-- [ ] Set up TypeScript, Vite and Vitest as in `../learn-by-boxing`; `npm run dev`, `test`, `typecheck` and `build`
+- [x] Set up TypeScript, Vite and Vitest as in `../learn-by-boxing`; `npm run dev`, `test`, `typecheck` and `build`
 - [ ] Continuous integration: tests, types and build on every push
 - [ ] HTTPS for testing on phones (the microphone needs it)
 
