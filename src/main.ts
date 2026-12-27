@@ -11,6 +11,7 @@ import { type Microphone, openMicrophone } from "./input/microphone.ts";
 import { describeProblem, detailsOf, type Problem, platformOf, problemOf, watchMicrophone } from "./input/problems.ts";
 import { createSpeedPanel } from "./speed/panel.ts";
 import { DETAILS_LABEL, fill, keyName, NETWORK_NOTICE, NETWORK_TEXTS, ONSET_TEXTS } from "./texts.ts";
+import { createTuningPanel } from "./tuningpanel.ts";
 import "./style.css";
 
 const app = document.querySelector<HTMLElement>("#app")!;
@@ -183,6 +184,7 @@ function showProblem(problem: Problem, details: string): void {
 function turnOff(): void {
   stopWatching?.();
   stopWatching = undefined;
+  tuningPanel.setListening(false);
   hearing?.stop();
   hearing = undefined;
   microphone?.stop();
@@ -224,19 +226,24 @@ async function turnOn(): Promise<void> {
     onSoundAgain: () => microphoneProblem.replaceChildren(),
   });
 
-  const started = await startHearing(opened, {
+  const handlers = {
+    onMeasured: tuningPanel.add,
     onReport: showReport,
     onNetwork: showNetwork,
     onHeard: showHeard,
     onOnset: showOnset,
-    onFailure: (message) => giveUp("broken", message),
-  });
+    onFailure: (message: string) => giveUp("broken", message),
+  };
+  const started = await startHearing(opened, handlers, tuningPanel.piano());
   // The microphone may have been lost in the meantime.
   if (microphone !== opened) {
     started.stop();
     return;
   }
   hearing = started;
+  // It may have been changed since.
+  hearing.correctPiano(tuningPanel.piano());
+  tuningPanel.setListening(true);
   levelMeter.hidden = false;
   onsetPanel.hidden = false;
 }
@@ -254,6 +261,11 @@ microphoneButton.addEventListener("click", async () => {
   }
   microphoneButton.disabled = false;
   nameButton();
+});
+
+const tuningPanel = createTuningPanel({
+  onMeasureKey: (key) => hearing?.measureKey(key),
+  onPiano: (piano) => hearing?.correctPiano(piano),
 });
 
 // Nothing else computes while the speed is measured.
@@ -280,6 +292,7 @@ app.append(
   soundingText,
   strikeList,
   onsetPanel,
+  tuningPanel.element,
   speedPanel,
   networkNotice,
 );

@@ -42,6 +42,35 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
 * **Goebl, W., Bresin, R., and Galembo, A. (2005).** Touch and temporal behavior of grand piano actions. *The Journal of the Acoustical Society of America* 118(2), 1154–1165. [doi:10.1121/1.1944648](https://doi.org/10.1121/1.1944648)
   That the finger meets the key well before the hammer meets the string, so "the time of the strike" has to say which of the two it means: ONSETS.md. [not read; we know it from Goebl and Palmer (2008), [doi:10.1007/s00221-007-1252-1](https://doi.org/10.1007/s00221-007-1252-1), as a search engine quotes them]
 
+## Measuring the tuning of the piano
+
+[TUNING.md](TUNING.md) tells how we use these, and what we measured.
+
+* **Fletcher, H. (1964).** Normal vibration frequencies of a stiff piano string. *The Journal of the Acoustical Society of America* 36(1), 203–209. [doi:10.1121/1.1918933](https://doi.org/10.1121/1.1918933)
+  The formula for the partials of a stiff string, which are sharper than multiples of the lowest one: `src/hearing/tuning.ts`. [abstract, which has the formula]
+* **Hermes, D. J. (1988).** Measurement of pitch by subharmonic summation. *The Journal of the Acoustical Society of America* 83(1), 257–264. [doi:10.1121/1.396427](https://doi.org/10.1121/1.396427)
+  Finding the pitch by adding up what lies at the partials, also when the lowest one is missing: the search in `src/hearing/tuning.ts`. Our weights are others, and the partials follow Fletcher's formula. [abstract]
+* **Rauhala, J., Lehtonen, H.-M., and Välimäki, V. (2007).** Fast automatic inharmonicity estimation algorithm. *The Journal of the Acoustical Society of America* 121(5), EL184–EL189. [doi:10.1121/1.2719043](https://doi.org/10.1121/1.2719043)
+  Making the deviations between the expected partials and the peaks small, round after round: the fit in `src/hearing/tuning.ts`. Ours is a least-squares fit of pitch and inharmonicity together. [abstract]
+* **Jacobsen, E., and Kootsookos, P. (2007).** Fast, accurate frequency estimators. In R. G. Lyons (ed.), *Streamlining Digital Signal Processing*, 105–115. [doi:10.1002/9780470170090.ch10](https://doi.org/10.1002/9780470170090.ch10)
+  Reading the frequency of a peak between the steps of the spectrum; we take the parabola through three levels in dB: `src/hearing/tuning.ts`. [abstract]
+* **Hampel, F. R. (1974).** The influence curve and its role in robust estimation. *Journal of the American Statistical Association* 69(346), 383–393. [doi:10.1080/01621459.1974.10482962](https://doi.org/10.1080/01621459.1974.10482962)
+  Why a single wrong key must not move the result: only keys near the median count, and the spread is the median distance: `src/hearing/tuning.ts`. [abstract]
+* **Beaton, A. E., and Tukey, J. W. (1974).** The fitting of power series, meaning polynomials, illustrated on band-spectroscopic data. *Technometrics* 16(2), 147–185. [doi:10.1080/00401706.1974.10489171](https://doi.org/10.1080/00401706.1974.10489171)
+  Tukey's biweight: peaks which lie far from a partial count less in the fit, or not at all: `src/hearing/tuning.ts`. [not read; textbook knowledge]
+* **Dixon, S., Mauch, M., and Tidhar, D. (2012).** Estimation of harpsichord inharmonicity and temperament from musical recordings. *The Journal of the Acoustical Society of America* 131(1), 878–887. [doi:10.1121/1.3651238](https://doi.org/10.1121/1.3651238)
+  The plan as a whole: exact frequencies of the partials and robust statistics give the pitch and the inharmonicity of each key, and these the tuning of the instrument. [abstract]
+* **Railsback, O. L. (1938).** Scale temperament as applied to piano tuning. *The Journal of the Acoustical Society of America* 9(3), 274. [doi:10.1121/1.1902056](https://doi.org/10.1121/1.1902056)
+  That tuners stretch the octaves, most of all at both ends of the keyboard; so we ask for keys in its middle: TUNING.md. [abstract]
+* **Rigaud, F., David, B., and Daudet, L. (2013).** A parametric model and estimation techniques for the inharmonicity and tuning of the piano. *The Journal of the Acoustical Society of America* 133(5), 3107–3118. [doi:10.1121/1.4799806](https://doi.org/10.1121/1.4799806)
+  That the stretching follows from the inharmonicity, and that both can be measured when the played keys are known. [abstract]
+* **Weinreich, G. (1977).** Coupled piano strings. *The Journal of the Acoustical Society of America* 62(6), 1474–1484. [doi:10.1121/1.381677](https://doi.org/10.1121/1.381677)
+  That the strings of one key pull at each other over the bridge, so adding computed strings, as our tests do, is simpler than life. [abstract]
+* **Kirk, R. E. (1959).** Tuning preferences for piano unison groups. *The Journal of the Acoustical Society of America* 31(12), 1644–1648. [doi:10.1121/1.1907673](https://doi.org/10.1121/1.1907673)
+  How far the strings of one key of a well tuned piano are apart, 1 to 2 cents: a test in `tools/tuning/keys.mjs`. [abstract]
+* **Edwards, D., Dixon, S., Benetos, E., Maezawa, A., and Kusaka, Y. (2024).** A data-driven analysis of robust automatic piano transcription. *IEEE Signal Processing Letters* 31, 681–685. [doi:10.1109/LSP.2024.3363646](https://doi.org/10.1109/LSP.2024.3363646), [arXiv:2402.01424](https://arxiv.org/abs/2402.01424)
+  That networks learn the tuning of the pianos they were trained on, and lose accuracy on others; why we correct it, and measure from when on: `tools/tuning/shift.mjs`. [read, in parts]
+
 ## Measuring the speed
 
 * **Hyndman, R. J., and Fan, Y. (1996).** Sample quantiles in statistical packages. *The American Statistician* 50(4), 361–365. [doi:10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566)
@@ -62,7 +91,7 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
 * **claudeberg (2026).** [piano-listener](https://github.com/claudeberg/piano-listener), a port of `online_amt` to the browser.
   Shows that the network runs in a browser, and gives the times we hope for (§9). We copy no code from it. [read: README]
 * **Versilian Studios (2016).** [VSCO 2: Community Edition](https://github.com/sgossner/VSCO-2-CE), CC0. Its upright piano was recorded by Simon Dalzell of Ivy Audio.
-  Real piano tones to try out the network without a piano: `tools/network/tune.py`; and strikes with known times for the onsets: `tools/onsets/`. They are not in our repository. [read: the descriptions]
+  Real piano tones to try out the network without a piano: `tools/network/tune.py`; strikes with known times for the onsets: `tools/onsets/`; and tones out of tune by known amounts: `tools/tuning/`. They are not in our repository. [read: the descriptions]
 
 * **Jacob, B., Kligys, S., Chen, B., Zhu, M., Tang, M., Howard, A., Adam, H., and Kalenichenko, D. (2018).** Quantization and training of neural networks for efficient integer-arithmetic-only inference. *Proc. CVPR 2018*, 2704–2713. [doi:10.1109/CVPR.2018.00286](https://doi.org/10.1109/CVPR.2018.00286), [arXiv:1712.05877](https://arxiv.org/abs/1712.05877)
   Whole numbers of 8 bits with a scale and a zero point, as ONNX Runtime computes with them; we tried it and do not use it: `tools/network/shrink.py`, [NETWORK-SIZE.md](NETWORK-SIZE.md). [abstract]

@@ -6,9 +6,10 @@
 // needs special headers, which GitHub Pages cannot send.
 
 import captureUrl from "./capture.worklet.ts?worker&url";
+import type { KeyMeasured } from "./keylistener.ts";
 import type { KeysHeard } from "./listener.ts";
 import type { Onset } from "./onsets.ts";
-import type { NetworkState, Report, StartMessage, WorkerMessage } from "./worker.ts";
+import type { NetworkState, PageMessage, PianoHeard, Report, WorkerMessage } from "./worker.ts";
 
 // In `public/`, thus next to the page. It is in Git LFS, and made by the tools in
 // `tools/network/`.
@@ -17,6 +18,10 @@ export const NETWORK_FILE = "network/piano.onnx";
 export interface Hearing {
   /** The clock of all times: `currentTime`, and what the game itself plays. */
   context: AudioContext;
+  /** The piano was measured anew; `undefined`: it counts as tuned and loud enough. */
+  correctPiano(piano: PianoHeard): void;
+  /** Expects this key, and measures how far it is off; `undefined`: no longer. */
+  measureKey(key: number | undefined): void;
   /** Stops listening; the microphone itself stays open. */
   stop(): void;
 }
@@ -29,16 +34,21 @@ export interface HearingHandlers {
   onHeard(heard: KeysHeard): void;
   /** Something was struck: when exactly, but not what. Comes before `onHeard` tells of it. */
   onOnset(onset: Onset): void;
+  /** What came of a strike after `measureKey`, about 0.8 s after it. */
+  onMeasured(measured: KeyMeasured): void;
   /** The worker or the worklet broke down, so nothing is heard any more. */
   onFailure(message: string): void;
 }
 
 export async function startHearing(
   { stream, track }: { stream: MediaStream; track: MediaStreamTrack },
-  { onReport, onNetwork, onHeard, onOnset, onFailure }: HearingHandlers,
+  { onReport, onNetwork, onHeard, onOnset, onMeasured, onFailure }: HearingHandlers,
+  /** As last measured. */
+  piano: PianoHeard,
 ): Promise<Hearing> {
   const context = openContext(track.getSettings().sampleRate);
   let worker: Worker | undefined;
+  const tell = (message: PageMessage, transfer: Transferable[] = []) => worker?.postMessage(message, transfer);
   const stop = () => {
     worker?.terminate();
     void context.close();
@@ -52,6 +62,7 @@ export async function startHearing(
       if (data.type === "report") onReport(data.report);
       else if (data.type === "network") onNetwork(data.network);
       else if (data.type === "onset") onOnset(data.onset);
+      else if (data.type === "measured") onMeasured(data.measured);
       else onHeard(data.heard);
     };
     worker.onerror = ({ message }) => onFailure(message || "The worker could not be loaded.");
@@ -60,12 +71,8 @@ export async function startHearing(
     capture.onprocessorerror = () => onFailure("The worklet broke down.");
 
     const { port1, port2 } = new MessageChannel();
-    const start: StartMessage = {
-      port: port1,
-      sampleRate: context.sampleRate,
-      networkUrl: new URL(NETWORK_FILE, document.baseURI).href,
-    };
-    worker.postMessage(start, [port1]);
+    const networkUrl = new URL(NETWORK_FILE, document.baseURI).href;
+    tell({ type: "start", port: port1, sampleRate: context.sampleRate, networkUrl, piano }, [port1]);
     capture.port.postMessage(port2, [port2]);
 
     // NOTE: The worklet plays only silence, but browsers may leave out a node
@@ -80,7 +87,12 @@ export async function startHearing(
     throw error;
   }
 
-  return { context, stop };
+  return {
+    context,
+    correctPiano: (newPiano) => tell({ type: "piano", piano: newPiano }),
+    measureKey: (key) => tell({ type: "measure", key }),
+    stop,
+  };
 }
 
 // NOTE: Without a wish, the context takes the rate of the loudspeaker, and the

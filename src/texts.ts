@@ -235,6 +235,41 @@ export const ONSET_TEXTS = {
   strikeWithoutOnset: "{key} at about {time} s (no exact time), {certainty}%",
 } as const;
 
+/** How far the piano is out of tune, in `src/tuningpanel.ts`. `{…}` is filled in by `fill`. */
+export const TUNING_TEXTS = {
+  title: "Is the piano in tune?",
+  introduction:
+    "Old pianos are often a little flat, and then the page hears fewer keys. Play five single keys, and it measures how far yours is off, and corrects that. Play each key alone, hold it for about a second, and do not use the pedal.",
+  needsMicrophone: "Turn on the microphone first.",
+  start: "Measure my piano",
+  stop: "Stop",
+  play: "Play {key} and hold it ({number} of 5).",
+  again: {
+    soft: "That was too soft. Once more, please: {key}, a little louder.",
+    unclear: "That was not one clear tone. Once more, please: {key}, alone.",
+    "other key": "That sounded like another key. Once more, please: {key}.",
+    disagrees: "{key} did not fit the other keys. Once more, please: {key}.",
+  },
+  failed: {
+    "too few": "Too few keys were heard clearly, so nothing was changed. Is the room quiet, and the microphone near the piano?",
+    disagree:
+      "The keys are off by different amounts, so nothing was changed. If they were the right keys, the piano needs a tuner.",
+    "other keys": "These seem to have been other keys, so nothing was changed. The first key is the middle C, near the lock of the piano.",
+  },
+  flat: "The piano is {cents} cents flat (100 cents are a semitone). Certainty: {certainty}%.",
+  sharp: "The piano is {cents} cents sharp (100 cents are a semitone). Certainty: {certainty}%.",
+  inTune: "The piano is in tune, to {cents} cents. Certainty: {certainty}%.",
+  confirm:
+    "That is half a semitone or more. Some old pianos are so far off, but it also happens if each key was played one too low or too high. Were these the right keys: C, D, E, F and G, from the middle C on?",
+  confirmed: "Yes, use this",
+  refused: "No, measure again",
+  used: "The page corrects this from now on.",
+  notStored: "This browser does not let the page keep it, so it holds only until the page is closed.",
+  stored: "Measured on {date}, and kept on this device.",
+  none: "Not measured yet: the page takes the piano for tuned.",
+  forget: "Forget it: take the piano for tuned",
+} as const;
+
 /** Puts the values into the `{…}` of a text. */
 export function fill(text: string, values: Readonly<Record<string, string | number>>): string {
   return text.replace(/\{(\w+)\}/g, (whole, name: string) => String(values[name] ?? whole));

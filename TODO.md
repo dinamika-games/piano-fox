@@ -57,7 +57,10 @@ A bare test page, no game (§9). It answers the biggest risk.
   - A measurement on the phone with either file counts; its result names the file by its size, and from now on by its SHA-256
 - [x] Onset detector with the exact time of the strike
   - On recorded and computed strikes with known times, 95% of the errors are below 30 ms, mostly far below; see [docs/ONSETS.md](docs/ONSETS.md). Not yet seen: a real piano and real claps in a real room, over the microphone of a phone. That comes with the recordings below
-- [ ] Tuning: measure how far the piano is off, and correct it
+- [x] Tuning: measure how far the piano is off, and correct it
+  - *Is the piano in tune?* on the page asks for five keys. On recorded tones shifted by known amounts, it is right within 2 cents. It matters early: the network misses a fifth of the keys at 20 cents, and at 100 cents hears the neighbouring ones; corrected, it hears as many as before. See [docs/TUNING.md](docs/TUNING.md)
+  - The same five keys set a fixed gain for a soft piano, before the network only
+  - Not yet seen: a real old piano, whose keys are off by different amounts. That comes with the recordings below
 - [ ] Decision *right / wrong / not sure* from the expected tones, with a strict threshold for "wrong" and a relaxed one for "right"
 - [ ] The keys of the computer, with the same events
 
@@ -91,7 +94,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] Format of a song: ABC notation plus phrases, fingers, tempos, source and rights
 - [ ] Check `abcjs`: correct engraving, single notes can be found and animated. If not, use VexFlow
 - [ ] Staff on the screen in the sizes for computer, tablet and phone (§7)
-- [ ] Piano sound for the game (CC0), tuned to the child's piano
+- [ ] Piano sound for the game (CC0), tuned to the child's piano (`playbackRateFor` in `src/hearing/tuning.ts`)
 - [ ] Tests for each song: complete bars, range, fingers, source and rights
 - [ ] Write out *Hot Cross Buns*
 
@@ -120,7 +123,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 ### Around it
 
-- [ ] "Hello, piano!" with five keys, and "Hello, hands!"
+- [ ] "Hello, piano!" with five keys (what to ask next is in `src/hearing/hellopiano.ts`), and "Hello, hands!"
 - [ ] Screen of the level with its six sublevels, each repeatable; pause
 - [ ] Keep the screen on; first tap to start the sound
 - [ ] Spoken instructions in one language, provisional voice

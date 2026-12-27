@@ -31,18 +31,21 @@ body {
   font-size: 1rem;
 }
 
-.speed {
+.speed,
+.tuning {
   margin-top: 2rem;
 }
 
-.speed > button {
+.speed > button,
+.tuning > button {
   display: block;
   margin: 0.75rem 0;
   padding: 0.75rem;
   font-size: 1rem;
 }
 
-.speed > button[hidden] {
+.speed > button[hidden],
+.tuning > button[hidden] {
   display: none;
 }
 
@@ -58,6 +61,10 @@ body {
   font-size: 0.75rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.tuning > .prompt {
+  font-size: 1.5rem;
 }
 
 footer {

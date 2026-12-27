@@ -333,7 +333,7 @@ On top of it, our own code compares what it hears with what the score expects.
 
 **The rights are not fully clear** ([docs/LICENSES.md](docs/LICENSES.md)). The weights were trained on MAESTRO, whose license is non-commercial, and the port has no LICENSE file. So the weights are in the repository apart from our MIT license, with [their own notice](public/network/NOTICE.md), the game stays free of charge and without advertising, and no code is copied from the port.
 
-The network runs in the browser and answers as the original does: on half a minute of recorded piano tones, no probability differs by more than 0.001. Each answer tells about the moment 160 ms before the end of the sound which it needs. It hears clearly less when the sound is soft: of 183 single recorded tones, it found 175, but 141 with 20 dB less and 90 with 40 dB less. So a soft microphone may have to be made louder before the network.
+The network runs in the browser and answers as the original does: on half a minute of recorded piano tones, no probability differs by more than 0.001. Each answer tells about the moment 160 ms before the end of the sound which it needs. It hears clearly less when the sound is soft: of 183 single recorded tones, it found 175, but 141 with 20 dB less and 90 with 40 dB less. So the sound of a soft piano is made louder before the network, which brings back a part of it ([docs/TUNING.md](docs/TUNING.md)).
 
 **Whether it is fast enough is open.** The port reports 6–8 ms of computing for each 32 ms of sound, on two processor cores. We could only measure on a laptop with 12 threads: while other programs kept it busy (load of about 20), a step took about 30 to 60 ms, which is too slow for live sound, and the file of the port was as slow; when it was quieter (load of 5 to 3), about 17 ms. Most of the time goes into two convolutions, the large dense layer and the two LSTMs. Computing with weights of 8 bits is even slower there in the runtime of the browser, so the file only got smaller, not quicker ([docs/NETWORK-SIZE.md](docs/NETWORK-SIZE.md)). The phone is still to be measured, and nobody has played a real piano to it yet (section 13).
 The page can measure it, for ten minutes, on a generated sound at the pace of live sound. The goal is met if the 95th percentile of the time for a step stays below 20 ms in each minute, with one thread, as GitHub Pages allows no more. A single late step does no harm, since the sound waits for it.
@@ -341,7 +341,7 @@ The page can measure it, for ten minutes, on a generated sound at the pace of li
 ### From the sound to the tone
 
 1. **Microphone**, with echo cancellation, noise suppression and automatic gain switched off. The game checks what the browser really did, and falls back to what it offers.
-2. **Tuning.** If the piano is flat or sharp, the sound is resampled by that amount, since the network expects a tuned piano.
+2. **Tuning and loudness.** If the piano is flat or sharp, the sound for the network is resampled by that amount, since the network expects a tuned piano: at 20 cents off, it already missed a fifth of the keys which it hears otherwise, and a piano a semitone flat is silently taken for its neighbouring keys. If the piano is soft, the sound for the network is made louder by a fixed amount. Both come from "Hello, piano!" ([docs/TUNING.md](docs/TUNING.md)).
 3. **Network**, in a web worker: every 32 ms, for each key, how likely it was just struck and how likely it still sounds.
 4. **Onset.** An own detector finds the exact moment of the strike, for the rhythm. It needs no network, and tells of a strike about 60 ms after it. First a spectrum every 5 ms shows that there was a strike (after Böck, Krebs and Schedl, 2012), then the sound itself shows when (as Maeda, 1985, for earthquakes): [docs/ONSETS.md](docs/ONSETS.md). A strike which the network hears takes the time of the closest onset within 50 ms; keys struck together share one.
 5. **Decision.** The game knows which tone it expects, and compares:
@@ -379,6 +379,8 @@ The rhythm is judged in the same way for claps, keys and taps.
 ### Hello, piano!
 
 Before the first game, the child plays **five keys**, led by the fox. This takes half a minute, and tells the game how loud the piano is, how far it is out of tune, and whether the microphone works.
+They are C, D, E, F and G from the middle C on. An unclear or wrong key is asked for again. If the keys disagree, the game takes the piano for tuned, and if they say half a semitone or more, an adult has to confirm it.
+One value corrects the whole piano. A key which is far from the others stays harder to hear.
 It is kept for the device, not for the child, and is offered again when the recognition gets unsure (another room, another piano).
 
 ### What the microphone cannot do
@@ -437,6 +439,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | Part | Contents | Built with |
 |---|---|---|
 | `src/hearing/` | The network, onsets, claps, tuning, decision; the decision is testable without a browser | AudioWorklet, ONNX Runtime Web in a web worker |
+| `src/tuningpanel.ts` | Tries out the measurement of the tuning, until the fox asks for the five keys | The same recognition |
 | `src/speed/` | Measures whether a device is fast enough for the network | The same network in a web worker of its own |
 | `src/input/` | Microphone, MIDI, keys: the same events | Web Audio, Web MIDI |
 | `src/music/` | Songs, phrases, ranges, tempo | [abcjs](https://github.com/paulrosen/abcjs) (MIT) |

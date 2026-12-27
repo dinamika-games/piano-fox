@@ -78,6 +78,20 @@ The onset detector tells when a key was struck or hands were clapped; it works w
 node tools/onsets/measure.mjs               # takes some minutes; --network also runs the network
 ```
 
+### The tuning of the piano
+
+*Is the piano in tune?* on the page asks for five keys, tells how far the piano is off, and corrects the sound for the network. It keeps the result on the device, until you press *Forget it*. [docs/TUNING.md](docs/TUNING.md) tells how it works, and how exact it is. To measure that again, install the tools for Python as above, then:
+
+```
+.venv/bin/python tools/onsets/fetch.py      # recorded piano tones, and more (about 190 MB)
+.venv/bin/python tools/network/sounds.py    # longer pieces with known strikes
+node tools/tuning/keys.mjs                  # how exact the tuning is found
+node tools/tuning/shift.mjs                 # what the network hears of a piano out of tune
+node tools/tuning/gain.mjs                  # what it hears when the sound is soft
+```
+
+The last two run the network for many minutes; they take part of the work as an argument.
+
 ## Development
 
 * `npm test` runs the tests in `test/`; `npx vitest` runs them again on every change.
