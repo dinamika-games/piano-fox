@@ -1,0 +1,303 @@
+# To do: from nothing to the full game
+
+What has to be built for the full Piano Fox, in order. The *why* is in [DESIGN.md](DESIGN.md); the numbers in brackets, e.g., (§9), are its sections.
+
+* Do the steps in order: each ends with a **gate**, and the next one starts only when the gate is passed.
+* 👤 marks what a person has to do: play the piano, try with the children, decide.
+* Within a step, the tasks are listed so that each needs only what stands above it.
+
+| Step | Result | Status |
+|---|---|---|
+| [0. The ears](#step-0-the-ears) | We know that piano and claps are recognized on all devices | Not started |
+| [1. One real level](#step-1-one-real-level) | *Hot Cross Buns*, complete, with four games | Not started |
+| [2. World 1](#step-2-world-1-the-meadow) | Ten songs, eight games, sessions, stars, the story | Not started |
+| [3. Worlds 2 and 3](#step-3-worlds-2-and-3-the-burrow-and-the-river) | Left hand, then taking turns; five more games | Not started |
+| [4. Worlds 4 and 5](#step-4-worlds-4-and-5-the-village-and-the-mountain) | Both hands; the last two games | Not started |
+| [5. Release](#step-5-release) | Languages, voices, help, public page | Not started |
+
+## Decisions first
+
+👤 The first two change what is built in steps 0 and 1; the others can wait until step 2 (§14).
+
+- [ ] Is the piano acoustic or digital (with USB)?
+- [ ] Which phone and tablet are there to test with? We need at least one Android device and one iPhone or iPad.
+- [ ] How old are the children, and can they read?
+- [ ] Names of the notes: H, B, or do re mi?
+- [ ] Is the detective the story of the whole game, or only one game?
+- [ ] Are the 50 songs (§6) the ones the children know? Exchange those which are not.
+
+## Step 0: The ears
+
+A bare test page, no game (§9). It answers the biggest risk.
+
+### Project
+
+- [ ] Set up TypeScript, Vite and Vitest as in `../learn-by-boxing`; `npm run dev`, `test`, `typecheck` and `build`
+- [ ] Continuous integration: tests, types and build on every push
+- [ ] HTTPS for testing on phones (the microphone needs it)
+
+### Microphone
+
+- [ ] Ask for the microphone with echo cancellation, noise suppression and automatic gain off; fall back if the browser refuses
+- [ ] Read back and show what the browser really applied
+- [ ] AudioWorklet which passes the sound to a web worker; resampling to 16 kHz for the network
+- [ ] Clear messages: permission denied, no microphone, microphone in use
+
+### Piano
+
+- [ ] Check the licenses of `online_amt`, its weights and the port `piano-listener` in their own LICENSE files
+- [ ] Run the network with ONNX Runtime Web in a worker, on live sound
+- [ ] Try to shrink the 54 MB (e.g., 16-bit weights) without losing accuracy
+- [ ] Onset detector with the exact time of the strike
+- [ ] Tuning: measure how far the piano is off, and correct it
+- [ ] Decision *right / wrong / not sure* from the expected tones, with a strict threshold for "wrong" and a relaxed one for "right"
+- [ ] MIDI input, and the keys of the computer, with the same events
+
+### Clapping
+
+- [ ] Features of a clap (attack, decay, brightness, noise) in the 50 ms after an onset
+- [ ] Classifier *clap / piano / something else*; pause of 90 ms after a clap
+- [ ] "Hello, hands!": the level from four claps
+
+### Test page and recordings
+
+- [ ] Page which shows live: the tones heard, their certainty, claps, the level, the delay, the load of the processor
+- [ ] Recording tool: gives a task ("play C D E", "play a wrong tone", "clap and count aloud"), and saves the sound with what was asked. Only when an adult starts it
+- [ ] 👤 Record at your piano: each key once; short tunes, right and with mistakes; two hands; clapping, also with counting aloud, talking and noise in the room. If possible on each device
+- [ ] Keep the recordings out of the public repository if voices can be heard
+- [ ] `npm run evaluate`: prints the table of goals (§9) from the recordings; also runs in the tests
+
+### Gate 0
+
+- [ ] The goals of §9 are met for **single notes and claps** on a computer, an Android device and an iPhone or iPad
+- [ ] We know the numbers for **two hands**, even if the goals are not met yet
+- [ ] The network keeps up with live sound on the slowest device
+- [ ] Otherwise: plan B (record each key of the piano once and compare), then test again. If an Apple device spoils the sound, decide: MIDI is not possible there, so support it for clapping only, or not at all
+
+## Step 1: One real level
+
+*Hot Cross Buns*, from the first tap to the concert.
+
+### Music
+
+- [ ] Format of a song: ABC notation plus phrases, fingers, tempos, source and rights
+- [ ] Check `abcjs`: correct engraving, single notes can be found and animated. If not, use VexFlow
+- [ ] Staff on the screen in the sizes for computer, tablet and phone (§7)
+- [ ] Piano sound for the game (CC0), tuned to the child's piano
+- [ ] Tests for each song: complete bars, range, fingers, source and rights
+- [ ] Write out *Hot Cross Buns*
+
+### Rules (without any graphics)
+
+- [ ] The four kinds: waiting, in time, echo, free (§3)
+- [ ] Judging the time: a quarter of a beat, never stricter than ±120 ms; take out the constant delay
+- [ ] Repetition as a state machine (§4): stop, isolate the note, count in, repeat; slower, shorter, more help, and the help taken away again
+- [ ] Repetition for clapping, with "too early" and "too late"
+- [ ] Hesitating on the first tries; counting eighths below 80 beats a minute
+- [ ] "Not sure" asks again and never counts as a mistake
+- [ ] Tests with made-up events, above all: **a missed tone never moves on**
+- [ ] The game does not listen while it plays; low, soft tick; visible beat
+
+### Fox and games
+
+- [ ] 👤 Choose the look of the fox from two or three sketches
+- [ ] The fox: stand, run, jump, stumble, dig, cheer, yawn
+- [ ] The frame for games: a game gets the notes and the verdicts, and only draws
+- [ ] **Stepping stones**
+- [ ] **Hurdles**
+- [ ] **Hide and seek**
+- [ ] **The run**
+- [ ] Listen, and the concert
+- [ ] The help: keyboard picture, hands with fingers, the tone heard last
+
+### Around it
+
+- [ ] "Hello, piano!" with five keys, and "Hello, hands!"
+- [ ] Screen of the level with its six sublevels, each repeatable; pause
+- [ ] Keep the screen on; first tap to start the sound
+- [ ] Spoken instructions in one language, provisional voice
+- [ ] Robot which plays the level, with and without mistakes, as a test
+
+### Gate 1
+
+- [ ] 👤 The children play the level on their own piano, and **want to play it again**
+- [ ] 👤 Write down where they got stuck, were bored, or were told "wrong" unjustly
+- [ ] Change DESIGN.md accordingly before going on
+
+## Step 2: World 1, the meadow
+
+### Sessions and progress
+
+- [ ] Sessions as in `../learn-by-boxing/src/storage.ts`: name, colours of the fox, last played, delete (§11)
+- [ ] Save after each phrase; continue at the same phrase
+- [ ] Back up to a file and restore, replacing or merging
+- [ ] Ask the browser to keep the data; explain the home screen on iPhone and iPad
+- [ ] Version number of the saved data, and reading of older versions
+- [ ] Three stars, the third only on another day (§5)
+- [ ] The morning round: choose old phrases by age and shakiness
+- [ ] End of a session after about ten minutes: the fox yawns
+
+### Games
+
+- [ ] **Woodpecker**
+- [ ] **Fox detective**, case 1: the false tone
+- [ ] **Sleeping bear**
+- [ ] **The fox's own song**, with writing down what was played, and keeping it
+- [ ] Choice between two games in a sublevel
+- [ ] The big adventure: the race against the hare
+
+### World and story
+
+- [ ] Map of the world with its ten levels
+- [ ] Landscape of the meadow, its animals and its band
+- [ ] The detective's notebook: clues, and songs to play freely
+- [ ] The story of the meadow: one sentence and one picture before and after each level
+- [ ] Songs 2–10 of world 1 ([list](#the-songs))
+- [ ] Page for the parents, first version: skip a level, tolerance, repeat "Hello, piano!", backup
+- [ ] Layouts for computer, tablet and phone, upright and sideways
+- [ ] Works offline: service worker, home screen icon, progress bar for the network
+
+### Gate 2
+
+- [ ] The robot plays the whole world in every game
+- [ ] A session moves from a tablet to a computer through a file, without loss
+- [ ] 👤 A child gets through the world **without the help of an adult**
+
+## Step 3: Worlds 2 and 3, the burrow and the river
+
+- [ ] Bass clef, and moving the hand
+- [ ] Grand staff on all devices, also on a phone sideways
+- [ ] Eighths, upbeats, dotted quarters, F♯ and B♭
+- [ ] Recordings and goals for the low notes, down to G2 👤
+- [ ] **Climbing tree**
+- [ ] **Echo valley**
+- [ ] **Raft**, with the beat falling silent
+- [ ] **Mother and cub**, taking turns
+- [ ] **Goose chase**
+- [ ] Fox detective, cases 2 (the missing tone) and 3 (the false rhythm, clapped)
+- [ ] The big adventures: the badger's maze, the rapids
+- [ ] Landscapes, bands and stories of the burrow and the river
+- [ ] The 20 songs of worlds 2 and 3
+- [ ] Page for the parents: notes read quickly, notes mixed up, hard phrases
+
+### Gate 3
+
+- [ ] The goals for single notes are met from G2 to D5
+- [ ] 👤 The children play a song from both staffs, with the hands taking turns
+
+## Step 4: Worlds 4 and 5, the village and the mountain
+
+- [ ] Recordings with two hands, right and with mistakes 👤
+- [ ] Chords: notes within 150 ms count as together; extra tones only when clearly heard
+- [ ] Meet the goals for two hands, with plan B if needed. **Do this before the songs and the games**
+- [ ] 6/8, ties, accidentals, sixteenths, syncopes, dynamics (shown only)
+- [ ] **Snowed tracks**
+- [ ] **The mill**, alone and for two
+- [ ] Mother and cub, together
+- [ ] Practising each hand alone before both together
+- [ ] Fox detective, cases 4 (the swapped bars) and 5 (the unknown song)
+- [ ] The big adventures: the sledge ride, the concert under the northern lights
+- [ ] Accompaniment by the band, with headphones or MIDI only
+- [ ] Landscapes, bands and stories of the village and the mountain, and the end of the story
+- [ ] The 20 songs of worlds 4 and 5
+
+### Gate 4
+
+- [ ] The goals for two hands are met on all devices
+- [ ] The robot plays all 50 levels in every game
+- [ ] 👤 Somebody who plays the piano has played all 50 songs, and finds them playable in this order
+
+## Step 5: Release
+
+- [ ] All texts in English, German and Croatian/Bosnian/Serbian 👤 (checked by native speakers)
+- [ ] Final voices in the three languages, own or CC0
+- [ ] Names of the notes as a setting, in the texts and in the voices
+- [ ] Accessibility: without telling red from green, large text, reduced movement
+- [ ] Print the songs
+- [ ] Try at least two other pianos, one of them digital 👤
+- [ ] Try the current Chrome, Edge, Firefox and Safari
+- [ ] README with a picture, how to play, the privacy ("the sound never leaves the device") and the licenses
+- [ ] Notices for the third-party software, the network, sounds and pictures
+- [ ] Licenses: code MIT, our arrangements CC0
+- [ ] Publish on GitHub Pages from a tag `v*`, as *Learn by Boxing*
+
+## The songs
+
+**Each** song is done when:
+
+1. its melody was compared with an old edition, and the source is written in its file,
+2. its rights were checked: the authors died over 70 years ago, or it is traditional (§12),
+3. our own arrangement is written, within the range of its world, with phrases, fingers and tempos,
+4. its tests pass, and the robot plays it,
+5. 👤 somebody played it on a real piano.
+
+⚠ marks the songs whose rights need special care.
+
+**World 1**
+
+- [ ] 1 Hot Cross Buns (in step 1)
+- [ ] 2 Au clair de la lune
+- [ ] 3 Mary Had a Little Lamb
+- [ ] 4 Kuckuck, Kuckuck, ruft's aus dem Wald
+- [ ] 5 Go Tell Aunt Rhody
+- [ ] 6 Hänschen klein
+- [ ] 7 When the Saints Go Marching In ⚠
+- [ ] 8 Jingle Bells
+- [ ] 9 Largo from the New World
+- [ ] 10 Ode to Joy
+
+**World 2**
+
+- [ ] 1 Summ, summ, summ
+- [ ] 2 Alle meine Entchen
+- [ ] 3 Twinkle, Twinkle, Little Star
+- [ ] 4 London Bridge
+- [ ] 5 This Old Man
+- [ ] 6 Old MacDonald
+- [ ] 7 Long, Long Ago
+- [ ] 8 Jolly Old Saint Nicholas
+- [ ] 9 Frère Jacques
+- [ ] 10 The Surprise Symphony
+
+**World 3**
+
+- [ ] 1 Row, Row, Row Your Boat
+- [ ] 2 Alouette
+- [ ] 3 Sur le pont d'Avignon
+- [ ] 4 Yankee Doodle
+- [ ] 5 Skip to My Lou
+- [ ] 6 Lullaby (Brahms)
+- [ ] 7 Drunken Sailor
+- [ ] 8 O Tannenbaum
+- [ ] 9 Happy Birthday ⚠
+- [ ] 10 Fuchs, du hast die Gans gestohlen
+
+**World 4**
+
+- [ ] 1 Lavender's Blue
+- [ ] 2 Good King Wenceslas
+- [ ] 3 Amazing Grace
+- [ ] 4 Silent Night
+- [ ] 5 Scarborough Fair ⚠
+- [ ] 6 Auld Lang Syne
+- [ ] 7 We Wish You a Merry Christmas ⚠
+- [ ] 8 Greensleeves
+- [ ] 9 Swan Lake
+- [ ] 10 The Can-Can
+
+**World 5**
+
+- [ ] 1 Spring (Vivaldi)
+- [ ] 2 Canon in D
+- [ ] 3 Eine kleine Nachtmusik
+- [ ] 4 Morning Mood
+- [ ] 5 Für Elise
+- [ ] 6 In the Hall of the Mountain King
+- [ ] 7 Musette in D
+- [ ] 8 William Tell
+- [ ] 9 Minuet in G
+- [ ] 10 The Entertainer
+
+## Not planned
+
+Accounts, a server, synchronization between devices, leaderboards, a shop, a level editor, judging how long keys are held or which finger plays.
