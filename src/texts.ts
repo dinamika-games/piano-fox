@@ -225,6 +225,16 @@ export const SPEED_TEXTS = {
   partOfMinute: "Minute {minute} ({seconds} s only): {figures}; backlog {backlog} ms",
 } as const;
 
+// When something was struck, on the test page.
+export const ONSET_TEXTS = {
+  keys: "Struck (all frequencies)",
+  claps: "Struck brightly, as a clap (from 2 kHz)",
+  first: "{seconds} s, +{strength} dB",
+  next: "{seconds} s, {gap} ms after the last one, +{strength} dB",
+  strike: "{key} at {time} s, {certainty}%",
+  strikeWithoutOnset: "{key} at about {time} s (no exact time), {certainty}%",
+} as const;
+
 /** Puts the values into the `{…}` of a text. */
 export function fill(text: string, values: Readonly<Record<string, string | number>>): string {
   return text.replace(/\{(\w+)\}/g, (whole, name: string) => String(values[name] ?? whole));

@@ -55,7 +55,8 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [x] Try to shrink the 55 MB without losing accuracy
   - Done: 28 MB (25 MB over the wire), as the weights are stored with 16 bits. It finds the same strikes, and is about as fast as before. Weights of 8 bits would halve it again, but change what is heard at low volume, and computing with them is slower on our laptop: see [docs/NETWORK-SIZE.md](docs/NETWORK-SIZE.md)
   - A measurement on the phone with either file counts; its result names the file by its size, and from now on by its SHA-256
-- [ ] Onset detector with the exact time of the strike
+- [x] Onset detector with the exact time of the strike
+  - On recorded and computed strikes with known times, 95% of the errors are below 30 ms, mostly far below; see [docs/ONSETS.md](docs/ONSETS.md). Not yet seen: a real piano and real claps in a real room, over the microphone of a phone. That comes with the recordings below
 - [ ] Tuning: measure how far the piano is off, and correct it
 - [ ] Decision *right / wrong / not sure* from the expected tones, with a strict threshold for "wrong" and a relaxed one for "right"
 - [ ] The keys of the computer, with the same events

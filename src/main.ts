@@ -2,13 +2,15 @@
 
 import { type Hearing, startHearing } from "./hearing/hearing.ts";
 import type { KeysHeard } from "./hearing/listener.ts";
-import { soundingKeys, StrikeFinder } from "./hearing/strikes.ts";
+import { matchStrikes } from "./hearing/matching.ts";
+import type { Onset, OnsetRange } from "./hearing/onsets.ts";
+import { soundingKeys, type Strike, StrikeFinder } from "./hearing/strikes.ts";
 import type { NetworkState, Report } from "./hearing/worker.ts";
 import { describeApplied, readApplied } from "./input/applied.ts";
 import { type Microphone, openMicrophone } from "./input/microphone.ts";
 import { describeProblem, detailsOf, type Problem, platformOf, problemOf, watchMicrophone } from "./input/problems.ts";
 import { createSpeedPanel } from "./speed/panel.ts";
-import { DETAILS_LABEL, keyName, NETWORK_NOTICE, NETWORK_TEXTS } from "./texts.ts";
+import { DETAILS_LABEL, fill, keyName, NETWORK_NOTICE, NETWORK_TEXTS, ONSET_TEXTS } from "./texts.ts";
 import "./style.css";
 
 const app = document.querySelector<HTMLElement>("#app")!;
@@ -64,6 +66,49 @@ networkNotice.append(noticeLink);
 let strikeFinder = new StrikeFinder();
 let computeTimes: number[] = [];
 
+// When something was struck, a key or two hands; also without the network.
+const onsetLists: Record<OnsetRange, HTMLOListElement> = {
+  keys: document.createElement("ol"),
+  claps: document.createElement("ol"),
+};
+const onsetPanel = document.createElement("div");
+onsetPanel.className = "onsets";
+onsetPanel.hidden = true;
+for (const range of ["keys", "claps"] as const) {
+  const heading = document.createElement("h2");
+  heading.textContent = ONSET_TEXTS[range];
+  const column = document.createElement("section");
+  column.append(heading, onsetLists[range]);
+  onsetPanel.append(column);
+}
+// To find the exact times of the strikes; what is older than this is forgotten.
+const REMEMBERED_SECONDS = 3;
+let recentOnsets: Onset[] = [];
+let recentStrikes: Strike[] = [];
+const lastOnset: Partial<Record<OnsetRange, number>> = {};
+
+function prepend(list: HTMLOListElement, text: string): void {
+  const item = document.createElement("li");
+  item.textContent = text;
+  list.prepend(item);
+  while (list.children.length > LISTED_STRIKES) list.lastElementChild!.remove();
+}
+
+function showOnset(onset: Onset): void {
+  const { range, seconds, strength } = onset;
+  const last = lastOnset[range];
+  lastOnset[range] = seconds;
+  const values = {
+    seconds: seconds.toFixed(3),
+    strength: strength.toFixed(1),
+    gap: last === undefined ? "" : (1000 * (seconds - last)).toFixed(0),
+  };
+  prepend(onsetLists[range], fill(last === undefined ? ONSET_TEXTS.first : ONSET_TEXTS.next, values));
+  if (range !== "keys") return;
+  recentOnsets = recentOnsets.filter((other) => other.seconds > seconds - REMEMBERED_SECONDS);
+  recentOnsets.push(onset);
+}
+
 function showReport({ seconds, level, networkLevel, lostSeconds }: Report): void {
   levelMeter.value = Math.max(level, levelMeter.min);
   levelText.textContent =
@@ -78,11 +123,18 @@ function showNetwork(network: NetworkState): void {
 }
 
 function showHeard(heard: KeysHeard): void {
-  for (const { key, seconds, certainty } of strikeFinder.find(heard)) {
-    const item = document.createElement("li");
-    item.textContent = `${keyName(key)} at ${seconds.toFixed(2)} s, ${Math.round(100 * certainty)}%`;
-    strikeList.prepend(item);
-    while (strikeList.children.length > LISTED_STRIKES) strikeList.lastElementChild!.remove();
+  const isRecent = ({ seconds }: { seconds: number }) => seconds > heard.seconds - REMEMBERED_SECONDS;
+  recentOnsets = recentOnsets.filter(isRecent);
+  recentStrikes = recentStrikes.filter(isRecent);
+  const strikes = strikeFinder.find(heard);
+  if (strikes.length > 0) {
+    recentStrikes.push(...strikes);
+    const exact = matchStrikes(recentStrikes, recentOnsets).onsets.slice(-strikes.length);
+    strikes.forEach(({ key, seconds, certainty }, i) => {
+      const text = exact[i] === undefined ? ONSET_TEXTS.strikeWithoutOnset : ONSET_TEXTS.strike;
+      const time = exact[i]?.seconds.toFixed(3) ?? seconds.toFixed(2);
+      prepend(strikeList, fill(text, { key: keyName(key), time, certainty: Math.round(100 * certainty) }));
+    });
   }
 
   // About once a second.
@@ -102,6 +154,12 @@ function forgetHeard(): void {
   strikeFinder = new StrikeFinder();
   computeTimes = [];
   strikeList.replaceChildren();
+  for (const list of Object.values(onsetLists)) list.replaceChildren();
+  recentOnsets = [];
+  recentStrikes = [];
+  delete lastOnset.keys;
+  delete lastOnset.claps;
+  onsetPanel.hidden = true;
   for (const text of [networkStatus, networkTimes, soundingText]) text.textContent = "";
 }
 
@@ -170,6 +228,7 @@ async function turnOn(): Promise<void> {
     onReport: showReport,
     onNetwork: showNetwork,
     onHeard: showHeard,
+    onOnset: showOnset,
     onFailure: (message) => giveUp("broken", message),
   });
   // The microphone may have been lost in the meantime.
@@ -179,6 +238,7 @@ async function turnOn(): Promise<void> {
   }
   hearing = started;
   levelMeter.hidden = false;
+  onsetPanel.hidden = false;
 }
 
 microphoneButton.addEventListener("click", async () => {
@@ -219,6 +279,7 @@ app.append(
   networkTimes,
   soundingText,
   strikeList,
+  onsetPanel,
   speedPanel,
   networkNotice,
 );

@@ -1,10 +1,12 @@
-// The web worker which listens. It gives the sound to the network; the detectors
-// of onsets and claps will get theirs here, too.
+// The web worker which listens. It gives the sound to the network, and to the
+// onset detector, which also works without the network. The classifier of claps
+// will get the onsets and the sound around them (`OnsetDetector.sound`) here, too.
 
 import type { Block } from "./blocks.ts";
 import { Level } from "./level.ts";
 import { type KeysHeard, Listener } from "./listener.ts";
 import { NETWORK_DELAY } from "./network.ts";
+import { type Onset, OnsetDetector } from "./onsets.ts";
 import { loadNetwork, NetworkMissing } from "./runtime.ts";
 import { SoundStream, STEP_SIZE } from "./soundstream.ts";
 
@@ -29,7 +31,9 @@ export type WorkerMessage =
   | { type: "report"; report: Report }
   | { type: "network"; network: NetworkState }
   /** Every 32 ms, as soon as the network is ready. */
-  | { type: "heard"; heard: KeysHeard };
+  | { type: "heard"; heard: KeysHeard }
+  /** About 60 ms after each strike, or later if the network keeps the worker busy. */
+  | { type: "onset"; onset: Onset };
 
 /** How the listening goes, about ten times a second. */
 export interface Report {
@@ -54,10 +58,13 @@ addEventListener("message", ({ data: { port, sampleRate, networkUrl } }: Message
   let steps = 0;
   let lost = 0;
   let listener: Listener | undefined;
+  const onsets = new OnsetDetector(sampleRate, (onset) => tell({ type: "onset", onset }));
 
   const stream = new SoundStream(sampleRate, {
     onSound(samples, frame) {
       level.add(samples);
+      // NOTE: It sees by itself from the frame when sound was lost.
+      onsets.add(samples, frame);
       end = frame + samples.length;
     },
     onStep(samples, frame) {

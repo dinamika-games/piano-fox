@@ -19,6 +19,29 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
 * **Smith, J. O., and Gossett, P. (1984).** A flexible sampling-rate conversion method. *Proc. ICASSP '84*, vol. 9, 112–115. [doi:10.1109/ICASSP.1984.1172555](https://doi.org/10.1109/ICASSP.1984.1172555)
   Changing the sample rate by any ratio, with a windowed sinc from a table and linear interpolation between its entries: `src/hearing/resampler.ts`. [not read; we read Smith's own [later description](https://ccrma.stanford.edu/~jos/resample/) of the method]
 
+* **Cooley, J. W., and Tukey, J. W. (1965).** An algorithm for the machine calculation of complex Fourier series. *Mathematics of Computation* 19(90), 297–301. [doi:10.1090/S0025-5718-1965-0178586-1](https://doi.org/10.1090/S0025-5718-1965-0178586-1)
+  The fast Fourier transform: `src/hearing/spectrum.ts`. [not read; textbook knowledge]
+* **Bristow-Johnson, R. (2021).** Audio EQ cookbook. W3C Working Group Note, edited by R. Toy. [w3.org](https://www.w3.org/TR/audio-eq-cookbook/)
+  The formulas of the high-pass filter: `src/hearing/highpass.ts`. [read, in parts]
+
+* **Ettinger, T. (2017).** Mulberry32, a generator of random numbers. [Gist](https://gist.github.com/tommyettinger/46a874533244883189143505d203312c), public domain.
+  The same noise in each run of the tests: `test/sounds.ts`. [not read: found through a search engine]
+
+## Finding the moment of a strike
+
+[ONSETS.md](ONSETS.md) tells why we chose these, and what we measured.
+
+* **Böck, S., Krebs, F., and Schedl, M. (2012).** Evaluating the online capabilities of onset detection methods. *Proc. ISMIR 2012*, 49–54. [doi:10.5281/zenodo.1416036](https://doi.org/10.5281/zenodo.1416036), [PDF](https://archives.ismir.net/ismir2012/paper/000049.pdf)
+  The spectral flux over narrow bands with logarithmic levels, and picking its peaks above a moving mean, on live sound: `src/hearing/onsets.ts`. We compare over a longer time, count in dB, and set other thresholds. [read, in parts]
+* **Bello, J. P., Daudet, L., Abdallah, S., Duxbury, C., Davies, M., and Sandler, M. B. (2005).** A tutorial on onset detection in music signals. *IEEE Transactions on Speech and Audio Processing* 13(5), 1035–1047. [doi:10.1109/TSA.2005.851998](https://doi.org/10.1109/TSA.2005.851998)
+  What an onset is, and the overview of the methods from which we chose. [abstract, and the beginning]
+* **Maeda, N. (1985).** A method for reading and checking phase time in auto-processing system of seismic wave data. *Zisin (Journal of the Seismological Society of Japan, 2nd ser.)* 38(3), 365–379. [doi:10.4294/zisin1948.38.3_365](https://doi.org/10.4294/zisin1948.38.3_365)
+  The exact moment, as the arrival of an earthquake: where Akaike's information criterion of the sound before and after is the lowest, computed from the samples themselves: `changePoint` in `src/hearing/onsets.ts`. [abstract; the text is in Japanese]
+* **Stowell, D., and Plumbley, M. D. (2007).** Adaptive whitening for improved real-time audio onset detection. *Proc. International Computer Music Conference (ICMC 2007)*, 312–319. [Record at the University of Surrey](https://openresearch.surrey.ac.uk/esploro/outputs/conferencePresentation/Adaptive-whitening-for-improved-real-time-audio/99513962202346)
+  The idea to judge the level against the loudest one of late, which slowly fades; we use it only for what counts as silence, and for all frequencies at once: `src/hearing/onsets.ts`. [abstract, and its description in Böck et al. (2012), section 2.1.3]
+* **Goebl, W., Bresin, R., and Galembo, A. (2005).** Touch and temporal behavior of grand piano actions. *The Journal of the Acoustical Society of America* 118(2), 1154–1165. [doi:10.1121/1.1944648](https://doi.org/10.1121/1.1944648)
+  That the finger meets the key well before the hammer meets the string, so "the time of the strike" has to say which of the two it means: ONSETS.md. [not read; we know it from Goebl and Palmer (2008), [doi:10.1007/s00221-007-1252-1](https://doi.org/10.1007/s00221-007-1252-1), as a search engine quotes them]
+
 ## Measuring the speed
 
 * **Hyndman, R. J., and Fan, Y. (1996).** Sample quantiles in statistical packages. *The American Statistician* 50(4), 361–365. [doi:10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566)
@@ -33,18 +56,18 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
 * **Hawthorne, C., Elsen, E., Song, J., Roberts, A., Simon, I., Raffel, C., Engel, J., Oore, S., and Eck, D. (2018).** Onsets and Frames: Dual-objective piano transcription. *Proc. ISMIR 2018*. [doi:10.5281/zenodo.1492341](https://doi.org/10.5281/zenodo.1492341), [arXiv:1710.11153](https://arxiv.org/abs/1710.11153)
   The work on which Kwon et al. build: strikes and sounding tones are recognized separately. The code of `online_amt` started from [a version of it](https://github.com/jongwook/onsets-and-frames) by Jong Wook Kim, and so ours in `tools/network/streaming.py` goes back to it. [abstract]
 * **Hawthorne, C., Stasyuk, A., Roberts, A., Simon, I., Huang, C.-Z. A., Dieleman, S., Elsen, E., Engel, J., and Eck, D. (2019).** Enabling factorized piano music modeling and generation with the MAESTRO dataset. *ICLR 2019*. [OpenReview](https://openreview.net/forum?id=r1lYRjC9F7), [arXiv:1810.12247](https://arxiv.org/abs/1810.12247)
-  MAESTRO, the recordings on which the weights were trained (§9). [abstract]
+  MAESTRO, the recordings on which the weights were trained (§9). Six of its pieces also serve to measure the onsets, as the piano wrote down each strike: `tools/onsets/`. [abstract]
 * **Fernandez, A. (2023).** Onsets and Velocities: Affordable real-time piano transcription using convolutional neural networks. *Proc. EUSIPCO 2023*, 151–155. [doi:10.23919/EUSIPCO58844.2023.10290067](https://doi.org/10.23919/EUSIPCO58844.2023.10290067), [arXiv:2303.04485](https://arxiv.org/abs/2303.04485)
   Only compared, in the table of §9; not used. [read, in parts]
 * **claudeberg (2026).** [piano-listener](https://github.com/claudeberg/piano-listener), a port of `online_amt` to the browser.
   Shows that the network runs in a browser, and gives the times we hope for (§9). We copy no code from it. [read: README]
 * **Versilian Studios (2016).** [VSCO 2: Community Edition](https://github.com/sgossner/VSCO-2-CE), CC0. Its upright piano was recorded by Simon Dalzell of Ivy Audio.
-  Real piano tones to try out the network without a piano: `tools/network/tune.py`. They are not in our repository. [read: the descriptions]
+  Real piano tones to try out the network without a piano: `tools/network/tune.py`; and strikes with known times for the onsets: `tools/onsets/`. They are not in our repository. [read: the descriptions]
 
 * **Jacob, B., Kligys, S., Chen, B., Zhu, M., Tang, M., Howard, A., Adam, H., and Kalenichenko, D. (2018).** Quantization and training of neural networks for efficient integer-arithmetic-only inference. *Proc. CVPR 2018*, 2704–2713. [doi:10.1109/CVPR.2018.00286](https://doi.org/10.1109/CVPR.2018.00286), [arXiv:1712.05877](https://arxiv.org/abs/1712.05877)
   Whole numbers of 8 bits with a scale and a zero point, as ONNX Runtime computes with them; we tried it and do not use it: `tools/network/shrink.py`, [NETWORK-SIZE.md](NETWORK-SIZE.md). [abstract]
 * **Moorer, J. A. (1979).** About this reverberation business. *Computer Music Journal* 3(2), 13–28. [doi:10.2307/3680280](https://doi.org/10.2307/3680280)
-  The echo of a room as noise which fades away exponentially, to test the network in one: `tools/network/sounds.py`. [read, in parts]
+  The echo of a room as noise which fades away exponentially, to test the network and the onsets in one: `tools/network/sounds.py`, `test/sounds.ts`. [read, in parts]
 
 ## Comparing with the score
 

@@ -69,6 +69,15 @@ The file stores its weights with 16 bits. [docs/NETWORK-SIZE.md](docs/NETWORK-SI
 `npm test` compares the file in ONNX Runtime Web with the original, too.
 To play the tune to the page without a piano, start Chrome with `--use-fake-device-for-media-stream --use-file-for-fake-audio-capture=<full path>/tools/network/downloads/tune.wav`.
 
+### The time of a strike
+
+The onset detector tells when a key was struck or hands were clapped; it works without the network. [docs/ONSETS.md](docs/ONSETS.md) tells how, and how exact it is. To measure it again, install the tools for Python as above, then:
+
+```
+.venv/bin/python tools/onsets/fetch.py      # recorded strikes with known times (about 190 MB)
+node tools/onsets/measure.mjs               # takes some minutes; --network also runs the network
+```
+
 ## Development
 
 * `npm test` runs the tests in `test/`; `npx vitest` runs them again on every change.

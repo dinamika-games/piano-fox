@@ -7,6 +7,7 @@
 
 import captureUrl from "./capture.worklet.ts?worker&url";
 import type { KeysHeard } from "./listener.ts";
+import type { Onset } from "./onsets.ts";
 import type { NetworkState, Report, StartMessage, WorkerMessage } from "./worker.ts";
 
 // In `public/`, thus next to the page. It is in Git LFS, and made by the tools in
@@ -26,13 +27,15 @@ export interface HearingHandlers {
   onNetwork(network: NetworkState): void;
   /** What the network hears, every 32 ms, about 0.2 s later. */
   onHeard(heard: KeysHeard): void;
+  /** Something was struck: when exactly, but not what. Comes before `onHeard` tells of it. */
+  onOnset(onset: Onset): void;
   /** The worker or the worklet broke down, so nothing is heard any more. */
   onFailure(message: string): void;
 }
 
 export async function startHearing(
   { stream, track }: { stream: MediaStream; track: MediaStreamTrack },
-  { onReport, onNetwork, onHeard, onFailure }: HearingHandlers,
+  { onReport, onNetwork, onHeard, onOnset, onFailure }: HearingHandlers,
 ): Promise<Hearing> {
   const context = openContext(track.getSettings().sampleRate);
   let worker: Worker | undefined;
@@ -48,6 +51,7 @@ export async function startHearing(
     worker.onmessage = ({ data }: MessageEvent<WorkerMessage>) => {
       if (data.type === "report") onReport(data.report);
       else if (data.type === "network") onNetwork(data.network);
+      else if (data.type === "onset") onOnset(data.onset);
       else onHeard(data.heard);
     };
     worker.onerror = ({ message }) => onFailure(message || "The worker could not be loaded.");

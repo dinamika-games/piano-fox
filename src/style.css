@@ -17,6 +17,20 @@ body {
   overflow-wrap: anywhere;
 }
 
+.onsets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+}
+
+.onsets[hidden] {
+  display: none;
+}
+
+.onsets h2 {
+  font-size: 1rem;
+}
+
 .speed {
   margin-top: 2rem;
 }

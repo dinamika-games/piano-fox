@@ -343,7 +343,7 @@ The page can measure it, for ten minutes, on a generated sound at the pace of li
 1. **Microphone**, with echo cancellation, noise suppression and automatic gain switched off. The game checks what the browser really did, and falls back to what it offers.
 2. **Tuning.** If the piano is flat or sharp, the sound is resampled by that amount, since the network expects a tuned piano.
 3. **Network**, in a web worker: every 32 ms, for each key, how likely it was just struck and how likely it still sounds.
-4. **Onset.** A short FFT finds the exact moment of the strike, for the rhythm.
+4. **Onset.** An own detector finds the exact moment of the strike, for the rhythm. It needs no network, and tells of a strike about 60 ms after it. First a spectrum every 5 ms shows that there was a strike (after Böck, Krebs and Schedl, 2012), then the sound itself shows when (as Maeda, 1985, for earthquakes): [docs/ONSETS.md](docs/ONSETS.md). A strike which the network hears takes the time of the closest onset within 50 ms; keys struck together share one.
 5. **Decision.** The game knows which tone it expects, and compares:
 
 | Result | When | What happens |
@@ -360,7 +360,7 @@ The answer comes about 0.2 s after the strike. For the rhythm that does not matt
 A clap is easier to recognize than a tone: it is short, sudden and bright, and has no pitch, while a piano tone has clear partials and rings on.
 **It needs no network**, only the onset detector which we have anyway, and a small decision on top.
 
-1. The onset detector finds a sudden rise in the high frequencies and its exact moment.
+1. The onset detector finds a sudden rise in the high frequencies and its exact moment, apart from what happens below. So the tick at the same time does not shift it, and does not count itself.
 2. In the 50 ms after it, a few numbers are measured: how suddenly it starts, how quickly it fades, how much is high and how noise-like it is.
 3. From these it is a **clap**, a **piano tone** or **something else**. A small classifier decides, trained on our own recordings (the idea is from the hobby project [esp32-clap-detection](https://huggingface.co/MartynU/esp32-clap-detection)).
 4. After a clap, nothing is accepted for about 90 ms, so that the echo of the room does not count. The fastest rhythm for clapping, sixteenths at 120, leaves 125 ms.

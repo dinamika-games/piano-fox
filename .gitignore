@@ -10,3 +10,4 @@ dist/
 tools/network/downloads/
 __pycache__/
 *.pt
+tools/onsets/downloads/
