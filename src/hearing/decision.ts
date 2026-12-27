@@ -16,7 +16,7 @@ import type { Played } from "../input/played.ts";
 export interface Question {
   /** The expected keys as MIDI numbers, one or several together, each once. */
   keys: readonly number[];
-  /** What was struck before this moment does not count; on the clock of the AudioContext. */
+  /** What was struck before this moment does not count; on the clock of `Played`. */
   since: number;
 }
 

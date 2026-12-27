@@ -1,11 +1,23 @@
 // What the child did, in the one form which the rest of the game sees (DESIGN.md,
-// section 9): it does not know whether the microphone, a MIDI cable, the keys of
-// the computer or a finger on the screen told of it.
+// section 9), whether the microphone, a MIDI cable, the keys of the computer or a
+// finger on the screen told of it.
+
+/** The range of the songs, G2 to A5, as MIDI numbers. */
+export const LOWEST_PLAYED = 43;
+export const HIGHEST_PLAYED = 81;
+
+/**
+ * Where it came from.
+ *
+ * NOTE: The keys of the computer and the screen are for trying out, for testing, and for
+ * the rhythm games. In reading and songs they earn no stars: there, only the piano counts.
+ */
+export type Source = "microphone" | "computer keys" | "screen";
 
 export interface Played {
   /** The key of the piano as a MIDI number (60 is the middle C), or a clap. */
   what: number | "clap";
-  /** The moment of the strike, on the clock of the AudioContext. */
+  /** The moment of the strike, on the clock of the page, see `clock.ts`. */
   seconds: number;
   /**
    * From 0 to 1. What cannot be misheard, as MIDI and the keys of the computer,
@@ -13,4 +25,5 @@ export interface Played {
    * has to ask for enough, see `decision.ts`. It is no exact probability.
    */
   certainty: number;
+  source: Source;
 }

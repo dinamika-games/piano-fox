@@ -1,11 +1,12 @@
 // The part of the page on which one chooses the expected keys and sees the verdict. Only
 // to try out the recognition: in the game, the song tells what is expected.
 
-import { Decision, type Verdict } from "./hearing/decision.ts";
+import { Decision, PATIENCE, type Verdict } from "./hearing/decision.ts";
 import { Evidence } from "./hearing/evidence.ts";
 import type { KeysHeard } from "./hearing/listener.ts";
 import type { Onset } from "./hearing/onsets.ts";
-import type { Played } from "./input/played.ts";
+import type { PageClock } from "./input/clock.ts";
+import { HIGHEST_PLAYED, LOWEST_PLAYED, type Played } from "./input/played.ts";
 import { DECISION_TEXTS, fill, keyName } from "./texts.ts";
 
 export interface DecisionPanel {
@@ -13,22 +14,26 @@ export interface DecisionPanel {
   /** From the microphone. */
   addOnset(onset: Onset): void;
   addHeard(heard: KeysHeard): void;
-  /** Whether the microphone is on; forgets what was heard. */
-  setListening(listening: boolean): void;
+  /** From the keys of the computer or the screen. */
+  addPlayed(played: Played): void;
+  /** The microphone was turned on or off, so the clock was changed: forgets what was heard. */
+  restart(): void;
 }
 
-// The keys which the songs use: G2 to A5.
-const LOWEST = 43;
-const HIGHEST = 81;
 const FIRST_CHOICE = 60;
 /** So many keys can be expected together. */
 const MOST_KEYS = 4;
 const LISTED_VERDICTS = 20;
+/** The microphone is asked first if its last answer is not older than this, in seconds. */
+const MICROPHONE_LATE = 1.5;
+/** So often we look whether something played on the keys can be decided. */
+const LOOK_EVERY_MS = 50;
 
-export function createDecisionPanel(): DecisionPanel {
-  let listening = false;
-  // The end of what was decided or heard so far, on the clock of the AudioContext.
-  let now = 0;
+export function createDecisionPanel(clock: PageClock): DecisionPanel {
+  // Until when the network has heard all.
+  let heardUntil = -Infinity;
+  let lastPlayed = -Infinity;
+  let looking: ReturnType<typeof setInterval> | undefined;
   let decision = new Decision(show);
   let evidence = createEvidence();
 
@@ -47,7 +52,7 @@ export function createDecisionPanel(): DecisionPanel {
     const select = document.createElement("select");
     select.setAttribute("aria-label", fill(DECISION_TEXTS.choice, { number: i + 1 }));
     if (i > 0) select.add(new Option(DECISION_TEXTS.noMore, ""));
-    for (let key = LOWEST; key <= HIGHEST; key++) select.add(new Option(keyName(key), String(key)));
+    for (let key = LOWEST_PLAYED; key <= HIGHEST_PLAYED; key++) select.add(new Option(keyName(key), String(key)));
     if (i === 0) select.value = String(FIRST_CHOICE);
     select.addEventListener("change", ask);
     choices.append(select, " ");
@@ -63,8 +68,8 @@ export function createDecisionPanel(): DecisionPanel {
   const expected = () => [...new Set(selects.map(({ value }) => value).filter((value) => value !== "").map(Number))];
   const names = (played: readonly Played[]) =>
     played
-      .map(({ what, certainty }) =>
-        fill(DECISION_TEXTS.heard, {
+      .map(({ what, certainty, source }) =>
+        fill(DECISION_TEXTS.heard[source], {
           key: what === "clap" ? DECISION_TEXTS.clap : keyName(what),
           certainty: Math.round(100 * certainty),
         }),
@@ -76,10 +81,30 @@ export function createDecisionPanel(): DecisionPanel {
       onPlayed: (played) => decision.addPlayed(played),
       onUnclear: (seconds) => decision.addUnclear(seconds),
       onComplete(seconds) {
-        now = Math.max(now, seconds);
+        heardUntil = seconds;
         decision.setComplete(seconds);
       },
     });
+  }
+
+  /**
+   * Until when all is known which was played. The keys are known at once, but the network
+   * tells of the piano some tenths of a second later, if it is there at all.
+   */
+  function completeUntil(): number {
+    const now = clock.now();
+    return heardUntil > now - MICROPHONE_LATE ? heardUntil : now;
+  }
+
+  function look(): void {
+    decision.setComplete(completeUntil());
+    // Nothing can be open any more.
+    if (clock.now() > lastPlayed + 2 * PATIENCE) stopLooking();
+  }
+
+  function stopLooking(): void {
+    clearInterval(looking);
+    looking = undefined;
   }
 
   function show(verdict: Verdict): void {
@@ -99,10 +124,8 @@ export function createDecisionPanel(): DecisionPanel {
   }
 
   function ask(): void {
-    prompt.textContent = listening
-      ? fill(DECISION_TEXTS.play, { keys: expected().map(keyName).join(" + ") })
-      : DECISION_TEXTS.needsMicrophone;
-    decision.ask(listening ? { keys: expected(), since: now } : undefined);
+    prompt.textContent = fill(DECISION_TEXTS.play, { keys: expected().map(keyName).join(" + ") });
+    decision.ask({ keys: expected(), since: completeUntil() });
   }
   ask();
 
@@ -110,10 +133,15 @@ export function createDecisionPanel(): DecisionPanel {
     element,
     addOnset: (onset) => evidence.addOnset(onset),
     addHeard: (heard) => evidence.add(heard),
-    setListening(isOn) {
-      listening = isOn;
-      // NOTE: Each time, the clock starts anew.
-      now = 0;
+    addPlayed(played) {
+      decision.addPlayed(played);
+      lastPlayed = played.seconds;
+      looking ??= setInterval(look, LOOK_EVERY_MS);
+    },
+    restart() {
+      stopLooking();
+      heardUntil = -Infinity;
+      lastPlayed = -Infinity;
       decision = new Decision(show);
       evidence = createEvidence();
       result.textContent = "";

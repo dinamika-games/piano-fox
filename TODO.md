@@ -66,7 +66,10 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Measured on made-up answers from recorded tones, on two pianos which were held out ([docs/DECISION.md](docs/DECISION.md)). **Met there:** no right single tone called wrong in 2240 while nobody talks; wrong ones accepted in 1 of 116. **Not met:** 1 in 12 right tones gets "not sure" (mostly the softest); 1 in 40 is called wrong while somebody talks
   - **Two hands are not good enough:** right answers get "not sure" in almost every second case, and a key too many is accepted in every third, as the network does not hear all keys of a chord. For step 4, or plan B
   - Not yet seen: a real piano, a real room, children. That comes with the recordings below
-- [ ] The keys of the computer, with the same events
+- [x] The keys of the computer, with the same events
+  - *Without a piano* on the page: the letters lie like a piano by their place, so the German and Croatian keyboards work too; the space bar is a clap; and there is a small piano for the fingers. No microphone and no network needed
+  - Each event tells its `source`, as these keys do not count for the stars of reading and songs. All inputs share the clock of `src/input/clock.ts`
+  - Checked in Chrome on the computer, with simulated keys and fingers. Not yet seen: real fingers on the Galaxy A15
 
 ### Clapping
 

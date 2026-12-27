@@ -8,8 +8,10 @@ import type { Onset, OnsetRange } from "./hearing/onsets.ts";
 import { soundingKeys, type Strike, StrikeFinder } from "./hearing/strikes.ts";
 import type { NetworkState, Report } from "./hearing/worker.ts";
 import { describeApplied, readApplied } from "./input/applied.ts";
+import { PageClock } from "./input/clock.ts";
 import { type Microphone, openMicrophone } from "./input/microphone.ts";
 import { describeProblem, detailsOf, type Problem, platformOf, problemOf, watchMicrophone } from "./input/problems.ts";
+import { createKeysPanel } from "./keyspanel.ts";
 import { createSpeedPanel } from "./speed/panel.ts";
 import { DETAILS_LABEL, fill, keyName, NETWORK_NOTICE, NETWORK_TEXTS, ONSET_TEXTS } from "./texts.ts";
 import { createTuningPanel } from "./tuningpanel.ts";
@@ -145,7 +147,7 @@ function showHeard(heard: KeysHeard): void {
   computeTimes.push(heard.computeMs);
   if (computeTimes.length === 32) {
     const mean = computeTimes.reduce((sum, time) => sum + time, 0) / computeTimes.length;
-    const late = hearing === undefined ? 0 : hearing.context.currentTime - heard.seconds;
+    const late = hearing === undefined ? 0 : clock.now() - heard.seconds;
     networkTimes.textContent =
       `Computing for each 32 ms: ${mean.toFixed(1)} ms, at most ${Math.max(...computeTimes).toFixed(1)} ms; ` +
       `the answer comes ${late.toFixed(2)} s after the sound`;
@@ -188,7 +190,8 @@ function turnOff(): void {
   stopWatching?.();
   stopWatching = undefined;
   tuningPanel.setListening(false);
-  decisionPanel.setListening(false);
+  clock.follow(undefined);
+  decisionPanel.restart();
   hearing?.stop();
   hearing = undefined;
   microphone?.stop();
@@ -248,7 +251,8 @@ async function turnOn(): Promise<void> {
   // It may have been changed since.
   hearing.correctPiano(tuningPanel.piano());
   tuningPanel.setListening(true);
-  decisionPanel.setListening(true);
+  clock.follow(started.context);
+  decisionPanel.restart();
   levelMeter.hidden = false;
   onsetPanel.hidden = false;
 }
@@ -268,7 +272,11 @@ microphoneButton.addEventListener("click", async () => {
   nameButton();
 });
 
-const decisionPanel = createDecisionPanel();
+// One clock for all which is played, with the microphone and without.
+const clock = new PageClock();
+setInterval(() => clock.sample(), 100);
+const decisionPanel = createDecisionPanel(clock);
+const keysPanel = createKeysPanel(clock, decisionPanel.addPlayed);
 const tuningPanel = createTuningPanel({
   onMeasureKey: (key) => hearing?.measureKey(key),
   onPiano: (piano) => hearing?.correctPiano(piano),
@@ -299,6 +307,7 @@ app.append(
   strikeList,
   onsetPanel,
   decisionPanel.element,
+  keysPanel,
   tuningPanel.element,
   speedPanel,
   networkNotice,

@@ -169,7 +169,7 @@ export class Evidence {
       }
       if (certainty < LEAST_CERTAINTY) return;
       this.told.push(seconds);
-      this.handlers.onPlayed({ what: strike.key, seconds, certainty });
+      this.handlers.onPlayed({ what: strike.key, seconds, certainty, source: "microphone" });
     });
   }
 

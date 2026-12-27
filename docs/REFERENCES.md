@@ -27,6 +27,9 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
 * **Ettinger, T. (2017).** Mulberry32, a generator of random numbers. [Gist](https://gist.github.com/tommyettinger/46a874533244883189143505d203312c), public domain.
   The same noise in each run of the tests: `test/sounds.ts`. [not read: found through a search engine]
 
+* **Mills, D., Martin, J. (ed.), Burbank, J., and Kasch, W. (2010).** Network Time Protocol version 4: protocol and algorithms specification. RFC 5905, IETF. [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc5905)
+  The idea of its clock filter (section 10): of the last comparisons of two clocks, trust the one with the least delay. We use it between the clock of the page and that of the sound, but take none of its other steps: `src/input/clock.ts`. [read, section 10 only]
+
 ## Finding the moment of a strike
 
 [ONSETS.md](ONSETS.md) tells why we chose these, and what we measured.

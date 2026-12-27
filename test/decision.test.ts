@@ -10,7 +10,7 @@ function decide(keys: number[], struck: Struck[], unclear: number[] = []): Verdi
   decision.ask({ keys, since: 1 });
   for (let now = 0; now < 10; now += 0.032) {
     for (const [what, seconds, certainty = 0.99] of struck) {
-      if (seconds > now - 0.032 && seconds <= now) decision.addPlayed({ what, seconds, certainty });
+      if (seconds > now - 0.032 && seconds <= now) decision.addPlayed({ what, seconds, certainty, source: "microphone" });
     }
     for (const seconds of unclear) if (seconds > now - 0.032 && seconds <= now) decision.addUnclear(seconds);
     decision.setComplete(now);
@@ -24,7 +24,7 @@ describe("the decision about one key", () => {
     const [verdict, ...others] = decide([60], [[60, 2.017, 0.97]]);
     expect(others).toEqual([]);
     expect(verdict).toMatchObject({ result: "right", seconds: 2.017, certainty: 0.97 });
-    expect(verdict.played).toEqual([{ what: 60, seconds: 2.017, certainty: 0.97 }]);
+    expect(verdict.played).toEqual([{ what: 60, seconds: 2.017, certainty: 0.97, source: "microphone" }]);
   });
 
   it("needs little evidence for the right key, and much for another", () => {
@@ -71,8 +71,8 @@ describe("the decision about one key", () => {
       if (verdict.result === "wrong") decision.ask({ keys: [60], since: verdict.until });
     });
     decision.ask({ keys: [60], since: 1 });
-    decision.addPlayed({ what: 62, seconds: 2, certainty: 0.99 });
-    decision.addPlayed({ what: 60, seconds: 2.15, certainty: 0.99 });
+    decision.addPlayed({ what: 62, seconds: 2, certainty: 0.99, source: "microphone" });
+    decision.addPlayed({ what: 60, seconds: 2.15, certainty: 0.99, source: "microphone" });
     decision.setComplete(2.4);
     expect(verdicts.map(({ result, seconds }) => [result, seconds])).toEqual([["wrong", 2], ["right", 2.15]]);
   });
@@ -80,14 +80,14 @@ describe("the decision about one key", () => {
   it("wants the same key struck again for the next question", () => {
     const verdicts: Verdict[] = [];
     const decision = new Decision((verdict) => verdicts.push(verdict));
-    decision.addPlayed({ what: 60, seconds: 2, certainty: 1 });
+    decision.addPlayed({ what: 60, seconds: 2, certainty: 1, source: "microphone" });
     decision.setComplete(2.3);
     decision.ask({ keys: [60], since: 1 });
     expect(verdicts).toHaveLength(1);
     decision.ask({ keys: [60], since: verdicts[0].until });
     decision.setComplete(4);
     expect(verdicts).toHaveLength(1);
-    decision.addPlayed({ what: 60, seconds: 4.1, certainty: 1 });
+    decision.addPlayed({ what: 60, seconds: 4.1, certainty: 1, source: "microphone" });
     decision.setComplete(4.3);
     expect(verdicts.map(({ result }) => result)).toEqual(["right", "right"]);
   });

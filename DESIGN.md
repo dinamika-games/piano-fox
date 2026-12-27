@@ -315,7 +315,8 @@ What the loudspeaker plays, the microphone hears. Therefore:
 | **Clapping**, through the microphone | The rhythm games | Any device, no piano needed |
 | **Keys of the computer, or touch** | Trying it out, testing, and the rhythm games if clapping is not heard | Not for the stars of reading and songs |
 
-All of them give the same event, `{ pitch or clap, time, certainty }`, so the game does not know where it came from.
+All of them give the same event, `{ key or clap, time, certainty, source }`, so the games treat them alike. Only the stars look at the source: a finger on the screen earns none in reading and songs.
+All times are on one clock, that of the sound (or of the page while the microphone is off), and mean the moment of the strike, not of its handling. A clap over the microphone still comes later than a tap at the same moment, by the constant delay of the device (see "Timing").
 
 ### The method: a neural network which knows pianos, and the score
 
@@ -443,6 +444,7 @@ The network is downloaded once, when the first game with a piano and the microph
 |---|---|---|
 | `src/hearing/` | The network, onsets, claps, tuning, decision; the decision is testable without a browser | AudioWorklet, ONNX Runtime Web in a web worker |
 | `src/decisionpanel.ts` | Tries out the decision: choose the expected keys, and see the verdict | The same recognition |
+| `src/keyspanel.ts` | Tries out the keys of the computer and of the screen, and the place to clap | Pointer events |
 | `src/tuningpanel.ts` | Tries out the measurement of the tuning, until the fox asks for the five keys | The same recognition |
 | `src/speed/` | Measures whether a device is fast enough for the network | The same network in a web worker of its own |
 | `src/input/` | Microphone, MIDI, keys: the same events | Web Audio, Web MIDI |

@@ -33,6 +33,7 @@ body {
 
 .speed,
 .decision,
+.keys,
 .tuning {
   margin-top: 2rem;
 }
@@ -83,4 +84,66 @@ body {
 footer {
   margin-top: 2rem;
   font-size: 0.75rem;
+}
+
+.piano {
+  position: relative;
+  display: flex;
+  max-width: 40rem;
+  height: 9rem;
+}
+
+.piano > div,
+.clapping {
+  box-sizing: border-box;
+  border: 1px solid #333;
+  border-radius: 0 0 0.4rem 0.4rem;
+  /* The browser neither scrolls nor zooms, so it tells of each finger at once. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.piano > .white {
+  display: flex;
+  flex: 1;
+  align-items: end;
+  justify-content: center;
+  background: #fff;
+  color: #333;
+  font-size: 0.75rem;
+}
+
+.piano > .black {
+  position: absolute;
+  z-index: 1;
+  left: calc((var(--whites) - 0.32) * 100% / var(--count));
+  width: calc(0.64 * 100% / var(--count));
+  height: 60%;
+  background: #222;
+}
+
+.piano > .outside {
+  opacity: 0.25;
+}
+
+.piano > .held,
+.clapping.held {
+  background: #f59e42;
+}
+
+.clapping {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 40rem;
+  height: 6rem;
+  margin-top: 1rem;
+  border-radius: 0.4rem;
+  font-size: 1.5rem;
+}
+
+.keys button {
+  padding: 0.75rem;
+  font-size: 1rem;
 }

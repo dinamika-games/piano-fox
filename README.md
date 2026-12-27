@@ -104,6 +104,19 @@ node tools/decision/measure.mjs             # the tables; --sweep compares thres
 
 `node tools/decision/listen.mjs 0 4` does only the first of four parts, so that several processes can share the work.
 
+### Without a piano
+
+The page can be tried out without a piano, a microphone and the network, under *Without a piano*:
+
+```
+  W E   T Y U   O P        black keys
+ A S D F G H J K L ; '     white keys, from C to F
+ ← →                       an octave lower or higher, from G2 to A5
+ space bar                 a clap
+```
+
+The place of a key counts, not its letter: on a German keyboard, Z is where the drawing has Y. Many keyboards cannot tell some combinations of three or more keys. On a phone or tablet, tap on the small piano, also with several fingers.
+
 ## Development
 
 * `npm test` runs the tests in `test/`; `npx vitest` runs them again on every change.

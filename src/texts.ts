@@ -274,8 +274,7 @@ export const TUNING_TEXTS = {
 export const DECISION_TEXTS = {
   title: "Right, wrong or not sure?",
   introduction:
-    "Choose the key which you want to play, or several to play together. Then play it, or another one, and see what the page says. It asks for the same again and again.",
-  needsMicrophone: "Turn on the microphone first.",
+    "Choose the key which you want to play, or several to play together. Then play it, or another one, and see what the page says. It asks for the same again and again. For a real piano, turn on the microphone first; without it, the keys of the computer and those on the screen below work, too.",
   choice: "Expected key {number}",
   noMore: "–",
   play: "Play {keys}.",
@@ -285,9 +284,24 @@ export const DECISION_TEXTS = {
     wrong: "Not {expected}, at {seconds} s, {certainty}%. Heard: {heard}",
     "not sure": "Not sure whether {expected}, from {seconds} s on. Heard: {heard}",
   },
-  heard: "{key} {certainty}%",
+  heard: {
+    microphone: "{key} {certainty}%",
+    "computer keys": "{key} (key of the computer)",
+    screen: "{key} (on the screen)",
+  },
   clap: "a clap",
   nothing: "no key",
+} as const;
+
+/** The keys of the computer and of the screen, in `src/keyspanel.ts`. `{…}` is filled in by `fill`. */
+export const KEYS_TEXTS = {
+  title: "Without a piano",
+  introduction:
+    "To try it out, play with the letters of the computer: the middle row has the white keys, beginning with A, and the row above has the black ones. The arrows to the left and to the right move by an octave, and the space bar is a clap. Or tap here, also with several fingers.",
+  lower: "◀ Lower",
+  higher: "Higher ▶",
+  range: "{from} to {to}",
+  clap: "👏 Clap here",
 } as const;
 
 /** Puts the values into the `{…}` of a text. */
