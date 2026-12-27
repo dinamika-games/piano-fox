@@ -329,7 +329,9 @@ On top of it, our own code compares what it hears with what the score expects.
 | Works without preparation | Yes | No: each key must be played first | Yes | Yes |
 | Answer after | About 0.2 s | About 0.2 s | Seconds | Quick |
 | Download | 54 MB, once | Nothing | 12 MB | Nothing |
-| License | MIT | Our own | GPL-3.0, does not fit | – |
+| License | Code MIT; weights MIT, but trained on non-commercial recordings, see below | Our own | GPL-3.0, does not fit | – |
+
+**The rights are not fully clear** ([docs/LICENSES.md](docs/LICENSES.md)). The weights were trained on MAESTRO, whose license is non-commercial, and the port has no LICENSE file. So the weights are not published before a person has decided how, and no code is copied from the port.
 
 The speed looks sufficient: the port reports 6–8 ms of computing for each 32 ms of sound, on two processor cores. **We have not tried it yet**, neither on a phone nor with your piano; this is step 0 (section 13).
 
@@ -474,6 +476,7 @@ There one can skip a level, set the tolerance of the rhythm, repeat "Hello, pian
 * **Songs:** each file names the composer with the year of death, or an old printed source, and is CC0 for our arrangement. A song is free for us if its authors died over 70 years ago. To be looked at with special care: *Happy Birthday*, *When the Saints*, *We Wish You a Merry Christmas* and *Scarborough Fair*, which have well-known later versions.
 * **Piano sounds, pictures and voices:** our own, or CC0.
 * **Code:** MIT, as the repository.
+* **The network:** the weights are not ours, and our MIT license must not seem to cover them. What we found, and the ways out, are in [docs/LICENSES.md](docs/LICENSES.md).
 
 ## 13. The way there
 

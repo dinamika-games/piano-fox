@@ -143,7 +143,7 @@ This is the weakness of methods which learn from the piece at hand. A network tr
 
 | Network | Size | Delay | License | Verdict |
 |---|---|---|---|---|
-| **online_amt**, in the port [piano-listener](https://github.com/claudeberg/piano-listener) [read: README] | 53.7 MB | 160 ms, plus up to 32 ms, plus 6–8 ms of computing (2-core machine) | MIT, both, by the README | **Chosen.** Live microphone input exists already. The author measured an onset F1 of 0.991 on synthetic Bach, and 0.77–0.80 on dense chords of 6–10 notes, which our songs do not have |
+| **online_amt**, in the port [piano-listener](https://github.com/claudeberg/piano-listener) [read: README] | 53.7 MB | 160 ms, plus up to 32 ms, plus 6–8 ms of computing (2-core machine) | Code of `online_amt`: MIT. Weights: MIT, but trained on non-commercial recordings. Port: "MIT" by its README, without a LICENSE file. See [LICENSES.md](LICENSES.md) | **Chosen.** Live microphone input exists already. The author measured an onset F1 of 0.991 on synthetic Bach, and 0.77–0.80 on dense chords of 6–10 notes, which our songs do not have |
 | **[Onsets and Velocities](https://arxiv.org/abs/2303.04485)** [read] | 12.1 MB, 3.1M parameters | About 5.5 s in its demo | GPL-3.0 | More accurate offline (F1 96.8% on MAESTRO), but too late and the wrong license |
 | **[Mobile-AMT](https://eurasip.org/Proceedings/Eusipco/Eusipco2024/pdfs/0000036.pdf)** [extract] | Not found | 174 ms as reported; 10 s according to [a later paper](https://arxiv.org/html/2509.07586v1) | No public weights found | Made for phones and noisy rooms, but we cannot get it |
 

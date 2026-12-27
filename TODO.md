@@ -46,6 +46,8 @@ A bare test page, no game (§9). It answers the biggest risk.
 ### Piano
 
 - [ ] Check the licenses of `online_amt`, its weights and the port `piano-listener` in their own LICENSE files
+  - Checked, but not all is well: see [docs/LICENSES.md](docs/LICENSES.md). The code of `online_amt` is MIT. The port has no LICENSE file, so copy no code from it. The weights are under MIT, but were trained on MAESTRO (non-commercial)
+  - 👤 Missing: decide how the weights are published. Proposed: apart from our MIT license, with a notice of their own. Until then, do not commit them, as the repository is public
 - [ ] Run the network with ONNX Runtime Web in a worker, on live sound
 - [ ] **Early:** measure the time for each 32 ms of sound on the Galaxy A15, for ten minutes, as phones slow down when warm. It must stay below 20 ms
 - [ ] Try to shrink the 54 MB (e.g., 16-bit weights) without losing accuracy
