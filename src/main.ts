@@ -1,5 +1,6 @@
 // The entry of the page; for now only a placeholder.
 
+import { type Microphone, openMicrophone } from "./input/microphone.ts";
 import "./style.css";
 
 const app = document.querySelector<HTMLElement>("#app")!;
@@ -25,4 +26,27 @@ for (const [need, met] of needs) {
   checks.append(item);
 }
 
-app.append(title, status, checks);
+// Only to try out the microphone, until the test page of step 0 is there.
+let microphone: Microphone | undefined;
+const microphoneButton = document.createElement("button");
+microphoneButton.textContent = "Turn on the microphone";
+const microphoneStatus = document.createElement("p");
+microphoneButton.addEventListener("click", async () => {
+  if (microphone !== undefined) {
+    microphone.stop();
+    microphone = undefined;
+    microphoneStatus.textContent = "The microphone is off.";
+  } else {
+    microphoneButton.disabled = true;
+    try {
+      microphone = await openMicrophone();
+      microphoneStatus.textContent = `The microphone is on: ${microphone.track.label}`;
+    } catch (error) {
+      microphoneStatus.textContent = String(error);
+    }
+    microphoneButton.disabled = false;
+  }
+  microphoneButton.textContent = `Turn ${microphone === undefined ? "on" : "off"} the microphone`;
+});
+
+app.append(title, status, checks, microphoneButton, microphoneStatus);

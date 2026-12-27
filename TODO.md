@@ -40,7 +40,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 ### Microphone
 
-- [ ] Ask for the microphone with echo cancellation, noise suppression and automatic gain off; fall back if the browser refuses
+- [x] Ask for the microphone with echo cancellation, noise suppression and automatic gain off; fall back if the browser refuses
 - [ ] Read back and show what the browser really applied
 - [ ] AudioWorklet which passes the sound to a web worker; resampling to 16 kHz for the network
 - [ ] Clear messages: permission denied, no microphone, microphone in use
