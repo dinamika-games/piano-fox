@@ -1,0 +1,77 @@
+// Turns the blocks from the audio thread into what the recognition needs: the
+// sound at its original rate for onsets and claps, and steps of 32 ms at 16 kHz
+// for the network. It notices when sound was lost.
+//
+// All times are frames: samples at the original rate since the AudioContext
+// started (see `Block`). Divided by the sample rate, they are seconds.
+
+import type { Block } from "./blocks.ts";
+import { Resampler } from "./resampler.ts";
+
+export const NETWORK_RATE = 16000;
+/** The network works in steps of 32 ms. */
+export const STEP_SIZE = 512;
+
+export interface SoundHandlers {
+  /**
+   * The sound at the original rate, without gaps between two calls unless
+   * `onGap` came between.
+   *
+   * NOTE: `samples` goes back to the audio thread afterwards, so copy what you
+   * want to keep.
+   */
+  onSound(samples: Float32Array, frame: number): void;
+  /** The next 512 samples at 16 kHz; `frame` of the first one is not a whole number. */
+  onStep(samples: Float32Array, frame: number): void;
+  /**
+   * So many frames were lost. What comes next does not continue what came
+   * before, so whoever keeps a state has to start again.
+   *
+   * NOTE: Chrome often leaves out some hundredths of a second right after the
+   * start, so one early gap is no sign of a slow device.
+   */
+  onGap(lostFrames: number): void;
+}
+
+export class SoundStream {
+  /** For the network only; see `setSpeed` for a piano which is out of tune. */
+  readonly resampler: Resampler;
+
+  private readonly handlers: SoundHandlers;
+  private expected: number | undefined;
+  private step = new Float32Array(STEP_SIZE);
+  private stepFrame = 0;
+  private filled = 0;
+
+  constructor(sampleRate: number, handlers: SoundHandlers) {
+    this.resampler = new Resampler(sampleRate, NETWORK_RATE);
+    this.handlers = handlers;
+  }
+
+  accept({ frame, length, samples }: Block): void {
+    if (frame !== this.expected) {
+      // NOTE: We do not fill the gap with silence: that would only be another
+      // sudden end and start, and the time is right without it.
+      this.resampler.reset(frame);
+      this.filled = 0;
+      if (this.expected !== undefined) this.handlers.onGap(frame - this.expected);
+    }
+    this.expected = frame + length;
+
+    const sound = samples.subarray(0, length);
+    this.handlers.onSound(sound, frame);
+
+    const first = this.resampler.nextFrame;
+    const resampled = this.resampler.process(sound);
+    for (let i = 0; i < resampled.length; i++) {
+      if (this.filled === 0) this.stepFrame = first + i * this.resampler.framesPerSample;
+      this.step[this.filled++] = resampled[i];
+      if (this.filled === STEP_SIZE) {
+        const step = this.step;
+        this.step = new Float32Array(STEP_SIZE);
+        this.filled = 0;
+        this.handlers.onStep(step, this.stepFrame);
+      }
+    }
+  }
+}

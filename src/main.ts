@@ -1,5 +1,7 @@
 // The entry of the page; for now only a placeholder.
 
+import { type Hearing, startHearing } from "./hearing/hearing.ts";
+import type { Report } from "./hearing/worker.ts";
 import { describeApplied, readApplied } from "./input/applied.ts";
 import { type Microphone, openMicrophone } from "./input/microphone.ts";
 import "./style.css";
@@ -29,15 +31,37 @@ for (const [need, met] of needs) {
 
 // Only to try out the microphone, until the test page of step 0 is there.
 let microphone: Microphone | undefined;
+let hearing: Hearing | undefined;
 const microphoneButton = document.createElement("button");
 microphoneButton.textContent = "Turn on the microphone";
 const microphoneStatus = document.createElement("p");
 const microphoneSettings = document.createElement("ul");
+const levelMeter = document.createElement("meter");
+levelMeter.min = -80;
+levelMeter.max = 0;
+levelMeter.hidden = true;
+const levelText = document.createElement("p");
+
+function showReport({ seconds, level, networkLevel, lostSeconds }: Report): void {
+  levelMeter.value = Math.max(level, levelMeter.min);
+  levelText.textContent =
+    `Level ${level.toFixed(1)} dB, at 16 kHz ${networkLevel.toFixed(1)} dB; ` +
+    `heard until ${seconds.toFixed(1)} s, lost ${lostSeconds.toFixed(2)} s`;
+}
+
+function turnOff(): void {
+  hearing?.stop();
+  hearing = undefined;
+  microphone?.stop();
+  microphone = undefined;
+  microphoneSettings.replaceChildren();
+  levelMeter.hidden = true;
+  levelText.textContent = "";
+}
+
 microphoneButton.addEventListener("click", async () => {
   if (microphone !== undefined) {
-    microphone.stop();
-    microphone = undefined;
-    microphoneSettings.replaceChildren();
+    turnOff();
     microphoneStatus.textContent = "The microphone is off.";
   } else {
     microphoneButton.disabled = true;
@@ -51,7 +75,13 @@ microphoneButton.addEventListener("click", async () => {
         item.textContent = `${name}: ${value}`;
         microphoneSettings.append(item);
       }
+      hearing = await startHearing(microphone, {
+        onReport: showReport,
+        onFailure: (message) => (levelText.textContent = `Nothing is heard: ${message}`),
+      });
+      levelMeter.hidden = false;
     } catch (error) {
+      turnOff();
       microphoneStatus.textContent = String(error);
     }
     microphoneButton.disabled = false;
@@ -59,4 +89,4 @@ microphoneButton.addEventListener("click", async () => {
   microphoneButton.textContent = `Turn ${microphone === undefined ? "on" : "off"} the microphone`;
 });
 
-app.append(title, status, checks, microphoneButton, microphoneStatus, microphoneSettings);
+app.append(title, status, checks, microphoneButton, microphoneStatus, microphoneSettings, levelMeter, levelText);
