@@ -20,6 +20,7 @@ npm run dev        # http://localhost:5173
 
 * `npm test` runs the tests in `test/`; `npx vitest` runs them again on every change.
 * `npm run typecheck` checks the types.
+* GitHub runs the tests, the type check and the build on every push (see `.github/workflows/ci.yml`).
 * The code is in `src/`, and its parts are listed in [DESIGN.md, section 10](DESIGN.md#10-technical-outline). Keep the logic apart from the browser, so that it can be tested without one.
 * The built page has a Content Security Policy (see `vite.config.ts`): it runs only its own scripts and talks to no other site.
 * The development server sends the headers for cross-origin isolation, so that WebAssembly can use several threads.
