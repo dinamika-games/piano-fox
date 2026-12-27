@@ -6,6 +6,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "phone": "npm run build && vite preview --config vite.phone.config.ts",
+    "phone:dev": "vite --config vite.phone.config.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
@@ -25,6 +27,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

@@ -16,6 +16,25 @@ npm run dev        # http://localhost:5173
 
 `npm run build` puts the page in `dist/`; `npm run preview` serves it.
 
+### On a phone
+
+Browsers allow the microphone only on a secure page, so a phone needs HTTPS. With the phone and the computer in the same home network:
+
+```
+npm run phone      # builds the page and serves it, as it will be published
+npm run phone:dev  # the development server instead: changes show at once
+```
+
+1. Type the address after `Network:` into Chrome on the phone, with `https://`, e.g., `https://192.168.1.23:4173/`.
+2. Chrome warns that the connection is not private, as the certificate is made by your computer and not by a known authority. Tap *Advanced*, then *Proceed to … (unsafe)*. Do this only for your own computer at home. *Not secure* stays in the address bar; that is fine.
+3. The page shows what the browser offers. All four lines should have a ✅.
+4. When you are done, stop the server with Ctrl+C.
+
+* If the page does not load, a firewall on the computer may block the port (4173, or 5173 for `phone:dev`), or the Wi-Fi keeps its devices apart, as guest networks often do.
+* While it runs, everybody in the network can open the page, so use it at home, not in a public Wi-Fi. `npm run dev` and `npm run preview` can be reached only from the computer itself.
+* The certificate and its private key are made on your computer, in `node_modules/.vite/basic-ssl/`, and are valid for a year. Never commit them, and do not install them on the phone. Chrome asks again after some days, or when the certificate is new.
+* We tried this with Chrome on the computer, over its address in the network, but not yet on the Galaxy A15; the words of the warning may differ there.
+
 ## Development
 
 * `npm test` runs the tests in `test/`; `npx vitest` runs them again on every change.
