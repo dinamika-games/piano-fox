@@ -171,6 +171,65 @@ export const NETWORK_TEXTS = {
   broken: "The keys of the piano cannot be recognized. Everything else works. Load this page again, or try another browser.",
 } as const;
 
+/**
+ * The measurement of the speed, in `src/speed/`. `{…}` is filled in by `fill`.
+ *
+ * NOTE: `howJudged` and `figureUsed` tell which figure decides; keep them as
+ * `judge` in `src/speed/statistics.ts` does it.
+ */
+export const SPEED_TEXTS = {
+  title: "Is this device fast enough?",
+  introduction:
+    "This measures how long the device needs to recognize each 32 ms of sound. It makes its own sound, so you need neither the microphone nor a piano, and you will hear nothing. It takes ten minutes, since phones slow down when they get warm. Keep this page open and leave the device alone. Nothing is sent anywhere.",
+  howJudged:
+    "The goal: in every minute, 95 of 100 steps take less than 20 ms. The verdict uses the 95th percentile of the slowest full minute. The measurement with 1 thread decides, as the published page will have only one.",
+  startOneThread: "Measure with 1 thread (this one decides)",
+  startSeveralThreads: "Measure with several threads",
+  trial: "Only 1 minute, to try it out",
+  noSeveralThreads: "Several threads are not possible on this page.",
+  stop: "Stop, and keep what was measured",
+  loading: "Loading the network. This may take a minute.",
+  fullSpeed: "At full speed for some seconds, to know the best case.",
+  running: "Measuring at the pace of live sound. Please keep this page open.",
+  progress: "{time} of {minutes} min, threads: {threads}. {current}",
+  screenMayTurnOff:
+    "The browser does not keep the screen on. Touch the screen now and then, as the measurement ends when it turns off.",
+  copy: "Copy the result",
+  copied: " Copied. Now paste it into a message.",
+  copyByHand: " The browser does not allow it. The text is selected: copy it by hand.",
+  reportTitle: "Piano Fox: speed of the network",
+  verdicts: {
+    met: "✅ Fast enough: the goal of 20 ms is met.",
+    missed: "❌ Slower than the goal of 20 ms, but no live sound would have been lost.",
+    behind: "❌ Too slow: it fell so far behind that live sound would have been lost.",
+    tooShort: "⚠️ No verdict: less than one full minute was measured.",
+    invalid: "⚠️ Not valid: the page went to the background or the screen turned off. Please measure again.",
+  },
+  figureUsed:
+    "Figure used: the 95th percentile of the slowest full minute, {p95} ms in minute {minute}. It has to be below {goal} ms.",
+  onlyTrial:
+    "Only a trial (full minutes: {minutes}, threads: {threads}). What decides is {goalMinutes} minutes with 1 thread.",
+  setup:
+    "Device: {browser}\nProcessor threads: {processorThreads}, used: {threads}\nNetwork: {model}, {bytes} bytes; ONNX Runtime Web {runtime}; clock in steps of {clock} ms",
+  endings: {
+    running: "Still running.",
+    done: "Measured to the end.",
+    stopped: "Stopped early.",
+    hidden: "Ended, as the page went to the background or the screen turned off.",
+    failed: "The measurement broke down.",
+  },
+  figures:
+    "median {median}, 95% {p95}, 99% {p99}, max {max} ms; over 20 ms {overGoal}, over 32 ms {overStep}",
+  fullSpeedResult: "Full speed, {count} steps: mean {mean}, {figures}",
+  minute: "Minute {minute}: {figures}; backlog {backlog} ms",
+  partOfMinute: "Minute {minute} ({seconds} s only): {figures}; backlog {backlog} ms",
+} as const;
+
+/** Puts the values into the `{…}` of a text. */
+export function fill(text: string, values: Readonly<Record<string, string | number>>): string {
+  return text.replace(/\{(\w+)\}/g, (whole, name: string) => String(values[name] ?? whole));
+}
+
 /** Under the page, as docs/LICENSES.md asks for; it links to the notice of the network. */
 export const NETWORK_NOTICE =
   "The piano is recognized by online_amt of Dasaem Jeong, trained on the recordings of MAESTRO. For non-commercial use only; not under the license of Piano Fox.";

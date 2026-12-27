@@ -14,14 +14,17 @@ export class NetworkMissing extends Error {}
 const LFS_POINTER = "version https://git-lfs";
 
 /**
- * `url` is that of the ONNX model.
+ * `url` is that of the ONNX model. Without `threads`, ONNX Runtime chooses.
  *
  * NOTE: ONNX Runtime takes several threads only where the page is isolated
  * (see `vite.config.ts`), and otherwise one. It then starts workers of its own,
  * from `runtimeUrl`. Without that address, it would start them from the file
  * which contains it, thus from our own worker.
  */
-export async function loadNetwork(url: string): Promise<{ network: Network; threads: number }> {
+export async function loadNetwork(
+  url: string,
+  threads?: number,
+): Promise<{ network: Network; threads: number; modelBytes: number }> {
   const response = await fetch(url);
   if (response.status === 404) throw new NetworkMissing(`There is no ${url}.`);
   if (!response.ok) throw new Error(`The network could not be loaded: ${response.status} ${response.statusText}`);
@@ -30,6 +33,7 @@ export async function loadNetwork(url: string): Promise<{ network: Network; thre
     throw new NetworkMissing(`${url} was not fetched from Git LFS.`);
   }
 
+  if (threads !== undefined) env.wasm.numThreads = threads;
   env.wasm.wasmPaths = {
     mjs: new URL(runtimeUrl, import.meta.url).href,
     wasm: new URL(wasmUrl, import.meta.url).href,
@@ -39,5 +43,5 @@ export async function loadNetwork(url: string): Promise<{ network: Network; thre
   // The first step is slow, as it still gets its memory.
   await network.step(new Float32Array(STEP_SIZE));
   network.reset();
-  return { network, threads: env.wasm.numThreads ?? 1 };
+  return { network, threads: env.wasm.numThreads ?? 1, modelBytes: model.length };
 }

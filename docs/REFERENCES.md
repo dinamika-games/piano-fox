@@ -19,6 +19,11 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
 * **Smith, J. O., and Gossett, P. (1984).** A flexible sampling-rate conversion method. *Proc. ICASSP '84*, vol. 9, 112–115. [doi:10.1109/ICASSP.1984.1172555](https://doi.org/10.1109/ICASSP.1984.1172555)
   Changing the sample rate by any ratio, with a windowed sinc from a table and linear interpolation between its entries: `src/hearing/resampler.ts`. [not read; we read Smith's own [later description](https://ccrma.stanford.edu/~jos/resample/) of the method]
 
+## Measuring the speed
+
+* **Hyndman, R. J., and Fan, Y. (1996).** Sample quantiles in statistical packages. *The American Statistician* 50(4), 361–365. [doi:10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566)
+  The definition of the percentiles, their number 1 (the "nearest rank"): `src/speed/statistics.ts`. [not read; the definition is as in the [documentation of R](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quantile.html)]
+
 ## The network which hears the piano
 
 * **Kwon, T., Jeong, D., and Nam, J. (2020).** Polyphonic piano transcription using autoregressive multi-state note model. *Proc. ISMIR 2020*. [doi:10.5281/zenodo.4245466](https://doi.org/10.5281/zenodo.4245466), [arXiv:2010.01104](https://arxiv.org/abs/2010.01104)

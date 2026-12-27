@@ -50,6 +50,8 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [x] Run the network with ONNX Runtime Web in a worker, on live sound
   - Checked in Chrome with recorded piano tones as the microphone: it answers as the original on the same sound. Not yet seen: a real piano, and that it keeps up with live sound. On a busy laptop it did not (30 to 60 ms for each 32 ms), and sound was lost
 - [ ] **Early:** measure the time for each 32 ms of sound on the Galaxy A15, for ten minutes, as phones slow down when warm. It must stay below 20 ms
+  - The measurement is there: *Is this device fast enough?* on the page, see [README.md](README.md#is-the-phone-fast-enough). It asks that in each minute, 95 of 100 steps take less than 20 ms, with 1 thread as on GitHub Pages
+  - 👤 Missing: the numbers from the Galaxy A15. Paste the result here, then decide
 - [ ] Try to shrink the 55 MB without losing accuracy. ONNX Runtime advises 8-bit weights, as 16-bit floats are [slow on the processor](https://onnxruntime.ai/docs/tutorials/web/performance-diagnosis.html)
 - [ ] Onset detector with the exact time of the strike
 - [ ] Tuning: measure how far the piano is off, and correct it

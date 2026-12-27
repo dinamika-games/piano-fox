@@ -35,6 +35,19 @@ npm run phone:dev  # the development server instead: changes show at once
 * The certificate and its private key are made on your computer, in `node_modules/.vite/basic-ssl/`, and are valid for a year. Never commit them, and do not install them on the phone. Chrome asks again after some days, or when the certificate is new.
 * It works with Chrome on the computer, over its address in the network, and on the Galaxy A15. The words of the warning may differ on other phones.
 
+#### Is the phone fast enough?
+
+The network has to handle each 32 ms of sound in less than 20 ms, also when the phone is warm. The page measures it, without a microphone or a piano. It takes about eleven minutes:
+
+1. Take the phone off the charger, turn off its power saving, and close the other apps.
+2. Run `npm run phone` and open the page as above. Scroll down to *Is this device fast enough?*
+3. Tap *Measure with 1 thread (this one decides)*. Leave the phone alone until it says *Measured to the end*. The page keeps the screen on; if it cannot, it says so, and you have to touch the screen now and then. If you switch to another app or the screen turns off, the measurement ends and is not valid.
+4. Tap *Copy the result*, and paste it into a message or a note. The page itself sends nothing.
+
+To see first whether all works, tick *Only 1 minute, to try it out*. If you like, let the phone cool down and repeat it with *Measure with several threads*; GitHub Pages allows only one, so this is only to compare.
+
+**The verdict uses the 95th percentile of the slowest full minute**: in each minute, 95 of 100 steps have to take less than 20 ms. It says separately if so much sound waited that some would have been lost live (more than 2.7 s).
+
 ### The network which hears the piano
 
 It is one file of 55 MB, `public/network/piano.onnx`, and comes with Git LFS. If the page says that the file is missing, install [Git LFS](https://git-lfs.com) and run `git lfs pull`. Without it, all but the recognition of the piano works.

@@ -17,6 +17,35 @@ body {
   overflow-wrap: anywhere;
 }
 
+.speed {
+  margin-top: 2rem;
+}
+
+.speed > button {
+  display: block;
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  font-size: 1rem;
+}
+
+.speed > button[hidden] {
+  display: none;
+}
+
+.speed > label {
+  display: block;
+}
+
+.speed > progress {
+  width: 100%;
+}
+
+.speed > pre {
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 footer {
   margin-top: 2rem;
   font-size: 0.75rem;

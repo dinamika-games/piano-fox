@@ -11,7 +11,7 @@ import type { NetworkState, Report, StartMessage, WorkerMessage } from "./worker
 
 // In `public/`, thus next to the page. It is in Git LFS, and made by the tools in
 // `tools/network/`.
-const NETWORK_FILE = "network/piano.onnx";
+export const NETWORK_FILE = "network/piano.onnx";
 
 export interface Hearing {
   /** The clock of all times: `currentTime`, and what the game itself plays. */

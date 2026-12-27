@@ -336,6 +336,7 @@ On top of it, our own code compares what it hears with what the score expects.
 The network runs in the browser and answers as the original does: on half a minute of recorded piano tones, no probability differs by more than 0.0001. Each answer tells about the moment 160 ms before the end of the sound which it needs.
 
 **Whether it is fast enough is open.** The port reports 6–8 ms of computing for each 32 ms of sound, on two processor cores. We could only measure on a laptop which was busy with other programs (12 threads, load of about 20): there, a step took about 30 to 60 ms, which is too slow for live sound, and the file of the port was as slow. Most of the time goes into the two large layers, thus into reading some 50 MB of weights for each step; smaller weights should help. A quiet computer and the phone are still to be measured, and nobody has played a real piano to it yet (section 13).
+The page can measure it, for ten minutes, on a generated sound at the pace of live sound. The goal is met if the 95th percentile of the time for a step stays below 20 ms in each minute, with one thread, as GitHub Pages allows no more. A single late step does no harm, since the sound waits for it.
 
 ### From the sound to the tone
 
@@ -436,6 +437,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | Part | Contents | Built with |
 |---|---|---|
 | `src/hearing/` | The network, onsets, claps, tuning, decision; the decision is testable without a browser | AudioWorklet, ONNX Runtime Web in a web worker |
+| `src/speed/` | Measures whether a device is fast enough for the network | The same network in a web worker of its own |
 | `src/input/` | Microphone, MIDI, keys: the same events | Web Audio, Web MIDI |
 | `src/music/` | Songs, phrases, ranges, tempo | [abcjs](https://github.com/paulrosen/abcjs) (MIT) |
 | `src/judge/` | Compares the events with the score; the rules of section 4 as a state machine | Plain TypeScript |

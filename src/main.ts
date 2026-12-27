@@ -7,6 +7,7 @@ import type { NetworkState, Report } from "./hearing/worker.ts";
 import { describeApplied, readApplied } from "./input/applied.ts";
 import { type Microphone, openMicrophone } from "./input/microphone.ts";
 import { describeProblem, detailsOf, type Problem, platformOf, problemOf, watchMicrophone } from "./input/problems.ts";
+import { createSpeedPanel } from "./speed/panel.ts";
 import { DETAILS_LABEL, keyName, NETWORK_NOTICE, NETWORK_TEXTS } from "./texts.ts";
 import "./style.css";
 
@@ -195,6 +196,15 @@ microphoneButton.addEventListener("click", async () => {
   nameButton();
 });
 
+// Nothing else computes while the speed is measured.
+const speedPanel = createSpeedPanel({
+  onStart() {
+    if (microphone !== undefined) turnOff();
+    microphoneButton.disabled = true;
+  },
+  onEnd: () => (microphoneButton.disabled = false),
+});
+
 app.append(
   title,
   status,
@@ -209,5 +219,6 @@ app.append(
   networkTimes,
   soundingText,
   strikeList,
+  speedPanel,
   networkNotice,
 );
