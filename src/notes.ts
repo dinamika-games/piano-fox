@@ -1,11 +1,11 @@
-// A page to look at how the notes are drawn, on each device: made-up examples, for the
-// developers (docs/ENGRAVING.md), and how they will fit on the screen in the game.
+// A page to look at how the notes are drawn, on each device: the songs and made-up examples, for
+// the developers (docs/ENGRAVING.md), and how they will fit on the screen in the game.
 
 import { addTo, setText } from "./dom.ts";
 import { linesOf } from "./music/notation.ts";
-import { type Note, readSong, type Song } from "./music/song.ts";
+import type { Note, Song } from "./music/song.ts";
 import { Staff } from "./music/staff.ts";
-import { EXAMPLES } from "./notes/examples.ts";
+import { MUSIC, openMusic } from "./notes/music.ts";
 import { openStage } from "./notes/stage.ts";
 import { fill, NOTES_TEXTS as TEXTS } from "./texts.ts";
 import "./style.css";
@@ -22,7 +22,7 @@ function choice(label: string, values: readonly string[], chosen: string): HTMLS
   return select;
 }
 
-const example = choice(TEXTS.example, Object.keys(EXAMPLES), Object.keys(EXAMPLES)[0]);
+const example = choice(TEXTS.example, MUSIC, MUSIC[0]);
 const phrase = choice(TEXTS.phrase, [TEXTS.all], TEXTS.all);
 const size = choice(TEXTS.size, ["8", "10", "12", "14", "17", "20"], "12");
 const bars = choice(TEXTS.bars, [TEXTS.all, "1", "2", "3"], TEXTS.all);
@@ -34,13 +34,23 @@ const hint = addTo(app, "p", TEXTS.hint);
 hint.setAttribute("role", "status");
 const paper = addTo(app, "div", "", "paper");
 
-let song: Song;
+let song: Song | undefined;
 let staff: Staff;
 /** How often each note was touched: each time, it looks different. */
 const touched = new Map<Note, number>();
 
-function open(): void {
-  song = readSong(example.value, EXAMPLES[example.value]);
+async function open(): Promise<void> {
+  const name = example.value;
+  let opened: Song;
+  try {
+    opened = await openMusic(name);
+  } catch (error) {
+    setText(hint, error instanceof Error ? error.message : String(error));
+    return;
+  }
+  // Loading may take longer than the next choice.
+  if (example.value !== name) return;
+  song = opened;
   staff = new Staff(paper, song.written);
   touched.clear();
   phrase.replaceChildren();
@@ -49,6 +59,7 @@ function open(): void {
 }
 
 function draw(): void {
+  if (song === undefined) return;
   const { tooWide } = staff.draw({
     lines: linesOf(
       song.written,
@@ -64,8 +75,8 @@ function draw(): void {
 
 /** The next look of the note closest to the finger. */
 function touch(event: PointerEvent): void {
-  const { music } = staff;
-  if (music === undefined) return;
+  const music = song === undefined ? undefined : staff.music;
+  if (song === undefined || music === undefined) return;
   const box = music.svg.getBoundingClientRect();
   const [x, y] = [event.clientX - box.left, event.clientY - box.top];
   const distance = (note: Note) =>
@@ -86,11 +97,13 @@ function touch(event: PointerEvent): void {
   setText(hint, fill(TEXTS.touched, { key: note.key, start: note.start }));
 }
 
-example.addEventListener("change", open);
+example.addEventListener("change", () => void open());
 for (const control of [phrase, size, bars, fingers]) control.addEventListener("change", draw);
 asInGame.addEventListener("click", () => {
+  if (song === undefined) return;
+  const { phrases: all } = song;
   const written = phrase.value === TEXTS.all ? undefined : Number(phrase.value) - 1;
-  const phrases = song.phrases.map((_, i) => i).filter((i) => written === undefined || song.phrases[i].written === written);
+  const phrases = all.map((_, i) => i).filter((i) => written === undefined || all[i].written === written);
   openStage(app, song, phrases, fingers.checked);
 });
 paper.addEventListener("pointerdown", touch);
@@ -101,4 +114,4 @@ new ResizeObserver(() => {
   width = paper.clientWidth;
   draw();
 }).observe(paper);
-open();
+void open();

@@ -225,6 +225,19 @@ The recordings with which we measured, all got by `tools/claps/fetch.py`; none i
 * **VexFlow contributors, and Cheppudira, M. M. (2010–2026).** VexFlow, version 5.12.0. [GitHub](https://github.com/vexflow/vexflow), MIT.
   Compared with abcjs for the drawing, and not used: [ENGRAVING.md](ENGRAVING.md). [its results and license]
 
+## The melodies of the songs
+
+The old editions with which we compared a melody. The file of each song names the page, and tells what we changed.
+
+* **Coleman, S. N. (1922).** *Creative Music for Children*. New York and London: G. P. Putnam's Sons. [Page 111](https://archive.org/details/creativemusicfo01colegoog/page/n164)
+  *Hot Cross Buns*, `songs/1-01-hot-cross-buns.abc`: the tones, as numbers of the scale, and that it is a folk song (p. 110). [title page and pp. 110–111 seen]
+* **Coleman, S. N. (1928).** *Creative Music in the Home*. Lewis E. Myers & Company. [Page 70](https://archive.org/details/bwb_W9-ASM-035/page/n87)
+  *Hot Cross Buns*: the same tones, and the rhythm in notes. [p. 70 and the copyright page seen]
+* **Farnsworth, C. H. (1909).** *Education through Music*. New York: American Book Company. [Page 73](https://archive.org/details/educationthrough00farnuoft/page/n78)
+  *Hot Cross Buns*: the same rhythm 13 years earlier, without tones. [pp. 43, 73 and 195 seen]
+* **Gardiner, W. (1832).** *The Music of Nature*. [Page 308](https://archive.org/details/musicofnatureora00garduoft/page/n307)
+  Another tune to the same cry, so not our source. [p. 308 seen]
+
 ## Ideas from other games
 
 * ***Mario Teaches Typing*** (Interplay, 1992). [Wikipedia](https://en.wikipedia.org/wiki/Mario_Teaches_Typing)

@@ -150,7 +150,7 @@ node tools/decision/measure.mjs             # the tables; --sweep compares thres
 
 ### How the notes are drawn
 
-`notes.html` shows made-up music as the game will draw it, in different sizes; touch a note to see it change. *Show it as in the game* fills the screen: see on each device whether the notes are large enough on the music stand, and how the lines turn over. It is for developers; on the test page, a link to it is at the bottom, in *Details for developers*. [docs/ENGRAVING.md](docs/ENGRAVING.md) tells how it works, and why we chose abcjs.
+`notes.html` shows the songs, and made-up music, as the game will draw them, in different sizes; touch a note to see it change. *Show it as in the game* fills the screen: see on each device whether the notes are large enough on the music stand, and how the lines turn over. It is for developers; on the test page, a link to it is at the bottom, in *Details for developers*. [docs/ENGRAVING.md](docs/ENGRAVING.md) tells how it works, and why we chose abcjs.
 
 ### The piano of the game
 

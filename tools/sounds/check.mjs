@@ -3,9 +3,12 @@
 // our own network listen.
 //
 //     node tools/sounds/check.mjs [chrome|firefox] [--no-network]
+//     node tools/sounds/check.mjs --songs    # only the songs in songs/, slow and fast
 //
 // NOTE: It does not hear what a loudspeaker makes of it. Only people can.
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createServer } from "vite";
 import { count, file, listen, load, openNetwork } from "../tuning/network.mjs";
 import { openBrowser } from "./browser.mjs";
@@ -17,6 +20,10 @@ const { NETWORK_RATE } = await load("src/hearing/soundstream.ts");
 const { strikesOf, isSounded, LOWEST_SOUNDED, HIGHEST_SOUNDED } = await load("src/sound/strike.ts");
 const { readSong } = await load("src/music/song.ts");
 const { EXAMPLES } = await load("src/notes/examples.ts");
+const { hear: hearAsGame } = await load("tools/evaluate/hear.ts");
+const { askAll } = await load("tools/evaluate/network.ts");
+const { judge, resultOf } = await load("tools/decision/judge.ts");
+const { namesIn, SONGS } = await load("tools/songs/folder.ts");
 const random = (await load("test/sounds.ts")).randomNumbers(1);
 
 const name = process.argv.includes("firefox") ? "firefox" : "chrome";
@@ -117,7 +124,66 @@ async function keys(cents, computed) {
   if (process.argv.includes("--all")) console.table(rows);
 }
 
-try {
+/** Slow as for the first star, and fast as for the second. */
+function songPieces(name) {
+  const { phrases } = readSong(name, readFileSync(join(SONGS, name), "utf8"));
+  return ["slow", "song"].map((which) => {
+    let start = 0;
+    const strikes = phrases.flatMap((phrase) => {
+      const from = start;
+      start += (phrase.length * 60) / phrase.tempo[which];
+      return strikesOf(phrase, phrase.tempo[which]).map((strike) => ({ ...strike, seconds: strike.seconds + from }));
+    });
+    return { title: `${name}, ${Math.round(phrases[0].tempo[which])} a minute`, strikes };
+  });
+}
+
+/** What our network finds of each piece: as it is, through a phone, and with computed tones. */
+async function hear(pieces) {
+  const network = process.argv.includes("--no-network") ? undefined : await openNetwork();
+  const totals = new Map();
+  for (const { title, strikes } of pieces) {
+    const { sound, start } = await render(strikes);
+    const row = [`peak ${peakOf(sound).toFixed(2)}`];
+    const expected = strikes.map(({ key, seconds }) => ({ key, seconds: seconds + start }));
+    const { sound: computed } = network === undefined ? {} : await render(strikes, { computed: true });
+    for (const [how, heard] of network === undefined ? [] : [["as it is", sound], ["phone, with noise", throughPhone(sound).map((value) => value + 0.002 * (random() - 0.5))], ["computed", computed]]) {
+      const resampler = new Resampler(RATE, NETWORK_RATE);
+      const { found, invented } = count(expected, await listen(network, resampler.process(heard)));
+      row.push(`${how}: ${found} of ${expected.length}, ${invented} invented`);
+      const total = totals.get(how) ?? [0, 0, 0];
+      totals.set(how, [total[0] + found, total[1] + expected.length, total[2] + invented]);
+    }
+    console.log(`  ${title}: ${row.join("; ")}`);
+  }
+  for (const [how, [found, expected, invented]] of totals) console.log(`  All, ${how}: ${found} of ${expected} heard, ${invented} invented`);
+}
+
+/**
+ * What the game itself would say to each strike, if it asks for just this key: with the onset
+ * detector and the decision, for which an expected key needs less certainty than above.
+ */
+async function judgeSongs(pieces) {
+  const network = await openNetwork();
+  for (const { title, strikes } of pieces) {
+    const { sound, start } = await render(strikes);
+    for (const [how, samples] of [["as it is", sound], ["phone, with noise", throughPhone(sound).map((value) => value + 0.002 * (random() - 0.5))]]) {
+      const recording = { label: { task: { mode: "piano" } }, sound: () => ({ samples, sampleRate: RATE }) };
+      const { told } = await hearAsGame(recording, {}, (steps) => askAll(network, steps));
+      const results = strikes.map(({ key, seconds }, i) => {
+        const at = seconds + start;
+        const next = strikes[i + 1] === undefined ? at + 1 : strikes[i + 1].seconds + start;
+        return { key, seconds, result: resultOf(judge(told, [key], at - AROUND, next - AROUND)).result };
+      });
+      const others = results.filter(({ result }) => result !== "right");
+      console.log(`  ${title}, ${how}: ${results.length - others.length} of ${results.length} right${others.map(({ key, seconds, result }) => `; key ${key} at ${seconds.toFixed(2)} s: ${result}`).join("")}`);
+    }
+  }
+}
+/** A strike may be heard so much too early, in seconds. */
+const AROUND = 0.1;
+
+async function piano() {
   const decoded = await browser.run(`(async () => {
     const context = new OfflineAudioContext(1, 1, 32000);
     const { buffer, problem } = await (await import("/src/sound/pianofile.ts")).loadPianoSound(context);
@@ -157,28 +223,25 @@ try {
   }
 
   console.log("\nThe made-up music, at the tempo of the song:");
-  const network = process.argv.includes("--no-network") ? undefined : await openNetwork();
-  const totals = new Map();
-  for (const [title, text] of Object.entries(EXAMPLES)) {
-    for (const [i, phrase] of readSong(title, text).phrases.entries()) {
-      // Some of it goes lower than any song.
-      if (!phrase.notes.every(({ key }) => isSounded(key))) continue;
-      const strikes = strikesOf(phrase, phrase.tempo.song);
-      const { sound, start } = await render(strikes);
-      const row = [`peak ${peakOf(sound).toFixed(2)}`];
-      const expected = strikes.map(({ key, seconds }) => ({ key, seconds: seconds + start }));
-      const { sound: computed } = network === undefined ? {} : await render(strikes, { computed: true });
-      for (const [how, heard] of network === undefined ? [] : [["as it is", sound], ["phone, with noise", throughPhone(sound).map((value) => value + 0.002 * (random() - 0.5))], ["computed", computed]]) {
-        const resampler = new Resampler(RATE, NETWORK_RATE);
-        const { found, invented } = count(expected, await listen(network, resampler.process(heard)));
-        row.push(`${how}: ${found} of ${expected.length}, ${invented} invented`);
-        const total = totals.get(how) ?? [0, 0, 0];
-        totals.set(how, [total[0] + found, total[1] + expected.length, total[2] + invented]);
-      }
-      console.log(`  ${title}, ${i + 1}: ${row.join("; ")}`);
+  await hear(
+    Object.entries(EXAMPLES).flatMap(([title, text]) =>
+      readSong(title, text)
+        // Some of it goes lower than any song.
+        .phrases.flatMap((phrase, i) => (phrase.notes.every(({ key }) => isSounded(key)) ? [{ title: `${title}, ${i + 1}`, strikes: strikesOf(phrase, phrase.tempo.song) }] : [])),
+    ),
+  );
+}
+
+try {
+  if (process.argv.includes("--songs")) {
+    console.log("The songs, each as a whole:");
+    const pieces = namesIn(SONGS).filter((song) => song.endsWith(".abc")).sort().flatMap(songPieces);
+    await hear(pieces);
+    if (!process.argv.includes("--no-network")) {
+      console.log("\nWhat the game says when it asks for each strike of them:");
+      await judgeSongs(pieces);
     }
-  }
-  for (const [how, [found, expected, invented]] of totals) console.log(`  All, ${how}: ${found} of ${expected} heard, ${invented} invented`);
+  } else await piano();
 } finally {
   await browser.close();
   await server.close();

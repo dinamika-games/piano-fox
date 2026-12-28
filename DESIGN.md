@@ -205,13 +205,13 @@ The list was written from memory: before a song goes in, its melody is compared 
 
 | | Song | Source | New |
 |---|---|---|---|
-| 1 | Hot Cross Buns | English, traditional | C D E; quarters and halves |
+| 1 | Hot Cross Buns | English, traditional | C D E; quarters and halves, the half rest |
 | 2 | Au clair de la lune (first part) | French, 18th century | Whole notes |
 | 3 | Mary Had a Little Lamb | American, 19th century | G; the first skip |
 | 4 | Kuckuck, Kuckuck, ruft's aus dem Wald | Austrian, traditional | F; 3/4 |
 | 5 | Go Tell Aunt Rhody | American, traditional | All five notes |
 | 6 | Hänschen klein (Lightly Row) | German, traditional | Skips up and down |
-| 7 | When the Saints Go Marching In | American, traditional | Rests, starting after the beat |
+| 7 | When the Saints Go Marching In | American, traditional | Other rests, starting after the beat |
 | 8 | Jingle Bells (chorus) | J. Pierpont, 1857 | Repeated notes, larger jumps |
 | 9 | Largo from the New World | A. Dvořák, 1893 | Slow and long notes |
 | 10 | Ode to Joy | L. van Beethoven, 1824 | The first long song |
@@ -477,11 +477,12 @@ The network is downloaded once, when the first game with a piano and the microph
 | `tools/evaluate/` | `npm run evaluate`: the goals of section 9 on the recordings, with the recognition of the game ([docs/RECORDINGS.md](docs/RECORDINGS.md#the-evaluation)) | Node.js, the same network |
 | `src/input/` | Microphone, MIDI, keys: the same events | Web Audio, Web MIDI |
 | `src/music/` | Songs: from the text to phrases with keys, hands, fingers, beats and tempo; testable without a browser | A small, strict parser of our own |
+| `src/music/songs.ts` | Which songs there are, by the names of the files in `songs/`, and loads each one only when it is asked for | `import.meta.glob` of Vite |
 | `src/music/notation.ts`, `staff.ts` | Draws phrases on the staff, and tells where each note, line and bar line is; colours, hides and moves single notes | [abcjs](https://github.com/paulrosen/abcjs) (MIT), chosen over VexFlow: [docs/ENGRAVING.md](docs/ENGRAVING.md) |
 | `src/music/layout.ts`, `sheet.ts` | How large the notes are on each screen, which bars stand where, and how the lines turn over; the first without a browser | Plain TypeScript |
 | `src/sound/` | The piano of the game: plays keys and phrases at exact times, tuned to the child's piano, and tells when all is quiet; recorded tones, or computed ones if the file cannot be had ([docs/SOUNDS.md](docs/SOUNDS.md)) | Web Audio |
 | `src/sounds.ts` | The page `sounds.html`, for developers, to listen to it | The same |
-| `src/notes.ts`, `src/notes/` | The page `notes.html`, for developers: made-up music in all sizes, and on the whole screen as in a game, to look at the drawing | The same |
+| `src/notes.ts`, `src/notes/` | The page `notes.html`, for developers: the songs and made-up music in all sizes, and on the whole screen as in a game, to look at the drawing | The same |
 | `src/judge/` | Compares the events with the score; the rules of section 4 as a state machine | Plain TypeScript |
 | `src/games/` | One small module per game: only how it looks and moves. It gets the notes and the verdicts, and never judges by itself | As below |
 | `src/game/` | Fox, worlds, screens | SVG for the staff, a canvas around it |

@@ -1,0 +1,39 @@
+%abc-2.1
+X:101
+T:Hot Cross Buns
+C:Trad.
+O:England
+B:Satis N. Coleman, Creative Music for Children (New York and London: G. P. Putnam's Sons, 1922), p. 111
+B:Satis N. Coleman, Creative Music in the Home (Lewis E. Myers & Company, 1928), p. 70
+F:https://archive.org/details/creativemusicfo01colegoog/page/n164
+F:https://archive.org/details/bwb_W9-ASM-035/page/n87
+S:Both pages were looked at as scans on 2026-12-28. They give the tones as numbers of the
++:major scale, 3 2 1 - | 3 2 1 - | 1 1 1 1 2 2 2 2 | 3 2 1 -, and that of 1928 the rhythm in
++:notes, too: two quarters and a half, three times, with eight eighths before the last time.
+N:Ours has the same 17 tones in the same order, with 1 as C. Each note is written twice as
++:long, so that there are no eighths, and the long tone at the end of a line is a half note
++:and a half rest instead of a whole note, which comes in the next song.
+H:A cry of the street sellers in London on Good Friday. Other tunes have the same name: the
++:cry in William Gardiner, The Music of Nature (1832), p. 308, is not ours, nor is the longer
++:tune which leaps down a fourth. In 1909, C. H. Farnsworth, Education through Music, p. 73,
++:has our rhythm, but no tones. The oldest edition with our tones which we found is of 1922.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 1
+%%piano-fox:level 1
+%%piano-fox:rights Compared tone by tone with the editions of 1922 and 1928 named above. Their author
++:died only in 1961, but did not claim the tune: it is called a well-known favorite there, and
++:counted among the folk songs, apart from the author's own ones (1922, pp. 110-111).
+%%piano-fox:slow-tempo 80
+M:4/4
+L:1/4
+Q:1/4=108
+V:RH clef=treble
+K:C
+% Hot cross buns!
+[V:RH] !3!E2 !2!D2 | !1!C2 z2 |
+% Hot cross buns!
+[V:RH] !3!E2 !2!D2 | !1!C2 z2 |
+% One a penny, two a penny,
+[V:RH] !1!C !1!C !1!C !1!C | !2!D !2!D !2!D !2!D |
+% Hot cross buns!
+[V:RH] !3!E2 !2!D2 | !1!C2 z2 |]

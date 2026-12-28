@@ -89,3 +89,5 @@ The made-up music of `notes.html`, at the tempo of the song, without what goes b
 | **All** | **253 of 263, 11 invented** | 242 of 263, 40 invented | 222 of 263, 18 invented |
 
 "On a phone" is through our imagined loudspeaker, with a little noise. Most of its invented keys come in the music with low keys, probably since their lowest partials are gone. The game itself never listens to its own piano; this only shows that the right keys sound at the right time.
+
+**The songs in `songs/`** are checked the same way by `node tools/sounds/check.mjs --songs`, slow and fast. It also asks the decision of the game for each strike, with the key which is expected, as this is what counts. *Hot Cross Buns*: "right" for all 17 strikes, at both tempos, also on the imagined phone.

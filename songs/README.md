@@ -1,7 +1,7 @@
 # How to write a song
 
 Each song of Piano Fox is one text file in this directory, e.g., `1-01-hot-cross-buns.abc`: the world, the level, and the title.
-You need to know music, but no programming. The file is in [ABC notation](https://abcnotation.com/learn), so other ABC programs can open it too: paste it into an [online editor](https://editor.drawthedots.com/) to see and hear it.
+You need to know music, but no programming: the game finds the file by its name. To see your song as the game draws it, choose it in `notes.html`; to hear it, in `sounds.html` (`npm run dev`). The file is in [ABC notation](https://abcnotation.com/learn), so other ABC programs can open it too: paste it into an [online editor](https://editor.drawthedots.com/) to see and hear it.
 
 We use only a part of ABC, described below, and we are strict: **what the game does not understand is an error, with the file, the line and the column**, e.g.
 

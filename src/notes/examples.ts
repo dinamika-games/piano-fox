@@ -1,5 +1,5 @@
 // Made-up music with all that the fifty songs need (DESIGN.md, section 6), to look at how it is
-// drawn, and for the tests. No real songs: these are in songs/.
+// drawn, and for the tests. No real songs: these are in songs/, and `openMusic` gives both.
 
 function top(number: number, hands: "RH" | "LH" | "both", meter: string, unit: string, tempo: string, key: string): string {
   const voices = { RH: ["V:RH clef=treble"], LH: ["V:LH clef=bass"], both: ["%%score {RH | LH}", "V:RH clef=treble", "V:LH clef=bass"] };

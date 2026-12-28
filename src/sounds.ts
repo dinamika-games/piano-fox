@@ -4,8 +4,8 @@
 import { addTo, setText } from "./dom.ts";
 import { deviceStorage, loadPiano } from "./hearing/pianostore.ts";
 import { MOST_CENTS } from "./hearing/tuning.ts";
-import { readSong, type Song } from "./music/song.ts";
-import { EXAMPLES } from "./notes/examples.ts";
+import type { Song } from "./music/song.ts";
+import { MUSIC, openMusic } from "./notes/music.ts";
 import { GamePiano, type Playing } from "./sound/piano.ts";
 import { computedPiano, loadPianoSound, type PianoSound } from "./sound/pianofile.ts";
 import { startWithTap } from "./sound/start.ts";
@@ -86,14 +86,24 @@ button(single, TEXTS.play, () => [{ key: Number(key.value), seconds: 0, length: 
 
 const line = part(TEXTS.phrase.title);
 const music = addTo(addTo(line, "label", `${TEXTS.phrase.music} `), "select");
-for (const name of Object.keys(EXAMPLES)) music.add(new Option(name));
+for (const name of MUSIC) music.add(new Option(name));
 const phrase = addTo(addTo(line, "label", ` ${TEXTS.phrase.phrase} `), "select");
 const tempo = addTo(addTo(line, "label", ` ${TEXTS.phrase.tempo} `), "input");
 Object.assign(tempo, { type: "number", min: "20", max: "240" });
 line.append(" ");
-let song: Song;
-function chooseSong(): void {
-  song = readSong(music.value, EXAMPLES[music.value]);
+let song: Song | undefined;
+async function chooseSong(): Promise<void> {
+  const name = music.value;
+  let opened: Song;
+  try {
+    opened = await openMusic(name);
+  } catch (error) {
+    setText(problem, error instanceof Error ? error.message : String(error));
+    return;
+  }
+  // Loading may take longer than the next choice.
+  if (music.value !== name) return;
+  song = opened;
   phrase.replaceChildren();
   // NOTE: Some of the made-up music goes lower than any song.
   song.phrases.forEach(({ notes }, i) => {
@@ -102,12 +112,12 @@ function chooseSong(): void {
   chooseTempo();
 }
 function chooseTempo(): void {
-  tempo.value = String(Math.round(song.phrases[Number(phrase.value)].tempo.song));
+  if (song !== undefined) tempo.value = String(Math.round(song.phrases[Number(phrase.value)].tempo.song));
 }
-music.addEventListener("change", chooseSong);
+music.addEventListener("change", () => void chooseSong());
 phrase.addEventListener("change", chooseTempo);
-chooseSong();
-button(line, TEXTS.play, () => strikesOf(song.phrases[Number(phrase.value)], Math.min(240, Math.max(20, tempo.valueAsNumber || 60))));
+void chooseSong();
+button(line, TEXTS.play, () => song === undefined ? [] : strikesOf(song.phrases[Number(phrase.value)], Math.min(240, Math.max(20, tempo.valueAsNumber || 60))));
 
 const setting = part(TEXTS.setting.title);
 const tuningLabel = addTo(setting, "label");

@@ -158,7 +158,12 @@ A bare test page, no game (§9). It answers the biggest risk.
   - How far a child reaches is an estimate from the table of Parncutt et al. (1997) and the hands measured by Boyle et al. (2015); the time to move the hand is our judgement. 👤 Try both with the hands of the children, and change the numbers
   - Our reading of §6, to be changed if it was meant otherwise: "two notes at a time" in world 2, level 1 means that two new notes are learned at a time, not that two are struck together. So chords begin in world 4
   - Not checked: what is new in each level, as the songs may still be exchanged; `npm run song` asks a person instead
-- [ ] Write out *Hot Cross Buns*
+- [x] Write out *Hot Cross Buns*
+  - `songs/1-01-hot-cross-buns.abc`: the version of three tones, in four phrases of two bars, 80 beats a minute for the first star and 108 for the second. All 17 tones are those of two editions of 1922 and 1928, seen as scans and compared tone by tone
+  - Changed: every note is twice as long, so there are no eighths. The long tone at the end of a line is a half note and a half rest, as whole notes come in level 2; so the half rest is now new in level 1 (§6). If a rest is too much for the first song, write `C4` instead of `C2 z2`
+  - 👤 Decide on the rights: no older print of these three tones was found, though one of 1909 has the rhythm. The author of both books, S. N. Coleman, died only in 1961. The books call it "a well-known favorite" and count it among the folk songs, apart from the author's own ones; our use rests on that. In the USA, both prints are old enough
+  - `src/music/songs.ts` finds the songs by the names of their files and loads each when it is asked for. `notes.html` and `sounds.html` show and play them
+  - `node tools/sounds/check.mjs --songs` lets the game listen to its own piano playing them: at both tempos, also as through the loudspeaker of a phone, its decision says "right" to all 17 strikes. With the plain limit of 0.5, without knowing the expected key, the network alone misses one strike in three of the four, not always the same
 
 ### Rules (without any graphics)
 
@@ -315,6 +320,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 **World 1**
 
 - [ ] 1 Hot Cross Buns (in step 1)
+  - Conditions 1 to 3 are met, and its tests pass. Missing: the robot of step 1, and 👤 somebody at a real piano; 👤 the rights, see step 1
 - [ ] 2 Au clair de la lune
 - [ ] 3 Mary Had a Little Lamb
 - [ ] 4 Kuckuck, Kuckuck, ruft's aus dem Wald

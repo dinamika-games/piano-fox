@@ -3,7 +3,7 @@
 The staff is the landscape of the game, so the notes must be engraved as in a printed book, and the game must know where each note is.
 **Decided on 2026-12-28: we draw with [abcjs](https://github.com/paulrosen/abcjs) 6.7.3**, not with [VexFlow](https://github.com/vexflow/vexflow).
 
-`npm run dev`, then `/notes.html`, shows made-up music with all that the fifty songs need, in any size. Touch a note to colour, hide and move it. *Show it as in the game* fills the screen as a game will: see [On each screen](#on-each-screen).
+`npm run dev`, then `/notes.html`, shows the songs in `songs/`, and made-up music with all that the fifty songs need, in any size. Touch a note to colour, hide and move it. *Show it as in the game* fills the screen as a game will: see [On each screen](#on-each-screen).
 
 ## Why abcjs
 
