@@ -144,9 +144,10 @@ The last two run the network for many minutes; they take part of the work as an 
 node tools/decision/fetch.mjs --speech      # recorded tones of four pianos, and speech (about 380 MB)
 node tools/decision/listen.mjs              # runs the network on 80 minutes of sound, which takes long
 node tools/decision/measure.mjs             # the tables; --sweep compares thresholds
+node tools/decision/doubts.mjs              # what was heard when we are not sure
 ```
 
-`node tools/decision/listen.mjs 0 4` does only the first of four parts, so that several processes can share the work.
+`node tools/decision/listen.mjs 0 4` does only the first of four parts, so that several processes can share the work. What the game does when it is not sure, and how fair that is, is computed without any download: `node tools/decision/again.mjs` ([docs/REPETITION.md](docs/REPETITION.md#when-we-are-not-sure)).
 
 ### Whether a strike came in time
 

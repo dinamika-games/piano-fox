@@ -192,7 +192,12 @@ A bare test page, no game (§9). It answers the biggest risk.
   - For the tick and the visible beat: use `Pulse` in `src/judge/pulse.ts`. It never shows more than the note which was not answered yet. At the news "wait", take back the ticks which are already planned
   - For "not sure": the beat now waits 4 seconds, so more noise falls into it. Whoever leaves a tone out while somebody talks is "not sure" each time, without a limit
   - Not seen yet: real children. Whether 4 seconds and two tries are right, only they can tell
-- [ ] "Not sure" asks again and never counts as a mistake
+- [x] "Not sure" asks again and never counts as a mistake
+  - The rules for songs, reading and ear games, and clapping, how each was chosen, and the numbers: [docs/REPETITION.md](docs/REPETITION.md#when-we-are-not-sure). **They change DESIGN.md §4, please object if you disagree:** the music goes on over a tone which was not clear, and in the next try only such tones have to be clear; and a tone of which nothing was heard is no mistake the first time
+  - Why the second one: of the right tones which the microphone fails to recognize, most are not heard at all, and that counted as a mistake. Computed, almost every second right phrase of eight was hit; now it is every ninth, and 1 in 140 without the softest tones
+  - For the games: ask `isExcused(verdict)` before the fox stumbles, and show `step.unclear` and `step.trouble` without any blame; the words are in `TROUBLE_TEXTS`. At the offer with `why: "not sure"`, suggest "Hello, piano!", the keys of the computer, or a break
+  - If a child only waits in a reading game, the rules cannot tell whether it thinks or plays too softly: the game may ask after some time
+  - Open until world 4: eight chords in a row still take about six tries, and whoever leaves out one hand each time at another chord may win. Not seen yet: real children, and how softly they play
 - [ ] Tests with made-up events, above all: **a missed tone never moves on**
 - [ ] The game does not listen while it plays; low, soft tick, but above A5 (about 960 Hz, §8), told to `Evidence.addTick`; visible beat
 

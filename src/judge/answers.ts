@@ -5,6 +5,7 @@
 import { PAUSE } from "../hearing/clapfinder.ts";
 import { Decision, THRESHOLDS, TOGETHER_SINGLE, type Verdict } from "../hearing/decision.ts";
 import type { Played } from "../input/played.ts";
+import type { Sound } from "./doubt.ts";
 import type { Expected } from "./passage.ts";
 import { type Way, wayOf } from "./timing.ts";
 
@@ -12,12 +13,6 @@ import { type Way, wayOf } from "./timing.ts";
 const STEP = 0.05;
 /** Longer than the beat waits for a late tone. */
 const KEPT = 6;
-
-interface Sound {
-  seconds: number;
-  /** `undefined`: nobody knows what it was. */
-  played?: Played;
-}
 
 export class Answers {
   private readonly decision: Decision;
@@ -101,13 +96,12 @@ export class Answers {
     this.decision.setComplete(this.now);
   }
 
-  /** What may have been the expected note, although nothing could be decided; `undefined`: nothing at all. */
-  doubtful(keys: Expected["keys"], from: number, to: number): Played[] | undefined {
-    const sounds = this.past.filter(({ seconds, played }) => {
+  /** What may have been the expected note, although nothing could be decided. */
+  doubtful(keys: Expected["keys"], from: number, to: number): Sound[] {
+    return this.past.filter(({ seconds, played }) => {
       if (seconds < from || seconds > to) return false;
       // As in the decision: while somebody counts aloud, much sounds which is no clap.
       return keys !== "clap" || played === undefined || (played.what === "clap" && played.certainty >= THRESHOLDS.maybeClap);
     });
-    return sounds.length === 0 ? undefined : sounds.flatMap(({ played }) => played ?? []);
   }
 }

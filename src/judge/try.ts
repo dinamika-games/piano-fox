@@ -4,6 +4,7 @@
 import type { Played } from "../input/played.ts";
 import type { Beat } from "./beat.ts";
 import type { Count } from "./count.ts";
+import type { Doubt } from "./doubt.ts";
 import type { Expected, Passage } from "./passage.ts";
 import type { Way } from "./timing.ts";
 
@@ -32,6 +33,8 @@ export interface NoteVerdict {
    * "hesitated" on, as the beat then follows the child, and says nothing of a delay.
    */
   strike?: Strike;
+  /** For "not sure": what we know of it, for the advice. */
+  doubt?: Doubt;
 }
 
 export interface Strike {

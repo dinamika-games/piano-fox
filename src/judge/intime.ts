@@ -13,6 +13,7 @@ import { Answers } from "./answers.ts";
 import { assign } from "./assign.ts";
 import { Beat } from "./beat.ts";
 import { Count } from "./count.ts";
+import { type Sound, whyOf } from "./doubt.ts";
 import type { Expected, Passage } from "./passage.ts";
 import { PLAIN_TIME, type TimeRule, timingOf } from "./timing.ts";
 import { endingOf, type NoteVerdict, type Strike, type Tell, type Try } from "./try.ts";
@@ -47,7 +48,7 @@ interface Held {
 
 export class InTime implements Try {
   readonly kind = "in time";
-  private readonly passage: Passage;
+  readonly passage: Passage;
   private readonly tempo: number;
   private readonly countIn: number;
   private readonly time: TimeRule;
@@ -64,6 +65,8 @@ export class InTime implements Try {
   private ended = false;
   /** The beat stands still at the present note. */
   private isWaiting = false;
+  /** Something unclear sounded when the present note was due, so the beat does not wait for it. */
+  private isUnclear = false;
   /** From the first time on, the beat follows the child. */
   private hasHesitated = false;
 
@@ -162,6 +165,17 @@ export class InTime implements Try {
     return this.beat.secondsAt(note.start) + this.tolerance + Math.max(...Object.values(this.time.delay));
   }
 
+  /** What sounded at this note until this moment, if nobody could decide what it was. */
+  private doubtful(note: Expected, until: number): Sound[] {
+    return this.answers.doubtful(note.keys, Math.max(this.since, this.nearFrom(note)), until);
+  }
+
+  /** Whether one of these came when the note was due, in whichever way it was struck. */
+  private isInTime(note: Expected, sounds: readonly Sound[]): boolean {
+    const from = this.beat.secondsAt(note.start) + Math.min(...Object.values(this.time.delay)) - this.tolerance;
+    return sounds.some(({ seconds }) => seconds >= from && seconds <= this.lateFrom(note));
+  }
+
   /**
    * When the beat begins to wait for the note; then, when the note is missing, if there was no answer;
    * after the last one, when the rhythm is over.
@@ -172,6 +186,7 @@ export class InTime implements Try {
     if (note !== undefined) {
       // The decision waits so long to see what is struck together.
       const settled = note.keys === "clap" ? 0 : note.keys.length > 1 ? TOGETHER : TOGETHER_SINGLE;
+      if (this.isUnclear) return this.nearUntil(note) + settled;
       return (this.waits && !this.isWaiting ? this.lateFrom(note) : this.openUntil(note)) + settled;
     }
     const last = this.passage.notes.at(-1);
@@ -301,15 +316,20 @@ export class InTime implements Try {
       this.since = this.deadline();
       return this.end();
     }
-    if (this.waits && !this.isWaiting) {
+    if (this.waits && !this.isWaiting && !this.isUnclear) {
+      // Most probably, this was the note. Whoever only comes late still has half a beat.
+      this.isUnclear = this.isInTime(note, this.doubtful(note, this.lateFrom(note)));
+      if (this.isUnclear) return;
       this.isWaiting = true;
       return this.tell({ what: "wait", note });
     }
-    const until = this.openUntil(note);
-    const played = this.answers.doubtful(note.keys, Math.max(this.since, this.nearFrom(note)), until);
+    const until = this.isUnclear ? this.nearUntil(note) : this.openUntil(note);
+    const sounds = this.doubtful(note, until);
     this.since = Math.max(this.since, until);
     const seconds = this.beat.secondsAt(note.start);
-    this.give({ result: played === undefined ? "missing" : "not sure", note, played: played ?? [], seconds }, true);
+    if (sounds.length === 0) return this.give({ result: "missing", note, played: [], seconds }, true);
+    const played = sounds.flatMap((sound) => sound.played ?? []);
+    this.give({ result: "not sure", note, played, seconds, doubt: { why: whyOf(note.keys, sounds), inTime: this.isInTime(note, sounds) } }, true);
   }
 
   private give(verdict: NoteVerdict, isAnswered: boolean): void {
@@ -322,6 +342,7 @@ export class InTime implements Try {
     // NOTE: If it waited for a tone which is excused, it goes on as if it had not.
     const goesOn = result === "hesitated" || this.isWaiting;
     this.isWaiting = false;
+    if (isAnswered) this.isUnclear = false;
     if (goesOn && note !== undefined && this.note !== undefined) this.tellBeat(note.start);
     if (!this.ended) this.ask();
   }

@@ -8,6 +8,7 @@ What happens when a tone is missed ([DESIGN.md](../DESIGN.md), section 4), above
 | The games of the beat, clapped | `RhythmRepetition` | `src/judge/rhythm.ts` |
 | What these two have in common: the stages, the halves, the offers | `Ladder` | `src/judge/ladder.ts` |
 | Reading and ear games | `Rounds` | `src/judge/rounds.ts` |
+| Why we are not sure, for the advice | `doubt.ts`: `whyOf`, `Trouble`; the words in `TROUBLE_TEXTS` | `src/judge/doubt.ts`, `src/texts.ts` |
 | "That was E. We need D, one step down" | `distanceOf(verdict, song.written)` | `src/judge/distance.ts` |
 
 Stopping, finding the exact place, slowing down and repeating until it is right follows Duke, Simmons and Cash (2009), see [REFERENCES.md](REFERENCES.md). They watched advanced adults; the numbers and the order of the help are ours, and no child has tried them yet.
@@ -18,7 +19,7 @@ Stopping, finding the exact place, slowing down and repeating until it is right 
 const repetition = new Repetition(song, { concert: false, state: kept });
 
 function next(seconds: number) {
-  const { step } = repetition;       // draw it: do, passage, missed, showKeys, tempo, …
+  const { step } = repetition;       // draw it: do, passage, missed, unclear, showKeys, tempo, trouble, …
   const one = repetition.newTry(keeper.rule());
   if (one !== undefined) judge.begin(one, seconds);
   // "offer": ask, then repetition.choose("game" | "break" | "again") and next(…). "done": the end
@@ -34,7 +35,7 @@ const judge = new Judge((news) => {
 * **After a mistake, begin the next try now**, not at `ending.until`: the child has played on for a moment, and that is no answer to the new question.
 * **`state`** is plain data. Whoever reads it again is at the same step. What is damaged, or does not fit to the song, is left out.
 * **A pause** is `judge.stop()`, or simply closing the page: nothing counts, and the same step comes again.
-* **`isExcused(verdict)`**: the fox should not stumble at this one, see "The first tries".
+* **`isExcused(verdict)`**: the fox should not stumble at this one: we are not sure, or heard nothing, or do not know the delay yet. Ask it at the news of the verdict.
 
 ## Songs
 
@@ -68,7 +69,7 @@ The full tempo is the slow one of the phrase, for the first star; in the concert
 | The short game | The notes of this phrase, waiting, without the beat. Mistakes there count nothing |
 | A phrase was won, then fails | It stays won. In the concert it is repeated as any other. Who plays a sublevel again gets a new `Repetition`, and nothing is taken away |
 | The same phrase comes twice in a song | Each is won on its own, as each has its place in the song |
-| The child walks away | One mistake, as the first note is missing. Then the game waits for the notes, however long |
+| The child walks away | No mistake the first time, as nothing was heard (`"not heard"`). The game waits for the notes, however long |
 | Going on without having won | Only `skip()`, for an adult. It is noted in `state.finished` |
 
 ### Hesitating
@@ -80,7 +81,7 @@ On the **first two tries** of a phrase, the beat waits for a late tone and goes 
 * **From the third try on, the beat does not wait**, also not when the help is gone again. A late tone is then a mistake, as in the design: to win, all must be in time.
 * **Not in the concert:** its phrases were all played before, and it is about playing through.
 * **While the delay is not known**, a tone which is late by less than half a beat is excused as before, and does not make the beat wait.
-* **A pause, or "not sure", after hesitating** counts nothing, not even as a try.
+* **A pause after hesitating** counts nothing, not even as a try; neither does "not sure" which stopped the music.
 
 ### The concert
 
@@ -96,7 +97,144 @@ Until the delay of the device is learned, right phrases are often told "too earl
 * if nothing else was wrong, nothing counts, and the same phrase comes again (`"getting to know"`);
 * **at most three times**. After that, it is the child.
 
-A wrong or missing tone counts from the beginning. With notes closer than about half a second, a large delay may look like a missing note, which is not excused. The first songs have none.
+A wrong tone counts from the beginning, a missing one as in [When we are not sure](#when-we-are-not-sure). With notes closer than about half a second, a large delay may look like a missing note, which is not excused. The first songs have none.
+
+## When we are not sure
+
+The child must never pay for what the microphone did not hear, a missed tone must never pass as played, and nobody may play the same for ever.
+
+**What the microphone makes of a tone** was counted with `node tools/decision/doubts.mjs`, on the recorded tones of [DECISION.md](DECISION.md): for each strike, the right key was expected, and then another one.
+
+**Single tones, tuning:**
+
+| | Strikes | right | wrong | unclear | octave | other key | talking | not in time | nothing |
+|---|---|---|---|---|---|---|---|---|---|
+| right: nobody talks | 2240 | 98.6% | – | 0.5% | – | – | – | – | 0.9% |
+| right: nobody talks, not the softest | 1903 | 99.6% | – | 0.3% | – | – | – | – | 0.1% |
+| another key: nobody talks | 2240 | 0.1% | 68.7% | 0.5% | 9.7% | 20.1% | – | – | 0.9% |
+| another key: nobody talks, not the softest | 1903 | 0.1% | 71.2% | 0.3% | 10.0% | 18.3% | – | – | 0.1% |
+| right: nobody talks, softest | 337 | 92.6% | – | 1.8% | – | – | – | – | 5.6% |
+| another key: nobody talks, softest | 337 | 0.3% | 54.6% | 1.8% | 7.7% | 30.0% | – | – | 5.6% |
+| right: somebody talks | 320 | 97.8% | 0.3% | 0.3% | – | 0.3% | 0.9% | 0.3% | – |
+| another key: somebody talks | 320 | 1.6% | 68.1% | 0.3% | 1.9% | 18.4% | 9.4% | 0.3% | – |
+
+**Single tones, held out:**
+
+| | Strikes | right | wrong | unclear | octave | other key | talking | not in time | nothing |
+|---|---|---|---|---|---|---|---|---|---|
+| right: nobody talks | 2240 | 91.6% | – | 1.2% | 0.2% | – | – | – | 7.0% |
+| right: nobody talks, not the softest | 1907 | 97.2% | – | 1.2% | 0.2% | – | – | – | 1.4% |
+| another key: nobody talks | 2240 | 0.5% | 59.5% | 1.2% | 8.8% | 22.9% | – | – | 7.0% |
+| another key: nobody talks, not the softest | 1907 | 0.5% | 65.8% | 1.2% | 9.5% | 21.7% | – | – | 1.4% |
+| right: nobody talks, softest | 333 | 59.2% | – | 1.2% | 0.3% | – | – | – | 39.3% |
+| another key: nobody talks, softest | 333 | 0.3% | 23.7% | 1.2% | 5.1% | 30.3% | – | – | 39.3% |
+| right: somebody talks | 320 | 89.7% | 2.5% | 0.9% | – | 1.6% | 4.1% | 0.9% | 0.3% |
+| another key: somebody talks | 320 | 5.3% | 51.9% | 0.9% | 3.1% | 16.3% | 21.3% | 0.9% | 0.3% |
+
+**Two hands, tuning:**
+
+| | Strikes | right | wrong | unclear | some keys | octave | other key | nothing |
+|---|---|---|---|---|---|---|---|---|
+| all right | 720 | 64.3% | – | 0.3% | 34.4% | – | 0.7% | 0.3% |
+| a key missing | 671 | – | – | 0.3% | 97.9% | – | 1.5% | 0.3% |
+| one key another one | 704 | – | 36.4% | 0.3% | 31.0% | 0.4% | 31.7% | 0.3% |
+
+**Two hands, held out:**
+
+| | Strikes | right | wrong | unclear | some keys | octave | other key | nothing |
+|---|---|---|---|---|---|---|---|---|
+| all right | 720 | 52.4% | – | 0.4% | 43.3% | 0.1% | 0.6% | 3.2% |
+| a key missing | 680 | 0.4% | – | 0.4% | 94.3% | – | 1.6% | 3.2% |
+| one key another one | 704 | 0.4% | 31.7% | 0.4% | 32.0% | 1.7% | 30.5% | 3.3% |
+
+* **When a right tone fails, mostly nothing at all is heard**: in 7.0 of 8.4 cases of 100 on the held-out pianos, most of them the softest tones. The rules called this "missing", and it counted as a mistake: computed, in almost every second right phrase of eight. So this was the greater injustice, not "not sure".
+* **Another key heard, but not clearly, tells against the child.** While nobody talks, that never happened for a right tone, but for every fourth or fifth wrong one.
+* **Something unclear, without any key, tells nothing**: it is as frequent for right tones as for wrong ones. So we may go on over it, but not take it for played.
+* **When somebody talks**, there are often three sounds or more at one note.
+
+### What the game does in a song
+
+| What was heard at a note | What happens |
+|---|---|
+| **Something unclear, in time**; or only some of several keys | **The music goes on.** At the end, the phrase comes again, and `step.unclear` has the notes which we want to hear once more. **Only these have to be clear then**, the others only must not be wrong |
+| Another key, but not clearly; an octave; talking; something unclear, but not in time | The music stops, nothing counts, and the same step comes again, all of it |
+| **Nothing** | The music stops, and the note is asked for without the beat, as after a mistake: that helps whether it was left out or too soft. **It is no mistake the first time** (`"not heard"`). It is one if it is the same note as the last time, or after three such tries in a row |
+| The key of a note which was unclear, only when the next one was due | Perhaps the first sound was a noise and the child came late: nothing counts |
+
+* **A phrase is won when each of its tones was clearly right in the beat**, in tries one after the other in which the music never had to stop. A tone which was not clear is never taken for played.
+* **After three tries in a row which counted nothing**, comes `offer` with `why: "not sure"`. The place is kept, and so is what was clear.
+* **`trouble`** tells what may help, in each step: `"unclear"` and `"not heard"` (closer, or a little louder), `"some keys"` (together, and all of them louder), `"octave"`, `"other key"`, `"talking"`. The words are in `TROUBLE_TEXTS`. At the offer, there are also "Hello, piano!", the keys of the computer or the screen, which earn no stars, and a break (`TROUBLE_OFFER_TEXTS`).
+* **Also when an unheard note counts as a mistake**, `trouble` is `"not heard"`, and the game should say only that. We know no more.
+* **Keys and the screen cannot be too soft**, so there a missing note counts at once.
+* **In the concert**, only the phrases from the first to the last one with an unclear tone come again. If a mistake comes after such a phrase, it does not count yet, as we go back before it.
+* **For the pictures:** no crack, no stumbling and no counter at such a note. The ear of the fox may show that it is the fox who did not hear.
+
+### Without a beat
+
+In reading and ear games, while looking for the missed note, and in the short game, the question stays open, and the child plays the tone again whenever it likes. After three times in a row "not sure" at one note, the change is `"hard to hear"`, and `step.trouble` tells what may help, until the tone is right. The try goes on meanwhile; for a break, `judge.stop()`, and the same phrase comes again. The phrase can still be won. If nothing at all is heard, the rules cannot tell a soft tone from a child who thinks: the game may ask after some time.
+
+### Clapping
+
+As before: a clap which was not clear, or one missing or too many, asks for the bars again, and after three such tries comes the offer; now with `trouble`. What was clear in one try is not kept for the next: whoever leaves out another clap each time would win ([below](#forgiving-one-clap)).
+
+### Why this way
+
+Several ways were compared with `node tools/decision/again.mjs 1000`: made-up children who play a phrase of eight tones in time, and a microphone which hears each tone as in the table above (held out), each on its own.
+
+* **The phrase again:** as it was. Any doubt stops the music, and a tone which was not heard is a mistake.
+* **Only this tone:** the music goes on, and what was not clear is asked for alone afterwards. We assume that the child finds it then.
+* **Only this tone, if nothing tells against it:** the same, but the phrase comes again if another key or an octave was heard.
+* **Each tone once:** the music always goes on, and each tone has to be clear in one of the tries.
+* **Ours**, through the real rules.
+
+**A right phrase of eight tones: a mistake is counted before it is won, and in brackets the tries until either:**
+
+| The tones | the phrase again | only this tone | only this tone, if nothing tells against it | each tone once | ours |
+|---|---|---|---|---|---|
+| nobody talks | 46% (1.08) | 44% (1.00) | 44% (1.01) | 47% (1.06) | 11% (1.77) |
+| nobody talks, not the softest | 12% (1.13) | 11% (1.00) | 12% (1.01) | 13% (1.10) | 0.7% (1.26) |
+| nobody talks, only the softest | 99% (1.03) | 98% (1.00) | 98% (1.00) | 99% (1.00) | 97% (2.10) |
+| somebody talks | 30% (1.73) | 22% (1.00) | 24% (1.09) | 31% (1.41) | 28% (1.75) |
+
+**A wrong phrase: it is won before a mistake is counted:**
+
+| What the child does | the phrase again | only this tone | only this tone, if nothing tells against it | each tone once | ours |
+|---|---|---|---|---|---|
+| Plays the third tone wrong, each time | 0.2% | 29% | 2.2% | 0.3% | 0.2% |
+| Plays it wrong only the first time | 30% | 29% | 27% | 26% | 34% |
+| Plays it wrong every second time | 49% | 58% | 51% | 49% | 54% |
+| Plays some tone wrong, each time another | 0.8% | 29% | 2.1% | 7.2% | 0.8% |
+| Leaves the third tone out, each time | 0 | 0 | 0 | 0 | 0 |
+| Leaves some tone out, each time another | 0 | 0 | 0 | 0 | 0 |
+
+**The same, while something unclear sounds 27 times a minute:**
+
+| What the child does | the phrase again | only this tone | only this tone, if nothing tells against it | each tone once | ours |
+|---|---|---|---|---|---|
+| Plays the third tone wrong, each time | 0.2% | 31% | 3.4% | 0.3% | 0.2% |
+| Plays it wrong only the first time | 32% | 31% | 29% | 29% | 34% |
+| Plays it wrong every second time | 50% | 60% | 53% | 50% | 54% |
+| Plays some tone wrong, each time another | 0.8% | 31% | 3.5% | 8.0% | 0.8% |
+| Leaves the third tone out, each time | 0 | 28% | 28% | 0 | 0 |
+| Leaves some tone out, each time another | 0 | 25% | 25% | 5.2% | 4.2% |
+
+**Eight times two keys: it is won before a mistake is counted, and in brackets the tries until either, 40 at most:**
+
+| What the child does | the phrase again | only this tone | only this tone, if nothing tells against it | each tone once | ours |
+|---|---|---|---|---|---|
+| All right | 6.5% (13.8) | 73% (1.0) | 72% (1.0) | 34% (2.6) | 75% (6.3) |
+| Leaves one hand out at the third note, each time | 0 (16.6) | 73% (1.0) | 72% (1.0) | 1.0% (3.9) | 3.0% (14.2) |
+| Leaves one hand out somewhere, each time at another note | 0 (15.7) | 73% (1.0) | 73% (1.0) | 28% (2.7) | 65% (7.0) |
+
+* **"Only this tone" is out of the question:** more than one in four phrases with a wrong tone would pass. If nothing tells against it, it is about one in 45, but while something else sounds, more than one in four phrases with a tone left out. And it saves hardly a try, as such doubts are rare.
+* **"Each tone once" for all doubts** lets through whoever plays another tone wrong each time. As we stop where another key was heard, ours does so no more often than before.
+* **Leaving out a tone, another one each time, while somebody talks without a break** wins more often than before, since the noise is taken for the tone and it was right in the other tries. The other differences are small: fewer unfair mistakes also mean fewer for those who erred once.
+* **Who errs only once, or every second time,** soon plays it right once and has then won it, as before.
+* **Whoever plays only the softest tones** still gets mistakes counted, though later. No rule can help there: at each second or third tone, nothing is heard. The game says so from the first time on. If the recordings show that children play so softly, the sound has to be made louder ([TUNING.md](TUNING.md)).
+* **With two hands,** the old rule hardly ever let a right phrase through: eight chords, of which almost every second one is not clear, are all clear at once in one of about 180 tries. Now what was clear is collected. It still takes about six tries, with an offer in between, so this does not replace a better way to hear chords before world 4.
+* **The price:** a chord with a key left out sounds to us like a right one which was not clear. Whoever leaves out one hand at another chord each time wins in the end, as each chord was complete in some other try; whoever always leaves it out at the same one hardly ever does. For single tones, that happens only while something else sounds. To be decided anew once chords are heard better.
+
+**What this does not show:** the tones come from four recorded pianos, no child was measured, and a child who plays softly does so for the whole phrase. The children here play in time and do not learn.
 
 ## Clapping
 
@@ -132,7 +270,7 @@ Each try without a mistake takes one help away, in the same order, and only the 
 | Nobody claps at all | Not counted. The game waits for one clap (`ready`), then counts in again. If there is silence once more, that is a mistake, as we do hear the child; and it waits again |
 | "Not sure" | Not counted |
 | The level of the claps was lowered during the try | Not counted, whatever was wrong (`"too soft"`); if all was right, it is won. If the level falls only in the next try, as in phrases of fewer than four claps, the first one may have counted |
-| Three tries in a row which did not count, as we were not sure | `offer` with `why: "not sure"`: suggest "Hello, hands!" again, or tapping on the screen. So nobody claps the same for ever |
+| Three tries in a row which did not count, as we were not sure | `offer` with `why: "not sure"` and a `trouble`: suggest "Hello, hands!" again, or tapping on the screen. So nobody claps the same for ever |
 | The delay is not known yet | As in songs, at most three times |
 | A pause | `judge.stop()` counts nothing, also in the last rest |
 
@@ -155,13 +293,6 @@ Each try without a mistake takes one help away, in the same order, and only the 
 
 A right phrase of eight quarters: how often a mistake is counted before it is won, and in brackets the tries until then.
 
-
-
-* With a perfect microphone, 6.6% remain. These are claps which came too early or too late.
-* So the errors of the microphone cost a right phrase about 3 to 5 points instead of 18 to 21, and every fifth phrase or so is clapped once more. If the voice is only 8 dB softer than the claps, it is still too many.
-
-Other right phrases, while counting 14 dB softer:
-
 | The microphone | nothing forgiven | passes with one | asks once more | passes with another one | asks again |
 |---|---|---|---|---|---|
 | perfect | 6.6% (1.00) | 6.6% (1.00) | 6.6% (1.00) | 6.6% (1.00) | 6.6% (1.02) |
@@ -170,7 +301,10 @@ Other right phrases, while counting 14 dB softer:
 | counting, 14 dB softer | 25% (1.00) | 8.3% (1.00) | 12% (1.16) | 9.8% (1.16) | 10% (1.21) |
 | counting, 8 dB softer | 51% (1.00) | 18% (1.00) | 34% (1.33) | 26% (1.33) | 30% (1.44) |
 
-A wrong phrase: how often it is won before a mistake is counted, while counting 14 dB softer.
+* With a perfect microphone, 6.6% remain. These are claps which came too early or too late.
+* So the errors of the microphone cost a right phrase about 3 to 5 points instead of 18 to 21, and every fifth phrase or so is clapped once more. If the voice is only 8 dB softer than the claps, it is still too many.
+
+Other right phrases, while counting 14 dB softer:
 
 | Rhythm | nothing forgiven | passes with one | asks once more | passes with another one | asks again |
 |---|---|---|---|---|---|
@@ -181,13 +315,7 @@ A wrong phrase: how often it is won before a mistake is counted, while counting 
 | ten with eighths | 28% | 9.6% | 14% | 12% | 13% |
 | sixteen quarters | 38% | 16% | 24% | 19% | 21% |
 
-* **Passing with one flaw is out of the question**: three of four children who always clap in the rest would win.
-* **"Passes with another one"** saves right phrases hardly a mistake, but lets through whoever leaves out some clap each time.
-* Who errs only every second time soon claps it right once, and then has won it, as in songs.
-
-### Does it help to know when a clap is expected?
-
-`withExpectation` ([CLAPS.md](CLAPS.md#the-classifier)) asks for less near an expected clap, and for more elsewhere. How much this changes was counted on the part for study: with a voice 14 dB softer, 4 instead of 8 of 872 claps were missed where one is expected, and 19 elsewhere; while somebody only counts, 5.8 instead of 2.3 false claps a minute came where one is expected, and 1.0 elsewhere. The classifier was trained with these people, so the truth may be worse.
+A wrong phrase: how often it is won before a mistake is counted, while counting 14 dB softer.
 
 | What the child does | nothing forgiven | passes with one | asks once more | passes with another one | asks again |
 |---|---|---|---|---|---|
@@ -201,6 +329,33 @@ A wrong phrase: how often it is won before a mistake is counted, while counting 
 | Swaps long and short | 0.0% | 1.9% | 0.0% | 0.0% | 0.0% |
 | Leaves out any one clap, each time another | 0.4% | 79% | 0.5% | 57% | 0.5% |
 | Leaves out any one clap, every second time | 39% | 85% | 58% | 77% | 66% |
+
+* **Passing with one flaw is out of the question**: three of four children who always clap in the rest would win.
+* **"Passes with another one"** saves right phrases hardly a mistake, but lets through whoever leaves out some clap each time.
+* Who errs only every second time soon claps it right once, and then has won it, as in songs.
+
+### Does it help to know when a clap is expected?
+
+`withExpectation` ([CLAPS.md](CLAPS.md#the-classifier)) asks for less near an expected clap, and for more elsewhere. How much this changes was counted on the part for study: with a voice 14 dB softer, 4 instead of 8 of 872 claps were missed where one is expected, and 19 elsewhere; while somebody only counts, 5.8 instead of 2.3 false claps a minute came where one is expected, and 1.0 elsewhere. The classifier was trained with these people, so the truth may be worse.
+
+| | Without it | Only less near a clap | Also more elsewhere |
+|---|---|---|---|
+| Right, eight quarters, counting, 14 dB softer: a mistake is counted (tries) | 10% (1.21) | 8.8% (1.16) | 8.4% (1.15) |
+| Right, eight quarters, counting, 8 dB softer: a mistake is counted (tries) | 30% (1.44) | 17% (1.31) | 16% (1.30) |
+| Right, with rests: 1 1 1 – 1 1 1 –, counting, 14 dB softer: a mistake is counted (tries) | 9.2% (1.20) | 8.1% (1.17) | 6.9% (1.14) |
+| Right, with rests: 1 1 1 – 1 1 1 –, counting, 8 dB softer: a mistake is counted (tries) | 22% (1.41) | 13% (1.31) | 11% (1.28) |
+| Wrong, counting, 14 dB softer: claps in the first rest, each time: is won | 2.2% | 2.4% | 6.4% |
+| Wrong, counting, 8 dB softer: claps in the first rest, each time: is won | 6.2% | 7.8% | 18% |
+| Wrong, counting, 14 dB softer: claps in both rests, each time: is won | 0.0% | 0.0% | 0.1% |
+| Wrong, counting, 8 dB softer: claps in both rests, each time: is won | 0.3% | 0.4% | 2.5% |
+| Wrong, counting, 14 dB softer: claps in the first rest, every second time: is won | 62% | 64% | 68% |
+| Wrong, counting, 8 dB softer: claps in the first rest, every second time: is won | 49% | 58% | 65% |
+| Wrong, counting, 14 dB softer: leaves out the third clap, each time: is won | 0.4% | 1.2% | 1.2% |
+| Wrong, counting, 8 dB softer: leaves out the third clap, each time: is won | 0.3% | 1.0% | 1.0% |
+| Wrong, counting, 14 dB softer: leaves out the second of three, each time: is won | 0.7% | 1.8% | 2.0% |
+| Wrong, counting, 8 dB softer: leaves out the second of three, each time: is won | 1.3% | 1.7% | 1.9% |
+| Wrong, counting, 14 dB softer: claps a half note as two quarters, each time: is won | 2.2% | 2.4% | 6.4% |
+| Wrong, counting, 8 dB softer: claps a half note as two quarters, each time: is won | 6.2% | 7.8% | 18% |
 
 **We do not use it.** To ask for more elsewhere hides the claps in the rests: about three times as many children who clap there would win. To ask only for less near a clap does little harm, but some, and helps much only if the voice is nearly as loud as the claps. **If the recordings show that children count so loudly, try that half of it.**
 
@@ -225,14 +380,10 @@ The fox waits at each note until it is right. A phrase with a mistake is *helped
 * After four rounds with a mistake, and then after every two more, the fox suggests a break. `goOn()` leads back.
 * If only one phrase is left, it comes again at once.
 
-## What is not here yet
-
-| | Where |
-|---|---|
-| "Not sure" in songs | Counts nothing, and the same step comes again (`"not sure"`), without a limit. What to do if it goes on so belongs into `onPlayed` |
-
 ## How it was checked
 
 `test/repetition.test.ts` plays through the real `Judge` with made-up strikes. It also visits every state which up to 13 mistakes in the first phrase can lead to, in both ways to play, and checks for each: read again it is the same; only a try without help and without a mistake moves on; and who then plays all right wins the phrase in at most six tries.
+The states with unclear and unheard tones are reached by chance: whatever is won had each tone clearly right without help, and since the music stopped the last time.
+`test/notsure.test.ts` has the rules for tones which were not clear or not heard, for songs, the concert, and reading and ear games.
 `test/hesitation.test.ts` lets made-up children hesitate: 20 who need up to 4 s for some notes, and a fifth less at each step, win all phrases; one who never gets quicker gets more help and the offer, but never wins; one who leaves a tone out never gets past it.
 `test/rhythm.test.ts` does the same for clapping with states reached by chance, and lets a child clap into the rest each time.

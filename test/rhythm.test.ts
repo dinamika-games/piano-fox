@@ -223,7 +223,7 @@ describe("when we do not hear the child well", () => {
     one.certainty = 0.4;
     expect(one.all(right, right, right)).toEqual(["not sure", "not sure", "not sure"]);
     expect(one.stumbles).toEqual([]);
-    expect(one.step).toEqual({ do: "offer", phrase: 0, why: "not sure" });
+    expect(one.step).toEqual({ do: "offer", phrase: 0, why: "not sure", trouble: "unclear" });
     one.repetition.goOn();
     one.certainty = 0.9;
     expect(one.go(right)).toBe("all won");

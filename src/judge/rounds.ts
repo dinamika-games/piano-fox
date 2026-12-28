@@ -4,6 +4,7 @@
 //
 // It is used as `Repetition`, which does the same for songs. The choices are in docs/REPETITION.md.
 
+import { MOST_UNSURE, type Trouble } from "./doubt.ts";
 import type { Passage } from "./passage.ts";
 import { STUCK } from "./repetition.ts";
 import type { News } from "./try.ts";
@@ -15,14 +16,20 @@ const OFFER_AFTER = 4;
 const OFFER_AGAIN = 2;
 
 export type Round =
-  /** `again`: it was played with a mistake before. */
-  | { do: "ask"; phrase: number; passage: Passage; showKeys: boolean; again: boolean }
+  /**
+   * `again`: it was played with a mistake before. `trouble`: we were not sure several times at this note: tell what may
+   * help, until it is right, and suggest a break, "Hello, piano!" or the keys of the computer. It is no mistake.
+   */
+  | { do: "ask"; phrase: number; passage: Passage; showKeys: boolean; again: boolean; trouble?: Trouble }
   /** Ask whether to make a break, and answer with `goOn`. */
   | { do: "offer"; phrase: number }
   | { do: "done" };
 
-/** "Less help": without a mistake, but with the keys shown, so it comes once more without them. */
-export type RoundChange = "won" | "all won" | "helped" | "less help" | "offer" | "show keys" | "stopped";
+/**
+ * "Less help": without a mistake, but with the keys shown, so it comes once more without them. "Hard to hear": the step
+ * now tells of `trouble`, and the try goes on.
+ */
+export type RoundChange = "won" | "all won" | "helped" | "less help" | "offer" | "show keys" | "hard to hear" | "stopped";
 
 /** Plain data, to be kept with the session of the child. */
 export interface RoundsState {
@@ -42,6 +49,9 @@ export class Rounds {
   private current: Round;
   /** Wrong tones in a row at one note. */
   private wrong = 0;
+  /** So many times in a row "not sure" at one note. */
+  private doubts = 0;
+  private trouble: Trouble | undefined;
 
   /** The passages in the order in which they are asked for. `state` is an earlier one, for the same passages. */
   constructor(passages: readonly Passage[], state?: unknown) {
@@ -65,16 +75,25 @@ export class Rounds {
     const { current: step } = this;
     if (step.do !== "ask") return undefined;
     if (news.what === "verdict") {
-      const { result } = news.verdict;
-      if (result === "right") this.wrong = 0;
+      const { result, doubt } = news.verdict;
       if (result === "wrong") this.wrong++;
-      if (this.wrong !== STUCK || step.showKeys) return undefined;
+      if (result === "not sure") this.doubts++;
+      else this.doubts = 0;
+      if (result === "right") {
+        this.wrong = 0;
+        this.trouble = undefined;
+      }
+      const isStuck = result === "wrong" && this.wrong === STUCK && !step.showKeys;
+      const isHard = result === "not sure" && this.doubts === MOST_UNSURE;
+      if (isHard) this.trouble = doubt?.why ?? "unclear";
       this.current = this.makeRound();
-      return "show keys";
+      return isStuck ? "show keys" : isHard ? "hard to hear" : undefined;
     }
     if (news.what !== "end") return undefined;
     const change = this.onEnd(step.phrase, news.ending.open.length === 0, news.ending.won);
     this.wrong = 0;
+    this.doubts = 0;
+    this.trouble = undefined;
     this.current = this.makeRound();
     return change;
   }
@@ -113,7 +132,7 @@ export class Rounds {
     const [phrase] = open;
     if (phrase === undefined) return { do: "done" };
     if (offer) return { do: "offer", phrase };
-    return { do: "ask", phrase, passage: this.passages[phrase], showKeys: keys[phrase] || this.wrong >= STUCK, again: helped[phrase] > 0 };
+    return { do: "ask", phrase, passage: this.passages[phrase], showKeys: keys[phrase] || this.wrong >= STUCK, again: helped[phrase] > 0, trouble: this.trouble };
   }
 }
 

@@ -162,7 +162,10 @@ This is the heart of the game. It follows what the best pianists did in the stud
 * When a phrase is won with help, the help is taken away again step by step. To win a phrase, it must be played **once without mistakes, without the picture of the keys and at the tempo of the level's first star**.
 * In the **concert**, the finished phrases are checkpoints: after a mistake the song goes on from the start of the current phrase, not from the beginning of the song.
 * **The game never moves on by itself after failures.** Only an adult can skip, on the page for the parents.
-* If a tone was missed because the computer was not sure (section 9), it asks for it again without counting a mistake.
+* **If the computer was not sure** (section 9), nothing counts. If something sounded in time and nothing tells against the child, the music goes on, and the phrase comes again at its end; then only the tones which were not clear have to be so. If another key seems to have sounded, the music stops, and all of the phrase comes again.
+* **If nothing was heard at a note**, the child may have left it out or played it too softly. The music stops and the note is asked for without the beat, but it is no mistake the first time. It is one if the same note is not heard again, or after three such tries in a row, once the game has told what may help.
+* So "once without mistakes" means: **each tone was clearly right in the beat**, in tries in which the music never had to stop. A tone which was not clear is never taken for played.
+* **After three tries in a row which were not clear**, the game tells what may help: closer, a little louder, quiet around the piano, "Hello, piano!" once more, or the keys of the computer. It offers a break, and keeps the place. No word, picture or counter may make it look like a mistake of the child. With two hands, a key left out sounds like one which we did not hear, so whoever leaves out another one each time may win: to be decided anew before world 4. How often a wrong tone slips through: [docs/REPETITION.md](docs/REPETITION.md#when-we-are-not-sure).
 * **Hesitating is allowed on the first tries** of a phrase: a tone which is right but late makes the fox balance on its note, and the beat waits. Two of the three best pianists in Duke et al. (2009) slowed down before a hard spot, too. To win the phrase, it must be in time. The first tries are two; the beat waits up to 4 seconds and goes on from the late tone; such a try is no mistake, but after two of them the tempo drops ([docs/REPETITION.md](docs/REPETITION.md#hesitating)).
 * **Slower is not always easier for children.** In Kertész and Honbolygó (2023), third graders were further from the beat at 80 beats a minute than at 120 or 150. Below about 80 beats a minute the game counts the eighths as well ("1-and-2-and"), and in 6/8 to six.
 * There are no lives, no points taken away, and no angry sounds.
@@ -359,7 +362,7 @@ This is the network alone. While it listens, the page shows the time for everyth
 |---|---|---|
 | **Right** | The expected keys were struck, and no other clearly was | The fox jumps |
 | **Wrong** | Another key was *clearly* struck | Section 4 |
-| **Not sure** | Anything else: noise, talking, an octave which could be either | "Once more, please!", never counted as a mistake |
+| **Not sure** | Anything else: noise, talking, an octave which could be either | "Once more, please!", never counted as a mistake (section 4) |
 
 An expected key needs less evidence than an unexpected one, as with the two thresholds of Benetos et al. (2012): 20% against 90%, and 70% for a key too many. [docs/DECISION.md](docs/DECISION.md) tells how they were chosen.
 The answer comes about 0.3 s after the strike, as we wait 0.1 s to see whether the key rings on; a voice often does not. For the rhythm that does not matter, since the onset is measured separately.

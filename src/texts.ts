@@ -8,6 +8,7 @@
 // https://support.google.com/chrome/answer/114662.
 
 import type { Platform, Problem } from "./input/problems.ts";
+import type { Trouble } from "./judge/doubt.ts";
 
 export interface ProblemText {
   title: string;
@@ -469,6 +470,29 @@ export const DECISION_TEXTS = {
   },
   clap: "a clap",
   nothing: "no key",
+} as const;
+
+/**
+ * For the games, when we are not sure (`src/judge/doubt.ts`). They speak of what the game heard, never of what the child
+ * did wrong, since we do not know it. In clapping games, say "clap" instead of "play".
+ */
+export const TROUBLE_TEXTS: Readonly<Record<Trouble, string>> = {
+  unclear: "I heard something, but not clearly. Put me a little closer to the piano, or play a little louder.",
+  "some keys": "I heard only some of the keys. Can you play them all a little louder, and at the same moment?",
+  octave: "I heard this note, but higher or lower. Let us look for the place of this one.",
+  "other key": "I heard a tone, but I am not sure which one. Once more, please, only this key.",
+  talking: "I hear many voices. When it is quiet around us, I can hear the piano better.",
+  "not heard": "I heard nothing here. If you played it, try it a little louder, or put me closer to the piano.",
+};
+/** What to do at an offer, `why: "not sure"`. */
+export const TROUBLE_OFFER_TEXTS = {
+  title: "My ears are not so good today. You did nothing wrong!",
+  again: "Go on",
+  helloPiano: "“Hello, piano!” once more",
+  helloHands: "“Hello, hands!” once more",
+  /** They earn no stars in reading and songs. */
+  keys: "Play on the keys of the computer or on the screen",
+  break: "Take a break. We go on right here.",
 } as const;
 
 /** The keys of the computer and of the screen, in `src/keyspanel.ts`. `{…}` is filled in by `fill`. */

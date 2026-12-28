@@ -10,6 +10,7 @@
 // Counting along, with the rhythm written, follows Mishra (2016).
 
 import { Beat } from "./beat.ts";
+import { MOST_UNSURE, type Trouble, TROUBLES } from "./doubt.ts";
 import { Echo } from "./echo.ts";
 import { InTime } from "./intime.ts";
 import { countOf, type Help, keptOf, Ladder, type LadderState, type Part } from "./ladder.ts";
@@ -33,8 +34,6 @@ const HELP: Help<RhythmStage> = {
 const SLOWER = 0.8;
 /** A single clap is forgiven in so many tries in a row, each time another one. */
 const MOST_FORGIVEN = 2;
-/** After so many tries in a row in which we were not sure, the way to play is in question, not the child. */
-const MOST_UNSURE = 3;
 /** In beats: a rhythm is over so long before the end of its last bar, see `InTime`. */
 const OVER = 0.5;
 
@@ -67,9 +66,9 @@ export type RhythmStep = { phrase: number } & (
   | { do: "ready"; passage: Passage }
   /**
    * A break, and `goOn`. "Not sure": the child did nothing wrong, but we do not hear it well.
-   * Suggest "Hello, hands!" or tapping on the screen.
+   * Suggest "Hello, hands!" or tapping on the screen, and tell what may help against the `trouble`.
    */
-  | { do: "offer"; why: "mistakes" | "not sure" }
+  | { do: "offer"; why: "mistakes" | "not sure"; trouble?: Trouble }
   | { do: "done" }
 );
 
@@ -117,6 +116,8 @@ export interface RhythmState extends LadderState<RhythmStage> {
   forgiven: number;
   /** So many tries in a row counted nothing, as we were not sure. */
   unsure: number;
+  /** Why, the last time. */
+  trouble?: Trouble;
   /** The child has just clapped for "ready", so we do hear it. */
   isThere: boolean;
 }
@@ -129,7 +130,7 @@ export interface RhythmOptions {
 }
 
 const ONE_CLAP: Passage = { notes: [{ index: 0, keys: "clap", start: 0, length: 1, notes: [], phrase: 0 }], length: 1, beatsPerBar: 4, upbeat: 0 };
-const NEW_PHRASE = { at: "play", missed: undefined, how: undefined, flaws: [], forgiven: 0, unsure: 0, isThere: false } as const satisfies Omit<RhythmState, keyof LadderState<RhythmStage>>;
+const NEW_PHRASE = { at: "play", missed: undefined, how: undefined, flaws: [], forgiven: 0, unsure: 0, trouble: undefined, isThere: false } as const satisfies Omit<RhythmState, keyof LadderState<RhythmStage>>;
 
 export class RhythmRepetition {
   private readonly rhythms: readonly Rhythm[];
@@ -213,6 +214,7 @@ export class RhythmRepetition {
     if (this.now.at !== "offer") return;
     this.now.at = "play";
     this.now.unsure = 0;
+    this.now.trouble = undefined;
     this.current = this.makeStep();
   }
 
@@ -257,7 +259,7 @@ export class RhythmRepetition {
     const flawed = verdicts.filter((verdict) => verdict.result !== "right" && !ladder.isExcused(verdict, this.time));
     const isExcused = mistakes.some((verdict) => ladder.isExcused(verdict, this.time));
     if (flawed.length === 0 && !isExcused) return this.onWon();
-    if (this.isTooSoft) return this.askAgain("too soft");
+    if (this.isTooSoft) return this.askAgain("too soft", "not heard");
 
     const isSilent = verdicts.every(({ result }) => result === "missing");
     const wasThere = now.isThere;
@@ -272,15 +274,16 @@ export class RhythmRepetition {
     if (!isMisheard) return this.onMistake(counted[0], isSilent);
     if (counted.length > 0) {
       now.forgiven++;
-      return this.askAgain("forgiven");
+      return this.askAgain("forgiven", counted[0].result === "missing" ? "not heard" : "talking");
     }
-    if (flawed.length > 0) return this.askAgain("not sure");
+    if (flawed.length > 0) return this.askAgain("not sure", flawed[0].doubt?.why ?? "unclear");
     ladder.excuse();
     return "getting to know";
   }
 
-  private askAgain(why: "too soft" | "not sure" | "forgiven"): RhythmChange {
+  private askAgain(why: "too soft" | "not sure" | "forgiven", trouble: Trouble): RhythmChange {
     this.now.unsure++;
+    this.now.trouble = trouble;
     if (this.now.unsure >= MOST_UNSURE) this.now.at = "offer";
     return why;
   }
@@ -300,6 +303,7 @@ export class RhythmRepetition {
     now.missed = at < 0 ? notes.length - 1 : at;
     now.how = MISTAKES.find((one) => one === result);
     now.unsure = 0;
+    now.trouble = undefined;
     now.forgiven = 0;
     const change = ladder.failed(now.missed);
     // Whoever went away is waited for, instead of counting in for nobody.
@@ -311,7 +315,7 @@ export class RhythmRepetition {
     const { ladder, now, isEcho } = this;
     const { phrase, part, state } = ladder;
     if (part === undefined) return { do: "done", phrase };
-    if (now.at === "offer") return { do: "offer", phrase, why: now.unsure >= MOST_UNSURE ? "not sure" : "mistakes" };
+    if (now.at === "offer") return { do: "offer", phrase, ...(now.unsure >= MOST_UNSURE ? { why: "not sure", trouble: now.trouble } : { why: "mistakes" }) };
     if (now.at === "ready") return { do: "ready", phrase, passage: ONE_CLAP };
     const { stage } = state;
     const wins = stage === "as written";
@@ -352,6 +356,7 @@ function restored(kept: Readonly<Record<string, unknown>>, passage: Passage | un
     flaws,
     forgiven: countOf(kept.forgiven),
     unsure: Math.min(MOST_UNSURE, countOf(kept.unsure)),
+    trouble: TROUBLES.find((one) => one === kept.trouble),
     isThere: kept.isThere === true,
   };
 }

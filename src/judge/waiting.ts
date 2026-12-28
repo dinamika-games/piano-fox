@@ -3,12 +3,13 @@
 import type { Verdict } from "../hearing/decision.ts";
 import type { Played } from "../input/played.ts";
 import { Answers } from "./answers.ts";
+import { whyOf } from "./doubt.ts";
 import type { Passage } from "./passage.ts";
 import { endingOf, type NoteVerdict, type Tell, type Try } from "./try.ts";
 
 export class Waiting implements Try {
   readonly kind = "waiting";
-  private readonly passage: Passage;
+  readonly passage: Passage;
   private readonly answers: Answers;
   private readonly verdicts: NoteVerdict[] = [];
   private tell: Tell = () => {};
@@ -61,6 +62,7 @@ export class Waiting implements Try {
     // The only way on.
     if (result === "right") this.index++;
     const verdict: NoteVerdict = { result, note, played, seconds };
+    if (result === "not sure") verdict.doubt = { why: whyOf(note.keys, this.answers.doubtful(note.keys, seconds, until)) };
     this.verdicts.push(verdict);
     this.tell({ what: "verdict", verdict });
     // NOTE: After "not sure", the question of the decision stays open.

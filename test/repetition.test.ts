@@ -25,7 +25,7 @@ const made = (music: string, meter = "4/4") =>
 /** What a made-up child strikes for a note: a key and how late, or nothing. */
 type Child = (note: Expected, step: Step) => { key?: number; late?: number } | undefined;
 const right: Child = () => ({});
-const missing = (index: number): Child => ({ index: own }, step) => (step.do === "play" && own === index ? undefined : {});
+const wrongAt = (index: number): Child => ({ index: own }, step) => (step.do === "play" && own === index ? { key: 71 } : {});
 /** Right without the beat, but the first note of each try in time is wrong. */
 const wrong: Child = ({ index }, step) => (step.do === "play" && index === 0 ? { key: 71 } : {});
 
@@ -155,7 +155,7 @@ describe("a song, phrase by phrase", () => {
   it("asks for the missed note and the one before it, without the beat, and then for the same phrase", () => {
     const one = lesson();
     const before = playOf(one);
-    expect(one.go(missing(1))).toBe("same again");
+    expect(one.go(wrongAt(1))).toBe("same again");
     expect(one.step).toMatchObject({ do: "notes", phrase: 0, missed: { keys: [D], index: 1 }, showKeys: false });
     expect(one.step.do === "notes" && one.step.passage.notes.map(({ keys }) => keys[0])).toEqual([E, D]);
     expect(one.repetition.newTry(TRUSTED)).toBeInstanceOf(Waiting);
@@ -165,7 +165,7 @@ describe("a song, phrase by phrase", () => {
 
   it("asks for the first note alone, as there is none before it", () => {
     const one = lesson();
-    one.go(missing(0));
+    one.go(wrongAt(0));
     expect(one.step).toMatchObject({ do: "notes", passage: { notes: [{ keys: [E] }] }, missed: { keys: [E] } });
   });
 
@@ -210,7 +210,7 @@ describe("a song, phrase by phrase", () => {
 
   it("begins with the half in which the note was missed, then the other, then both", () => {
     const one = lesson();
-    for (let i = 0; i < 4; i++) fail(one, missing(2));
+    for (let i = 0; i < 4; i++) fail(one, wrongAt(2));
     expect(playOf(one)).toMatchObject({ part: "second half", missed: { keys: [C], index: 0 } });
     expect(one.go(right)).toBe("other half");
     expect(playOf(one)).toMatchObject({ part: "first half", missed: undefined });
@@ -295,14 +295,14 @@ describe("a song, phrase by phrase", () => {
     repetition.newTry(TRUSTED);
     verdicts.forEach((verdict) => repetition.hear({ what: "verdict", verdict }));
     expect(repetition.hear({ what: "end", ending: endingOf(playOf(one).passage.notes, verdicts, 3) })).toBe("not sure");
-    expect(repetition.step).toEqual(before);
+    expect(repetition.step).toEqual({ ...before, trouble: "unclear" });
 
     const judge = new Judge((news) => one.changes.push(...[repetition.hear(news) ?? []].flat()));
     judge.begin(repetition.newTry(TRUSTED)!, 0);
     judge.setTime(1);
     judge.stop();
     expect(one.changes).toEqual(["stopped"]);
-    expect(repetition.step).toEqual(before);
+    expect(repetition.step).toEqual({ ...before, trouble: "unclear" });
     expect(repetition.state.mistakes).toBe(0);
   });
 
@@ -369,7 +369,7 @@ describe("the concert", () => {
   it("goes on from the phrase with the mistake, which gets the same help as always", () => {
     const one = lesson({ concert: true });
     // The second note of the third phrase.
-    expect(one.go(missing(7))).toBe("same again");
+    expect(one.go(wrongAt(7))).toBe("same again");
     expect(one.repetition.state.finished).toHaveLength(2);
     expect(one.step).toMatchObject({ do: "notes", phrase: 2, missed: { keys: [C] } });
     one.go(right);
@@ -412,6 +412,13 @@ describe("the concert", () => {
   });
 });
 
+/** Tells the verdicts of a whole try, as if a judge had made them. */
+function feed(repetition: Repetition, notes: readonly Expected[], verdicts: readonly NoteVerdict[]): void {
+  repetition.newTry(TRUSTED);
+  verdicts.forEach((verdict) => repetition.hear({ what: "verdict", verdict }));
+  repetition.hear({ what: "end", ending: endingOf(notes, verdicts, 0) });
+}
+
 describe("every state", () => {
   /** All states which can be reached with up to 13 mistakes in the first phrase, with an outcome made up for each step. */
   function reach(options: RepetitionOptions): Map<string, RepetitionState> {
@@ -440,20 +447,15 @@ describe("every state", () => {
       const { notes } = step.passage;
       const rights = notes.map((note): NoteVerdict => ({ result: "right", note, played: [], seconds: note.start }));
       const tries: NoteVerdict[][] = [rights, []];
-      if (step.do === "play") {
-        for (const note of notes) {
-          for (const result of ["wrong", "missing", "not sure"] as const) tries.push([...rights.slice(0, note.index), { ...rights[note.index], result }]);
-        }
-      }
+      // What was not clear is in the next test, as it multiplies the states.
+      if (step.do === "play") for (const { index } of notes) tries.push([...rights.slice(0, index), { ...rights[index], result: "wrong" }]);
       if (step.do === "play" && step.waits) {
         for (const { index } of notes) tries.push(rights.map((verdict, i) => (i === index ? { ...verdict, result: "hesitated" } : verdict)));
       }
       for (const verdicts of tries) {
         const repetition = start();
         expect(repetition.step).toEqual(step);
-        repetition.newTry(TRUSTED);
-        verdicts.forEach((verdict) => repetition.hear({ what: "verdict", verdict }));
-        repetition.hear({ what: "end", ending: endingOf(notes, verdicts, 0) });
+        feed(repetition, notes, verdicts);
         // A missed tone never moves on, and neither does a phrase won with help.
         const isWon = verdicts === rights && step.do === "play" && step.wins;
         const reached = verdicts.findIndex(({ result }) => result !== "right");
@@ -477,6 +479,67 @@ describe("every state", () => {
       most = Math.max(most, one.winPhrase());
     }
     expect(most).toBe(6);
+  }, 60_000);
+
+  it.each([false, true])("moves on only if each tone was clearly right, also if not all was clear at once (concert: %s)", (concert) => {
+    const numbers = new Map(passageOf(song, song.phrases).notes.map(({ notes: [note] }, i) => [note, i]));
+    const kinds: Pick<NoteVerdict, "result" | "doubt">[] = [
+      { result: "wrong" },
+      { result: "missing" },
+      { result: "not sure", doubt: { why: "unclear", inTime: true } },
+      { result: "not sure", doubt: { why: "unclear", inTime: true } },
+      { result: "not sure", doubt: { why: "unclear", inTime: false } },
+      { result: "not sure", doubt: { why: "other key", inTime: true } },
+    ];
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 150; seed++) {
+      const random = randomNumbers(seed);
+      let repetition = new Repetition(song, { concert });
+      // The tones which were clearly right since the music stopped the last time.
+      let clear = new Set<number>();
+      let isFair = false;
+      for (let i = 0; i < 40 && repetition.step.do !== "done"; i++) {
+        const { step } = repetition;
+        seen.add(step.do);
+        if (step.do === "offer") {
+          seen.add(step.why);
+          repetition.choose((["game", "break", "again"] as const)[i % 3]);
+          continue;
+        }
+        const verdicts: NoteVerdict[] = [];
+        for (const note of step.passage.notes) {
+          const isRight = step.do !== "play" || random() < 0.8;
+          const kind = isRight ? { result: "right" as const } : kinds[Math.floor(random() * kinds.length)];
+          verdicts.push({ ...kind, note, played: [], seconds: note.start });
+          if (kind.result !== "right" && !(kind.doubt?.inTime && kind.doubt.why === "unclear")) break;
+        }
+        const last = verdicts.at(-1)!;
+        const goesOn = (one: NoteVerdict) => one.result === "right" || (one.doubt?.inTime === true && one.doubt.why === "unclear");
+        if (step.do === "play") {
+          const number = ({ note }: NoteVerdict) => numbers.get(note!.notes[0])!;
+          for (const one of verdicts) if (one.result === "right") clear.add(number(one));
+          const before = step.phrase;
+          feed(repetition, step.passage.notes, verdicts);
+          const needed = [...numbers].filter(([note]) => song.phrases.slice(before, repetition.step.phrase).some(({ notes }) => notes.includes(note)));
+          // Whatever was won had each tone clear, and without help.
+          expect(needed.every(([, one]) => clear.has(one))).toBe(true);
+          if (repetition.step.phrase > before) expect(step.wins).toBe(true);
+          isFair ||= needed.length > 0 && !verdicts.every(({ result }) => result === "right");
+          // Where the music stopped, the whole phrase has to be clear anew, and what was right with help does not count for the win.
+          const phraseOf = (one: number) => song.phrases.findIndex(({ notes }) => notes.includes([...numbers.keys()][one]));
+          clear = new Set([...clear].filter((one) => step.wins && !(!goesOn(last) && phraseOf(one) >= phraseOf(number(last)))));
+        } else feed(repetition, step.passage.notes, verdicts);
+        const again = new Repetition(song, { concert, state: JSON.parse(JSON.stringify(repetition.state)) });
+        expect(again.step).toEqual(repetition.step);
+        expect(again.state).toEqual(repetition.state);
+        repetition = again;
+      }
+      if (isFair) seen.add("not all at once");
+      // Whoever then plays all right wins the phrase.
+      const one = lesson({ concert, state: repetition.state });
+      if (one.step.do !== "done") expect(one.winPhrase()).toBeLessThanOrEqual(6);
+    }
+    expect(seen).toEqual(new Set(["play", "notes", "offer", "game", "mistakes", "not sure", "not all at once"]));
   }, 60_000);
 
   it("is mended if it was damaged", () => {
@@ -520,13 +583,13 @@ describe("made-up children", () => {
     }
   }, 60_000);
 
-  it("who went away find the same note waiting, with one mistake", () => {
+  it("who went away find the same note waiting, without a mistake", () => {
     const one = lesson();
     const away: Child = () => undefined;
     one.go(away);
     for (let i = 0; i < 5; i++) expect(one.go(away)).toBe("stopped");
     expect(one.step).toMatchObject({ do: "notes", phrase: 0 });
-    expect(one.repetition.state.mistakes).toBe(1);
+    expect(one.repetition.state.mistakes).toBe(0);
   });
 });
 

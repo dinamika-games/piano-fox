@@ -277,15 +277,17 @@ describe("the first tries of a phrase", () => {
     expect(child.repetition.step).toMatchObject({ do: "play", stage: "slower", tempo: 64, waits: false, missed: { index: 1 } });
     expect(child.repetition.state).toMatchObject({ mistakes: 0, hesitated: 2, finished: [] });
     // From now on, it is in time or a mistake.
+    expect(child.go()).toBe("not heard");
+    child.go();
     expect(child.go()).toBe("more help");
-    expect(child.results).toEqual([["right", "hesitated", "right"], ["right", "hesitated", "right"], ["right", "missing"]]);
+    expect(child.results).toEqual([["right", "hesitated", "right"], ["right", "hesitated", "right"], ["right", "missing"], ["right", "right"], ["right", "missing"]]);
     expect(child.repetition.step).toMatchObject({ do: "notes", missed: { index: 1 } });
   });
 
   it("are two, whether with a mistake or with hesitating", () => {
     let isFirst = true;
     const child = new Child(new Repetition(song), (note, step) => (isFirst && step.do === "play" && note.index === 1 ? undefined : slow(note, step)), PLAIN_TIME);
-    expect(child.go()).toBe("same again");
+    expect([child.go(), child.go(), child.go()]).toEqual(["not heard", "to the phrase", "same again"]);
     isFirst = false;
     child.go();
     expect(child.repetition.step).toMatchObject({ do: "play", waits: true });

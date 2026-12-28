@@ -66,7 +66,7 @@ An answer comes about 0.3 s after the strike, and the beat has gone on meanwhile
 **Which note a strike belongs to:** the next one which was not answered, unless it is closer to the one after it, or comes too early. Then we wait until we know what followed (until the next note can no longer come in time, or this one), and `assign.ts` takes the reading with the fewest mistakes. So one note missing or too many is one mistake, and shifts nothing. With notes further apart than twice the tolerance, only a clap which is too early waits.
 For a rhythm, what comes more than half a beat before a note, or before half-way from the last one, is "too many", and the note stays open. For a song, the right key is then "too early" and another one "wrong". Before the first note, nothing counts until half a beat before it, so one may clap along with the count-in.
 
-"Not sure" is told in time only if the note is over and something unclear was heard near it. It is no mistake, but the note stays open, so the try is not won. A song stops there as well.
+"Not sure" is told in time only if the note is over and something unclear was heard near it. It is no mistake, but the note stays open, so the try is not won. A song stops there as well, unless `stopsAt` lets it go on: `verdict.doubt` tells why we are not sure (`doubt.ts`), and whether something sounded when the note was due (`inTime`). "Missing" only means that nothing was heard. What becomes of both: [REPETITION.md](REPETITION.md#when-we-are-not-sure).
 
 ## Hesitating
 
@@ -75,11 +75,12 @@ With `waits`, the beat of a song waits for a tone which is late, and goes on fro
 | Question | Our choice |
 |---|---|
 | From when does the beat wait? | From when a strike would be too late: a quarter of a beat after the note was due. What is less late is right, and changes nothing |
-| How long? | 4 seconds after the note was due (`PATIENCE`), at any tempo. Then the note is missing, a mistake as always |
+| How long? | 4 seconds after the note was due (`PATIENCE`), at any tempo. Then the note is missing |
 | The right key comes | The verdict is `"hesitated"`, which is no mistake, but the note stays open, so the try is not won |
 | How does the beat go on? | **As if this strike had been in time**: the next note is due one note length after it. There is no beat to breathe in: whoever simply plays on would be too early then. Whoever needs longer makes the beat wait once more, and that costs nothing |
 | The next key comes early | After the first hesitating, the beat follows in this direction, too, up to half a beat or half-way to the last note: perhaps the child found back to the old beat. This is `"hesitated"` as well, with a negative `offset` |
 | A wrong key while the beat waits | A mistake, and the music stops: looking for the note comes next, without the beat. If it is the next note at its moment, the open one is `"missing"` |
+| Something unclear when the note was due | Most probably this was the note, so the beat does not wait. If the right key still comes within half a beat, or half-way to the next note, it is `"hesitated"`; otherwise "not sure" |
 | Something unclear while it waits | The beat waits on. If nothing clear follows, it is "not sure" |
 | The same key several times, and one is left out | Cannot be told from a late one, so it is `"hesitated"`. One key is then missing at the end, so such a try is never won, and ends with a mistake |
 | The delay is not known yet | "Too late" which is excused stays "too late", up to half a beat, and the beat goes on unchanged |
@@ -119,7 +120,7 @@ pulse.ticks(from, to);             // { seconds, beat, kind: "bar" | "beat" | "b
 | Forgiving one clap | Done, in `rhythm.ts`. The try tells all and forgives nothing, so `ending.won` is false; see [REPETITION.md](REPETITION.md#forgiving-one-clap) |
 | Hesitating, counting the eighths | Done, see above |
 | Tick and visible beat | `Pulse`, see above |
-| "Not sure" asks again | `ending.won` is false while `ending.mistakes` is empty. `Repetition` then gives the same step again and counts nothing |
+| "Not sure" asks again | Done, in `Repetition`, `Rounds` and `RhythmRepetition`: [REPETITION.md](REPETITION.md#when-we-are-not-sure) |
 | Not listening while the game plays | `Judge.add`, for all kinds; now only `Echo` waits for `setQuiet` |
 
 **Not solved here:** *The mill* mixes keys and claps, which the page cannot hear at the same time yet. A chord with a missing key is "not sure", never "missing", as the decision cannot tell the difference.
