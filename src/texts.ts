@@ -251,6 +251,7 @@ export const APPLIED_TEXTS = {
 /** The folded part for developers, in `src/detailspanel.ts`. `{…}` is filled in by `fill`. */
 export const DETAILS_TEXTS = {
   notes: "How the notes are drawn, and how they fit on this screen",
+  sounds: "How the piano of the game sounds",
   title: "Details for developers",
   needsTitle: "What this browser offers",
   needs: {
@@ -510,6 +511,40 @@ export const NOTES_TEXTS = {
     noFingers: "no room for the fingers",
     tooLarge: "it does not fit",
   },
+} as const;
+
+/** The page to listen to the piano of the game, `sounds.html`. For developers. */
+export const SOUNDS_TEXTS = {
+  title: "🦊 The piano of the game",
+  hint: "Each button plays at once, and stops what sounded before. Listen on the loudspeaker of the phone, and with headphones.",
+  states: {
+    waiting: "Nothing was loaded yet.",
+    loading: "Loading the tones …",
+    sounding: "🔊 It sounds.",
+    quiet: "🤫 All is quiet.",
+    stopped: "🤫 Stopped, and quiet after {ms} ms.",
+  },
+  problem: "The recorded tones could not be loaded, so these are computed: {reason}",
+  stop: "■ Stop",
+  play: "▶ Play",
+  examples: {
+    title: "Examples",
+    all: "All keys, from the lowest to the highest",
+    far: "Low and high in turn",
+    chords: "Chords, for one hand and for two",
+    again: "The same key again and again",
+    long: "One long, low tone",
+  },
+  key: { title: "One key", label: "Key" },
+  phrase: { title: "A phrase", music: "Music", phrase: "Phrase", tempo: "Beats a minute" },
+  setting: {
+    title: "Setting",
+    tuning: "Off by {cents} hundredths of a semitone",
+    measured: "As your piano was measured",
+    inTune: "In tune",
+    computed: "Computed tones, as if the file could not be loaded",
+  },
+  back: "To the test page",
 } as const;
 
 /** The page for recording at the real piano, `record.html`. For an adult who reads little music. */

@@ -99,7 +99,7 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
 * **Versilian Studios (2016).** [VSCO 2: Community Edition](https://github.com/sgossner/VSCO-2-CE), CC0. Its upright piano was recorded by Simon Dalzell of Ivy Audio.
   Real piano tones to try out the network without a piano: `tools/network/tune.py`; strikes with known times for the onsets: `tools/onsets/`; and tones out of tune by known amounts: `tools/tuning/`. They are not in our repository. [read: the descriptions]
 * **Versilian Studios (2019).** [Versilian Community Sample Library](https://github.com/sgossner/VCSL), CC0.
-  The tones of four pianos, from which we make right and wrong answers: `tools/decision/`. They are not in our repository. Its upright piano *Knight* is the one of VSCO 2. [read: the descriptions]
+  The tones of four pianos, from which we make right and wrong answers: `tools/decision/`. They are not in our repository. Ten tones of its *Steinway B* are the piano of the game, `public/sounds/piano.flac`, made by `tools/sounds/make.mjs`. Its upright piano *Knight* is the one of VSCO 2. [read: the descriptions]
 
 * **Jacob, B., Kligys, S., Chen, B., Zhu, M., Tang, M., Howard, A., Adam, H., and Kalenichenko, D. (2018).** Quantization and training of neural networks for efficient integer-arithmetic-only inference. *Proc. CVPR 2018*, 2704–2713. [doi:10.1109/CVPR.2018.00286](https://doi.org/10.1109/CVPR.2018.00286), [arXiv:1712.05877](https://arxiv.org/abs/1712.05877)
   Whole numbers of 8 bits with a scale and a zero point, as ONNX Runtime computes with them; we tried it and do not use it: `tools/network/shrink.py`, [NETWORK-SIZE.md](NETWORK-SIZE.md). [abstract]
@@ -144,6 +144,21 @@ For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) te
   Starting at middle C, and reading by distance as well: Climbing tree (§3, §6). [read, in parts]
 * **Kertész, C., and Honbolygó, F. (2023).** First school year tapping predicts children's third-grade literacy skills. *Scientific Reports* 13, 2298. [doi:10.1038/s41598-023-29367-5](https://doi.org/10.1038/s41598-023-29367-5)
   The tolerance of a quarter of a beat and the tempos of the songs (§9), counting the eighths when it is slow (§4), and Raft (§3). [read, in parts]
+
+## The piano of the game
+
+* **International Telecommunication Union (2023).** Algorithms to measure audio programme loudness and true-peak audio level. *Recommendation ITU-R BS.1770-5*. [itu.int](https://www.itu.int/rec/R-REC-BS.1770-5-202311-I)
+  How loud a tone is to people, to make all keys equally loud: `tools/sounds/loudness.mjs`. We measure one block of 0.4 s from the strike on, without its gates. [not read: the site did not give us the text; our numbers agree with those of the filter `ebur128` of FFmpeg within 0.1 dB]
+* **Satish, N., and Dignam, D. (2015).** Ported enclosure and automated equalization of frequency response in a micro-speaker audio system. *US patent 9,118,992 B2*, Nvidia. [Google Patents](https://patents.google.com/patent/US9118992B2/en)
+  Only for one sentence: a tiny loudspeaker in a closed box loses 12 dB per octave below a critical frequency. So we imagine the loudspeaker of a phone: `throughPhone` in `tools/sounds/loudness.mjs`. We do not use what is patented. [read, in parts]
+* **Schouten, J. F., Ritsma, R. J., and Cardozo, B. L. (1962).** Pitch of the residue. *The Journal of the Acoustical Society of America* 34(9B), 1418–1424. [doi:10.1121/1.1918360](https://doi.org/10.1121/1.1918360)
+  One hears the pitch of a tone also without its lowest partials, so low keys may lose them on a phone: `tools/sounds/make.mjs`. [not read; textbook knowledge]
+* **van Beurden, M. Q. C., and Weaver, A. (2024).** Free Lossless Audio Codec (FLAC). *RFC 9639*, IETF. [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc9639)
+  The format of the tones, and its first block, which `test/sound.test.ts` reads. [read, in parts]
+* **Adenot, P., and Choi, H. (eds.) (2026).** Web Audio API 1.1. W3C Working Draft. [w3.org](https://www.w3.org/TR/webaudio-1.1/)
+  Playing at exact times, the damper as an exponential fall, and how late the loudspeaker is: `src/sound/piano.ts`. [read, in parts]
+* **MDN contributors.** Web audio codec guide. [developer.mozilla.org](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Audio_codecs)
+  Which browsers read which format: [SOUNDS.md](SOUNDS.md). [read, in parts]
 
 ## Recognizing claps
 

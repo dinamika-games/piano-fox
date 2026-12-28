@@ -13,6 +13,7 @@ __pycache__/
 tools/onsets/downloads/
 tools/decision/downloads/
 tools/claps/downloads/
+tools/sounds/downloads/
 
 # Recordings: the voices of children must never get into this public repository.
 # Their place is recordings/, but they are ignored wherever somebody drops them.
@@ -36,3 +37,5 @@ no-voices/
 *.[zZ][iI][pP]
 # The only ones which may be published, by `npm run recordings:publish`.
 !/test/recordings/*-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].wav
+# The piano of the game, made by tools/sounds/make.mjs. The check knows this very file.
+!/public/sounds/piano.flac

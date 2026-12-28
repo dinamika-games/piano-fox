@@ -152,6 +152,15 @@ node tools/decision/measure.mjs             # the tables; --sweep compares thres
 
 `notes.html` shows made-up music as the game will draw it, in different sizes; touch a note to see it change. *Show it as in the game* fills the screen: see on each device whether the notes are large enough on the music stand, and how the lines turn over. It is for developers; on the test page, a link to it is at the bottom, in *Details for developers*. [docs/ENGRAVING.md](docs/ENGRAVING.md) tells how it works, and why we chose abcjs.
 
+### The piano of the game
+
+`sounds.html` plays the piano of the game: all keys, chords, made-up phrases, in tune or as flat as your piano. It is for developers; on the test page, a link to it is at the bottom, in *Details for developers*. [docs/SOUNDS.md](docs/SOUNDS.md) tells how it is made, and what we measured. To repeat that, you need [FFmpeg](https://ffmpeg.org) and Chrome:
+
+```
+node tools/sounds/make.mjs                  # makes public/sounds/piano.flac again from the originals (45 MB)
+node tools/sounds/check.mjs                 # pitch, time, loudness, peaks, and what our network hears
+```
+
 ### Without a piano
 
 The page can be tried out without a piano, a microphone and the network, under *Without a piano*:

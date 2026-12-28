@@ -51,6 +51,12 @@ The [text of the MIT license](#the-mit-license) follows below.
 > OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 > OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+## The sounds of the game
+
+`public/sounds/piano.flac` is made from ten recorded tones of the grand piano *Steinway B* in the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) by Versilian Studios LLC, which has dedicated them to the public domain with [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+Checked at the source on 2026-12-28, at the commit from which we take them (`7f9e4b5`): `LICENSE` is the text of CC0 1.0, and `README.md` says "you can do whatever you want with these sounds (even make commercial software), no royalties, no credit, no special terms". The folder of this piano was added by the owner of the library and names no other terms.
+CC0 asks for no notice; we give it to say thank you. What we changed is in [SOUNDS.md](SOUNDS.md). Our file is CC0, too.
+
 ## Software in the page
 
 ### ONNX Runtime Web (MIT)

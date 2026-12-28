@@ -144,6 +144,15 @@ A bare test page, no game (§9). It answers the biggest risk.
   - For the concert with both hands on a phone, the next line cannot be seen in time (`Layout.ahead`): decide in steps 3 and 4 whether the music waits there
   - 👤 Missing: put the Galaxy A15 on the music stand, open `notes.html`, *Show it as in the game*, and say whether the notes can be read from there, also by the children. The sizes are three numbers at the top of `layout.ts`
 - [ ] Piano sound for the game (CC0), tuned to the child's piano (`playbackRateFor` in `src/hearing/tuning.ts`)
+  - Built: `GamePiano` in `src/sound/piano.ts` plays keys, chords and phrases from E2 to A5 at exact times, stops at once, and tells when all is quiet. Ten recorded tones of a grand piano in one file of 602 kB; if it cannot be loaded, computed tones. How to use it, reasons and measurements: [docs/SOUNDS.md](docs/SOUNDS.md)
+  - Measured on what Chrome computes: in tune within 1.2 cents, struck within 0.5 ms, all keys equally loud within 3 dB, on an imagined phone within 4 dB; chords never too loud. Our network heard 253 of the 263 strikes of the made-up music. The built page was also tried in Firefox
+  - For the task about listening below: `playing.quiet` comes when the loudspeaker is silent, but knows nothing of the echo of the room
+  - 👤 Missing: nobody has heard it yet. Open `sounds.html` on the Galaxy A15 (a link is at the bottom of the test page, in *Details for developers*), then with headphones, and listen:
+    1. *Low and high in turn*, *All keys*: are the lowest keys loud enough on the phone, and are all equally loud? Does any key sound different from its neighbours, or false, above all between G♯2 and A2?
+    2. *Chords* and *A phrase*: does anything rattle, crackle or sound distorted at full volume?
+    3. *■ Stop* in the middle: is it silent at once, without a click? Do tones end naturally, neither cut off nor blurred?
+    4. *As your piano was measured*, next to your piano (measure it first with *Is the piano in tune?*): does the same key sound equally high on both?
+    5. *Computed tones*: good enough for when the file cannot be loaded?
 - [ ] Tests for each song: complete bars, range, fingers, source and rights
 - [ ] Write out *Hot Cross Buns*
 

@@ -52,7 +52,7 @@ describe.skipIf(!existsSync(`${ROOT}.git`))("this repository", () => {
   });
 
   it("ignores recordings wherever they are dropped", () => {
-    const dropped = ["recordings/notes.txt", "a.wav", "src/B.WAV", "docs/x.zip", "piano-fox-recordings-20261228-153012/README.txt"];
+    const dropped = ["recordings/notes.txt", "a.wav", "src/B.WAV", "docs/x.zip", "public/sounds/a.flac", "public/sounds/piano.wav", "x/public/sounds/piano.flac", "piano-fox-recordings-20261228-153012/README.txt"];
     for (const folder of ["", "test/recordings/", "public/", "tools/x/"]) {
       dropped.push(`${folder}20261228-152210-buns.wav`, `${folder}20261228-152210-buns.json`, `${folder}voices/a.json`, `${folder}no-voices/a.json`);
     }
@@ -66,7 +66,7 @@ describe.skipIf(!existsSync(`${ROOT}.git`))("this repository", () => {
       }
     };
     expect(ignored(dropped)).toEqual(dropped);
-    expect(ignored([`test/recordings/${ID}.wav`, `test/recordings/${ID}.json`])).toEqual([]);
+    expect(ignored([`test/recordings/${ID}.wav`, `test/recordings/${ID}.json`, "public/sounds/piano.flac"])).toEqual([]);
   });
 });
 
@@ -79,7 +79,18 @@ describe("the check of the recordings", () => {
     expect(problemsOf([...published(), file("package.json", "{}"), file("public/network/piano.onnx", pointer("f".repeat(64)))])).toEqual([]);
   });
 
+  const [[game, gameSha]] = [...rules.GAME_SOUNDS];
+
+  it("accepts the sound of the game, but nothing else at its place", () => {
+    expect(problemsOf([file(game, pointer(gameSha))])).toEqual([]);
+    expect(problemsOf([file(game, pointer())])).toHaveLength(1);
+    expect(problemsOf([file(game, "fLaC")])).toHaveLength(1);
+    expect(problemsOf([file(game, writeLabel(LABEL))])).toHaveLength(1);
+  });
+
   it.each([
+    ["another sound beside that of the game", file("public/sounds/a.flac", pointer(gameSha))],
+    ["the sound of the game elsewhere", file("public/piano.flac", pointer(gameSha))],
     ["the place for this computer", file("recordings/README.txt", "")],
     ["an archive", file("docs/a.zip", "")],
     ["sound elsewhere", file("public/a.MP3", "")],

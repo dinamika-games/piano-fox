@@ -304,7 +304,8 @@ What the loudspeaker plays, the microphone hears. Therefore:
 * While the child plays, there is **no accompaniment**, only a visible beat and a soft tick.
 * A tick and a clap are both short. The tick is therefore a soft, low tone (below 1 kHz), but above A5, the highest key of the songs, as the network takes it for a key (about 960 Hz; [docs/DECISION.md](docs/DECISION.md)). And claps are looked for well above it (from 2 kHz).
 * With **headphones or a MIDI cable**, the band accompanies the child. This is an option for the set-up.
-* The tones of the game are tuned to the child's piano, since old pianos are often a little flat.
+* The tones of the game are tuned to the child's piano, since old pianos are often a little flat. They are recorded piano tones, made so that low keys can also be heard on a phone ([docs/SOUNDS.md](docs/SOUNDS.md)).
+* After its last note, the game is not silent at once: the dampers take 0.34 to 0.6 s, then the loudspeaker is late by what the browser tells, and the room echoes a little. Only then the microphone counts again.
 
 # Hearing the piano
 
@@ -476,6 +477,8 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/music/` | Songs: from the text to phrases with keys, hands, fingers, beats and tempo; testable without a browser | A small, strict parser of our own |
 | `src/music/notation.ts`, `staff.ts` | Draws phrases on the staff, and tells where each note, line and bar line is; colours, hides and moves single notes | [abcjs](https://github.com/paulrosen/abcjs) (MIT), chosen over VexFlow: [docs/ENGRAVING.md](docs/ENGRAVING.md) |
 | `src/music/layout.ts`, `sheet.ts` | How large the notes are on each screen, which bars stand where, and how the lines turn over; the first without a browser | Plain TypeScript |
+| `src/sound/` | The piano of the game: plays keys and phrases at exact times, tuned to the child's piano, and tells when all is quiet; recorded tones, or computed ones if the file cannot be had ([docs/SOUNDS.md](docs/SOUNDS.md)) | Web Audio |
+| `src/sounds.ts` | The page `sounds.html`, for developers, to listen to it | The same |
 | `src/notes.ts`, `src/notes/` | The page `notes.html`, for developers: made-up music in all sizes, and on the whole screen as in a game, to look at the drawing | The same |
 | `src/judge/` | Compares the events with the score; the rules of section 4 as a state machine | Plain TypeScript |
 | `src/games/` | One small module per game: only how it looks and moves. It gets the notes and the verdicts, and never judges by itself | As below |

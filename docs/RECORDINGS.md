@@ -222,6 +222,7 @@ The repository is public, and what was public once cannot be taken back. So all 
 | `test/recordings/` | Chosen recordings without voices, in Git LFS | Yes |
 
 `recordings/` is on this computer only, so keep a second copy of the archives elsewhere, but not in a public place. `git clean -x` would delete it, too.
+The only other sound in git is the piano of the game, `public/sounds/piano.flac` ([SOUNDS.md](SOUNDS.md)). The check knows its SHA-256 (`GAME_SOUNDS` in `tools/recordings/rules.mjs`), so nothing else can lie at its place or beside it.
 Git ignores recordings, other sound, films and archives also in all other folders, in case somebody drops them there.
 
 ### Publishing a recording

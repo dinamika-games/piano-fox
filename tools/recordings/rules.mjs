@@ -12,6 +12,13 @@ export const PUBLISHED = "test/recordings";
 export const FORMAT = "piano-fox-recording";
 export const FORMAT_VERSION = 1;
 
+/**
+ * The only sounds which are no recordings of ours: those which the game plays, each with the
+ * SHA-256 of its content. So no other file can take its place, and whoever changes the sound has
+ * to come here on purpose. tools/sounds/make.mjs tells the number.
+ */
+export const GAME_SOUNDS = new Map([["public/sounds/piano.flac", "8b003082e4d8dfe3576d495ae97584583d648e267c59671edd1b3d03350eeef6"]]);
+
 /** Also films, archives and the projects of Audacity, which contain the sound. */
 const SOUND_OR_ARCHIVE =
   /\.(wav|wave|mp3|ogg|oga|opus|flac|m4a|aac|aiff?|caf|wma|amr|weba|webm|mp4|m4v|mov|mkv|3gp|aup|au|aup3|zip|7z|rar|tar|t?gz)$/i;
@@ -107,9 +114,19 @@ export const writeLabel = (label) => `${JSON.stringify(label, null, 2)}\n`;
 export function problemsOf(files) {
   const all = new Map(files.map((file) => [file.path, file]));
   return files.flatMap((file) => {
-    const problem = file.path.startsWith(`${PUBLISHED}/`) ? problemOfPublished(file, all) : problemElsewhere(file);
+    const problem = file.path.startsWith(`${PUBLISHED}/`)
+      ? problemOfPublished(file, all)
+      : GAME_SOUNDS.has(file.path)
+        ? problemOfGameSound(file)
+        : problemElsewhere(file);
     return problem === undefined ? [] : [`${file.path}: ${problem}`];
   });
+}
+
+function problemOfGameSound({ path, bytes }) {
+  const sha256 = pointerIn(bytes);
+  if (sha256 === undefined) return "is not in Git LFS";
+  return sha256 === GAME_SOUNDS.get(path) ? undefined : "is not the sound of the game which tools/recordings/rules.mjs knows";
 }
 
 function problemElsewhere({ path, bytes, beginning }) {

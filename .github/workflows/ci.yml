@@ -61,6 +61,8 @@ jobs:
         with:
           path: .git/lfs
           key: lfs-${{ hashFiles('.lfs-files') }}
+          # After a change, only what is new has to be downloaded.
+          restore-keys: lfs-
 
       - name: Get what the cache does not have
         run: git lfs pull
@@ -74,6 +76,6 @@ jobs:
         run: npm ci
 
       - name: Test the network and the recognition
-        run: npx vitest run test/network.test.ts test/evaluate.test.ts
+        run: npx vitest run test/network.test.ts test/evaluate.test.ts test/sound.test.ts
         env:
           NEEDS_NETWORK: "1"
