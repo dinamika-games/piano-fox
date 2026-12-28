@@ -6,16 +6,18 @@
 import { TOGETHER, TOGETHER_SINGLE, type Verdict } from "../hearing/decision.ts";
 import type { Played } from "../input/played.ts";
 import { Answers } from "./answers.ts";
+import { assign } from "./assign.ts";
 import { Beat } from "./beat.ts";
 import type { Expected, Passage } from "./passage.ts";
-import { PLAIN_TIME, type TimeRule } from "./timing.ts";
-import { endingOf, type NoteVerdict, type Tell, type Try } from "./try.ts";
+import { PLAIN_TIME, type TimeRule, timingOf } from "./timing.ts";
+import { endingOf, type NoteVerdict, type Strike, type Tell, type Try } from "./try.ts";
 
 export interface InTimeOptions {
   /** Beats per minute, for the whole passage. */
   tempo: number;
   /** How many beats are counted before the first note. Without it: until the bar is full, but at least 2. */
   countIn?: number;
+  /** From `Timekeeper.rule()`; it stays the same for the whole try. */
   time?: TimeRule;
   /** Whether the music stops after this verdict. */
   stopsAt?: (verdict: NoteVerdict) => boolean;
@@ -23,6 +25,12 @@ export interface InTimeOptions {
 
 /** In beats: what is struck further away belongs to no note. */
 const NEAR = 0.5;
+
+/** An answer which may belong to another note: we wait until we know what was struck after it. */
+interface Held {
+  answer: Verdict;
+  until: number;
+}
 
 export class InTime implements Try {
   readonly kind = "in time";
@@ -38,6 +46,7 @@ export class InTime implements Try {
   private beat = new Beat(0, 60);
   private index = 0;
   private since = 0;
+  private held: Held | undefined;
   private ended = false;
 
   constructor(passage: Passage, options: InTimeOptions) {
@@ -92,23 +101,41 @@ export class InTime implements Try {
     return this.passage.notes.at(this.index);
   }
 
-  /** From here on, a strike is one for this note. */
-  private nearFrom({ index, start }: Expected): number {
-    const before = this.passage.notes[index - 1];
-    return this.beat.secondsAt(start - Math.min(NEAR, before === undefined ? NEAR : (start - before.start) / 2));
+  private get tolerance(): number {
+    return this.time.tolerance(this.beat.length);
   }
 
-  /** Until here, a strike may still be one for this note. */
-  private nearUntil({ index, start }: Expected): number {
-    const { beat, time } = this;
+  /** How far before the note it is still closer to it than to the last one, in seconds. */
+  private before({ index, start }: Expected): number {
+    const before = this.passage.notes[index - 1];
+    return this.beat.length * Math.min(NEAR, before === undefined ? NEAR : (start - before.start) / 2);
+  }
+
+  /** The same after the note. */
+  private after({ index, start }: Expected): number {
     const after = this.passage.notes.at(index + 1);
-    const near = beat.secondsAt(start + Math.min(NEAR, after === undefined ? NEAR : (after.start - start) / 2));
-    return Math.max(near, time.latest(beat.secondsAt(start), beat.length));
+    return this.beat.length * Math.min(NEAR, after === undefined ? NEAR : (after.start - start) / 2);
+  }
+
+  /** So much later than due, a strike may still be one for this note. */
+  private latest(note: Expected): number {
+    return Math.max(this.after(note), this.tolerance);
+  }
+
+  /** From here on, a strike is one for this note, in whichever way it comes. */
+  private nearFrom(note: Expected): number {
+    return this.beat.secondsAt(note.start) - this.before(note) + Math.min(...Object.values(this.time.delay));
+  }
+
+  /** Until here, a strike may still be one for this note, in whichever way it comes. */
+  private nearUntil(note: Expected): number {
+    return this.beat.secondsAt(note.start) + this.latest(note) + Math.max(...Object.values(this.time.delay));
   }
 
   /** When the note is missing, if there was no answer; after the last one, when the rhythm is over. */
   private deadline(): number {
-    const { note } = this;
+    const { note, held } = this;
+    if (held !== undefined) return held.until;
     if (note !== undefined) {
       // The decision waits so long to see what is struck together.
       const settled = note.keys === "clap" ? 0 : note.keys.length > 1 ? TOGETHER : TOGETHER_SINGLE;
@@ -127,21 +154,86 @@ export class InTime implements Try {
     if (!this.ended) this.answers.ask(note === undefined ? "clap" : note.keys, this.since);
   }
 
-  private onAnswer({ result: heard, played, seconds, until }: Verdict): void {
+  private onAnswer(heardAnswer: Verdict): void {
     // NOTE: "Not sure" does not matter as long as something clear may follow, see `onDeadline`.
-    if (this.ended || heard === "not sure") return;
+    if (this.ended || heardAnswer.result === "not sure") return;
+    const answer = this.isRhythm ? { ...heardAnswer, until: this.answers.after(heardAnswer.played[0]) } : heardAnswer;
+    const { note } = this;
+    const { result: heard, played, seconds, until } = answer;
+    if (note === undefined) {
+      this.since = until;
+      return this.give({ result: "too many", note, played, seconds }, false);
+    }
+    const { way, late } = this.strikeOf(answer, note);
+    const offset = late - this.time.delay[way];
+    const { tolerance } = this;
+    // The next note is closer. Either this strike cannot be for the last one, or the key tells.
+    const next = offset > this.after(note) ? this.passage.notes.at(note.index + 1) : undefined;
+    if (next !== undefined && (offset > this.latest(note) || heard === "wrong")) return this.miss(note);
+
+    const due = seconds - offset;
+    if (next !== undefined && isSame(note, next)) {
+      return this.hold(answer, due + (next.start - note.start) * this.beat.length + tolerance);
+    }
+    // Perhaps it is only one too many, and the right one comes yet. A song stops at once anyway.
+    if (this.isRhythm && offset < -tolerance && offset >= -this.before(note)) return this.hold(answer, due + tolerance);
+    this.judge(answer, note);
+  }
+
+  private hold(answer: Verdict, until: number): void {
+    if (this.answers.time >= until) return this.release(answer, until);
+    this.held = { answer, until };
+  }
+
+  /** Now we know what came after it. */
+  private release(answer: Verdict, known: number): void {
+    const { note, beat, tolerance } = this;
+    this.held = undefined;
+    if (note === undefined) return;
+    const delay = this.time.delay[this.strikeOf(answer, note).way];
+    const strikes = this.answers.strikesFrom(note.keys, answer.seconds).filter((seconds) => seconds <= known);
+    const notes: { due: number; reach: number }[] = [];
+    for (const one of this.passage.notes.slice(note.index)) {
+      const due = beat.secondsAt(one.start) + delay;
+      if (!isSame(note, one) || due > known + tolerance) break;
+      notes.push({ due, reach: Math.max(this.before(one), this.latest(one)) });
+    }
+    const whose = assign(strikes, notes, tolerance, known);
+    if (whose === "this note") return this.judge(answer, note);
+    if (whose === "missing") return this.miss(note);
+    this.since = answer.until;
+    this.give({ result: "too many", note, played: answer.played, seconds: answer.seconds, offset: answer.seconds - notes[0].due }, false);
+  }
+
+  /** The strike belongs to this note, or before it. */
+  private judge(answer: Verdict, note: Expected): void {
+    const { result: heard, played, seconds, until } = answer;
+    const strike = this.strikeOf(answer, note);
+    const offset = strike.late - this.time.delay[strike.way];
+    const timing = timingOf(offset, this.tolerance);
     this.since = until;
-    const { note, beat } = this;
-    if (note === undefined) return this.give({ result: "too many", note, played, seconds }, false);
-    const { result: timing, offset } = this.time.compare(seconds, beat.secondsAt(note.start), beat.length);
-    const isTooMany = this.isRhythm && timing === "too early" && seconds < this.nearFrom(note);
+    const isTooMany = this.isRhythm && timing === "too early" && offset < -this.before(note);
     if (isTooMany) return this.give({ result: "too many", note, played, seconds, offset }, false);
     const result = heard === "wrong" ? "wrong" : timing === "in time" ? "right" : timing;
-    this.give({ result, note, played, seconds, offset }, true);
+    this.give({ result, note, played, seconds, offset, strike }, true);
+  }
+
+  /** The note is missing, and what was struck is one for the next note. */
+  private miss(note: Expected): void {
+    this.give({ result: "missing", note, played: [], seconds: this.beat.secondsAt(note.start) }, true);
+  }
+
+  private strikeOf({ played, seconds }: Verdict, { index, start }: Expected): Strike {
+    const { beat, passage } = this;
+    const first = played.find((one) => one.seconds === seconds) ?? played[0];
+    const due = beat.secondsAt(start);
+    const gaps = [index - 1, index + 1].flatMap((i) => (i < 0 ? [] : passage.notes[i] ?? [])).map((one) => Math.abs(one.start - start));
+    return { way: this.answers.wayOf(first), due, late: seconds - due, beat: beat.length, room: Math.min(...gaps) * beat.length };
   }
 
   private onDeadline(): void {
-    const { note } = this;
+    const { note, held } = this;
+    if (held !== undefined) return this.release(held.answer, held.until);
     if (note === undefined) {
       this.since = this.deadline();
       return this.end();
@@ -168,6 +260,12 @@ export class InTime implements Try {
     this.answers.ask(undefined, 0);
     this.tell({ what: "end", ending: endingOf(this.passage.notes, this.verdicts, this.since) });
   }
+}
+
+/** Whether the strike alone cannot tell which of the two was meant. */
+function isSame(one: Expected, other: Expected): boolean {
+  if (one.keys === "clap" || other.keys === "clap") return one.keys === other.keys;
+  return one.keys.length === 1 && other.keys.length === 1 && one.keys[0] === other.keys[0];
 }
 
 /** So that the first note comes where its bar has it: before an upbeat of one beat in 4/4, "1, 2, 3". */

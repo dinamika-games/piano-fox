@@ -61,7 +61,7 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
 * **Jacobsen, E., and Kootsookos, P. (2007).** Fast, accurate frequency estimators. In R. G. Lyons (ed.), *Streamlining Digital Signal Processing*, 105–115. [doi:10.1002/9780470170090.ch10](https://doi.org/10.1002/9780470170090.ch10)
   Reading the frequency of a peak between the steps of the spectrum; we take the parabola through three levels in dB: `src/hearing/tuning.ts`. [abstract]
 * **Hampel, F. R. (1974).** The influence curve and its role in robust estimation. *Journal of the American Statistical Association* 69(346), 383–393. [doi:10.1080/01621459.1974.10482962](https://doi.org/10.1080/01621459.1974.10482962)
-  Why a single wrong key must not move the result: only keys near the median count, and the spread is the median distance: `src/hearing/tuning.ts`. For the same reason, the level of the claps is a median: `src/hearing/hellohands.ts`. [abstract]
+  Why a single wrong key must not move the result: only keys near the median count, and the spread is the median distance: `src/hearing/tuning.ts`. For the same reason, the level of the claps is a median: `src/hearing/hellohands.ts`, and so is the constant delay: `src/judge/timekeeper.ts`. [abstract]
 * **Beaton, A. E., and Tukey, J. W. (1974).** The fitting of power series, meaning polynomials, illustrated on band-spectroscopic data. *Technometrics* 16(2), 147–185. [doi:10.1080/00401706.1974.10489171](https://doi.org/10.1080/00401706.1974.10489171)
   Tukey's biweight: peaks which lie far from a partial count less in the fit, or not at all: `src/hearing/tuning.ts`. [not read; textbook knowledge]
 * **Dixon, S., Mauch, M., and Tidhar, D. (2012).** Estimation of harpsichord inharmonicity and temperament from musical recordings. *The Journal of the Acoustical Society of America* 131(1), 878–887. [doi:10.1121/1.3651238](https://doi.org/10.1121/1.3651238)
@@ -124,7 +124,7 @@ For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) te
 * **Garwood, F. (1936).** Fiducial limits for the Poisson distribution. *Biometrika* 28(3–4), 437–442. [doi:10.1093/biomet/28.3-4.437](https://doi.org/10.1093/biomet/28.3-4.437)
   How often something may really happen in a minute if it was seen so many times, so how long one has to listen: `src/recording/cases.ts`, `tools/evaluate/table.ts`. [not read; textbook knowledge; checked in the DOI register on 2026-12-28]
 * **Needleman, S. B., and Wunsch, C. D. (1970).** A general method applicable to the search for similarities in the amino acid sequence of two proteins. *Journal of Molecular Biology* 48(3), 443–453. [doi:10.1016/0022-2836(70)90057-4](https://doi.org/10.1016/0022-2836(70)90057-4)
-  The best way through two lists in order, found step by step: which strike belongs to which light in a recording, `tools/evaluate/align.ts`. [not read; textbook knowledge; checked in the DOI register on 2026-12-28]
+  The best way through two lists in order, found step by step: which strike belongs to which light in a recording, `tools/evaluate/align.ts`, and to which note in a rhythm, `src/judge/assign.ts`. [not read; textbook knowledge; checked in the DOI register on 2026-12-28]
 * **Panayotov, V., Chen, G., Povey, D., and Khudanpur, S. (2015).** Librispeech: An ASR corpus based on public domain audio books. *Proc. ICASSP 2015*, 5206–5210. [doi:10.1109/ICASSP.2015.7178964](https://doi.org/10.1109/ICASSP.2015.7178964)
   Read speech, to find out what the decision makes of talking: `tools/decision/scenes.mjs`. We use the small part [Mini LibriSpeech](https://www.openslr.org/31/) (CC BY 4.0), which is not in our repository. [not read: only the page of the data]
 
@@ -143,7 +143,26 @@ For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) te
 * **DiCienzo, A. (2019).** A comparison of the middle C and the mixed intervallic reading approaches on music reading among beginner piano students. Master's thesis, University of Ottawa. [doi:10.20381/ruor-24183](https://doi.org/10.20381/ruor-24183)
   Starting at middle C, and reading by distance as well: Climbing tree (§3, §6). [read, in parts]
 * **Kertész, C., and Honbolygó, F. (2023).** First school year tapping predicts children's third-grade literacy skills. *Scientific Reports* 13, 2298. [doi:10.1038/s41598-023-29367-5](https://doi.org/10.1038/s41598-023-29367-5)
-  The tolerance of a quarter of a beat (`src/judge/timing.ts`) and the tempos of the songs (§9), counting the eighths when it is slow (§4), and Raft (§3). [read, in parts]
+  The tolerance of a quarter of a beat (`src/judge/timing.ts`) and the tempos of the songs (§9), counting the eighths when it is slow (§4), and Raft (§3). How steady our made-up children are: `tools/timing/children.ts`, [TIMING.md](TIMING.md). [read, in parts]
+
+## Judging the time
+
+[TIMING.md](TIMING.md) tells how it works, and what we measured with made-up children. Checked on 2026-12-28.
+
+* **Repp, B. H. (2005).** Sensorimotor synchronization: A review of the tapping literature. *Psychonomic Bulletin & Review* 12(6), 969–992. [doi:10.3758/BF03206433](https://doi.org/10.3758/BF03206433)
+  People tap ahead of a beat, so the constant delay may be negative: `src/judge/timekeeper.ts`. [abstract; the finding as quoted by Nave et al.]
+* **Nave, K. M., Carrillo, C., Jacoby, N., Trainor, L., and Hannon, E. (2024).** The development of rhythmic categories as revealed through an iterative production task. *Cognition* 242, 105634. [doi:10.1016/j.cognition.2023.105634](https://doi.org/10.1016/j.cognition.2023.105634), [manuscript](https://trainorlab.mcmaster.ca/publications/pdfs/Nave_2023.pdf)
+  How early children tap, and how much that differs between them: the delay at the start in `src/judge/timekeeper.ts`, and `tools/timing/children.ts`. [read, in parts: the manuscript, not the printed version]
+* **Šerbetar, I., Petanjek, Z., and Zarevski, P. (2024).** Repetitive movement timing of preschool children and young adults assessed by the Wing-Kristofferson model. *Croatian Journal of Education* 26(1), 163–184. [doi:10.15516/cje.v26i1.5318](https://doi.org/10.15516/cje.v26i1.5318)
+  How much faster children get once the beat falls silent: the drifts in `tools/timing/simulate.mjs`. [read, in parts]
+* **Nicosia, J., Wang, B., Aschenbrenner, A. J., Sliwinski, M. J., Yabiku, S. T., Roque, N. A., Germine, L. T., Bateman, R. J., Morris, J. C., and Hassenstab, J. (2023).** To BYOD or not: Are device latencies important for bring-your-own-device (BYOD) smartphone cognitive testing? *Behavior Research Methods* 55(6), 2800–2812. [doi:10.3758/s13428-022-01925-1](https://doi.org/10.3758/s13428-022-01925-1)
+  How late phones are, for the delay at the start and its limits: `src/judge/timekeeper.ts`. [abstract]
+* **Sen, P. K. (1968).** Estimates of the regression coefficient based on Kendall's tau. *Journal of the American Statistical Association* 63(324), 1379–1389. [doi:10.1080/01621459.1968.10480934](https://doi.org/10.1080/01621459.1968.10480934)
+  Whether a beat runs away, although single notes are wrong: `src/judge/timekeeper.ts`. [not read; textbook knowledge]
+* **Mardia, K. V., and Jupp, P. E. (1999).** *Directional Statistics*. Wiley. [doi:10.1002/9780470316979](https://doi.org/10.1002/9780470316979)
+  From the consistency of tapping, as studies give it, to the spread in milliseconds: `tools/timing/children.ts`. [not read; textbook knowledge]
+* **Box, G. E. P., and Muller, M. E. (1958).** A note on the generation of random normal deviates. *The Annals of Mathematical Statistics* 29(2), 610–611. [doi:10.1214/aoms/1177706645](https://doi.org/10.1214/aoms/1177706645)
+  Random errors of the made-up children: `tools/timing/children.ts`. [not read; textbook knowledge]
 
 ## The piano of the game
 

@@ -4,6 +4,7 @@
 import type { Played } from "../input/played.ts";
 import type { Beat } from "./beat.ts";
 import type { Expected, Passage } from "./passage.ts";
+import type { Way } from "./timing.ts";
 
 export type Kind = "waiting" | "in time" | "echo" | "free";
 
@@ -19,8 +20,23 @@ export interface NoteVerdict {
   played: readonly Played[];
   /** The moment of the strike, which lies in the past; of a missing note, when it was due. */
   seconds: number;
-  /** With a beat: how many seconds later than due it was struck; negative if earlier. */
+  /**
+   * With a beat: how many seconds later than due it was struck; negative if earlier. The constant
+   * delay is taken out, so this is what the child did, and what a picture should show.
+   */
   offset?: number;
+  /** With a beat, for a strike which belongs to a note: from this, `Timekeeper` learns. */
+  strike?: Strike;
+}
+
+export interface Strike {
+  way: Way;
+  /** When the note was due, and how much later it was struck, both with nothing taken out; in seconds. */
+  due: number;
+  late: number;
+  /** The length of a beat, and the time to the closest other note, in seconds. */
+  beat: number;
+  room: number;
 }
 
 export interface Ending {

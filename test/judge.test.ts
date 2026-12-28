@@ -5,6 +5,7 @@ import { Free } from "../src/judge/free.ts";
 import { InTime } from "../src/judge/intime.ts";
 import { Judge } from "../src/judge/judge.ts";
 import { type Passage, passageOf, passageOfKeys } from "../src/judge/passage.ts";
+import { PLAIN_TIME } from "../src/judge/timing.ts";
 import type { Ending, News, NoteVerdict, Try } from "../src/judge/try.ts";
 import { Waiting } from "../src/judge/waiting.ts";
 import { loadSong } from "../src/music/songs.ts";
@@ -231,8 +232,9 @@ describe("in time, a rhythm", () => {
     const played = claps.filter((_, i) => i !== 3);
     const stopsAt = ({ result }: NoteVerdict) => result === "missing";
     expect(resultsOf(run(new InTime(passage, { tempo: SLOW, stopsAt }), { played }))).toEqual(["right", "right", "right", "missing"]);
-    const time = { compare: () => ({ result: "too late" as const, offset: 1 }), latest: (due: number) => due };
-    expect(new Set(resultsOf(run(new InTime(passage, { tempo: SLOW, time }), { played: claps })))).toEqual(new Set(["too late"]));
+    const late = claps.map((one) => ({ ...one, seconds: one.seconds + 0.05 }));
+    const time = { ...PLAIN_TIME, tolerance: () => 0.04 };
+    expect(new Set(resultsOf(run(new InTime(passage, { tempo: SLOW, time }), { played: late })))).toEqual(new Set(["too late"]));
   });
 });
 

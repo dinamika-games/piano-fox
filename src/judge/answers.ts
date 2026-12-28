@@ -2,9 +2,11 @@
 // over what was heard in the order of time, and never faster than the decision can follow.
 // So the answers are the same whether the time comes in small steps or in one leap.
 
-import { Decision, THRESHOLDS, type Verdict } from "../hearing/decision.ts";
+import { PAUSE } from "../hearing/clapfinder.ts";
+import { Decision, THRESHOLDS, TOGETHER_SINGLE, type Verdict } from "../hearing/decision.ts";
 import type { Played } from "../input/played.ts";
 import type { Expected } from "./passage.ts";
+import { type Way, wayOf } from "./timing.ts";
 
 /** In seconds. The decision forgets what is older than some seconds, so it must not leap. */
 const STEP = 0.05;
@@ -19,6 +21,8 @@ interface Sound {
 export class Answers {
   private readonly decision: Decision;
   private readonly anyStrike: boolean;
+  /** How each strike came, before it was taken for a clap. */
+  private readonly ways = new WeakMap<Played, Way>();
   private coming: Sound[] = [];
   private past: Sound[] = [];
   private now = -Infinity;
@@ -44,7 +48,35 @@ export class Answers {
   }
 
   add(played: Played): void {
-    this.coming.push({ seconds: played.seconds, played: this.anyStrike ? { ...played, what: "clap" } : played });
+    const taken: Played = this.anyStrike ? { ...played, what: "clap" } : played;
+    this.ways.set(taken, wayOf(played));
+    this.coming.push({ seconds: played.seconds, played: taken });
+  }
+
+  /** How it was struck, although a rhythm tells each strike as a clap. */
+  wayOf(played: Played): Way {
+    return this.ways.get(played) ?? wayOf(played);
+  }
+
+  /**
+   * From when on another strike counts after this one. The decision waits so long after each clap
+   * because of the echo of the room, but in a rhythm, keys and the screen have none.
+   */
+  after(played: Played): number {
+    return played.seconds + (this.wayOf(played) === "claps" ? PAUSE : TOGETHER_SINGLE);
+  }
+
+  /** When this key, or a clap, was clearly struck from this moment on; the decision would take the same ones. */
+  strikesFrom(keys: Expected["keys"], from: number): number[] {
+    const enough = keys === "clap" ? THRESHOLDS.clap : THRESHOLDS.expected;
+    const strikes: Played[] = [];
+    for (const { played } of this.past) {
+      if (played === undefined || played.seconds < from || played.certainty < enough) continue;
+      if (keys === "clap" ? played.what !== "clap" : played.what === "clap" || !keys.includes(played.what)) continue;
+      const last = strikes.at(-1);
+      if (last === undefined || played.seconds >= this.after(last)) strikes.push(played);
+    }
+    return strikes.map(({ seconds }) => seconds);
   }
 
   addUnclear(seconds: number): void {

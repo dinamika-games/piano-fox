@@ -35,6 +35,23 @@ judge.setTime(clock.now(), heardUntil) // many times a second
 * **The concert** is one `InTime` over several phrases, so that the beat goes on. `Expected.phrase` tells where to go back to. All phrases have one tempo; a song which changes it needs more of `Beat`.
 * **All times are those of the strike**, on the clock of `Played`.
 
+## The time
+
+A `Timekeeper` lives as long as the child sits there: it learns the constant delay and the tolerance from each end, and gives the rule for the next try. Within a try nothing changes. How it learns, and how fair it is: [TIMING.md](TIMING.md).
+
+```ts
+const keeper = new Timekeeper(kept);                        // plain data from the session, or nothing
+judge.begin(new InTime(passage, { tempo, time: keeper.rule() }), …);   // also Echo
+// at the news "end":
+keeper.learn(news.ending);
+kept = keeper.state;                                        // for this child on this device
+keeper.setWider(1.5);                                       // an adult allows for half as much again
+```
+
+* **`verdict.offset`** is how much too early (negative) or too late the strike was, in seconds, without the constant delay: for the pictures and for "too early" and "too late".
+* **`verdict.strike`** has the time with nothing taken out, and the way it was struck. Only the `Timekeeper` needs it.
+* Without `time`, the tolerance is as designed and no delay is taken out.
+
 ## Late answers
 
 An answer comes about 0.3 s after the strike, and the beat has gone on meanwhile.
@@ -45,7 +62,8 @@ An answer comes about 0.3 s after the strike, and the beat has gone on meanwhile
 * **"Missing"** is told when nothing which could be the note may still come: half a beat after it was due, or half-way to the next note if that is sooner, but never before the note is too late.
 * **Leaps** of the time give the same as small steps.
 
-Which note a strike belongs to: always the next one which was not answered. For a rhythm, what comes more than half a beat before it, or before half-way from the last note, is "too many", and the note stays open. For a song, the right key is then "too early" and another one "wrong". Before the first note, nothing counts until half a beat before it, so one may clap along with the count-in.
+**Which note a strike belongs to:** the next one which was not answered, unless it is closer to the one after it, or comes too early. Then we wait until we know what followed (until the next note can no longer come in time, or this one), and `assign.ts` takes the reading with the fewest mistakes. So one note missing or too many is one mistake, and shifts nothing. With notes further apart than twice the tolerance, only a clap which is too early waits.
+For a rhythm, what comes more than half a beat before a note, or before half-way from the last one, is "too many", and the note stays open. For a song, the right key is then "too early" and another one "wrong". Before the first note, nothing counts until half a beat before it, so one may clap along with the count-in.
 
 "Not sure" is told in time only if the note is over and something unclear was heard near it. It is no mistake, but the note stays open, so the try is not won. A song stops there as well.
 
@@ -53,7 +71,7 @@ Which note a strike belongs to: always the next one which was not answered. For 
 
 | Rule | Where |
 |---|---|
-| Judging the time, the constant delay | `timing.ts`, a `TimeRule`: now a plain quarter of a beat. The same object can be given to each try, and so learn. If it takes out a delay, `latest` must be later by it |
+| Judging the time, the constant delay | Done: `timing.ts` and `timekeeper.ts`, see below and [TIMING.md](TIMING.md) |
 | Repetition, slower, shorter, with help | Above the tries: reads `Ending`, and begins the next try from the news of the end. The parts of a phrase are passages with fewer notes. The four kinds do not know how often something was tried |
 | Forgiving one clap | From `ending.mistakes` ("missing", "too many"); the try tells all and forgives nothing |
 | Hesitating | `InTimeOptions.stopsAt` decides after which verdict the music stops. For the beat to wait, `InTime` must take a new `Beat`: it reads all moments from it, so it can be exchanged, and told again as "beat" |

@@ -170,7 +170,11 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [x] The four kinds: waiting, in time, echo, free (§3)
   - `src/judge/`: `Judge` gets what was played and the time, and tells what happened and what is next. How to use it, and where the next tasks fit in: [docs/JUDGE.md](docs/JUDGE.md)
   - Our reading of §4: a song stops at the first note which is not right, also at "not sure", while a rhythm goes on to its end and tells all mistakes. `stopsAt` changes that
-- [ ] Judging the time: a quarter of a beat, never stricter than ±120 ms; take out the constant delay
+- [x] Judging the time: a quarter of a beat, never stricter than ±120 ms; take out the constant delay
+  - `Timekeeper` in `src/judge/timekeeper.ts` learns the delay and the tolerance between two tries: [docs/JUDGE.md](docs/JUDGE.md#the-time). How fair it is to made-up children, and all that is assumed: [docs/TIMING.md](docs/TIMING.md)
+  - For the next tasks: until the delay of a way to play is known, right phrases are told "off" in 4 to 5 of 10 cases. So the first phrase must not count as a mistake; or let the child clap along before it, as in *Listen*
+  - For the sessions: keep `Timekeeper.state` for each child on each device. For the page for the parents: `setWider`
+  - Not yet seen: real children and the Galaxy A15. The delays at the start (`DELAY_AT_START`) are guesses. Loudspeakers over Bluetooth may be later than the 200 ms which we believe
 - [ ] Repetition as a state machine (§4): stop, isolate the note, count in, repeat; slower, shorter, more help, and the help taken away again
 - [ ] Repetition for clapping, with "too early" and "too late"
   - Forgive one clap missing or too many in a phrase of eight: even within the goals of §9, the detector makes such an error in about one phrase of five (§4)

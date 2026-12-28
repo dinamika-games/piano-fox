@@ -416,7 +416,8 @@ It is kept for the device, not for the child, and is offered again when the reco
 
 A tone or a clap is on time **within a quarter of a beat**, and never stricter than ±120 ms.
 In a study with 37 children (Kertész and Honbolygó, 2023), first graders were on average 13–16% of a beat away from a metronome, with large differences between the children (survey, section 3). A quarter of a beat lets most of them pass. The tolerance shrinks slowly for whoever plays steadily, and an adult can widen it.
-The constant delay of the device and of the child is estimated from the last notes and taken out.
+The constant delay of the device and of the child is estimated from the last notes and taken out, for claps, the piano, the keys of the computer and the screen each on its own. It changes only between two tries, and a tempo which runs away does not count as a delay.
+With made-up children, as unsteady as those of the study, a delay of 150 ms is learned after one to three phrases. The very first phrase is often judged unfairly, so it must not count as a mistake. An average first grader is then still told "off" in about 7 of 100 right phrases of eight notes, an unsteady one in about 25, unless an adult widens the tolerance. Swapped long and short notes never pass, but uneven eighths do in every second phrase: [docs/TIMING.md](docs/TIMING.md).
 The songs of the first worlds have 80 to 120 beats a minute, where the children of the same study were steadier than at 150.
 Two notes of a chord count as together within 150 ms, more at the start of world 4.
 

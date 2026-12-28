@@ -148,6 +148,10 @@ node tools/decision/measure.mjs             # the tables; --sweep compares thres
 
 `node tools/decision/listen.mjs 0 4` does only the first of four parts, so that several processes can share the work.
 
+### Whether a strike came in time
+
+[docs/TIMING.md](docs/TIMING.md) tells how the game judges whether a strike came in time, and how fair that is. To measure it again with made-up children: `node tools/timing/simulate.mjs`.
+
 ### How the notes are drawn
 
 `notes.html` shows the songs, and made-up music, as the game will draw them, in different sizes; touch a note to see it change. *Show it as in the game* fills the screen: see on each device whether the notes are large enough on the music stand, and how the lines turn over. It is for developers; on the test page, a link to it is at the bottom, in *Details for developers*. [docs/ENGRAVING.md](docs/ENGRAVING.md) tells how it works, and why we chose abcjs.
