@@ -8,11 +8,17 @@
 const Z = 1.96;
 
 /** The upper end of the interval of Wilson (1927) for a share: how large the true one may be. */
-export function highestShare(errors: number, cases: number): number {
-  if (cases === 0) return 1;
+export const highestShare = (errors: number, cases: number) => endOfShare(errors, cases, 1);
+
+/** The lower end: how small the true share may be. Above the goal, the goal is missed. */
+export const lowestShare = (errors: number, cases: number) => endOfShare(errors, cases, -1);
+
+function endOfShare(errors: number, cases: number, side: 1 | -1): number {
+  if (cases === 0) return side === 1 ? 1 : 0;
   const share = errors / cases;
   const z2 = (Z * Z) / cases;
-  return (share + z2 / 2 + Z * Math.sqrt((share * (1 - share)) / cases + z2 / (4 * cases))) / (1 + z2);
+  const end = (share + z2 / 2 + side * Z * Math.sqrt((share * (1 - share)) / cases + z2 / (4 * cases))) / (1 + z2);
+  return Math.min(1, Math.max(0, end));
 }
 
 /** The fewest cases, with so many errors among them, which show that the share is below `goal`. */
@@ -27,12 +33,18 @@ export function casesNeeded(goal: number, errors = 0): number {
  * interval of Garwood (1936) for the Poisson distribution. Divided by the goal for each minute,
  * it is how many minutes one has to listen.
  */
-export function highestMean(count: number): number {
+export const highestMean = (count: number) => meanWhere(count, 0.025);
+
+/** The lower end: how few there may be on average. */
+export const lowestMean = (count: number) => (count === 0 ? 0 : meanWhere(count - 1, 0.975));
+
+/** With this mean, at most `count` events come with this chance. */
+function meanWhere(count: number, chance: number): number {
   let low = 0;
   let high = 10 * (count + 4);
   while (high - low > 1e-9) {
     const mean = (low + high) / 2;
-    if (chanceOfAtMost(count, mean) > 0.025) low = mean;
+    if (chanceOfAtMost(count, mean) > chance) low = mean;
     else high = mean;
   }
   return high;

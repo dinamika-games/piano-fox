@@ -14,7 +14,7 @@ Works are cited in full in [REFERENCES.md](REFERENCES.md).
    * *No, delete it and do it again*.
    * *Keep it, but it was not as asked*, best with a note. It is left out of the numbers until somebody has looked at it.
    * If somebody can be heard, tick that, also in a part which is meant to be without voices.
-5. At the end of each day, *Save them all as one file*, and look whether it has arrived in the downloads. Copy it to the computer, for example with a USB cable, into the folder `recordings/` of the project ([why there](#what-may-be-published)), and unpack it there. Only then delete the recordings on the page.
+5. At the end of each day, *Save them all as one file*, and look whether it has arrived in the downloads. Copy it to the computer, for example with a USB cable, into the folder `recordings/` of the project ([why there](#what-may-be-published)), and run `npm run evaluate` there: it reads the archive as it is, and says if it is damaged ([more](#the-evaluation)). Only then delete the recordings on the page.
 
 **Do parts 1 to 3 on both devices**, the phone and the computer; each keeps its own recordings.
 
@@ -44,7 +44,7 @@ A few tones without an error prove little. As in DECISION.md, a goal counts as s
 |---|---|---|---|---|
 | A right tone called wrong: below 1 in 200 | 765, 1130, 1455 tones | 207 | 767 | Only with part 7, and without a single error. Before that, 0 of 207 may still be 1 in 55 |
 | A right tone "not sure": below 1 in 30 | 112, 166, 215 tones | 207 | 767 | Yes, with one error after part 6 |
-| A wrong tone accepted: below 1 in 30 | 112, 166, 215 tones | 207 | 767 | Yes, by expecting another key than the one played, as in DECISION.md. Mistakes really played are only 19, to see whether they behave the same |
+| A wrong tone accepted: below 1 in 30 | 112, 166, 215 tones | 207 | 767 | Yes, by expecting another key than the one played, as in DECISION.md. Mistakes really played are only 19, and 3 tones left out, to see whether they behave the same |
 | Two hands, a wrong tone accepted: below 1 in 10 | 35, 53, 69 chords | 32 right, 12 wrong | the same | Yes for a missing key and an exchanged one, by changing the expected keys: each chord gives several cases, but they are not independent. For "right, but not sure" (1 in 30), 32 are too few to show that it is met, and enough to see if it is as bad as in DECISION.md |
 | Error of the onset: 95% below 30 ms | 73 strikes, marked by hand | 207, 180 claps | 767, 380 claps | Only after marking by hand, see below |
 | A clap not heard: below 1 in 50 | 189, 280, 361 claps | 86 alone, 94 with counting | 190, 190 | With part 8, each of the two without an error; together with one or two |
@@ -63,9 +63,9 @@ A few tones without an error prove little. As in DECISION.md, a goal counts as s
 
 Nobody writes down the exact moment. What is known: the page lit up each key at a known moment (`asked[].seconds`), measured on the clock of the sound. People strike some tenths of a second before or after it.
 
-* **For right, wrong and not sure**, that is enough. The evaluation goes from one asked key to the next, as the game does, and looks for the strikes around it, between the light before and the light after. As the order and the keys are known, a strike can be assigned even if somebody was late. Where that is not clear, it should say so, and not count the case.
+* **For right, wrong and not sure**, that is enough. The evaluation goes from one asked key to the next, as the game does, and looks for the strikes around it, between the light before and the light after. As the order and the keys are known, a strike can be assigned even if somebody was late. Where that is not clear, it says so, and does not count the case ([the rules](#the-rules)).
 * **The lights are no measure of the exact time.** The screen shows them some hundredths of a second late, the microphone adds its delay, and nobody plays that exactly. An error of 30 ms cannot be seen from them.
-* **For the error of the onset**, about 73 strikes have to be marked by hand: open the WAV file in [Audacity](https://www.audacityteam.org), zoom in to where a strike begins, press Ctrl+B, and write the key or `clap`; then *File, Export Other, Export Labels*. The file gets the name of the recording with `.strikes.txt` in the same folder. *Four claps*, *Five keys*, *Clapping evenly*, *Each key, from the middle C upwards* and one of the tunes give 80. Best somebody marks them without having seen what the detector says.
+* **For the error of the onset**, about 73 strikes have to be marked by hand: open the WAV file in [Audacity](https://www.audacityteam.org), zoom in to where a strike begins, press Ctrl+B, and write the key or `clap`; then *File, Export Other, Export Labels*. The file gets the name of the recording with `.strikes.txt` in the same folder. Each line needs only the time at its start; `key` is enough for a key, and a chord gets one mark. Not all have to be marked: only those which are count. *Four claps*, *Five keys*, *Clapping evenly*, *Each key, from the middle C upwards* and one of the tunes give 80. Best somebody marks them without having seen what the detector says.
 
 ## The archive
 
@@ -88,7 +88,7 @@ WAV, one channel, 32-bit floats (format 3), at the rate of the AudioContext, whi
 These are the very samples which `SoundStream` gets in the game: the mean of all channels, after the same AudioWorklet (`src/hearing/capture.ts`), and before the resampling, the tuning and the gain. So `readWav` of `tools/tuning/network.mjs` reads it, and what it gives can be passed to `SoundStream` in blocks.
 
 * `asked[].seconds` and all positions count from the start of the file.
-* **Where sound was lost, the file has zeros**, so that all times stay right, and `sound.gaps` tells where. The evaluation should leave these pieces out, as they are a gap in the game, too, and not feed the zeros. This only covers what is lost between the worklet and the file. What goes wrong in the browser or the device before that, nobody tells, see [below](#what-was-tried).
+* **Where sound was lost, the file has zeros**, so that all times stay right, and `sound.gaps` tells where. The evaluation leaves these pieces out, as they are a gap in the game, too, and does not feed the zeros. This only covers what is lost between the worklet and the file. What goes wrong in the browser or the device before that, nobody tells, see [below](#what-was-tried).
 
 ### The label
 
@@ -160,6 +160,58 @@ An example, shortened:
 * A task may have been recorded several times; all count.
 * The tuning and the gain come from the recording `five-keys` of the same day and device, as in "Hello, piano!", the level of the claps from `four-claps`.
 
+## The evaluation
+
+```
+npm run evaluate                                  # all in recordings/
+npm run evaluate -- recordings/<archive or folder> # only these
+```
+
+**Unpacking is not needed**: it reads the ZIP archives as they are, also several, and counts a recording once if it is there more than once. To mark strikes, or to correct a label, unpack the archive: the unpacked copy then counts instead of the packed one.
+The first time, it takes about as long as the recordings themselves, since the network has to listen to all of the piano; on a busy computer longer. The answers of the network are kept in `recordings/.heard/`, so the next time it takes a fraction of that, as long as the network stays the same. That folder can be deleted at any time.
+
+The recordings go through the code of the game: "Hello, piano!" and "Hello, hands!" with `five-keys` and `four-claps`, then the tuning, the gain, the resampling, the network, the onsets, the decision and the finder of the claps, in the order of `src/hearing/worker.ts`. Only the speed of the device is not in it.
+
+### How to read it
+
+One table for all, and one for each device. **Gate 0 needs each device alone.**
+
+| Column | Meaning |
+|---|---|
+| Errors, cases | What went wrong, of how many. "Unclear" ones could not be assigned to a light |
+| 95% interval | Where the true share may lie: of Wilson (1927), and for "a minute" of Garwood (1936) |
+| **met** | Even the bad end of the interval is below the goal |
+| **not met** | Even the good end is above it |
+| **too few cases to tell** | Anything else, and how many more are needed if no further error comes |
+
+* DECISION.md is stricter with "no": there, it is enough that the share itself misses the goal. Here, one error in twenty tones says "too few cases", as chance alone could do that.
+* **The rows below a goal** have only the recordings without voices, or with them: those of tasks with counting, talking or singing, and those where *somebody can be heard* was ticked. They are shown where somebody could be heard in some of the cases.
+* **A wrong tone accepted**: for each right tone, another key is taken for the expected one, always the same for the same recording. The *mistakes really played* have a row of their own, with the tones left out and those too many, to see whether they behave the same.
+* **Two hands** have the same rows for a key exchanged, missing or too many. Each chord gives several cases, so the interval is too narrow.
+* **What went wrong** lists each error with the file, the second in it, and what was heard. Open the file in Audacity and listen there. If the label is wrong, not the game, set `asAsked` to `false` in the unpacked label.
+
+### The rules
+
+* **Which strike belongs to which light?** All which sounded is put in order with the lights, by the best way through both lists (after Needleman and Wunsch, 1970). A strike has to lie between the light before and the one after; how late the person usually is, is found out and taken into account. The right key counts more than another sound, but another sound at the right time is taken, too, or the errors would disappear.
+* **A key heard outside of its time** makes its case unclear, and those of the neighbours whose time it lies in. So does a clap further from its light than half of the way to the next one. These cases count as errors at the upper end of the interval, and as none at the lower one: they never help to meet a goal.
+* **If nothing at all is heard**, that is an error, not an unclear case: the adult said that it was played.
+* **What is judged** is all from the strike before to the strike after, as in DECISION.md. No answer counts as "not sure".
+* **Lost sound and holes of zeros** (3 ms and more): a case with one of them in its time, or up to 0.25 s around it, is left out, and so are these moments in the minutes of counting. Lost sound is not given to the game, the zeros are.
+* **The tuning** comes from the five keys of the same day, device and microphone, if possible of the same person. If there are none: from another day, then from what the page knew, then none. **The level of the claps** comes only from four claps of the same day, device, microphone and person. The output says what was used.
+* **The onset** is judged only where somebody marked the strikes. The closest onset within 50 ms counts; a strike without one is an error, too.
+* **Left out, and listed**: what is not as asked, what nobody answered for, and all files which are damaged, cut off, or of an unknown version.
+
+### In the tests
+
+`npm test` tries the evaluation on made-up recordings with known errors. The [published](#what-may-be-published) ones, if there are any, are compared with `test/published-results.json`: errors, cases and unclear cases of each measure (for "a minute": tenths of a second instead of the cases). The test fails if one of them has more errors, more unclear cases or fewer cases than noted. It needs the network and the sound from Git LFS, so on GitHub only the job which fetches them does this.
+
+```
+npm run evaluate -- --published          # the table for test/recordings/, and what is worse than noted
+npm run evaluate -- --published --note   # writes the new numbers
+```
+
+**Note new numbers** after publishing a recording (the test fails until then), and when they got better, so that they stay so. If they got worse, find out why first; note them only if that is worth it, and say so in the commit.
+
 ## What may be published
 
 The repository is public, and what was public once cannot be taken back. So all recordings stay on the computer, except those which a person chose and listened to.
@@ -179,7 +231,7 @@ npm run recordings:publish -- recordings/<archive>/no-voices/<name>.wav
 ```
 
 It asks, for each recording, for a person who has **listened to all of it** and says that nobody can be heard. This is necessary, as the marks come from the task and from what the adult ticked, and somebody may have talked in a part without voices. No option answers in place of a person. It refuses what is marked with voices, and tasks which asked for counting, talking or singing, whatever was ticked.
-Then it copies the sound and a shorter label to `test/recordings/`. It commits nothing: look at the label, then `git add test/recordings` and commit. One minute takes 11.5 MB of the storage of Git LFS for good, so choose few.
+Then it copies the sound and a shorter label to `test/recordings/`. It commits nothing: look at the label, note the numbers with `npm run evaluate -- --published --note`, then `git add test/recordings test/published-results.json` and commit. One minute takes 11.5 MB of the storage of Git LFS for good, so choose few.
 
 **The published label tells less.** Only the fields named in `publicLabel` (`tools/recordings/rules.mjs`) are kept:
 
@@ -217,7 +269,7 @@ Everything else stays, also `by`, which tells whether a child played, but not wh
 In headless Chrome 159 on a computer, with noise from a WAV file as the microphone, on the built page, in the size of the Galaxy A15:
 
 * **The saved sound is the sound which was fed in.** Of four recordings of 64 s and four of 24 s, taken while other programs kept the computer very busy (load of about 38 on 12 threads), no sample was lost, and none differs by more than 0.000007, less than a quarter of the smallest step of the 16 bits in the file. `gaps` was empty each time.
-* **The browser itself put 10 ms of zeros** into the sound now and then: in three of the four long recordings, once or twice each, and in none of the short ones. This happens before the worklet, when Chrome gets the sound late, so the game gets it, too. It is not in `gaps`. The evaluation can find it, as a real microphone hardly ever gives hundreds of zeros in a row.
+* **The browser itself put 10 ms of zeros** into the sound now and then: in three of the four long recordings, once or twice each, and in none of the short ones. This happens before the worklet, when Chrome gets the sound late, so the game gets it, too. It is not in `gaps`. The evaluation finds it, as a real microphone hardly ever gives hundreds of zeros in a row.
 * The browser was killed in the middle of a recording: 7.8 s were still there, as a complete file, and the page asked about it.
 * The page was told that it is in the background: the recording ended, with a warning.
 * The storage was made too small: the page said so, and kept what was written before.

@@ -104,7 +104,7 @@ Found by each version, for each sound:
 * **No real piano, room, microphone or child.** All tones come from one upright piano, in tune, and the room is computed. They tell the versions apart, but not how well the network will hear at home.
 * The pieces for two hands are random keys, much harder than any song of the game. So their share of missed strikes says nothing about the game either.
 * Speed was compared only on a laptop with an Intel processor, busy with other programs. A phone has another processor and slower memory, so there 8 bits may do better, or worse.
-* `stored-8` and the others with 8 bits may be good enough for the game, which knows the expected keys. Only recordings of the real piano can tell; `npm run evaluate` (step 0 of [TODO.md](../TODO.md)) will be the tool for that.
+* `stored-8` and the others with 8 bits may be good enough for the game, which knows the expected keys. Only recordings of the real piano can tell; `npm run evaluate` ([RECORDINGS.md](RECORDINGS.md#the-evaluation)) is the tool for that, once there are some.
 
 ## Doing it again, and the way back
 

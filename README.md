@@ -62,7 +62,15 @@ Below it are the preparations (*Is the piano in tune?* and *Hello, hands!*), par
 ### Recording at the real piano
 
 *Record at your piano* on the page leads to `record.html`. It asks an adult to play and clap, one short task after the other, and saves the sound with what was asked, on this device only. No notes have to be read: the keys light up. Parts 1 to 6 take about 21 minutes, on as many days as you like.
-[docs/RECORDINGS.md](docs/RECORDINGS.md) tells how to do it, what it can show, and how the files look. The tasks are in `src/recording/plan.ts`, and `node tools/recordings/plan.mjs` prints how long they take and how many cases they give.
+[docs/RECORDINGS.md](docs/RECORDINGS.md) tells how to do it, what it can show, and how the files look. 
+After recording:
+
+1. **Copy** the archive (`piano-fox-recordings-….zip`) from the downloads of the device into the folder `recordings/` here. Git ignores it. No need to unpack it, only if you want to mark strikes or listen to single files.
+2. **Run** `npm run evaluate`. The first time, it takes about as long as the recordings, on a busy computer longer; later a fraction of it.
+3. **Read** the table: for each goal of [DESIGN.md, section 9](DESIGN.md#9-recognition), *met*, *not met* or *too few cases to tell*, for each device. Below it are all errors, with the file and the second, to listen to them. [docs/RECORDINGS.md](docs/RECORDINGS.md#the-evaluation) explains the rest.
+4. If the archive could be read, delete the recordings on the page. Keep a second copy of the archive.
+
+The tasks are in `src/recording/plan.ts`, and `node tools/recordings/plan.mjs` prints how long they take and how many cases they give.
 
 ### The network which hears the piano
 

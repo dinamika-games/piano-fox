@@ -8,7 +8,7 @@ What has to be built for the full Piano Fox, in order. The *why* is in [DESIGN.m
 
 | Step | Result | Status |
 |---|---|---|
-| [0. The ears](#step-0-the-ears) | We know that piano and claps are recognized on all devices | In progress |
+| [0. The ears](#step-0-the-ears) | We know that piano and claps are recognized on all devices | Built. 👤 Missing: the speed on the Galaxy A15, and the recordings at the real piano |
 | [1. One real level](#step-1-one-real-level) | *Hot Cross Buns*, complete, with four games | Not started |
 | [2. World 1](#step-2-world-1-the-meadow) | Ten songs, eight games, sessions, stars, the story | Not started |
 | [3. Worlds 2 and 3](#step-3-worlds-2-and-3-the-burrow-and-the-river) | Left hand, then taking turns; five more games | Not started |
@@ -29,6 +29,14 @@ What has to be built for the full Piano Fox, in order. The *why* is in [DESIGN.m
 ## Step 0: The ears
 
 A bare test page, no game (§9). It answers the biggest risk.
+
+**All is built; what remains is for the user** 👤:
+
+1. Measure the speed on the Galaxy A15, eleven minutes: [README.md](README.md#is-the-phone-fast-enough)
+2. Record at the piano, on the phone and on the computer, parts 1 to 3 first: [docs/RECORDINGS.md](docs/RECORDINGS.md#how-to-record)
+3. Copy the archives into `recordings/`, run `npm run evaluate`, and read the table: [README.md](README.md#recording-at-the-real-piano)
+4. Mark about 73 strikes by hand, for the error of the onset: [docs/RECORDINGS.md](docs/RECORDINGS.md#when-was-it-struck)
+5. Then decide gate 0
 
 ### Project
 
@@ -102,8 +110,11 @@ A bare test page, no game (§9). It answers the biggest risk.
   - The page above leads through it, on any number of days: parts 1 to 3 (11 minutes) are the most valuable, 1 to 6 take 21 minutes, all 34. The steps are in [docs/RECORDINGS.md](docs/RECORDINGS.md#how-to-record)
 - [x] Keep the recordings out of the public repository if voices can be heard
   - All recordings lie in `recordings/`, which git ignores. `npm run recordings:publish` copies chosen ones without voices to `test/recordings/`, after a person has listened to each, with a label that names no device and no time of the day. A check runs before each commit and in `npm test`: [docs/RECORDINGS.md](docs/RECORDINGS.md#what-may-be-published)
-  - For `npm run evaluate`: on the computer, it reads `recordings/**/*.json` with the WAV files beside them, `voices/` too; in the tests, `test/recordings/`, which is still empty, and has only pointers of Git LFS in CI. Published labels have the same format with fewer details; `recordedAt` is only the day
-- [ ] `npm run evaluate`: prints the table of goals (§9) from the recordings; also runs in the tests
+  - For `npm run evaluate`: on the computer, it reads `recordings/**/*.json` with the WAV files beside them, `voices/` too; in the tests, `test/recordings/`, which is still empty. Published labels have the same format with fewer details; `recordedAt` is only the day
+- [x] `npm run evaluate`: prints the table of goals (§9) from the recordings; also runs in the tests
+  - It reads `recordings/`, packed or unpacked, and lets the recognition of the game listen. For each goal: *met*, *not met* or *too few cases to tell*, for each device, with and without voices, and for two hands; then each error with the file and the second. See [docs/RECORDINGS.md](docs/RECORDINGS.md#the-evaluation)
+  - Checked on made-up recordings only: 15 of recorded and computed tones and computed claps, with the network, where it found the errors which we had put in. **Real recordings are missing**, so it says nothing about the goals yet
+  - The published recordings, once there are some, must not get worse than noted in `test/published-results.json`
 
 ### Gate 0
 

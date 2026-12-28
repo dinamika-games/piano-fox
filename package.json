@@ -11,6 +11,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepare": "node tools/recordings/hook.mjs",
+    "evaluate": "node tools/evaluate/evaluate.mjs",
     "recordings:check": "node tools/recordings/check.mjs",
     "recordings:publish": "node tools/recordings/publish.mjs"
   },

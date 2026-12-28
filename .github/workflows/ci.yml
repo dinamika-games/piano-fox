@@ -43,7 +43,8 @@ jobs:
       - name: Build the game
         run: npm run build
 
-  # The network in the ONNX Runtime of the browser against the original. It gets
+  # The network in the ONNX Runtime of the browser against the original, and what the
+  # recognition makes of the published recordings. It gets
   # the files in Git LFS from the cache, and downloads them only after a change.
   network:
     runs-on: ubuntu-24.04
@@ -72,7 +73,7 @@ jobs:
       - name: Install the tools
         run: npm ci
 
-      - name: Test the network
-        run: npx vitest run test/network.test.ts
+      - name: Test the network and the recognition
+        run: npx vitest run test/network.test.ts test/evaluate.test.ts
         env:
           NEEDS_NETWORK: "1"

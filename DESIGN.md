@@ -468,6 +468,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/handspanel.ts` | Tries out "Hello, hands!", until the fox asks for the four claps | The same onset detector and classifier |
 | `src/speed/` | Measures whether a device is fast enough for the network | The same network in a web worker of its own |
 | `src/record.ts`, `src/recording/` | The page `record.html`, where an adult records what the page asks for, to measure the goals of section 9 | The same capture, a web worker of its own, the private files of the browser |
+| `tools/evaluate/` | `npm run evaluate`: the goals of section 9 on the recordings, with the recognition of the game ([docs/RECORDINGS.md](docs/RECORDINGS.md#the-evaluation)) | Node.js, the same network |
 | `src/input/` | Microphone, MIDI, keys: the same events | Web Audio, Web MIDI |
 | `src/music/` | Songs, phrases, ranges, tempo | [abcjs](https://github.com/paulrosen/abcjs) (MIT) |
 | `src/judge/` | Compares the events with the score; the rules of section 4 as a state machine | Plain TypeScript |
@@ -483,7 +484,7 @@ The network is downloaded once, when the first game with a piano and the microph
 
 ### Tests
 
-* The recognition against recordings, with the table of section 9 printed for every change.
+* The recognition against recordings: `npm run evaluate` prints the table of section 9. In the tests, made-up recordings, and the published ones, which must not get worse than noted.
 * The rules of repetition with made-up events: "a missed tone never moves on" is a test.
 * Each song: the range of its world, complete bars, playable fingers, a source and a right.
 * A robot which plays all fifty levels from the scores, in every game, with and without mistakes.

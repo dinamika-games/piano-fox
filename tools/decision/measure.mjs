@@ -10,7 +10,9 @@ import { file, load } from "../tuning/network.mjs";
 import { listScenes } from "./scenes.mjs";
 
 const { Evidence } = await load("src/hearing/evidence.ts");
-const { Decision, THRESHOLDS, TOGETHER, TOGETHER_SINGLE } = await load("src/hearing/decision.ts");
+const { THRESHOLDS, TOGETHER, TOGETHER_SINGLE } = await load("src/hearing/decision.ts");
+const { highestShare } = await load("src/recording/cases.ts");
+const { judge, measureAlone, MISTAKES, otherChords, pick, resultOf } = await load("tools/decision/judge.ts");
 const { randomNumbers } = await load("test/sounds.ts");
 const PARTS = ["tuning", "held out"];
 /** The tick of test/sounds.ts has 600 Hz, a little above D5. */
@@ -55,35 +57,6 @@ const scenes = listScenes().flatMap((scene) => {
   return [{ ...scene, answers: heard.answers, told: evidenceOf(heard), seconds: heard.heard.at(-1)[0] }];
 });
 
-/** The verdicts on what was told of the time from `since` to `end`. */
-function judge(told, keys, since, end, thresholds) {
-  const verdicts = [];
-  let now = 0;
-  const decision = new Decision((verdict) => verdicts.push({ ...verdict, now }), thresholds);
-  decision.ask({ keys, since });
-  // A strike is told after it happened, so all before this index is too old.
-  let first = 0;
-  for (let step = 2 ** Math.floor(Math.log2(told.length)); step >= 1; step /= 2) {
-    if (told[first + step]?.now < since) first += step;
-  }
-  for (let i = first; i < told.length; i++) {
-    const { played, unclear, complete, now: when } = told[i];
-    now = when;
-    const seconds = played?.seconds ?? unclear ?? complete;
-    if (seconds < since) continue;
-    if (complete !== undefined) decision.setComplete(complete);
-    else if (seconds >= end) continue;
-    else if (played) decision.addPlayed(played);
-    else decision.addUnclear(unclear);
-    if (complete > end + 1) break;
-  }
-  decision.setComplete(end + 3);
-  return verdicts;
-}
-
-// What an answer comes to: the first "right" or "wrong", and otherwise "not sure".
-const resultOf = (verdicts) => verdicts.find(({ result }) => result !== "not sure") ?? { result: "not sure" };
-
 /** Each answer with the time in which it counts: after the last one, and before the next. */
 function* answersOf({ answers }) {
   const together = answers.some(({ keys, later }) => keys.length > 1 && later === undefined) ? TOGETHER : TOGETHER_SINGLE;
@@ -94,13 +67,6 @@ function* answersOf({ answers }) {
   }
 }
 
-/** The upper end of the interval of Wilson (1927), at 95%: how large the true share may be. */
-function atMost(count, total) {
-  const z = 1.96;
-  const share = count / total;
-  const middle = share + (z * z) / (2 * total);
-  return (middle + z * Math.sqrt((share * (1 - share)) / total + (z * z) / (4 * total * total))) / (1 + (z * z) / total);
-}
 const oneIn = (share) => (share === 0 ? "0" : `1 in ${(1 / share).toFixed(1 / share < 10 ? 1 : 0)}`);
 const tally = () => ({ right: 0, wrong: 0, "not sure": 0, total: 0 });
 function add(tallies, name, result) {
@@ -108,11 +74,6 @@ function add(tallies, name, result) {
   tallies[name][result]++;
   tallies[name].total++;
 }
-
-// The mistakes of children, as we guess them: mostly a key next to the right one. In
-// semitones, how far the key which is expected lies from the one which was played.
-const MISTAKES = [1, -1, 1, -1, 2, -2, 2, -2, 2, -2, 3, -3, 4, -4, 5, -5, 7, -7, 12, -12];
-const pick = (random, items) => items[Math.floor(random() * items.length)];
 
 /** All answers of these sounds, expected as played or otherwise. */
 function measure(chosen, thresholds = THRESHOLDS) {
@@ -145,44 +106,17 @@ function measure(chosen, thresholds = THRESHOLDS) {
       } else if (kind === "hands") {
         const names = ["all", `sound: ${condition}`, `piano: ${piano}`, `keys: ${keys.length}`];
         const right = ask(keys, answer).result;
-        const at = Math.floor(random() * keys.length);
-        const changed = keys.map((key, i) => (i === at ? key + pick(random, MISTAKES) : key));
-        const more = [...keys, pick(random, keys) + pick(random, [3, 4, 5, 7])];
+        const { other, missing, extra } = otherChords(keys, random);
         for (const name of names) {
           add(group("hands right"), name, right);
-          if (new Set(changed).size === keys.length) add(group("hands other"), name, ask(changed, answer).result);
-          if (new Set(more).size > keys.length) add(group("hands missing"), name, ask(more, answer).result);
-          add(group("hands extra"), name, ask(keys.filter((_, i) => i !== at), answer).result);
+          if (other !== undefined) add(group("hands other"), name, ask(other, answer).result);
+          if (missing !== undefined) add(group("hands missing"), name, ask(missing, answer).result);
+          add(group("hands extra"), name, ask(extra, answer).result);
         }
       }
     }
   }
   return result;
-}
-
-/** Nobody plays: how often each result comes in a minute, over all keys which may be expected. */
-function measureAlone({ told, seconds }, thresholds = THRESHOLDS) {
-  const counts = { right: 0, wrong: 0, "not sure": 0 };
-  let mostRight = 0;
-  const keys = Array.from({ length: 39 }, (_, i) => 43 + i);
-  for (const key of keys) {
-    let right = 0;
-    const decision = new Decision((verdict) => {
-      counts[verdict.result]++;
-      if (verdict.result === "right") right++;
-      if (verdict.result !== "not sure") decision.ask({ keys: [key], since: verdict.until });
-    }, thresholds);
-    decision.ask({ keys: [key], since: 0 });
-    for (const { played, unclear, complete } of told) {
-      if (played) decision.addPlayed(played);
-      else if (unclear !== undefined) decision.addUnclear(unclear);
-      else decision.setComplete(complete);
-    }
-    mostRight = Math.max(mostRight, right);
-  }
-  const minutes = seconds / 60;
-  for (const result of Object.keys(counts)) counts[result] /= minutes * keys.length;
-  return { ...counts, mostRight: mostRight / minutes, minutes };
 }
 
 const of = (part, ...kinds) => scenes.filter((scene) => scene.part === part && kinds.includes(scene.kind));
@@ -235,7 +169,7 @@ for (const [name, goal, group, outcome, some = "all"] of [
 ]) {
   const cells = PARTS.map((part) => results[part][group]?.[some] ?? tally()).map((all) => cell(all[outcome], all.total));
   const all = results["held out"][group]?.[some] ?? tally();
-  const most = atMost(all[outcome], all.total);
+  const most = highestShare(all[outcome], all.total);
   const verdict = all[outcome] / all.total >= 1 / goal ? "No" : most < 1 / goal ? "Yes" : "Not shown: too few cases";
   console.log(`| ${name} | below 1 in ${goal} | ${cells.join(" | ")} | ${oneIn(most)} | ${verdict} |`);
 }

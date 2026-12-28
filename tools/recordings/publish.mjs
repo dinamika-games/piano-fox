@@ -64,7 +64,7 @@ for (const path of paths) {
     mkdirSync(FOLDER, { recursive: true });
     writeFileSync(join(FOLDER, `${published.id}.wav`), sound);
     writeFileSync(join(FOLDER, `${published.id}.json`), writeLabel(published));
-    console.log(`  Copied to ${PUBLISHED}/${published.id}.wav and .json. Look at the label, then: git add ${PUBLISHED}`);
+    console.log(`  Copied to ${PUBLISHED}/${published.id}.wav and .json. Look at the label, then: npm run evaluate -- --published --note, and git add ${PUBLISHED} test/published-results.json`);
   } catch (error) {
     console.error(`\n${path}: ${error.message}`);
     process.exitCode = 1;
