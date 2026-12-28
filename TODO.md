@@ -153,7 +153,11 @@ A bare test page, no game (§9). It answers the biggest risk.
     3. *■ Stop* in the middle: is it silent at once, without a click? Do tones end naturally, neither cut off nor blurred?
     4. *As your piano was measured*, next to your piano (measure it first with *Is the piano in tune?*): does the same key sound equally high on both?
     5. *Computed tones*: good enough for when the file cannot be loaded?
-- [ ] Tests for each song: complete bars, range, fingers, source and rights
+- [x] Tests for each song: complete bars, range, fingers, source and rights
+  - `npm run song -- songs/<name>.abc` tells what is wrong in one song, and what a person must still check; `npm test` checks all of them. The rules, and how to write an exception: [songs/README.md](songs/README.md#what-is-checked). The numbers: `tools/songs/worlds.ts` and `reach.ts`
+  - How far a child reaches is an estimate from the table of Parncutt et al. (1997) and the hands measured by Boyle et al. (2015); the time to move the hand is our judgement. 👤 Try both with the hands of the children, and change the numbers
+  - Our reading of §6, to be changed if it was meant otherwise: "two notes at a time" in world 2, level 1 means that two new notes are learned at a time, not that two are struck together. So chords begin in world 4
+  - Not checked: what is new in each level, as the songs may still be exchanged; `npm run song` asks a person instead
 - [ ] Write out *Hot Cross Buns*
 
 ### Rules (without any graphics)
@@ -306,7 +310,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 4. its tests pass, and the robot plays it,
 5. 👤 somebody played it on a real piano.
 
-⚠ marks the songs whose rights need special care.
+⚠ marks the songs whose rights need special care: their files need a line `%%piano-fox:rights` which says what was looked at.
 
 **World 1**
 

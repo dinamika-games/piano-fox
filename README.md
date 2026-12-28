@@ -177,6 +177,7 @@ The place of a key counts, not its letter: on a German keyboard, Z is where the 
 ## Development
 
 * `npm test` runs the tests in `test/`; `npx vitest` runs them again on every change.
+* `npm run song -- songs/<name>.abc` checks a song, for those who write one; see [songs/README.md](songs/README.md#what-is-checked). Without a name, it checks all.
 * `npm run typecheck` checks the types.
 * **Recordings with voices must never get into this public repository.** They belong in `recordings/`, which git ignores. `npm install` adds a git hook which checks that before each commit; see [docs/RECORDINGS.md](docs/RECORDINGS.md#what-may-be-published).
 * GitHub runs the tests, the type check and the build on every push (see `.github/workflows/ci.yml`). Only one of its jobs fetches the network, and keeps it in a cache, as downloads from Git LFS are limited.

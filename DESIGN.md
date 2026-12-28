@@ -191,6 +191,8 @@ The third star needs another day on purpose: what counts is what stays.
 | **4. The village in the snow** | Together, one of them simple | Two notes at a time: held notes, fifths, simple chords; 6/8; ties | G2–D5 |
 | **5. The mountain at night** | Together, each on its own | Accidentals, sixteenths, syncopes, dynamics (shown, not judged) | E2–A5 |
 
+What the table leaves open, such as 2/4 from world 3 on, only one key at a time up to world 3, the tempos of worlds 4 and 5, and how far a child reaches, is decided in [songs/README.md](songs/README.md#what-is-checked). A song may break a rule only by an exception with its reason.
+
 The worlds have their own look, music and band. The left hand lives under the ground because it plays the low notes; the river has two banks for two hands.
 
 ### The songs
@@ -484,6 +486,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/games/` | One small module per game: only how it looks and moves. It gets the notes and the verdicts, and never judges by itself | As below |
 | `src/game/` | Fox, worlds, screens | SVG for the staff, a canvas around it |
 | `src/progress/` | Sessions, stars, the morning round (section 11) | localStorage, as *Learn by Boxing* |
+| `tools/songs/` | `npm run song`: whether a song fits its world, can be played by a child, has its rights, and fits on a phone; also in the tests ([songs/README.md](songs/README.md#what-is-checked)) | Plain TypeScript, Node.js |
 | `songs/` | One text file per song, with phrases, fingers, source and rights ([how to write one](songs/README.md)) | ABC notation |
 | `src/texts.ts` | The texts which people read, apart from the code, for the translations | Plain data |
 
@@ -495,7 +498,7 @@ The network is downloaded once, when the first game with a piano and the microph
 
 * The recognition against recordings: `npm run evaluate` prints the table of section 9. In the tests, made-up recordings, and the published ones, which must not get worse than noted.
 * The rules of repetition with made-up events: "a missed tone never moves on" is a test.
-* Each song: the range of its world, complete bars, playable fingers, a source and a right.
+* Each song in `songs/`, by merely being there: what its world allows, complete bars, playable fingers, a source and a right, two bars at once on a phone.
 * A robot which plays all fifty levels from the scores, in every game, with and without mistakes.
 
 ## 11. Sessions, and the page for the parents
@@ -517,7 +520,7 @@ There one can skip a level, set the tolerance of the rhythm, repeat "Hello, pian
 
 ## 12. Rights
 
-* **Songs:** each file names the composer with the year of death, or an old printed source, and is CC0 for our arrangement. A song is free for us if its authors died over 70 years ago. To be looked at with special care: *Happy Birthday*, *When the Saints*, *We Wish You a Merry Christmas* and *Scarborough Fair*, which have well-known later versions.
+* **Songs:** each file names the composer with the year of death, or an old printed source, and is CC0 for our arrangement. A song is free for us if its authors died over 70 years ago. The old edition must be older than 95 years, as the page can also be opened in the USA. The tests check the years; whether they are true, a person has to check. To be looked at with special care: *Happy Birthday*, *When the Saints*, *We Wish You a Merry Christmas* and *Scarborough Fair*, which have well-known later versions.
 * **Piano sounds, pictures and voices:** our own, or CC0.
 * **Code:** MIT, as the repository.
 * **The network:** the weights are not ours, and our MIT license must not seem to cover them. It has its own notice in `public/network/`; what we found is in [docs/LICENSES.md](docs/LICENSES.md).

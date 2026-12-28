@@ -82,6 +82,16 @@ export interface Composer {
   died?: number;
 }
 
+/** One place where a rule for the songs (`tools/songs/`) does not count. */
+export interface Exception {
+  rule: string;
+  /** The number of the bar as written, 0 for an upbeat; none if it is for the whole song. */
+  bar?: number;
+  reason: string;
+  /** Where it is in the text. */
+  at: number;
+}
+
 export interface WrittenSong {
   /** From 1 on, both. */
   world: number;
@@ -92,6 +102,10 @@ export interface WrittenSong {
   origin?: string;
   /** The old editions with which the melody was compared. */
   sources: string[];
+  /** What was looked at to be sure of the rights, for the songs which need special care. */
+  rights: string[];
+  /** Where the song may break a rule of its world, for the tests of the songs. */
+  exceptions: Exception[];
   /** Sharps in the key signature; flats are negative. */
   sharps: number;
   /** As written: 6/8 is `{ count: 6, unit: 8 }`. */
@@ -291,6 +305,8 @@ function readHeader(source: SongText, lines: Line[]): { song: WrittenSong; unit:
       composers: all("C", "C:Trad.").map((field) => readComposer(source, field)),
       origin: fields.get("O")?.map(({ value }) => value).join("; "),
       sources: all("B", "B:Author, Title (place, year), page").map(({ value }) => value),
+      rights: fields.get("rights")?.map(({ value }) => value) ?? [],
+      exceptions: fields.get("exception")?.map((field) => readException(source, field)) ?? [],
       sharps: readKey(source, one("K", "K:C")),
       meter,
       beat,
@@ -303,7 +319,7 @@ function readHeader(source: SongText, lines: Line[]): { song: WrittenSong; unit:
   };
 }
 
-const KNOWN_FIELDS = [..."XTCOBSFZNHRMLQVK", "score", "world", "level", "slow-tempo"];
+const KNOWN_FIELDS = [..."XTCOBSFZNHRMLQVK", "score", "world", "level", "slow-tempo", "rights", "exception"];
 
 function readTempo(source: SongText, { value, at }: Field): { beat: number; tempo: number } {
   const match = /^(?:"[^"]*"\s*)?(1\/2|1\/4|1\/8|3\/8)\s*=\s*(\d+)(?:\s*"[^"]*")?$/.exec(value);
@@ -321,6 +337,12 @@ function readComposer(source: SongText, { value, at }: Field): Composer {
     source.fail(at, 'The year of death is missing: "C:Ludwig van Beethoven (1770-1827)", or "(died 1827)". If nobody knows who wrote it: "C:Trad."');
   }
   return { name: match[1], died: Number(match[2]) };
+}
+
+function readException(source: SongText, { value, at }: Field): Exception {
+  const match = /^([a-z-]+)(?:\s+bar\s+(\d+))?\s*:\s*(.+)$/.exec(value);
+  if (match === null) source.fail(at, 'Write an exception with its rule, its bar and the reason: "%%piano-fox:exception span bar 6: The C may be left early".');
+  return { rule: match[1], bar: match[2] === undefined ? undefined : Number(match[2]), reason: match[3], at };
 }
 
 function readKey(source: SongText, { value, at }: Field): number {
