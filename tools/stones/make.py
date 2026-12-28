@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # Painted so many times larger, for soft edges.
 FINE = 3
 
-# The water is that of the river in the meadow, the ink that of the fox, but thinned so far that black on it stays as easy to read as on paper.
+# The water is that of the river in the meadow, the ink that of the fox, but thinned, so that black on it stays easy to read.
 WATER = np.array([207.0, 229.0, 233.0])
 DEEP = np.array([188.0, 217.0, 226.0])
 INK = np.array([188.0, 176.0, 146.0])
