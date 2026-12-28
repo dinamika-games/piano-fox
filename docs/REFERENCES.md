@@ -140,12 +140,12 @@ For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) te
 
 ## Recognizing claps
 
-[CLAPS.md](CLAPS.md) tells how we use these, and what we measured. The classifier is still planned (§9).
+[CLAPS.md](CLAPS.md) tells how we use these, and what we measured.
 
 * **MartynU (2026).** [esp32-clap-detection](https://huggingface.co/MartynU/esp32-clap-detection), MIT.
   A small classifier on a few features after an onset: how sudden, how bright, how quickly gone: `src/hearing/clapfeatures.ts`. We take the idea, and that the part from 1 to 4 kHz counts; neither the code nor the numbers. [read: the description, and the code of the features]
 * **Repp, B. H. (1987).** The sound of two hands clapping: An exploratory study. *The Journal of the Acoustical Society of America* 81(4), 1100–1109. [doi:10.1121/1.394630](https://doi.org/10.1121/1.394630)
-  That the spectrum of a clap depends on the person and on how the hands are held, so we look at many people and ways: CLAPS.md. [abstract]
+  That the spectrum of a clap depends on the person and on how the hands are held, so we look at many people and ways: CLAPS.md. And how evenly each person claps, as quoted by Papadakis and Stavroulakis (2020): `src/hearing/clapfinder.ts`. [abstract]
 * **Jylhä, A., and Erkut, C. (2008).** Inferring the hand configuration from hand clapping sounds. *Proc. DAFx-08*, Espoo. [PDF](https://www.dafx.de/paper-archive/2008/papers/dafx08_52.pdf)
   A clap as a short burst of noise, coloured by the hollow between the hands. [not read: the site did not answer, so we know it, its details included, only from a search engine]
 * **Boll, S. F. (1979).** Suppression of acoustic noise in speech using spectral subtraction. *IEEE Transactions on Acoustics, Speech, and Signal Processing* 27(2), 113–120. [doi:10.1109/TASSP.1979.1163209](https://doi.org/10.1109/TASSP.1979.1163209)
@@ -157,9 +157,13 @@ For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) te
 * **Hanley, J. A., and McNeil, B. J. (1982).** The meaning and use of the area under a receiver operating characteristic (ROC) curve. *Radiology* 143(1), 29–36. [doi:10.1148/radiology.143.1.7063747](https://doi.org/10.1148/radiology.143.1.7063747)
   The separation of two kinds of sounds by one number, as the chance that one has more of it than the other: `tools/claps/measure.mjs`. [abstract]
 * **Cox, D. R. (1958).** The regression analysis of binary sequences. *Journal of the Royal Statistical Society, Series B* 20(2), 215–232. [doi:10.1111/j.2517-6161.1958.tb00292.x](https://doi.org/10.1111/j.2517-6161.1958.tb00292.x)
-  Logistic regression, to see how much all features tell together: `tools/claps/measure.mjs`. [not read; textbook knowledge]
+  Logistic regression: the classifier of the claps, `src/hearing/clapclassifier.ts`, trained by `tools/claps/train.mjs`; and to see how much all features tell together, `tools/claps/measure.mjs`. [not read; textbook knowledge]
+* **le Cessie, S., and van Houwelingen, J. C. (1992).** Ridge estimators in logistic regression. *Journal of the Royal Statistical Society, Series C (Applied Statistics)* 41(1), 191–201. [doi:10.2307/2347628](https://doi.org/10.2307/2347628)
+  Keeping the weights of the regression small, so that they fit people who are not in the training: `tools/claps/train.mjs`. We do not choose the amount as they do. [abstract]
+* **Papadakis, N. M., and Stavroulakis, G. E. (2020).** Handclap for acoustic measurements: Optimal application and limitations. *Acoustics* 2(2), 224–245. [doi:10.3390/acoustics2020015](https://doi.org/10.3390/acoustics2020015)
+  How evenly people clap: they quote Repp (1987), whose people had a standard deviation of 0.7 to 5.2 dB each. So how much softer than usual a clap may be: `src/hearing/clapfinder.ts`. [read, in parts]
 
-The recordings with which we measured, all got by `tools/claps/fetch.py`; none is in our repository:
+The recordings with which we measured, all got by `tools/claps/fetch.py`; none is in our repository. With a part of them, and with the piano tones of VSCO 2 and VCSL, we trained the classifier (`src/hearing/clapweights.ts`):
 
 * **Lee, K., Lai, S.-Y., Moliner, E., and Meyer-Kahlen, N. (2026).** Anechoic Handclaps. Zenodo. [doi:10.5281/zenodo.22892926](https://doi.org/10.5281/zenodo.22892926), CC BY 4.0.
   Claps of 17 people in ten ways, without a room. [read: the description]

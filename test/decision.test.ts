@@ -4,7 +4,7 @@ import { Decision, PATIENCE, QUIET, TOGETHER, type Verdict } from "../src/hearin
 type Struck = [what: number | "clap", seconds: number, certainty?: number];
 
 /** The verdicts when these keys are expected from 1 s on, until 10 s. */
-function decide(keys: number[], struck: Struck[], unclear: number[] = []): Verdict[] {
+function decide(keys: number[] | "clap", struck: Struck[], unclear: number[] = []): Verdict[] {
   const verdicts: Verdict[] = [];
   const decision = new Decision((verdict) => verdicts.push(verdict));
   decision.ask({ keys, since: 1 });
@@ -113,6 +113,33 @@ describe("not sure", () => {
 
   it("is what a clap gets", () => {
     expect(results([60], [["clap", 2, 1]])).toEqual(["not sure"]);
+  });
+});
+
+describe("the decision about a clap", () => {
+  it("is right if the clap is certain enough", () => {
+    expect(decide("clap", [["clap", 2.01, 0.6]])).toMatchObject([{ result: "right", seconds: 2.01, certainty: 0.6 }]);
+    expect(results("clap", [["clap", 2, 0.4]])).toEqual(["not sure"]);
+  });
+
+  it("does not mind what is hardly a clap, as whoever counts aloud", () => {
+    expect(results("clap", Array.from({ length: 10 }, (_, i): Struck => ["clap", 2 + 0.6 * i, 0.15]))).toEqual([]);
+  });
+
+  it("is never wrong, not even for a key", () => {
+    expect(results("clap", [[60, 2, 1]])).toEqual(["not sure"]);
+  });
+
+  it("is told at once, and counts each clap of a fast row", () => {
+    const seconds: number[] = [];
+    const decision = new Decision((verdict) => {
+      seconds.push(verdict.seconds);
+      decision.ask({ keys: "clap", since: verdict.until });
+    });
+    decision.ask({ keys: "clap", since: 1 });
+    const times = Array.from({ length: 8 }, (_, i) => 2 + 0.125 * i);
+    for (const time of times) decision.addPlayed({ what: "clap", seconds: time, certainty: 0.9, source: "microphone" });
+    expect(seconds).toEqual(times);
   });
 });
 

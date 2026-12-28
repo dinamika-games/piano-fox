@@ -2,11 +2,13 @@
 // to try out the recognition: in the game, the song tells what is expected.
 
 import { Decision, PATIENCE, type Verdict } from "./hearing/decision.ts";
+import { CLAP_DELAY } from "./hearing/clapfinder.ts";
 import { Evidence } from "./hearing/evidence.ts";
 import type { KeysHeard } from "./hearing/listener.ts";
 import type { Onset } from "./hearing/onsets.ts";
+import type { Report } from "./hearing/worker.ts";
 import type { PageClock } from "./input/clock.ts";
-import { HIGHEST_PLAYED, LOWEST_PLAYED, type Played } from "./input/played.ts";
+import { HIGHEST_PLAYED, LOWEST_PLAYED, type Mode, type Played } from "./input/played.ts";
 import { DECISION_TEXTS, fill, keyName } from "./texts.ts";
 
 export interface DecisionPanel {
@@ -14,7 +16,11 @@ export interface DecisionPanel {
   /** From the microphone. */
   addOnset(onset: Onset): void;
   addHeard(heard: KeysHeard): void;
-  /** From the keys of the computer or the screen. */
+  /** Until when the microphone has heard all, at the moment of the call. */
+  addReport(report: Pick<Report, "seconds">): void;
+  /** What is expected from now on: the chosen keys, or claps. */
+  setMode(mode: Mode): void;
+  /** From the keys of the computer or the screen, and the claps from the microphone. */
   addPlayed(played: Played): void;
   /** The microphone was turned on or off, so the clock was changed: forgets what was heard. */
   restart(): void;
@@ -30,7 +36,8 @@ const MICROPHONE_LATE = 1.5;
 const LOOK_EVERY_MS = 50;
 
 export function createDecisionPanel(clock: PageClock): DecisionPanel {
-  // Until when the network has heard all.
+  let mode: Mode = "piano";
+  // Until when the network has heard all, or, for clapping, the finder of the claps.
   let heardUntil = -Infinity;
   let lastPlayed = -Infinity;
   let looking: ReturnType<typeof setInterval> | undefined;
@@ -114,39 +121,62 @@ export function createDecisionPanel(clock: PageClock): DecisionPanel {
       heard: names(verdict.played),
       expected: expected().map(keyName).join(" "),
     };
-    result.textContent = DECISION_TEXTS.results[verdict.result];
+    const isClapping = mode === "clapping";
+    const isClap = isClapping && verdict.result === "right";
+    result.textContent = isClap ? DECISION_TEXTS.clapped : DECISION_TEXTS.results[verdict.result];
     const item = document.createElement("li");
-    item.textContent = fill(DECISION_TEXTS.listed[verdict.result], values);
+    const listed = isClap ? DECISION_TEXTS.listedClap : isClapping ? DECISION_TEXTS.listedUnclearClap : DECISION_TEXTS.listed[verdict.result];
+    item.textContent = fill(listed, values);
     list.prepend(item);
     while (list.children.length > LISTED_VERDICTS) list.lastElementChild!.remove();
     // The same is asked again, and what was struck in the meantime counts.
-    if (verdict.result !== "not sure") decision.ask({ keys: expected(), since: verdict.until });
+    if (verdict.result !== "not sure") decision.ask({ keys: question(), since: verdict.until });
   }
 
+  const question = () => (mode === "clapping" ? "clap" : expected());
+
   function ask(): void {
-    prompt.textContent = fill(DECISION_TEXTS.play, { keys: expected().map(keyName).join(" + ") });
-    decision.ask({ keys: expected(), since: completeUntil() });
+    choices.hidden = mode === "clapping";
+    prompt.textContent =
+      mode === "clapping" ? DECISION_TEXTS.clapNow : fill(DECISION_TEXTS.play, { keys: expected().map(keyName).join(" + ") });
+    decision.ask({ keys: question(), since: completeUntil() });
   }
   ask();
 
+  function restart(): void {
+    stopLooking();
+    heardUntil = -Infinity;
+    lastPlayed = -Infinity;
+    decision = new Decision(show);
+    evidence = createEvidence();
+    result.textContent = "";
+    list.replaceChildren();
+    ask();
+  }
+
   return {
     element,
-    addOnset: (onset) => evidence.addOnset(onset),
-    addHeard: (heard) => evidence.add(heard),
+    addOnset(onset) {
+      if (mode === "piano") evidence.addOnset(onset);
+    },
+    addHeard(heard) {
+      if (mode === "piano") evidence.add(heard);
+    },
+    addReport({ seconds }) {
+      if (mode !== "clapping") return;
+      heardUntil = seconds - CLAP_DELAY;
+      decision.setComplete(heardUntil);
+    },
+    setMode(newMode) {
+      if (newMode === mode) return;
+      mode = newMode;
+      restart();
+    },
     addPlayed(played) {
       decision.addPlayed(played);
       lastPlayed = played.seconds;
       looking ??= setInterval(look, LOOK_EVERY_MS);
     },
-    restart() {
-      stopLooking();
-      heardUntil = -Infinity;
-      lastPlayed = -Infinity;
-      decision = new Decision(show);
-      evidence = createEvidence();
-      result.textContent = "";
-      list.replaceChildren();
-      ask();
-    },
+    restart,
   };
 }

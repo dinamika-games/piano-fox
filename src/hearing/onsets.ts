@@ -48,20 +48,26 @@ interface RangeSettings {
   timedFrom: number;
   /** An onset rises by so many dB more than usual. */
   threshold: number;
+  /** Two onsets are at least so many seconds apart; what is closer counts as one. */
+  shortestGap: number;
 }
+
+/** For keys, two onsets are at least so far apart, in seconds. */
+export const SHORTEST_GAP = 0.05;
 
 // NOTE: An onset too many does little harm for keys, since the network has to
 // hear a strike, too. For claps it does, so the threshold is higher.
+// They end at 7.6 kHz, as far as a rate of 16 kHz goes, so that `strength` is the same at
+// each rate: the classifier of the claps was trained at 16 kHz. And they may come
+// closer, or the "t" of a counted number right before a clap would hide it.
 const RANGES: Readonly<Record<OnsetRange, RangeSettings>> = {
-  keys: { from: 80, to: 10000, timedFrom: 300, threshold: 0.7 },
-  claps: { from: 2000, to: 12000, timedFrom: 2000, threshold: 4 },
+  keys: { from: 80, to: 10000, timedFrom: 300, threshold: 0.7, shortestGap: SHORTEST_GAP },
+  claps: { from: 2000, to: 7600, timedFrom: 2000, threshold: 4, shortestGap: 0.03 },
 };
 
 // All in seconds. The window is rounded to the next power of two samples.
 const WINDOW = 0.043;
 const HOP = 0.005;
-/** Two onsets of a range are at least so far apart; what is closer counts as one. */
-export const SHORTEST_GAP = 0.05;
 const TIMED_BEFORE = 0.02;
 const TIMED_AFTER = 0.012;
 /** At least so much on each side of the strike. */
@@ -150,6 +156,7 @@ export class OnsetDetector {
 class RangeFinder {
   private readonly range: OnsetRange;
   private readonly threshold: number;
+  private readonly shortestGap: number;
   private readonly sampleRate: number;
   private readonly hop: number;
   private readonly onOnset: (onset: Onset) => void;
@@ -166,9 +173,10 @@ class RangeFinder {
   private last = -Infinity;
 
   constructor(range: OnsetRange, sampleRate: number, size: number, hop: number, onOnset: (onset: Onset) => void) {
-    const { from, to, timedFrom, threshold } = RANGES[range];
+    const { from, to, timedFrom, threshold, shortestGap } = RANGES[range];
     this.range = range;
     this.threshold = threshold;
+    this.shortestGap = shortestGap;
     this.sampleRate = sampleRate;
     this.hop = hop;
     this.onOnset = onOnset;
@@ -205,7 +213,7 @@ class RangeFinder {
     if (peak < LEAST_MEAN || !this.isOnset(peak)) return;
 
     const frame = this.timeOf(Math.round(middle - PEAK * this.hop));
-    if (frame - this.last < SHORTEST_GAP * this.sampleRate) return;
+    if (frame - this.last < this.shortestGap * this.sampleRate) return;
     this.last = frame;
     this.onOnset({ range: this.range, seconds: frame / this.sampleRate, strength: rises[peak] });
   }

@@ -18,6 +18,18 @@ body {
   overflow-wrap: anywhere;
 }
 
+.mode {
+  max-width: 40rem;
+  margin: 1rem 0;
+}
+
+.mode label {
+  display: inline-block;
+  margin-right: 1.5rem;
+  padding: 0.5rem 0;
+  font-size: 1.25rem;
+}
+
 .onsets {
   display: flex;
   flex-wrap: wrap;

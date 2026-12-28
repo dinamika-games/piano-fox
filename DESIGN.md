@@ -363,14 +363,17 @@ A clap is easier to recognize than a tone: it is short and sudden, and has no pi
 **It needs no network**, only the onset detector which we have anyway, and a small decision on top.
 
 1. The onset detector finds a sudden rise in the high frequencies and its exact moment, apart from what happens below. So the tick at the same time does not shift it, and does not count itself.
-2. In the 50 ms after it, seven numbers are measured: how suddenly it starts, how quickly it fades, where its frequencies lie and how noise-like it is. On recordings of real claps and other sounds, they separate claps well from the piano and less well from talking; consonants such as "t" are the hardest: [docs/CLAPS.md](docs/CLAPS.md).
-3. From these it is a **clap**, a **piano tone** or **something else**. A small classifier decides, trained on our own recordings (the idea is from the hobby project [esp32-clap-detection](https://huggingface.co/MartynU/esp32-clap-detection)).
+2. Some numbers are measured: how suddenly it starts, where its frequencies lie and how noise-like it is, what was there before, and whether it goes on until 110 ms after it, as a word does.
+3. From these it is a **clap**, a **piano tone** or **something else**. A small classifier decides, a logistic regression, so far trained on public recordings of claps, voices and other sounds: [docs/CLAPS.md](docs/CLAPS.md). It has to be checked, and perhaps trained again, on our own (the idea is from the hobby project [esp32-clap-detection](https://huggingface.co/MartynU/esp32-clap-detection)).
 4. After a clap, nothing is accepted for about 90 ms, so that the echo of the room does not count. The fastest rhythm for clapping, sixteenths at 120, leaves 125 ms.
+
+The page listens either for the piano or for claps, and says for which. A clap is told about 0.15 s after it.
+How loud the child claps ("Hello, hands!"), and when the game expects a clap, can help the decision, but it works without them.
 
 | Situation | What we do |
 |---|---|
-| The child **counts aloud** or sings while clapping | Wanted! A vowel starts softly and has a pitch, so it is not a clap. Consonants are the difficulty: a "t" is sudden and has no pitch, and so far too many are taken for claps |
-| Tapping on the table or the knees | The table is accepted, if loud enough; the knees are too soft |
+| The child **counts aloud** or sings while clapping | Wanted! A vowel starts softly and has a pitch, so it is not a clap. Consonants are the difficulty: a "t" is sudden and has no pitch. While the child claps, few of them count, but while it only counts, as in the rests, about 2 or 3 a minute do, unless we know that its claps are much louder than its voice |
+| Tapping on the table or the knees | The table is accepted, if loud enough, but not each time: of recorded taps and knocks, about 6 in 10. The knees are too soft |
 | Somebody else claps | Cannot be told apart. In games for two, the two take turns, or one claps and one plays |
 | Clap and piano at the same time | Not used in any game |
 | A quiet clap, a small child | "Hello, hands!": at the start the child claps four times, which sets the level |
@@ -417,6 +420,8 @@ We measure it on recordings of the real piano, with the played keys written down
 These goals are our guesses of what feels fair, not values from the literature. For two hands, the published results (Ewert et al., 2016; Wang et al., 2017) suggest that wrong extra notes will be the weakest point; so in worlds 4 and 5 a missing expected note always stops the song, but an extra one only when it is clearly heard.
 
 **So far, on made-up answers from recorded tones** of two pianos which were held out ([docs/DECISION.md](docs/DECISION.md)): no right single tone was called wrong in 2240, as long as nobody talked; wrong ones were accepted in 1 of 116. But 1 of 12 right tones got "not sure", mostly the softest. With two hands, right answers got it in almost every second case, and a key too many was accepted in every third. The real piano is still to be measured.
+
+**For claps, on recordings of people who were held out** ([docs/CLAPS.md](docs/CLAPS.md)): 5 of 480 were missed while nobody talked, and 8 of 480 while somebody counted 14 dB softer than the claps, but 31 of 480 at 8 dB softer. While clapping and counting, there were 6 false claps in 18 minutes; while only counting, 2.6 a minute, or 0.6 if the level of the claps is known and the voice is 12 dB softer. No children and no phone were in these recordings. Even within the goals, about one phrase of eight claps in five has an error, so a game has to forgive a single one.
 
 **Plan B:** if the network confuses neighbouring keys on your piano, the child plays each key of the world once, and the game also compares with these recorded sounds, as Cheng et al. (2008) did (survey, section 4). The rest of the game does not notice the difference.
 

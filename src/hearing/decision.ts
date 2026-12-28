@@ -9,13 +9,16 @@
 // al. (2016). See `docs/REFERENCES.md`, and `docs/DECISION.md` for how the numbers
 // here were chosen.
 //
+// A clap needs only its certainty, see `clapfinder.ts`.
+//
 // Whether it was in time, and what happens next, is not decided here (`src/judge/`, step 1).
 
 import type { Played } from "../input/played.ts";
+import { CLAP_CERTAINTY, PAUSE } from "./clapfinder.ts";
 
 export interface Question {
-  /** The expected keys as MIDI numbers, one or several together, each once. */
-  keys: readonly number[];
+  /** The expected keys as MIDI numbers, one or several together, each once; or a clap. */
+  keys: readonly number[] | "clap";
   /** What was struck before this moment does not count; on the clock of `Played`. */
   since: number;
 }
@@ -45,9 +48,20 @@ export interface Thresholds {
   extra: number;
   /** An expected key with less than this beside another clear one may be only its echo. */
   echo: number;
+  /** From this certainty on, an expected clap counts. */
+  clap: number;
+  /** What is less certain, but has at least this, may have been a clap: then we are not sure. */
+  maybeClap: number;
 }
 
-export const THRESHOLDS: Readonly<Thresholds> = { expected: 0.2, other: 0.9, extra: 0.7, echo: 0.5 };
+export const THRESHOLDS: Readonly<Thresholds> = {
+  expected: 0.2,
+  other: 0.9,
+  extra: 0.7,
+  echo: 0.5,
+  clap: CLAP_CERTAINTY,
+  maybeClap: 0.25,
+};
 
 // All in seconds.
 /** What is struck so soon after a single key belongs to the same answer. */
@@ -104,6 +118,8 @@ export class Decision {
   addPlayed(played: Played): void {
     this.played.push(played);
     this.played.sort((a, b) => a.seconds - b.seconds);
+    // Nothing which comes later could change it.
+    if (this.question?.keys === "clap") this.decide();
   }
 
   /** Something sounded at this moment, and nobody knows what. */
@@ -125,6 +141,7 @@ export class Decision {
     const { keys, since } = this.question;
     const { thresholds, complete } = this;
     const played = this.played.filter(({ seconds }) => seconds >= since);
+    if (keys === "clap") return this.decideClap(played, since);
     const isExpected = ({ what }: Played) => what !== "clap" && keys.includes(what);
     const counts = (one: Played) => one.certainty >= (isExpected(one) ? thresholds.expected : thresholds.other);
 
@@ -148,12 +165,29 @@ export class Decision {
       // Otherwise something is missing or doubtful, and the next strikes may be clearer.
     }
 
-    const unclear = [...this.unclear.filter((seconds) => seconds >= since), ...played.map(({ seconds }) => seconds)];
+    this.askAgain([...this.unclear.filter((seconds) => seconds >= since), ...played.map(({ seconds }) => seconds)], played);
+  }
+
+  /**
+   * A clap is never "wrong": whether it came in time is not decided here. And whoever counts
+   * aloud makes many sounds which are no claps, so these do not count as unclear.
+   */
+  private decideClap(played: Played[], since: number): void {
+    const { clap, maybeClap } = this.thresholds;
+    const heard = played.find(({ what, certainty }) => what === "clap" && certainty >= clap);
+    if (heard !== undefined) return this.tell("right", [heard], heard, heard.certainty, Math.max(since, heard.seconds + PAUSE));
+    const unclear = played.filter(({ certainty }) => certainty >= maybeClap);
+    this.askAgain(unclear.map(({ seconds }) => seconds), unclear);
+  }
+
+  /** Something was unclear at these moments: tells so if nothing else came for a while. */
+  private askAgain(unclear: number[], played: Played[]): void {
+    const { complete } = this;
     if (unclear.length === 0) return;
     const first = Math.min(...unclear);
     if (complete < Math.min(Math.max(...unclear) + QUIET, first + PATIENCE)) return;
     // From here on, only what comes later can ask again.
-    this.question = { keys, since: complete };
+    this.question = { keys: this.question!.keys, since: complete };
     this.onVerdict({ result: "not sure", played, seconds: first, certainty: 0, until: complete });
   }
 

@@ -56,17 +56,14 @@ async function listen(thread) {
     const { rate, gain, noise } = condition;
     const samples = sound.map((value) => value * gain);
     sounds.addNoise(samples, noise, random);
-    const strengths = [];
     const found = [];
-    const detector = new OnsetDetector(rate, ({ range, seconds, strength }) => {
-      if (range !== "claps") return;
-      claps.addOnset(seconds);
-      strengths.push(strength);
+    const detector = new OnsetDetector(rate, (onset) => {
+      if (onset.range === "claps") claps.addOnset(onset);
     });
-    const claps = new ClapListener(rate, detector.sound, (features, seconds) => {
+    const claps = new ClapListener(rate, detector.sound, (features, { seconds, strength }) => {
       const from = Math.round(seconds * rate);
       const level = 10 * Math.log10(samples.subarray(from, from + 0.02 * rate).reduce((sum, x) => sum + x * x, 1e-12) / (0.02 * rate));
-      found.push({ seconds, level, features });
+      found.push({ seconds, level, features, strength });
     });
     for (let at = 0; at < samples.length; at += BLOCK) {
       detector.add(samples.subarray(at, at + BLOCK), at);
@@ -75,7 +72,7 @@ async function listen(thread) {
     const { source, id } = recording;
     const common = { kind, source, id, condition: condition.name, length: recording.length };
     if (found.length === 0) lines.push(common);
-    found.forEach((onset, i) => lines.push({ ...common, ...onset, strength: strengths[i] }));
+    for (const onset of found) lines.push({ ...common, ...onset });
   };
 
   const all = recordings(PART);

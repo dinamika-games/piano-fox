@@ -80,13 +80,15 @@ node tools/onsets/measure.mjs               # takes some minutes; --network also
 
 ### What tells a clap
 
-For each onset which may be a clap, the page shows seven numbers in small print, such as how suddenly it started and how quickly it faded. [docs/CLAPS.md](docs/CLAPS.md) tells what they mean, and how well they separate claps from other sounds. To measure that again, with Python 3 and no further packages:
+Choose *Clapping* on the page, and it tells for each sudden, bright sound whether it was a clap, with the numbers behind it in small print. This needs no network. [docs/CLAPS.md](docs/CLAPS.md) tells what the numbers mean, and how well claps are told from other sounds. To measure that and train the classifier again, with Python 3 and no further packages:
 
 ```
 python3 tools/claps/fetch.py                # recorded claps, voices and other sounds (about 400 MB)
 node tools/decision/fetch.mjs               # recorded tones of pianos (about 250 MB)
 node tools/claps/listen.mjs                 # takes some minutes
-node tools/claps/measure.mjs                # the tables
+node tools/claps/measure.mjs                # the tables about the numbers
+node tools/claps/scenes.mjs                 # claps with somebody counting aloud, and more (10 to 20 minutes)
+node tools/claps/train.mjs                  # writes src/hearing/clapweights.ts, and tells how well it works
 ```
 
 ### The tuning of the piano

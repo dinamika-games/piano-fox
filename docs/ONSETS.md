@@ -18,7 +18,7 @@ Works are cited in full in [REFERENCES.md](REFERENCES.md).
 1. **Was there a strike?** A spectrum of about 43 ms, every 5 ms, in bands of a twelfth of an octave. How many dB did they rise within 20 ms, on average, where falling counts as zero? A strike is a peak which is clearly above the mean of the last 0.1 s.
 2. **When?** The 32 ms around the peak are split where the parts before and after differ the most in level, by Akaike's information criterion.
 
-It does this twice at the same time: in **all frequencies** for keys, and **from 2 kHz on** for claps, so that a tick or a voice below neither shifts a clap nor hides it. A strike is told about 60 ms after it happened.
+It does this twice at the same time: in **all frequencies** for keys, and **from 2 to 7.6 kHz** for claps, so that a tick or a voice below neither shifts a clap nor hides it. Two onsets are at least 50 ms apart for keys, and 30 ms for claps, or the "t" of a counted number would hide the clap right after it. A strike is told about 60 ms after it happened.
 
 ### Why so
 
@@ -53,6 +53,8 @@ By `tools/onsets/measure.mjs` on 2026-12-27; README.md tells how to repeat it. E
 * *Computed* tones, claps, ticks and voices (`test/sounds.ts`): exact.
 * *Played music*: six pieces from MAESTRO (Hawthorne et al., 2019), where the grand piano wrote down each strike, to about 3 ms. Constant delays between the keys and the microphones are in the errors.
 
+The rows about claps were measured again on 2026-12-28, after the gap and the range for claps had been changed for the classifier.
+
 **Each cell: missed / invented / 95% of the errors within.** The noise is at -80 dB in the first column, and at -70 dB in the others.
 
 | Sound (strikes) | 48 kHz, loud | 48 kHz, −20 dB | 48 kHz, −30 dB | 44.1 kHz, −10 dB | 16 kHz, −10 dB |
@@ -66,15 +68,15 @@ By `tools/onsets/measure.mjs` on 2026-12-27; README.md tells how to repeat it. E
 | Melody in a room (120) | 6 / 2 / 13.6 | 9 / 1 / 13.9 | 17 / 0 / 13.3 | 7 / 1 / 12.1 | 11 / 3 / 13.5 |
 | Same key, 125 to 225 ms (160) | 0 / 0 / 3.9 | 0 / 0 / 2.1 | 0 / 0 / 2.6 | 0 / 0 / 2.2 | 0 / 0 / 1.9 |
 | 2 to 4 keys within 30 ms (60) | 0 / 0 / 26.7 | 0 / 0 / 26.8 | 2 / 0 / 29.9 | 0 / 0 / 26.8 | 0 / 2 / 26.7 |
-| Claps (60) | 0 / 0 / 0.2 | 2 / 0 / 0.6 | 30 / 0 / 0.6 | 0 / 0 / 0.4 | 0 / 0 / 0.5 |
-| Claps, each 125 ms (80) | 0 / 0 / 0.2 | 2 / 0 / 0.6 | 39 / 0 / 0.7 | 0 / 0 / 0.4 | 0 / 0 / 0.5 |
-| Claps in a room (60) | 0 / 0 / 0.3 | 0 / 0 / 0.6 | 30 / 0 / 0.7 | 0 / 0 / 0.4 | 0 / 0 / 0.4 |
-| Claps, tick within 40 ms (60) | 0 / 0 / 12.7 | 1 / 0 / 0.6 | 32 / 0 / 0.7 | 0 / 0 / 0.6 | 0 / 0 / 0.7 |
-| Claps while singing (60) | 2 / 0 / 17.2 | 13 / 0 / 13.8 | 39 / 0 / 1.3 | 3 / 0 / 18.0 | 3 / 0 / 14.7 |
+| Claps (60) | 0 / 0 / 0.2 | 0 / 0 / 0.6 | 26 / 0 / 0.6 | 0 / 0 / 0.4 | 0 / 0 / 0.5 |
+| Claps, each 125 ms (80) | 0 / 0 / 0.2 | 2 / 0 / 0.6 | 33 / 0 / 0.7 | 0 / 0 / 0.4 | 0 / 0 / 0.5 |
+| Claps in a room (60) | 0 / 0 / 0.3 | 0 / 0 / 0.6 | 24 / 0 / 0.7 | 0 / 0 / 0.4 | 0 / 0 / 0.4 |
+| Claps, tick within 40 ms (60) | 0 / 0 / 12.7 | 0 / 0 / 0.6 | 27 / 0 / 0.8 | 0 / 0 / 0.6 | 0 / 0 / 0.7 |
+| Claps while singing (60) | 1 / 1 / 15.8 | 5 / 0 / 15.3 | 33 / 0 / 1.3 | 2 / 0 / 18.0 | 3 / 0 / 14.7 |
 | Tick alone, 20 times, as keys | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 | 0 / 20 |
 | Tick alone, 20 times, as claps | 0 / 1 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | Singing alone, 20 times, as keys | 0 / 31 | 0 / 25 | 0 / 9 | 0 / 24 | 0 / 46 |
-| Singing alone, 20 times, as claps | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Singing alone, 20 times, as claps | 0 / 4 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | Noise alone, 30 s, as keys | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 1 |
 | Noise alone, 30 s, as claps | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 
@@ -107,8 +109,8 @@ By `tools/onsets/measure.mjs` on 2026-12-27; README.md tells how to repeat it. E
 
 * **The goal is met on these sounds.** Of the strikes which were found, 95% are within 29.9 ms in every row. The largest values are those of keys struck up to 30 ms apart, where the first may be soft and a later one loud, and of played music. For single keys, it is below 11 ms, for claps alone below 1 ms. If a missed strike counts as an error, too, the goal is met for single keys and claps alone down to 20 dB less, and for the melodies only when they are loud or nearly so: with 30 dB less, more than a tenth of their strikes is missed.
 * **What it misses:** in the melodies, all keys missed in the loud version were the softest of the three recorded volumes, right after the loudest one. In MAESTRO, 8 to 21% are missed. That is concert music with pedal, trills and dense chords, not a child's song.
-* **What it invents:** for keys, it also hears ticks and voices. That is meant to be so: the network has to hear a key, too. For claps, only one of the ticks counted, the very first one, after complete silence, and no voice.
-* **Soft claps are lost before soft keys.** At 30 dB less, with noise, half of the claps are missed, those whose peak is about 1/300 of the full scale or less. "Hello, hands!" has to find out whether the level is enough.
+* **What it invents:** for keys, it also hears ticks and voices. That is meant to be so: the network has to hear a key, too. For claps, only one of the ticks counted, the very first one, after complete silence, and four times a loud voice (the classifier refuses these).
+* **Soft claps are lost before soft keys.** At 30 dB less, with noise, about four in ten claps are missed, those whose peak is about 1/300 of the full scale or less. "Hello, hands!" has to find out whether the level is enough.
 * **A clap during singing** may be placed up to 20 ms wrong, and soft claps under a louder voice get lost.
 * **With the network**, 95% of the strikes are within 14 ms instead of 24 ms, and for single keys and repeated ones within 8 ms.
 * **It is light:** it computes 35 ms for each second of sound, about a fourteenth of what the network took on the same busy computer with one thread (486 ms). A phone was not measured.
@@ -117,7 +119,7 @@ By `tools/onsets/measure.mjs` on 2026-12-27; README.md tells how to repeat it. E
 
 * **A real room with a real microphone.** The room here is a few hundred random echoes, the noise is even, and no phone filters the sound. A phone's own processing, a creaking chair, or a sibling talking are not in it.
 * **Real claps.** Ours are computed bursts of noise with a sudden start. Real ones differ from hand to hand, and some start less suddenly.
-* **Speech.** Our voice is a sung vowel. Consonants such as "t" and "k" in counted numbers *are* sudden and bright, so they will count as onsets for claps. To tell them apart is the task of the classifier; [CLAPS.md](CLAPS.md) has recorded claps and speech.
+* **Speech.** Our voice is a sung vowel. Consonants such as "t" and "k" in counted numbers *are* sudden and bright, so they will count as onsets for claps. To tell them apart is the task of the classifier; [CLAPS.md](CLAPS.md) tells how well it does, on recorded claps and speech.
 * **Unseen sounds, only in part.** The thresholds were chosen by looking at most of these very sounds, with other random numbers. Only the pieces of 2004 and 2011 were left out until all was fixed; they came out like the others.
 * **The delay of the device**, which is constant and has to be measured there.
 

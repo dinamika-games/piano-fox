@@ -77,8 +77,13 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Seven numbers for each onset, on the page in small print. Compared on recordings of real claps from 46 people, talking in three languages, the piano, knocking and more, which are not in the repository: [docs/CLAPS.md](docs/CLAPS.md) tells how to get them, and which part is held out for the final check of the classifier
   - They separate the piano well, but talking not well enough yet: with a simple rule, 8 to 14 false claps in a minute of reading, or 3 to 5 with the strength of the onset, where the goal is below 1. Finger snaps, typing and doors stay close to claps
   - Not yet seen: claps of children, our room, and the microphone of the Galaxy A15. That comes with the recordings below
-- [ ] Classifier *clap / piano / something else*; pause of 90 ms after a clap
-- [ ] "Hello, hands!": the level from four claps
+- [x] Classifier *clap / piano / something else*; pause of 90 ms after a clap
+  - *What do you want to play?* on the page: the piano or clapping. Claps are the shared events, and *Right, wrong or not sure?* answers them. The formula is trained by `tools/claps/train.mjs`; see [docs/CLAPS.md](docs/CLAPS.md)
+  - On recordings of held-out people. **Met there:** 5 of 480 claps missed while nobody talks, 8 of 480 while somebody counts 14 dB softer than the claps; 6 false claps in 18 minutes of clapping and counting
+  - **Not met:** 31 of 480 missed if the voice is only 8 dB softer; 2.6 false claps in a minute of counting *without* clapping. The latter is 0.6 if the level of the claps is known (next task) and the voice is 12 dB softer
+  - Tapping on the table counts only about 6 times in 10. Even within the goals, about every fifth phrase of eight claps has an error: the games have to forgive one
+  - Not yet seen: claps of children, our room, the Galaxy A15, and how much softer the child's voice is. That comes with the recordings below. The held-out part is used up
+- [ ] "Hello, hands!": the level from four claps (to be given to `setClapLevel` in `src/hearing/hearing.ts`; it needs the median of `features.level`)
 
 ### Test page and recordings
 

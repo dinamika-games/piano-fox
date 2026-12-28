@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ClapFeatures, ClapListener } from "../src/hearing/clapfeatures.ts";
+import { CLAP_DELAY } from "../src/hearing/clapfinder.ts";
 import { OnsetDetector } from "../src/hearing/onsets.ts";
 import { add, addClap, addNoise, addTone, addVoice, randomNumbers, silence } from "./sounds.ts";
 
@@ -10,10 +11,10 @@ const START = 0.7;
 function listen(sound: Float32Array, rate: number, block = 512): { features: ClapFeatures; seconds: number; told: number }[] {
   const found: ReturnType<typeof listen> = [];
   let heard = 0;
-  const detector = new OnsetDetector(rate, ({ range, seconds }) => {
-    if (range === "claps") claps.addOnset(seconds);
+  const detector = new OnsetDetector(rate, (onset) => {
+    if (onset.range === "claps") claps.addOnset(onset);
   });
-  const claps = new ClapListener(rate, detector.sound, (features, seconds) => found.push({ features, seconds, told: heard / rate }));
+  const claps = new ClapListener(rate, detector.sound, (features, { seconds }) => found.push({ features, seconds, told: heard / rate }));
   for (let at = 0; at < sound.length; at += block) {
     const samples = sound.subarray(at, at + block);
     heard = at + samples.length;
@@ -47,7 +48,7 @@ function burst(fall: number, wave: (seconds: number) => number): ClapFeatures {
 const sine = (frequency: number) => (t: number) => Math.sin(2 * Math.PI * frequency * t);
 
 function expectClose(a: ClapFeatures, b: ClapFeatures, within: Partial<ClapFeatures> = {}): void {
-  const limits: ClapFeatures = { jump: 1, early: 0.03, fade: 1.5, middle: 0.05, brightness: 0.1, peak: 1, pitch: 0.15, ...within };
+  const limits: ClapFeatures = { jump: 1, early: 0.03, fade: 1.5, middle: 0.05, brightness: 0.1, peak: 1, pitch: 0.15, before: 2, after: 2, brightBefore: 2, level: Infinity, ...within };
   for (const name of Object.keys(limits) as (keyof ClapFeatures)[]) {
     expect(Math.abs(a[name] - b[name]), `${name}: ${a[name]} and ${b[name]}`).toBeLessThan(limits[name]);
   }
@@ -113,8 +114,21 @@ describe("ClapListener", { timeout: 60_000 }, () => {
     addVoice(voice, 48000, 0, 1.2, 0.05, 62, 0.2);
     for (const sound of [key, voice]) {
       // NOTE: The jump is really smaller, if the voice reaches above 2 kHz.
-      expectClose(featuresOf(sound), alone, { jump: 5, fade: 4, middle: 0.1, brightness: 0.25, peak: 2, pitch: 0.6, early: 0.1 });
+      expectClose(featuresOf(sound), alone, { jump: 5, fade: 4, middle: 0.1, brightness: 0.25, peak: 2, pitch: 0.6, early: 0.1, before: 60, after: 60, brightBefore: 60 });
     }
+  });
+
+  it("measures the level, and what comes before and goes on", () => {
+    const alone = featuresOf(clap());
+    expect(featuresOf(clap(48000, 0.03)).level).toBeCloseTo(alone.level - 20, 0);
+    expect(alone.before).toBeLessThan(-35);
+    expect(alone.after).toBeLessThan(-25);
+    const voiceAfter = clap();
+    addVoice(voiceAfter, 48000, START + 0.02, 0.4, 0.3, 62, 0.02);
+    expect(featuresOf(voiceAfter).after).toBeGreaterThan(-10);
+    const voiceBefore = clap();
+    addVoice(voiceBefore, 48000, START - 0.3, 0.29, 0.3, 62, 0.02);
+    expect(featuresOf(voiceBefore).before).toBeGreaterThan(-10);
   });
 
   it("is within its ranges for whatever comes", () => {
@@ -127,6 +141,7 @@ describe("ClapListener", { timeout: 60_000 }, () => {
     expect(found.length).toBeGreaterThan(5);
     const ranges: Record<keyof ClapFeatures, [number, number]> = {
       jump: [0, 20], early: [0, 1], fade: [-30, 20], middle: [0, 1], brightness: [-2.4, 2.9], peak: [0, 17], pitch: [0, 1],
+      before: [-40, 20], after: [-40, 20], brightBefore: [-40, 20], level: [-100, 0],
     };
     for (const { features } of found) {
       for (const name of Object.keys(ranges) as (keyof ClapFeatures)[]) {
@@ -146,7 +161,7 @@ describe("ClapListener", { timeout: 60_000 }, () => {
     expect(found).toHaveLength(times.length);
     found.forEach(({ seconds, told }, i) => {
       expect(Math.abs(seconds - times[i])).toBeLessThan(0.002);
-      expect(told - seconds).toBeLessThan(0.1);
+      expect(told - seconds).toBeLessThan(CLAP_DELAY);
     });
   });
 
@@ -154,10 +169,10 @@ describe("ClapListener", { timeout: 60_000 }, () => {
     const rate = 48000;
     const found: number[] = [];
     const detector = new OnsetDetector(rate, () => undefined);
-    const claps = new ClapListener(rate, detector.sound, (_, seconds) => found.push(seconds));
+    const claps = new ClapListener(rate, detector.sound, (_, { seconds }) => found.push(seconds));
     detector.add(clap().subarray(0, 24000), 100 * rate);
-    claps.addOnset(100.01);
-    claps.addOnset(100.2);
+    claps.addOnset({ range: "claps", seconds: 100.01, strength: 10 });
+    claps.addOnset({ range: "claps", seconds: 100.2, strength: 10 });
     claps.update();
     expect(found).toEqual([100.2]);
   });

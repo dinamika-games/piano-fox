@@ -14,6 +14,12 @@ export const HIGHEST_PLAYED = 81;
  */
 export type Source = "microphone" | "computer keys" | "screen";
 
+/**
+ * What the child does in this game. No game wants both at the same moment, so only one is
+ * listened for: claps would make the network hear keys, and a key is no clap.
+ */
+export type Mode = "piano" | "clapping";
+
 export interface Played {
   /** The key of the piano as a MIDI number (60 is the middle C), or a clap. */
   what: number | "clap";

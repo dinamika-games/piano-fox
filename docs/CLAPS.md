@@ -1,14 +1,123 @@
 # What tells a clap from the rest?
 
-After each onset of the range "claps", `src/hearing/clapfeatures.ts` measures seven numbers in the next 50 ms. This page is for whoever builds the classifier *clap / piano / something else*: what the numbers mean, how well each separates, on which sounds, and which sounds are left for the final check.
+After each onset of the range "claps", `src/hearing/clapfeatures.ts` measures some numbers, and `src/hearing/clapclassifier.ts` decides from them: *clap / piano / something else*. This page tells how well that works and on which sounds we measured it, then what the numbers mean and how well each separates.
 How the onsets are found is in [ONSETS.md](ONSETS.md). Works are cited in full in [REFERENCES.md](REFERENCES.md).
 
 ## In short
 
+* **Claps are found, as long as the voice is clearly softer.** On people who were held out, 5 of 480 claps were missed while nobody talked, and 8 of 480 while somebody counted with a peak 14 dB below that of the claps. The goal, below 1 in 50, is met there. At 8 dB below, it is not: 31 of 480.
+* **Counting without clapping makes too many claps**: 2.6 a minute, where the goal is below 1. The goal is met only if the page knows how loud the child claps ("Hello, hands!"), and the voice stays 12 dB or more below that: 0.6 a minute.
 * **No single number is enough.** Together they separate claps well from the piano, less well from talking, and hardly from a finger snap, typing, a slammed door or a tap on the table.
 * **"Claps are bright" is only half true.** The part above 2 kHz hardly tells a clap from an "s". What tells it is that much lies *between* 1 and 4 kHz, and that no single frequency stands out. And it depends on the hands: in two of the ten ways of clapping, most of the sound lies below 1 kHz.
-* **Counting aloud is still the problem.** A simple rule which keeps 95% of the recorded claps takes 8 to 14 sounds in each minute of reading for claps, and more when numbers are called out one after the other. With the strength of the onset, it is 3 to 5. The goal is below 1 (section 9 of [DESIGN.md](../DESIGN.md)).
+* **Counting aloud was the problem from the start.** With the seven numbers of the first 50 ms alone, a simple rule which keeps 95% of the recorded claps takes 8 to 14 sounds in each minute of reading for claps, and more when numbers are called out one after the other. With the strength of the onset, it is 3 to 5. So the classifier also looks at what comes before and after.
 * **Nothing here was recorded with our phone, in our room, or by our children.** We could not listen to the recordings either: we trust their labels.
+
+## The classifier
+
+Two logistic regressions (Cox, 1958): one for *clap or not*, and if not, one for *piano or something else*. Each adds up some numbers and their squares, each times a weight. `tools/claps/train.mjs` finds the weights and writes them to `src/hearing/clapweights.ts`; run again, it gives the same file.
+
+* **For the clap, seven numbers:** `early`, `brightness`, `peak`, `before`, `after`, `brightBefore`, and the `strength` of the onset. Without `jump`, `fade`, `middle` and `pitch`, it was as good or a little better. `pitch` is also the one which a voice disturbs most.
+* **The squares** are for "neither little nor much". They cut the false claps while counting to less than half (7.5 to 2.9 a minute, with all numbers). Products of two different numbers helped hardly more. Boosted trees, which one cannot read any more, came to 1.8, but missed more claps of the clips.
+* **Then `clapfinder.ts`:** a certainty from 0.5 on is a clap. After one, nothing is accepted for 90 ms.
+* **The level of the child** is optional. If "Hello, hands!" gave one (`setClapLevel`: the median of `level` of four claps), then each dB which a sound is more than 12 dB softer makes a clap less likely. Without it, the loudness does not count.
+* **What the game expects** is optional, too, and apart: `withExpectation` in `clapexpectation.ts` asks for a little less near an expected clap, and a little more elsewhere. A clear clap at a wrong moment still counts. No game uses it yet.
+* **A clap is told about 0.12 to 0.15 s after it**, if the worker keeps up. More than 110 ms of sound we cannot wait for: the next clap may come after 125 ms.
+* **The page listens either for the piano or for claps**, and says for which. For claps, the network neither runs nor is loaded.
+
+### How we tried it
+
+`tools/claps/scenes.mjs` puts the recordings below together: phrases of eight claps of one person, in three rhythms down to sixteenths at 120, in a computed room, with noise, alone and while somebody counts aloud, a number near each beat. "14 dB softer" means that the loudest sample of the voice is 14 dB below that of the claps. **We do not know how much softer the voice of a child is**; that decides which row counts.
+
+For choosing, all people were in five parts, and each part was judged by weights trained on the other four; who clapped and who counted in a scene were both new. For FLEURS that holds only for the sentences, as its data does not name the speakers.
+
+### The final check
+
+Once, on 2026-12-28, on the held-out part, with nothing changed afterwards. In brackets: on the part for study, always on people who were left out of the training.
+
+| Eight claps in a phrase | People | Claps | Missed | False claps a minute | Phrases with no error |
+|---|---|---|---|---|---|
+| Nobody talks | 6 (11) | 480 (872) | **5, 1.0%** (0.1%) | 0 (0) | 56 of 60 (108 of 109) |
+| Counting, 20 dB softer | 6 (11) | 480 (872) | **3, 0.6%** (0.2%) | 0 (0) | 58 of 60 (107 of 109) |
+| Counting, 14 dB softer | 6 (11) | 480 (872) | **8, 1.7%** (1.1%) | 0.7 (0) | 49 of 60 (99 of 109) |
+| Counting, 8 dB softer | 6 (11) | 480 (872) | **31, 6.5%** (3.7%) | 0.2 (0.4) | 36 of 60 (82 of 109) |
+| Counting, 2 dB softer | 6 (11) | 480 (872) | **93, 19.4%** (16.6%) | 0.4 (1.0) | 15 of 60 (29 of 109) |
+| Clips of FSD50K, their loud onsets | 19 (35) | 81 (121) | **2, 2.5%** (4.1%) | – | – |
+
+Each row has only 4.5 minutes, so 0.7 a minute are 3 cases, 0.4 are 2, and 0.2 is one. The numbers were spoken *with* the claps, where the pause hides some of their consonants; so counting without clapping is harder:
+
+| Nobody claps | People | Minutes | False claps a minute | Level known, voice as loud as the claps | 6 dB softer | 12 dB softer | 18 dB softer |
+|---|---|---|---|---|---|---|---|
+| **Counting aloud, 100 numbers a minute** | 30 (30) | 15.9 | **2.6**, 41 cases (2.1) | 2.0 | 1.5 | **0.6**, 9 cases | 0.1 |
+| Numbers one by one, no room | 30 (30) | 6.8 | 7.1, 48 cases (6.7) | 3.1 | 1.5 | 0.6 | 0 |
+| Reading German | 60 sentences (60) | 14.9 | 3.2, 47 cases (3.1) | 1.0 | 0.5 | 0.3 | 0 |
+| Reading English | 60 sentences (60) | 10.2 | 3.2, 33 cases (5.3) | 1.7 | 1.1 | 0.4 | 0 |
+| Reading Croatian | 60 sentences (60) | 11.0 | 4.0, 44 cases (4.1) | 1.0 | 0.8 | 0.5 | 0 |
+| Reading in a room, the three | 180 sentences (180) | 36.1 | 1.9 to 2.9, 87 cases (2.5 to 4.4) | 0.3 to 1.0 | 0.2 to 0.7 | 0.1 to 0.2 | 0 |
+| Children talking | 15 (7) | 0.9 | 5.5, 5 cases (5.5) | 5.5 | 4.4 | 3.3 | 1.1 |
+
+The level missed no clap more in these phrases, but there, all claps of a person were within 4 dB up and down; children may clap less evenly.
+
+**The two goals** (section 9 of [DESIGN.md](../DESIGN.md)):
+
+| Goal | Met on the held-out sounds? |
+|---|---|
+| A clap not heard: below 1 in 50 | **Yes** while nobody talks, and while somebody counts 14 dB softer or less loud. **No** at 8 dB softer and above: 1 in 15, and 1 in 5. In the clips from many homes, 2 of 81, too few to tell |
+| Something else taken for a clap, while counting aloud: below 1 a minute | **Yes** while the child claps and counts: 6 cases in 18 minutes over the four rows. **No** while it only counts, as in the rests: 2.6 a minute; only with the level known, and the voice 12 dB softer or more, 0.6. Reading is alike |
+
+**If the game tells what it expects**, and is right: 1 instead of 5 claps of 480 missed while nobody talks, 3 instead of 8 at 14 dB, 20 instead of 31 at 8 dB; and 0.9 instead of 2.6 false claps a minute of counting while no clap is expected (14 cases in 15.9 minutes). Mind what this is not: a child who claps too much is a little less often noticed.
+
+### Other sounds
+
+How many onsets were taken for a clap, held-out part, level not known:
+
+| Sound | Claps of all onsets |
+|---|---|
+| Tapping on things, knocking | 73 of 118, 41 of 68 |
+| Finger snap, typing | 65 of 75, 230 of 314 |
+| Slammed door, thump, drawer, dishes | 33 of 67, 21 of 33, 39 of 83, 24 of 55 |
+| Steps, jingling keys, paper | 68 of 157, 48 of 260, 68 of 247 |
+| Cough | 6 of 68 |
+| Piano | 4 of 89 |
+
+* **Tapping on the table counts, but not each time**: about 6 of 10 onsets here, among them soft ones, and not all on tables. Clapping is safer.
+* **The classifier cannot refuse most other short noises.** Typing or a door next to the child will count as claps.
+* **"Piano" is only a hint**: 66 of 89 onsets of the piano get it, but also about a sixth of those in speech.
+
+### What it means for a phrase of eight claps
+
+At 100 beats a minute, eight quarters take 4.8 s.
+
+| If ... | ... then of the phrases of eight claps |
+|---|---|
+| 1 in 50 claps is missed (the goal) | 15 in 100 have a clap missing, if the misses come by chance |
+| 1 in 100 (nobody talks, held out) | 4 of 60 had an error |
+| 1 in 60 (counting 14 dB softer) | 11 of 60 had an error |
+| 1 in 15 (counting 8 dB softer) | 24 of 60 had an error |
+| 1 false clap a minute (the goal) | 8 in 100 get one too many |
+| 2.6 a minute (only counting, level not known) | 19 in 100 would |
+
+**So even the goals leave errors in about one phrase of five.** A game must not punish a single missing or extra clap: it should ask again kindly, or pass a phrase with 7 of 8. That is for the games to decide.
+
+### What only our own recordings with the children can show
+
+* **How much softer the voice is than the claps**, which decides between "met" and "not met" above.
+* **Children's claps.** Small hands sound different, and only one clip here has a child who claps. Children counting aloud in German or Croatian are not here at all.
+* **Our room and the microphone of the Galaxy A15**, above all if the phone suppresses noise by itself.
+* **Tapping on our table.**
+* **Whether 12 dB is right** for how unevenly a child claps.
+
+The held-out part is used up. Whoever changes the classifier needs new sounds for an honest check, best our own.
+
+### How to do it again
+
+After getting the sounds as below:
+
+```
+node tools/claps/scenes.mjs              # 10 to 20 minutes on our busy computer
+node tools/claps/train.mjs               # writes src/hearing/clapweights.ts, and prints how well it works
+node tools/claps/scenes.mjs --held       # the final check, already done
+node tools/claps/check.mjs --held
+```
 
 ## The numbers
 
@@ -21,13 +130,20 @@ How the onsets are found is in [ONSETS.md](ONSETS.md). Works are cited in full i
 | `brightness` | The centre of the spectrum, in octaves above 1 kHz | neither little nor much |
 | `peak` | How far the strongest frequency between 300 Hz and 3 kHz stands out from their mean, in dB | little |
 | `pitch` | The highest peak of the autocorrelation (Rabiner, 1977) from 18 to 50 ms after the onset; 0 to 1 | little |
+| `before` | The level from 150 to 10 ms before the onset, against the first 10 ms of the attack, in dB; -40 to 20 | little |
+| `brightBefore` | The same above 2 kHz | little |
+| `after` | The level from 60 to 110 ms after the onset, against the same; a word goes on, a clap does not | little |
+| `level` | How loud the first 10 ms of the attack are, in dB. Only for the level of the child | – |
 
-* **`strength` of the onset** is not among them, but comes with the onset. It separates talking better than any of them. But it depends on how far the sound stands out from the noise of the room, and our claps were recorded alone and in quiet places. Do not trust it before we have our own recordings.
+The last four came with the classifier, so the tables from "What we measured" on do not have them.
+
+
+* **`strength` of the onset** is not among them, but comes with the onset, and the classifier uses it. It separates talking better than any of them. But it depends on how far the sound stands out from the noise of the room, and our claps were recorded alone and in quiet places. So the classifier was trained with noise of -80, -66 and -54 dB.
 * **What was there before is taken out**: the energy and the spectrum of the 40 ms before are subtracted (Boll, 1979).
 * **The attack is not always the onset.** In many recordings a faint sound comes some ms before the clap, and whether it is the onset depends only on the noise around it. So `early` and `fade` count from where the level first comes within 10 dB of its peak. Counted from the onset instead, `early` separated nothing (0.4 to 0.6 for talking, now above 0.8), and changed with the loudness.
 * **All is computed at 16 kHz**, whatever the microphone gives. That is also fair to the comparison: the recorded speech has no more than that.
 * `jump` ends at 20 dB, so that it does not depend on the noise of the room as long as the clap is 20 dB above it.
-* They come together with the onset, or some ms later: within 0.1 s of the clap, unless the network keeps the worker busy. An onset less than 50 ms after the start, or after lost sound, has none.
+* They come 110 ms after the onset, and some ms for the blocks. An onset less than 160 ms after the start, or after lost sound, has none.
 
 **Tried and left out:** the part above 2 kHz (0.59 to 0.73 for talking); the part above 4 kHz; the time to the peak; the time until 90% has passed, and the centre in time (as `fade`, not better together with the rest); how flat the spectrum is (Gray and Markel, 1974; alone as good as `peak`, together a little worse); crossings of zero.
 
@@ -55,11 +171,11 @@ node tools/claps/listen.mjs              # finds the onsets and their features: 
 node tools/claps/measure.mjs             # prints the tables below
 ```
 
-`listen.mjs` writes one line of JSON for each onset, with all features, to `tools/claps/downloads/onsets-study.jsonl`. That is what a classifier can be trained on.
+`listen.mjs` writes one line of JSON for each onset, with all features, to `tools/claps/downloads/onsets-study.jsonl`. `scenes.mjs` does the same for the scenes with which the classifier was trained.
 
 ### Held out for the final check
 
-**`node tools/claps/listen.mjs --held` gives the sounds which nobody has used or measured yet.** Use them once, when the classifier is finished, and change nothing afterwards. No person and no piano is in both parts, except perhaps for FLEURS, whose data does not name the speakers; there, the sentences differ.
+**These sounds were used once, for the final check above**, when all was chosen. No person and no piano is in both parts, except perhaps for FLEURS, whose data does not name the speakers; there, the sentences differ.
 
 | Sounds | For study | Held out |
 |---|---|---|
@@ -74,7 +190,7 @@ node tools/claps/measure.mjs             # prints the tables below
 
 ## What we measured
 
-On 2026-12-28, on the part for study only. Each recording has its loudest sample at 0.3 and even noise at -80 dB. We counted the onsets within 12 dB of the loudest one of a recording, six at most; for voices and the piano within 25 dB, and all of them.
+On 2026-12-28, on the part for study only, before the classifier. Since then, two onsets for claps may be 30 instead of 50 ms apart, so a new run finds a few more. Each recording has its loudest sample at 0.3 and even noise at -80 dB. We counted the onsets within 12 dB of the loudest one of a recording, six at most; for voices and the piano within 25 dB, and all of them.
 
 **Separation** is how often a clap has a higher value than the other sound, if one takes one of each by chance (the area under the ROC curve; Hanley and McNeil, 1982). 0.5 says nothing; 0 and 1 separate completely. The claps are the 122 of the 35 people in FSD50K. Each person counts the same, so with 35, or in some rows fewer, **a difference below about 0.1 means little**.
 
@@ -163,8 +279,8 @@ The same onsets under other conditions: median change, and in brackets how large
 
 One onset takes about 16 ms on our busy computer (load 27 on 12 threads), nearly all for the change to 16 kHz. With two onsets a second, that is a fifteenth of what the network takes there. A phone was not measured.
 
-## For the classifier
+## What we took from this for the classifier
 
 * **The errors which matter are not equal.** Tapping on the table is accepted anyway (section 9), and in a clapping game nobody plays the piano. Talking matters most.
-* **The level is not used yet.** Here each voice was made as loud as the claps. A real clap is mostly louder than the voice of the child, and "Hello, hands!" will know by how much; that may help more than any further number.
-* **The numbers will shift with the microphone.** The project from which we took the idea (MartynU, 2026) tells that training on public recordings gave many false alarms on its own microphone. So use the sounds here to choose the method, and check it with the recordings of step 0.
+* **The level of the child helps more than any further number**, if its voice is softer than its claps. In the tables above, each voice was made as loud as the claps.
+* **The numbers will shift with the microphone.** The project from which we took the idea (MartynU, 2026) tells that training on public recordings gave many false alarms on its own microphone. So we used the sounds here to choose the method, and it has to be checked, and perhaps trained again, with the recordings of step 0.

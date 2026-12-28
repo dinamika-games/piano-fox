@@ -1,9 +1,11 @@
-// The web worker which listens. It gives the sound to the network, and to the
-// onset detector, which also works without the network, and so do the features of
-// the claps. Their classifier will get these here, too.
+// The web worker which listens. It gives the sound to the onset detector, and then, for
+// the piano, to the network, or, for clapping, to the classifier of the claps. That
+// one needs no network, so it is loaded only when the piano is wanted for the first time.
 
 import type { Block } from "./blocks.ts";
-import { type ClapFeatures, ClapListener } from "./clapfeatures.ts";
+import type { Mode } from "../input/played.ts";
+import { ClapListener } from "./clapfeatures.ts";
+import { ClapFinder, type ClapLevel, type SoundHeard } from "./clapfinder.ts";
 import { type KeyMeasured, KeyListener } from "./keylistener.ts";
 import { Level } from "./level.ts";
 import { type KeysHeard, Listener } from "./listener.ts";
@@ -24,6 +26,8 @@ export interface StartMessage {
   /** Where the ONNX model of the network is. */
   networkUrl: string;
   piano: PianoHeard;
+  mode: Mode;
+  clapLevel: ClapLevel | undefined;
 }
 
 /** What the page tells the worker, `StartMessage` first and only once. */
@@ -32,7 +36,11 @@ export type PageMessage =
   /** It was measured anew, or forgotten. */
   | { type: "piano"; piano: PianoHeard }
   /** Measure the next strike as this key, and those after it, until told otherwise. */
-  | { type: "measure"; key: number | undefined };
+  | { type: "measure"; key: number | undefined }
+  /** From now on, listen for the piano or for claps. */
+  | { type: "mode"; mode: Mode }
+  /** How loud the child claps was measured; `undefined`: not known. */
+  | { type: "clapLevel"; clapLevel: ClapLevel | undefined };
 
 /** Without the network, the rest still works. */
 export type NetworkState =
@@ -50,8 +58,8 @@ export type WorkerMessage =
   | { type: "heard"; heard: KeysHeard }
   /** About 60 ms after each strike, or later if the network keeps the worker busy. */
   | { type: "onset"; onset: Onset }
-  /** Right after its onset, which has the same `seconds`: what may be a clap, or something else. */
-  | { type: "features"; features: ClapFeatures; seconds: number }
+  /** Only for clapping, about 0.12 s after each onset of the range "claps": whether it was a clap. */
+  | { type: "sound"; sound: SoundHeard }
   /** Only after `measure`; about 0.8 s after the strike. */
   | { type: "measured"; measured: KeyMeasured };
 
@@ -73,14 +81,19 @@ const tell = (message: WorkerMessage, transfer: Transferable[] = []) => postMess
 
 let onPiano: ((piano: PianoHeard) => void) | undefined;
 let onMeasure: ((key: number | undefined) => void) | undefined;
+let onMode: ((mode: Mode) => void) | undefined;
+let onClapLevel: ((level: ClapLevel | undefined) => void) | undefined;
 
 addEventListener("message", ({ data }: MessageEvent<PageMessage>) => {
   if (data.type === "start") start(data);
   else if (data.type === "piano") onPiano?.(data.piano);
-  else onMeasure?.(data.key);
+  else if (data.type === "measure") onMeasure?.(data.key);
+  else if (data.type === "mode") onMode?.(data.mode);
+  else onClapLevel?.(data.clapLevel);
 });
 
-function start({ port, sampleRate, networkUrl, piano }: StartMessage): void {
+function start({ port, sampleRate, networkUrl, piano, mode: firstMode, clapLevel }: StartMessage): void {
+  let mode = firstMode;
   const level = new Level();
   const networkLevel = new Level();
   let end = 0;
@@ -92,11 +105,12 @@ function start({ port, sampleRate, networkUrl, piano }: StartMessage): void {
   const onsets = new OnsetDetector(sampleRate, (onset) => {
     tell({ type: "onset", onset });
     keyListener.addOnset(onset);
-    if (onset.range === "claps") claps.addOnset(onset.seconds);
+    if (onset.range === "claps" && mode === "clapping") claps.addOnset(onset);
   });
-  const claps = new ClapListener(sampleRate, onsets.sound, (features, seconds) =>
-    tell({ type: "features", features, seconds }),
-  );
+  const finder = new ClapFinder((sound) => tell({ type: "sound", sound }));
+  finder.setLevel(clapLevel);
+  onClapLevel = (level) => finder.setLevel(level);
+  const claps = new ClapListener(sampleRate, onsets.sound, (features, onset) => finder.add(features, onset));
 
   const stream = new SoundStream(sampleRate, {
     onSound(samples, frame) {
@@ -111,7 +125,7 @@ function start({ port, sampleRate, networkUrl, piano }: StartMessage): void {
       const moment = frame + (STEP_SIZE - NETWORK_DELAY) * stream.resampler.framesPerSample;
       networkLevel.add(samples);
       if (gain !== 1) for (let i = 0; i < samples.length; i++) samples[i] *= gain;
-      listener?.add(samples, moment / sampleRate);
+      if (mode === "piano") listener?.add(samples, moment / sampleRate);
 
       if (++steps % STEPS_PER_REPORT !== 0) return;
       const report: Report = {
@@ -145,16 +159,28 @@ function start({ port, sampleRate, networkUrl, piano }: StartMessage): void {
   const breakDown = (error: unknown) =>
     tell({ type: "network", network: { state: "broken", message: String(error) } });
 
-  tell({ type: "network", network: { state: "loading" } });
-  loadNetwork(networkUrl).then(
-    ({ network, threads }) => {
-      listener = new Listener(network, {
-        onHeard: (heard) => tell({ type: "heard", heard }, [heard.struck.buffer, heard.sounding.buffer]),
-        onFailure: breakDown,
-      });
-      tell({ type: "network", network: { state: "ready", threads } });
-    },
-    (error) =>
-      error instanceof NetworkMissing ? tell({ type: "network", network: { state: "missing" } }) : breakDown(error),
-  );
+  let isLoaded = false;
+  const load = () => {
+    if (isLoaded) return;
+    isLoaded = true;
+    tell({ type: "network", network: { state: "loading" } });
+    loadNetwork(networkUrl).then(
+      ({ network, threads }) => {
+        listener = new Listener(network, {
+          onHeard: (heard) => tell({ type: "heard", heard }, [heard.struck.buffer, heard.sounding.buffer]),
+          onFailure: breakDown,
+        });
+        tell({ type: "network", network: { state: "ready", threads } });
+      },
+      (error) =>
+        error instanceof NetworkMissing ? tell({ type: "network", network: { state: "missing" } }) : breakDown(error),
+    );
+  };
+  onMode = (newMode) => {
+    // The network must not take the sound after the pause for the continuation of that before.
+    if (newMode !== mode) listener?.gap();
+    mode = newMode;
+    if (mode === "piano") load();
+  };
+  onMode(mode);
 }

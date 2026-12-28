@@ -228,11 +228,16 @@ export const SPEED_TEXTS = {
 // When something was struck, on the test page.
 export const ONSET_TEXTS = {
   keys: "Struck (all frequencies)",
-  claps: "Struck brightly, as a clap (from 2 kHz)",
+  claps: "Struck brightly, perhaps a clap (from 2 kHz)",
   first: "{seconds} s, +{strength} dB",
   next: "{seconds} s, {gap} ms after the last one, +{strength} dB",
+  sounds: {
+    clap: "👏 A clap at {seconds} s, {certainty}%",
+    piano: "The piano at {seconds} s (a clap: {certainty}%)",
+    "something else": "Something else at {seconds} s (a clap: {certainty}%)",
+  },
   features:
-    "The last one, at {seconds} s: jump {jump} dB, early {early}%, fade {fade} dB, 1–4 kHz {middle}%, brightness {brightness} octaves, peak {peak} dB, pitch {pitch}%",
+    "The last one, at {seconds} s: {level} dB, jump {jump} dB, early {early}%, fade {fade} dB, 1–4 kHz {middle}%, brightness {brightness} octaves, peak {peak} dB, pitch {pitch}%, before {before} dB, above 2 kHz {brightBefore} dB, after {after} dB",
   strike: "{key} at {time} s, {certainty}%",
   strikeWithoutOnset: "{key} at about {time} s (no exact time), {certainty}%",
 } as const;
@@ -272,14 +277,29 @@ export const TUNING_TEXTS = {
   forget: "Forget it: take the piano for tuned",
 } as const;
 
+/** What the page listens for. Only one of the two at a time. */
+export const MODE_TEXTS = {
+  title: "What do you want to play?",
+  choices: { piano: "🎹 The piano", clapping: "👏 Clapping" },
+  now: {
+    piano: "Now the page listens for the piano. Claps do not count.",
+    clapping:
+      "Now the page listens for claps. The piano does not count. You may count aloud. A loud tap on the table often counts, too.",
+  },
+} as const;
+
 /** Right, wrong or not sure, in `src/decisionpanel.ts`. `{…}` is filled in by `fill`. */
 export const DECISION_TEXTS = {
   title: "Right, wrong or not sure?",
   introduction:
-    "Choose the key which you want to play, or several to play together. Then play it, or another one, and see what the page says. It asks for the same again and again. For a real piano, turn on the microphone first; without it, the keys of the computer and those on the screen below work, too.",
+    "Choose the key which you want to play, or several to play together. Then play it, or another one, and see what the page says. It asks for the same again and again. For a real piano, turn on the microphone first; without it, the keys of the computer and those on the screen below work, too. When you clap, there is nothing to choose.",
   choice: "Expected key {number}",
   noMore: "–",
   play: "Play {keys}.",
+  clapNow: "Clap once.",
+  clapped: "👏 I heard your clap",
+  listedClap: "A clap at {seconds} s, {certainty}%",
+  listedUnclearClap: "Not sure whether it was a clap, from {seconds} s on. Heard: {heard}",
   results: { right: "✅ Right", wrong: "❌ Another key", "not sure": "🤔 Not sure: once more, please!" },
   listed: {
     right: "Right ({expected}) at {seconds} s, {certainty}%. Heard: {heard}",

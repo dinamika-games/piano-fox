@@ -1,7 +1,7 @@
 // The entry of the page; for now only a placeholder.
 
 import { createDecisionPanel } from "./decisionpanel.ts";
-import type { ClapFeatures } from "./hearing/clapfeatures.ts";
+import { playedOf, type SoundHeard } from "./hearing/clapfinder.ts";
 import { type Hearing, startHearing } from "./hearing/hearing.ts";
 import type { KeysHeard } from "./hearing/listener.ts";
 import { matchStrikes } from "./hearing/matching.ts";
@@ -11,10 +11,11 @@ import type { NetworkState, Report } from "./hearing/worker.ts";
 import { describeApplied, readApplied } from "./input/applied.ts";
 import { PageClock } from "./input/clock.ts";
 import { type Microphone, openMicrophone } from "./input/microphone.ts";
+import type { Mode } from "./input/played.ts";
 import { describeProblem, detailsOf, type Problem, platformOf, problemOf, watchMicrophone } from "./input/problems.ts";
 import { createKeysPanel } from "./keyspanel.ts";
 import { createSpeedPanel } from "./speed/panel.ts";
-import { DETAILS_LABEL, fill, keyName, NETWORK_NOTICE, NETWORK_TEXTS, ONSET_TEXTS } from "./texts.ts";
+import { DETAILS_LABEL, fill, keyName, MODE_TEXTS, NETWORK_NOTICE, NETWORK_TEXTS, ONSET_TEXTS } from "./texts.ts";
 import { createTuningPanel } from "./tuningpanel.ts";
 import "./style.css";
 
@@ -57,6 +58,36 @@ levelMeter.max = 0;
 levelMeter.hidden = true;
 const levelText = document.createElement("p");
 
+// Whether the child plays the piano or claps; also without the microphone.
+let mode: Mode = "piano";
+const modePanel = document.createElement("fieldset");
+modePanel.className = "mode";
+const modeTitle = document.createElement("legend");
+modeTitle.textContent = MODE_TEXTS.title;
+const modeStatus = document.createElement("p");
+modeStatus.setAttribute("role", "status");
+modeStatus.textContent = MODE_TEXTS.now[mode];
+modePanel.append(modeTitle);
+for (const choice of ["piano", "clapping"] as const) {
+  const label = document.createElement("label");
+  const input = document.createElement("input");
+  input.type = "radio";
+  input.name = "mode";
+  input.checked = choice === mode;
+  input.addEventListener("change", () => setMode(choice));
+  label.append(input, ` ${MODE_TEXTS.choices[choice]}`);
+  modePanel.append(label);
+}
+modePanel.append(modeStatus);
+
+function setMode(newMode: Mode): void {
+  mode = newMode;
+  modeStatus.textContent = MODE_TEXTS.now[mode];
+  hearing?.setMode(mode);
+  decisionPanel.setMode(mode);
+  for (const text of [networkTimes, soundingText, soundText, featuresText]) text.textContent = "";
+}
+
 // What the network hears.
 const LISTED_STRIKES = 20;
 const networkStatus = document.createElement("p");
@@ -76,7 +107,9 @@ const onsetLists: Record<OnsetRange, HTMLOListElement> = {
   keys: document.createElement("ol"),
   claps: document.createElement("ol"),
 };
-// What the last onset of "claps" sounded like, for whoever tries out the features.
+// What the last sound was which could have been a clap, and its features in small print.
+const soundText = document.createElement("p");
+soundText.className = "sound";
 const featuresText = document.createElement("p");
 featuresText.className = "features";
 const onsetPanel = document.createElement("div");
@@ -87,7 +120,7 @@ for (const range of ["keys", "claps"] as const) {
   heading.textContent = ONSET_TEXTS[range];
   const column = document.createElement("section");
   column.append(heading, onsetLists[range]);
-  if (range === "claps") heading.after(featuresText);
+  if (range === "claps") heading.after(soundText, featuresText);
   onsetPanel.append(column);
 }
 // To find the exact times of the strikes; what is older than this is forgotten.
@@ -119,8 +152,14 @@ function showOnset(onset: Onset): void {
   recentOnsets.push(onset);
 }
 
-function showFeatures(features: ClapFeatures, seconds: number): void {
-  const { jump, early, fade, middle, brightness, peak, pitch } = features;
+function showSound(sound: SoundHeard): void {
+  // It may have been on its way when the mode was changed.
+  if (mode !== "clapping") return;
+  const played = playedOf(sound);
+  if (played !== undefined) decisionPanel.addPlayed(played);
+  const { what, seconds, certainty } = sound;
+  soundText.textContent = fill(ONSET_TEXTS.sounds[what], { seconds: seconds.toFixed(3), certainty: Math.round(100 * certainty) });
+  const { jump, early, fade, middle, brightness, peak, pitch, before, after, brightBefore, level } = sound.features;
   const percent = (part: number) => (100 * part).toFixed(0);
   featuresText.textContent = fill(ONSET_TEXTS.features, {
     seconds: seconds.toFixed(3),
@@ -131,10 +170,16 @@ function showFeatures(features: ClapFeatures, seconds: number): void {
     brightness: brightness.toFixed(1),
     peak: peak.toFixed(0),
     pitch: percent(pitch),
+    before: before.toFixed(0),
+    after: after.toFixed(0),
+    brightBefore: brightBefore.toFixed(0),
+    level: level.toFixed(0),
   });
 }
 
-function showReport({ seconds, level, networkLevel, lostSeconds }: Report): void {
+function showReport(report: Report): void {
+  decisionPanel.addReport(report);
+  const { seconds, level, networkLevel, lostSeconds } = report;
   levelMeter.value = Math.max(level, levelMeter.min);
   levelText.textContent =
     `Level ${level.toFixed(1)} dB, at 16 kHz ${networkLevel.toFixed(1)} dB; ` +
@@ -148,6 +193,7 @@ function showNetwork(network: NetworkState): void {
 }
 
 function showHeard(heard: KeysHeard): void {
+  if (mode !== "piano") return;
   decisionPanel.addHeard(heard);
   const isRecent = ({ seconds }: { seconds: number }) => seconds > heard.seconds - REMEMBERED_SECONDS;
   recentOnsets = recentOnsets.filter(isRecent);
@@ -186,7 +232,7 @@ function forgetHeard(): void {
   delete lastOnset.keys;
   delete lastOnset.claps;
   onsetPanel.hidden = true;
-  for (const text of [networkStatus, networkTimes, soundingText, featuresText]) text.textContent = "";
+  for (const text of [networkStatus, networkTimes, soundingText, soundText, featuresText]) text.textContent = "";
 }
 
 function showProblem(problem: Problem, details: string): void {
@@ -259,10 +305,10 @@ async function turnOn(): Promise<void> {
     onNetwork: showNetwork,
     onHeard: showHeard,
     onOnset: showOnset,
-    onFeatures: showFeatures,
+    onSound: showSound,
     onFailure: (message: string) => giveUp("broken", message),
   };
-  const started = await startHearing(opened, handlers, tuningPanel.piano());
+  const started = await startHearing(opened, handlers, tuningPanel.piano(), mode);
   // The microphone may have been lost in the meantime.
   if (microphone !== opened) {
     started.stop();
@@ -271,6 +317,7 @@ async function turnOn(): Promise<void> {
   hearing = started;
   // It may have been changed since.
   hearing.correctPiano(tuningPanel.piano());
+  hearing.setMode(mode);
   tuningPanel.setListening(true);
   clock.follow(started.context);
   decisionPanel.restart();
@@ -316,6 +363,7 @@ app.append(
   title,
   status,
   checks,
+  modePanel,
   microphoneButton,
   microphoneStatus,
   microphoneProblem,

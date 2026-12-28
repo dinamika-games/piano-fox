@@ -6,7 +6,8 @@
 // needs special headers, which GitHub Pages cannot send.
 
 import captureUrl from "./capture.worklet.ts?worker&url";
-import type { ClapFeatures } from "./clapfeatures.ts";
+import type { Mode } from "../input/played.ts";
+import type { ClapLevel, SoundHeard } from "./clapfinder.ts";
 import type { KeyMeasured } from "./keylistener.ts";
 import type { KeysHeard } from "./listener.ts";
 import type { Onset } from "./onsets.ts";
@@ -23,6 +24,10 @@ export interface Hearing {
   correctPiano(piano: PianoHeard): void;
   /** Expects this key, and measures how far it is off; `undefined`: no longer. */
   measureKey(key: number | undefined): void;
+  /** Listens for the piano, or for claps, from now on. */
+  setMode(mode: Mode): void;
+  /** For "Hello, hands!": how loud this child claps; `undefined`: not known, so it does not count. */
+  setClapLevel(level: ClapLevel | undefined): void;
   /** Stops listening; the microphone itself stays open. */
   stop(): void;
 }
@@ -35,8 +40,8 @@ export interface HearingHandlers {
   onHeard(heard: KeysHeard): void;
   /** Something was struck: when exactly, but not what. Comes before `onHeard` tells of it. */
   onOnset(onset: Onset): void;
-  /** What the onset of the range "claps" at `seconds` sounded like. */
-  onFeatures(features: ClapFeatures, seconds: number): void;
+  /** Only for clapping: whether something sudden and bright was a clap; `playedOf` makes the event for the game. */
+  onSound(sound: SoundHeard): void;
   /** What came of a strike after `measureKey`, about 0.8 s after it. */
   onMeasured(measured: KeyMeasured): void;
   /** The worker or the worklet broke down, so nothing is heard any more. */
@@ -45,9 +50,11 @@ export interface HearingHandlers {
 
 export async function startHearing(
   { stream, track }: { stream: MediaStream; track: MediaStreamTrack },
-  { onReport, onNetwork, onHeard, onOnset, onFeatures, onMeasured, onFailure }: HearingHandlers,
+  { onReport, onNetwork, onHeard, onOnset, onSound, onMeasured, onFailure }: HearingHandlers,
   /** As last measured. */
   piano: PianoHeard,
+  mode: Mode,
+  clapLevel?: ClapLevel,
 ): Promise<Hearing> {
   const context = openContext(track.getSettings().sampleRate);
   let worker: Worker | undefined;
@@ -65,7 +72,7 @@ export async function startHearing(
       if (data.type === "report") onReport(data.report);
       else if (data.type === "network") onNetwork(data.network);
       else if (data.type === "onset") onOnset(data.onset);
-      else if (data.type === "features") onFeatures(data.features, data.seconds);
+      else if (data.type === "sound") onSound(data.sound);
       else if (data.type === "measured") onMeasured(data.measured);
       else onHeard(data.heard);
     };
@@ -76,7 +83,7 @@ export async function startHearing(
 
     const { port1, port2 } = new MessageChannel();
     const networkUrl = new URL(NETWORK_FILE, document.baseURI).href;
-    tell({ type: "start", port: port1, sampleRate: context.sampleRate, networkUrl, piano }, [port1]);
+    tell({ type: "start", port: port1, sampleRate: context.sampleRate, networkUrl, piano, mode, clapLevel }, [port1]);
     capture.port.postMessage(port2, [port2]);
 
     // NOTE: The worklet plays only silence, but browsers may leave out a node
@@ -95,6 +102,8 @@ export async function startHearing(
     context,
     correctPiano: (newPiano) => tell({ type: "piano", piano: newPiano }),
     measureKey: (key) => tell({ type: "measure", key }),
+    setMode: (newMode) => tell({ type: "mode", mode: newMode }),
+    setClapLevel: (level) => tell({ type: "clapLevel", clapLevel: level }),
     stop,
   };
 }

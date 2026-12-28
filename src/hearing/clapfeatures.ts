@@ -1,8 +1,8 @@
 // A few numbers which tell a clap from a key, a voice or a knock (DESIGN.md,
-// section 9), measured in the 50 ms after an onset of the range "claps". What to
-// make of them is the task of the classifier.
+// section 9), measured in the 50 ms after an onset of the range "claps", and in what comes
+// before and goes on until 110 ms. `clapclassifier.ts` decides what to make of them.
 //
-// * All are ratios, so they do not depend on the loudness, as long as the sound
+// * All but `level` are ratios, so they do not depend on the loudness, as long as the sound
 //   stands out from what was there before.
 // * All are computed at 16 kHz, thus from what lies below about 7 kHz, so they are
 //   the same at each sample rate.
@@ -16,6 +16,7 @@
 
 import { HighPass } from "./highpass.ts";
 import type { SoundHistory } from "./history.ts";
+import type { Onset } from "./onsets.ts";
 import { Resampler } from "./resampler.ts";
 import { Spectrum } from "./spectrum.ts";
 
@@ -34,6 +35,14 @@ export interface ClapFeatures {
   peak: number;
   /** How much of a pitch is left from 18 to 50 ms after the onset, 0 (none, or silence) to 1. */
   pitch: number;
+  /** The level from 150 to 10 ms before the onset, against that in the first 10 ms of the attack, in dB, -40 to 20. */
+  before: number;
+  /** The same from 60 to 110 ms after the onset: a word goes on, a clap does not. */
+  after: number;
+  /** As `before`, but only what lies above 2 kHz. */
+  brightBefore: number;
+  /** How loud it is: the level in the first 10 ms of the attack in dB; 0 is a sound at full scale. Not a ratio. */
+  level: number;
 }
 
 const RATE = 16000;
@@ -46,13 +55,20 @@ const SETTLING = ms(10);
 const AFTER = ms(50);
 // The onset may be off by some ms, so what is close to it counts as neither.
 const EDGE = ms(4);
+// What comes before and goes on after it. NOTE: The fastest claps are 125 ms apart, so more
+// than this may be the next clap.
+const LONG_BEFORE = ms(150);
+const BEFORE_EDGE = ms(10);
+const LONG_AFTER = ms(110);
+const GOES_ON = ms(60);
+const AROUND_RANGE = [-40, 20]; // dB
 const WINDOW = 256;
 // The window starts a little before the onset, as it fades in.
 const WINDOW_LEAD = ms(2);
 const JUMP_BEFORE = ms(6);
 const JUMP_EDGE = ms(2);
 const JUMP_AFTER = ms(4);
-const JUMP_FROM = 2000; // Hz
+const BRIGHT_FROM = 2000; // Hz
 const MOST_JUMP = 20; // dB
 const EARLY = ms(3);
 const BODY = ms(10);
@@ -75,54 +91,55 @@ const SILENCE = 1e-12;
 
 const decibels = (ratio: number) => 10 * Math.log10(ratio);
 
-/** Gives the features of each onset as soon as the 50 ms after it were heard. */
+/** Gives the features of each onset as soon as the 110 ms after it were heard. */
 export class ClapListener {
   private readonly sampleRate: number;
   private readonly sound: SoundHistory;
-  private readonly onFeatures: (features: ClapFeatures, seconds: number) => void;
+  private readonly onFeatures: (features: ClapFeatures, onset: Onset) => void;
   private readonly resampler: Resampler;
   private readonly spectrum = new Spectrum(WINDOW);
   private readonly piece: Float32Array;
   private readonly lead: number;
-  private waiting: number[] = [];
+  private waiting: Onset[] = [];
 
   /** `sound` is what the onset detector heard. */
-  constructor(sampleRate: number, sound: SoundHistory, onFeatures: (features: ClapFeatures, seconds: number) => void) {
+  constructor(sampleRate: number, sound: SoundHistory, onFeatures: (features: ClapFeatures, onset: Onset) => void) {
     this.sampleRate = sampleRate;
     this.sound = sound;
     this.onFeatures = onFeatures;
     this.resampler = new Resampler(sampleRate, RATE);
     // NOTE: These are whole numbers for all usual rates; for others, it is off by
     // less than a sample.
-    this.lead = Math.round(((SETTLING + BEFORE) / RATE) * sampleRate);
+    this.lead = Math.round(((SETTLING + LONG_BEFORE) / RATE) * sampleRate);
     // The filter of the resampler needs some more sound at the end.
-    this.piece = new Float32Array(this.lead + Math.ceil((AFTER / RATE) * sampleRate) + this.resampler.delayFrames + 2);
+    this.piece = new Float32Array(this.lead + Math.ceil((LONG_AFTER / RATE) * sampleRate) + this.resampler.delayFrames + 2);
   }
 
-  /** `seconds` is the time of an onset of the range "claps". */
-  addOnset(seconds: number): void {
-    this.waiting.push(Math.round(seconds * this.sampleRate));
+  /** An onset of the range "claps". */
+  addOnset(onset: Onset): void {
+    this.waiting.push(onset);
   }
 
   /** To be called whenever new sound has arrived in `sound`. */
   update(): void {
     const { waiting, piece, sound, lead, resampler } = this;
     while (waiting.length > 0) {
-      const from = waiting[0] - lead;
+      const from = Math.round(waiting[0].seconds * this.sampleRate) - lead;
       const known = sound.read(from, piece);
       if (!known && from + piece.length > sound.endFrame) return;
-      const frame = waiting.shift()!;
+      const onset = waiting.shift()!;
       // Without the sound before, right after the start or a gap, there are no features.
       if (!known) continue;
       resampler.reset(0);
-      this.onFeatures(this.measure(resampler.process(piece)), frame / this.sampleRate);
+      this.onFeatures(this.measure(resampler.process(piece)), onset);
     }
   }
 
-  /** `settling` is at 16 kHz, with the onset after `SETTLING + BEFORE` samples. */
-  private measure(settling: Float32Array): ClapFeatures {
+  /** `long` is at 16 kHz, with the onset after `SETTLING + LONG_BEFORE` samples. */
+  private measure(long: Float32Array): ClapFeatures {
+    const settling = long.subarray(LONG_BEFORE - BEFORE, LONG_BEFORE + SETTLING + AFTER);
     const filtered = (frequency: number) => new HighPass(frequency, RATE).process(settling).subarray(SETTLING);
-    const high = filtered(JUMP_FROM);
+    const high = filtered(BRIGHT_FROM);
     const jump = power(high, BEFORE, BEFORE + JUMP_AFTER) / power(high, BEFORE - JUMP_BEFORE, BEFORE - JUMP_EDGE);
 
     const all = filtered(RUMBLE);
@@ -141,6 +158,7 @@ export class ClapListener {
       fade: Math.min(FADE_RANGE[1], Math.max(FADE_RANGE[0], decibels(rest / (AFTER - attack - BODY) / (body / BODY)))),
       ...this.measureSpectrum(settling.subarray(SETTLING)),
       pitch: pitchLeft(all),
+      ...measureAround(long, attack),
     };
   }
 
@@ -174,6 +192,23 @@ export class ClapListener {
     }
     return { middle: middle / whole, brightness: octaves / whole, peak: decibels((highest * count) / voiced) };
   }
+}
+
+/** What is around the attack, which begins `attack` samples after the onset. `long` as in `measure`. */
+function measureAround(long: Float32Array, attack: number): Pick<ClapFeatures, "before" | "after" | "brightBefore" | "level"> {
+  const onset = SETTLING + LONG_BEFORE;
+  const levels = (frequency: number) => {
+    const filtered = new HighPass(frequency, RATE).process(long);
+    const body = power(filtered, onset + attack, onset + attack + BODY);
+    const against = (from: number, to: number) =>
+      Math.min(AROUND_RANGE[1], Math.max(AROUND_RANGE[0], decibels(power(filtered, from, to) / body)));
+    return {
+      before: against(SETTLING, onset - BEFORE_EDGE),
+      after: against(onset + GOES_ON, onset + LONG_AFTER),
+      level: decibels(body),
+    };
+  };
+  return { ...levels(RUMBLE), brightBefore: levels(BRIGHT_FROM).before };
 }
 
 /** How many samples after the onset the attack begins. */
