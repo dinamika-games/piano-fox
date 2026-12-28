@@ -59,6 +59,11 @@ Turn on the microphone, and choose the piano or clapping. The top of the page is
 
 Below it are the preparations (*Is the piano in tune?* and *Hello, hands!*), parts to try the recognition out, and the measurement of the speed. All exact numbers are at the bottom, in *Details for developers*.
 
+### Recording at the real piano
+
+*Record at your piano* on the page leads to `record.html`. It asks an adult to play and clap, one short task after the other, and saves the sound with what was asked, on this device only. No notes have to be read: the keys light up. Parts 1 to 6 take about 21 minutes, on as many days as you like.
+[docs/RECORDINGS.md](docs/RECORDINGS.md) tells how to do it, what it can show, and how the files look. The tasks are in `src/recording/plan.ts`, and `node tools/recordings/plan.mjs` prints how long they take and how many cases they give.
+
 ### The network which hears the piano
 
 It is one file of 28 MB, `public/network/piano.onnx`, and comes with Git LFS. If the page says that the file is missing, install [Git LFS](https://git-lfs.com) and run `git lfs pull`. Without it, all but the recognition of the piano works.

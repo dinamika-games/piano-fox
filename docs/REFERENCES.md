@@ -27,6 +27,9 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
 * **Ettinger, T. (2017).** Mulberry32, a generator of random numbers. [Gist](https://gist.github.com/tommyettinger/46a874533244883189143505d203312c), public domain.
   The same noise in each run of the tests: `test/sounds.ts`. [not read: found through a search engine]
 
+* **PKWARE (2026).** APPNOTE.TXT: .ZIP file format specification, version 6.3.11. [pkware.cachefly.net](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT)
+  The archive of the recordings: `src/recording/zip.ts`. [read, in parts]
+
 * **Mills, D., Martin, J. (ed.), Burbank, J., and Kasch, W. (2010).** Network Time Protocol version 4: protocol and algorithms specification. RFC 5905, IETF. [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc5905)
   The idea of its clock filter (section 10): of the last comparisons of two clocks, trust the one with the least delay. We use it between the clock of the page and that of the sound, but take none of its other steps: `src/input/clock.ts`. [read, section 10 only]
 
@@ -117,7 +120,9 @@ For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) te
   Recording each key of the piano once and comparing with it: plan B. [read: the poster, not the paper]
 
 * **Wilson, E. B. (1927).** Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association* 22(158), 209–212. [doi:10.1080/01621459.1927.10502953](https://doi.org/10.1080/01621459.1927.10502953)
-  The interval of a share, so that few cases are not oversold: `tools/decision/measure.mjs`. [not read; textbook knowledge]
+  The interval of a share, so that few cases are not oversold: `tools/decision/measure.mjs`, and how many recordings a goal needs: `src/recording/cases.ts`. [not read; textbook knowledge]
+* **Garwood, F. (1936).** Fiducial limits for the Poisson distribution. *Biometrika* 28(3–4), 437–442. [doi:10.1093/biomet/28.3-4.437](https://doi.org/10.1093/biomet/28.3-4.437)
+  How often something may really happen in a minute if it was seen so many times, so how long one has to listen: `src/recording/cases.ts`. [not read; textbook knowledge; checked in the DOI register on 2026-12-28]
 * **Panayotov, V., Chen, G., Povey, D., and Khudanpur, S. (2015).** Librispeech: An ASR corpus based on public domain audio books. *Proc. ICASSP 2015*, 5206–5210. [doi:10.1109/ICASSP.2015.7178964](https://doi.org/10.1109/ICASSP.2015.7178964)
   Read speech, to find out what the decision makes of talking: `tools/decision/scenes.mjs`. We use the small part [Mini LibriSpeech](https://www.openslr.org/31/) (CC BY 4.0), which is not in our repository. [not read: only the page of the data]
 

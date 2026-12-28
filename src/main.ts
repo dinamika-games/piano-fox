@@ -20,7 +20,7 @@ import { createModePanel } from "./modepanel.ts";
 import { createProblemPanel } from "./problempanel.ts";
 import { keepScreenOn } from "./screen.ts";
 import { createSpeedPanel } from "./speed/panel.ts";
-import { fill, MICROPHONE_TEXTS, NETWORK_NOTICE, PAGE_TEXTS } from "./texts.ts";
+import { fill, MICROPHONE_TEXTS, NETWORK_NOTICE, PAGE_TEXTS, RECORDING_TEXTS } from "./texts.ts";
 import { createTuningPanel } from "./tuningpanel.ts";
 import "./style.css";
 
@@ -237,6 +237,12 @@ const addGroup = (title: string, ...parts: HTMLElement[]) => {
 };
 addGroup(PAGE_TEXTS.prepare, tuningPanel.element, handsPanel.element);
 addGroup(PAGE_TEXTS.tryOut, decisionPanel.element, keysPanel);
-app.append(speedPanel, detailsPanel.element);
+// The microphone goes off by itself when the page is left.
+const recording = document.createElement("section");
+recording.className = "speed";
+addTo(recording, "h2", RECORDING_TEXTS.link.title);
+addTo(recording, "p", RECORDING_TEXTS.link.introduction);
+addTo(recording, "a", RECORDING_TEXTS.link.open).href = "./record.html";
+app.append(recording, speedPanel, detailsPanel.element);
 const notice = addTo(addTo(app, "footer"), "a", NETWORK_NOTICE);
 notice.href = "./network/NOTICE.md";

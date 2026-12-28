@@ -416,7 +416,7 @@ Two notes of a chord count as together within 150 ms, more at the start of world
 
 ### How good it has to be
 
-We measure it on recordings of the real piano, with the played keys written down:
+We measure it on recordings of the real piano, with the played keys written down ([docs/RECORDINGS.md](docs/RECORDINGS.md)):
 
 | Measure | Goal |
 |---|---|
@@ -428,7 +428,7 @@ We measure it on recordings of the real piano, with the played keys written down
 | A clap not heard | below 1 in 50 |
 | Something else taken for a clap, while the child counts aloud | below 1 a minute |
 
-These goals are our guesses of what feels fair, not values from the literature. For two hands, the published results (Ewert et al., 2016; Wang et al., 2017) suggest that wrong extra notes will be the weakest point; so in worlds 4 and 5 a missing expected note always stops the song, but an extra one only when it is clearly heard.
+These goals are our guesses of what feels fair, not values from the literature. To show "1 in 200", at least 765 tones without a single error are needed, so some goals take many recordings. For two hands, the published results (Ewert et al., 2016; Wang et al., 2017) suggest that wrong extra notes will be the weakest point; so in worlds 4 and 5 a missing expected note always stops the song, but an extra one only when it is clearly heard.
 
 **So far, on made-up answers from recorded tones** of two pianos which were held out ([docs/DECISION.md](docs/DECISION.md)): no right single tone was called wrong in 2240, as long as nobody talked; wrong ones were accepted in 1 of 116. But 1 of 12 right tones got "not sure", mostly the softest. With two hands, right answers got it in almost every second case, and a key too many was accepted in every third. The real piano is still to be measured.
 
@@ -467,6 +467,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/tuningpanel.ts` | Tries out the measurement of the tuning, until the fox asks for the five keys | The same recognition |
 | `src/handspanel.ts` | Tries out "Hello, hands!", until the fox asks for the four claps | The same onset detector and classifier |
 | `src/speed/` | Measures whether a device is fast enough for the network | The same network in a web worker of its own |
+| `src/record.ts`, `src/recording/` | The page `record.html`, where an adult records what the page asks for, to measure the goals of section 9 | The same capture, a web worker of its own, the private files of the browser |
 | `src/input/` | Microphone, MIDI, keys: the same events | Web Audio, Web MIDI |
 | `src/music/` | Songs, phrases, ranges, tempo | [abcjs](https://github.com/paulrosen/abcjs) (MIT) |
 | `src/judge/` | Compares the events with the score; the rules of section 4 as a state machine | Plain TypeScript |
@@ -477,7 +478,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/texts.ts` | The texts which people read, apart from the code, for the translations | Plain data |
 
 * **The songs are data.** ABC notation is plain text which one can read, compare and correct, so a new song needs no programming.
-* **Privacy.** The sound is processed in memory; it is never saved or sent. The only exception is the tool for the test recordings, which an adult starts.
+* **Privacy.** The sound is processed in memory; it is never saved or sent. The only exception is the page for the test recordings: an adult starts it, reads first what is saved, and saves the files; it sends nothing either ([docs/RECORDINGS.md](docs/RECORDINGS.md)).
 * **Languages.** English, German and Croatian/Bosnian/Serbian first. The **names of the notes** are a setting of their own: C D E F G A B; C D E F G A **H** (with B for B♭); or do re mi.
 
 ### Tests

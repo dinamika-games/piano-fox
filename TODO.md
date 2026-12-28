@@ -95,8 +95,11 @@ A bare test page, no game (§9). It answers the biggest risk.
   - One page, `src/main.ts` with `src/live/`: the live view first, then the preparations, trying out, the measurement of the speed, and the details for developers folded away. It also notices a microphone which sends only zeros
   - No browser tells the load of the processor. The page shows the computing time for each 32 ms, the share of steps over 20 ms, and the sound which waits or was lost
   - Checked in Chrome on the computer, in the sizes of the Galaxy A15 (upright and sideways), a tablet and a computer, with recorded piano tones and computed claps as the microphone. Drawing the page made a step at most about 1 ms longer in the last runs, within the noise of a busy computer. Not yet seen: the page on the real phone, at a real piano
-- [ ] Recording tool: gives a task ("play C D E", "play a wrong tone", "clap and count aloud"), and saves the sound with what was asked. Only when an adult starts it
+- [x] Recording tool: gives a task ("play C D E", "play a wrong tone", "clap and count aloud"), and saves the sound with what was asked. Only when an adult starts it
+  - *Record at your piano* on the page, or `record.html`: 49 tasks in 8 parts, the most valuable first. The keys light up, also those of the mistakes. What the tasks can show, and the format of the files for `npm run evaluate`: [docs/RECORDINGS.md](docs/RECORDINGS.md)
+  - Checked in Chrome on the computer, with a WAV file as the microphone. Not yet seen: the Galaxy A15, a real call in the middle, and a real microphone
 - [ ] 👤 Record at your piano: each key once; short tunes, right and with mistakes; two hands; clapping, also with counting aloud, talking and noise in the room. If possible on each device
+  - The page above leads through it, on any number of days: parts 1 to 3 (11 minutes) are the most valuable, 1 to 6 take 21 minutes, all 34. The steps are in [docs/RECORDINGS.md](docs/RECORDINGS.md#how-to-record)
 - [ ] Keep the recordings out of the public repository if voices can be heard
 - [ ] `npm run evaluate`: prints the table of goals (§9) from the recordings; also runs in the tests
 

@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import { build, type Rolldown } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
 
-describe("the built page", () => {
+// Also the one for recordings: that nothing is sent is a promise there.
+describe.each(["index.html", "record.html"])("the built page %s", (name) => {
   let html = "";
 
   beforeAll(async () => {
@@ -13,8 +14,8 @@ describe("the built page", () => {
       logLevel: "silent",
       build: { write: false },
     })) as Rolldown.RolldownOutput;
-    const page = result.output.find((file) => file.fileName === "index.html");
-    if (page?.type !== "asset") throw new Error("There is no index.html in the build.");
+    const page = result.output.find((file) => file.fileName === name);
+    if (page?.type !== "asset") throw new Error(`There is no ${name} in the build.`);
     html = String(page.source).replaceAll("&#39;", "'");
   }, 60000);
 

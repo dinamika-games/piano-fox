@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
@@ -35,6 +37,24 @@ const contentSecurityPolicy: Plugin = {
   ],
 };
 
+// Which version this is, written into each recording.
+const app = {
+  version: (JSON.parse(readFileSync(new URL("package.json", import.meta.url), "utf8")) as { version: string }).version,
+  commit: commitOf(),
+};
+
+/** "+" at the end: with changes which are not committed. */
+function commitOf(): string {
+  const git = (...args: string[]) =>
+    execFileSync("git", args, { cwd: import.meta.dirname, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  try {
+    return git("rev-parse", "--short=10", "HEAD") + (git("status", "--porcelain") === "" ? "" : "+");
+  } catch {
+    // The source without its history, as in a ZIP archive from GitHub.
+    return "unknown";
+  }
+}
+
 export default defineConfig({
   base: "./",
   // NOTE: Without this, a missing file (such as the network) would be answered
@@ -44,7 +64,9 @@ export default defineConfig({
   server: { headers: isolation },
   preview: { headers: isolation },
   worker: { format: "es" },
-  build: { target: "es2022" },
+  // The second page is for recordings, see docs/RECORDINGS.md.
+  build: { target: "es2022", rolldownOptions: { input: ["index.html", "record.html"] } },
+  define: { __APP__: JSON.stringify(app) },
   // Its files are loaded by their address, see `src/hearing/runtime.ts`.
   optimizeDeps: { exclude: ["onnxruntime-web"] },
   test: { include: ["test/**/*.test.ts"] },
