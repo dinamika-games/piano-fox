@@ -131,7 +131,7 @@ For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) te
 ## Learning and practising
 
 * **Duke, R. A., Simmons, A. L., and Cash, C. D. (2009).** It's not how much; it's how: Characteristics of practice behavior and retention of performance skills. *Journal of Research in Music Education* 56(4), 310–321. [doi:10.1177/0022429408328851](https://doi.org/10.1177/0022429408328851)
-  Stopping at a mistake, isolating it, slowing down and repeating until it is right; hesitating on the first tries (§4). [read, for the survey]
+  Stopping at a mistake, isolating it, slowing down and repeating until it is right: `src/judge/repetition.ts`, [REPETITION.md](REPETITION.md); hesitating on the first tries (§4, planned). [read, for the survey]
 * **Stambaugh, L. A. (2011).** When repetition isn't the best practice strategy: Effects of blocked and random practice schedules. *Journal of Research in Music Education* 58(4), 368–383. [doi:10.1177/0022429410385945](https://doi.org/10.1177/0022429410385945)
   Mixing old and new phrases: the morning round (§5). [abstract]
 * **Mishra, J. (2014).** Improving sightreading accuracy: A meta-analysis. *Psychology of Music* 42(2), 131–156. [doi:10.1177/0305735612463770](https://doi.org/10.1177/0305735612463770)

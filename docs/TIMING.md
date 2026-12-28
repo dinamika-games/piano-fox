@@ -6,7 +6,7 @@ How to use it: [JUDGE.md](JUDGE.md#the-time). Works are cited in full in [REFERE
 **In short**, for a device which is 100 ms late:
 
 * **The delay has to be taken out.** Without that, an average first grader is told "off" in 45 to 51 of 100 right phrases of eight quarters. After three phrases it is 8 to 12, after ten 7; with the delay known exactly, it would be 2 to 3.
-* **The first phrase is not fair yet:** 42 to 50 of 100. It must not count as a mistake of the child.
+* **The first phrase is not fair yet:** 42 to 50 of 100. It must not count as a mistake of the child: [REPETITION.md](REPETITION.md#the-first-tries) tells how.
 * **Unsteady children** (one in six is at least so unsteady) are still told "off" in 22 to 25 of 100 right phrases. If an adult widens the tolerance by half, in about 1 to 3.
 * **A really wrong rhythm does not pass**, such as a long and a short note swapped. But fine differences do: half of the phrases with uneven eighths (⅔ and ⅓ instead of ½ and ½).
 * **A delay of 150 ms is learned within 30 ms after 1 to 3 phrases**, for 95% of the children after 3 to 7.

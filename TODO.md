@@ -175,7 +175,11 @@ A bare test page, no game (§9). It answers the biggest risk.
   - For the next tasks: until the delay of a way to play is known, right phrases are told "off" in 4 to 5 of 10 cases. So the first phrase must not count as a mistake; or let the child clap along before it, as in *Listen*
   - For the sessions: keep `Timekeeper.state` for each child on each device. For the page for the parents: `setWider`
   - Not yet seen: real children and the Galaxy A15. The delays at the start (`DELAY_AT_START`) are guesses. Loudspeakers over Bluetooth may be later than the 200 ms which we believe
-- [ ] Repetition as a state machine (§4): stop, isolate the note, count in, repeat; slower, shorter, more help, and the help taken away again
+- [x] Repetition as a state machine (§4): stop, isolate the note, count in, repeat; slower, shorter, more help, and the help taken away again
+  - `Repetition` in `src/judge/repetition.ts` for songs, phrase by phrase and in the concert; `Rounds` in `rounds.ts` for reading and ear games; `distanceOf` in `distance.ts` tells how far off a tone was. How to use them, and all choices which §4 leaves open: [docs/REPETITION.md](docs/REPETITION.md)
+  - For the next tasks: hesitating belongs into `Repetition.newTry`, "not sure" into `onPlayed`; both places have a note. Clapping has no repetition yet
+  - For the sessions: keep `state` after each change. For the page for the parents: `skip`
+  - Not seen yet: real children. Whether three excused tries, six mistakes before the offer and the order of the help are right, only they can tell
 - [ ] Repetition for clapping, with "too early" and "too late"
   - Forgive one clap missing or too many in a phrase of eight: even within the goals of §9, the detector makes such an error in about one phrase of five (§4)
   - A phrase in which `ClapLevelFollower` lowered the level is asked for again without counting a mistake, as its first claps were not heard (§9)

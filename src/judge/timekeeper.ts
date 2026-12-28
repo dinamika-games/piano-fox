@@ -43,6 +43,8 @@ const DOUBTFUL = 0.36;
 /** So many strikes count, and so much weighs what we assumed at the start, less and less until we have them all. */
 const LAST = 24;
 const ASSUMED = 4;
+/** With so many strikes, the delay is no guess any more: three tries of a phrase, of which we may believe only two strikes each. */
+const KNOWN = 6;
 /** In seconds. With another note closer than this, one cannot be sure which one was meant. */
 const ALONE = 2 * MOST_DELAY - 0.01;
 /** In beats: whoever is so unsteady plays something else, or between the beats. */
@@ -88,7 +90,8 @@ export class Timekeeper {
   rule(): TimeRule {
     const { share, wider } = this;
     const delay = Object.fromEntries(WAYS.map((way) => [way, this.delayOf(way)])) as Record<Way, number>;
-    return { tolerance: (beat) => toleranceOf(beat, share, wider), delay };
+    const learning = WAYS.filter((way) => (this.strikes[way]?.length ?? 0) < KNOWN);
+    return { tolerance: (beat) => toleranceOf(beat, share, wider), delay, learning };
   }
 
   /** In seconds. The median forgives single mistakes (Hampel, 1974); few strikes move it only a little. */

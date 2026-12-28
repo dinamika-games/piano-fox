@@ -50,3 +50,32 @@ export function passageOfKeys(...keys: readonly number[]): Passage {
   const notes = keys.map((key, index): Expected => ({ index, keys: [key], start: index, length: 1, notes: [], phrase: 0 }));
   return { notes, length: keys.length, beatsPerBar: 4, upbeat: 0 };
 }
+
+/** The notes which start from this beat on and before that one, as a passage of their own. */
+export function partOf({ notes, beatsPerBar, upbeat }: Passage, from: number, to: number): Passage {
+  const part = notes.filter(({ start }) => start >= from && start < to);
+  // Thirds of a beat are not exact, and a bar must not seem to miss a tiny part.
+  const toBarLine = Math.round((upbeat - from) * 1e6) / 1e6;
+  return {
+    notes: part.map((note, index) => ({ ...note, index, start: note.start - from })),
+    length: to - from,
+    beatsPerBar,
+    upbeat: ((toBarLine % beatsPerBar) + beatsPerBar) % beatsPerBar,
+  };
+}
+
+/**
+ * The passage in two halves, cut at the bar line closest to its middle. If there is none near the
+ * middle, as in a single bar, it is cut before a note. `undefined`: there is only one note.
+ */
+export function halvesOf(passage: Passage): [Passage, Passage] | undefined {
+  const { notes, length, beatsPerBar, upbeat } = passage;
+  const cuts = notes.slice(1).map(({ start, index }) => {
+    const barLine = upbeat + Math.floor((start - upbeat) / beatsPerBar + 1e-6) * beatsPerBar;
+    const isAtBar = barLine > notes[index - 1].start && Math.abs(barLine - length / 2) <= length / 4;
+    return { at: isAtBar ? Math.min(barLine, start) : start, isAtBar, uneven: Math.abs(notes.length - 2 * index) };
+  });
+  const fromMiddle = ({ at }: { at: number }) => Math.abs(at - length / 2);
+  const [best] = cuts.sort((a, b) => Number(b.isAtBar) - Number(a.isAtBar) || fromMiddle(a) - fromMiddle(b) || a.uneven - b.uneven);
+  return best && [partOf(passage, 0, best.at), partOf(passage, best.at, length)];
+}

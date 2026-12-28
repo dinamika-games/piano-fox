@@ -18,6 +18,11 @@ export interface TimeRule {
   tolerance(beat: number): number;
   /** How much later than due a strike seems although it was in time, in seconds. */
   delay: Readonly<Record<Way, number>>;
+  /**
+   * The ways whose delay is only a guess yet. "Too early" and "too late" may then be the fault of
+   * the device, and must not count as a mistake of the child.
+   */
+  learning?: readonly Way[];
 }
 
 export type Timing = "in time" | "too early" | "too late";
