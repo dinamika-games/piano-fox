@@ -177,7 +177,7 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Not yet seen: real children and the Galaxy A15. The delays at the start (`DELAY_AT_START`) are guesses. Loudspeakers over Bluetooth may be later than the 200 ms which we believe
 - [x] Repetition as a state machine (§4): stop, isolate the note, count in, repeat; slower, shorter, more help, and the help taken away again
   - `Repetition` in `src/judge/repetition.ts` for songs, phrase by phrase and in the concert; `Rounds` in `rounds.ts` for reading and ear games; `distanceOf` in `distance.ts` tells how far off a tone was. How to use them, and all choices which §4 leaves open: [docs/REPETITION.md](docs/REPETITION.md)
-  - For the next tasks: hesitating belongs into `Repetition.newTry`, "not sure" into `onPlayed`; both places have a note
+  - For the next task: "not sure" belongs into `onPlayed`, where there is a note
   - For the sessions: keep `state` after each change. For the page for the parents: `skip`
   - Not seen yet: real children. Whether three excused tries, six mistakes before the offer and the order of the help are right, only they can tell
 - [x] Repetition for clapping, with "too early" and "too late"
@@ -186,7 +186,12 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Computed, not measured with children: of right phrases of eight, 10 to 12 in 100 still get a mistake counted, 6 or 7 of them for claps too early or too late; without forgiving, 25 to 28. If children count nearly as loudly as they clap, it is 30, and knowing when a clap is expected would help
   - Forgive one clap missing or too many in a phrase of eight: even within the goals of §9, the detector makes such an error in about one phrase of five (§4)
   - A phrase in which `ClapLevelFollower` lowered the level is asked for again without counting a mistake, as its first claps were not heard (§9)
-- [ ] Hesitating on the first tries; counting eighths below 80 beats a minute
+- [x] Hesitating on the first tries; counting eighths below 80 beats a minute
+  - On the first two tries of a phrase, the beat waits up to 4 seconds for a late tone and goes on from it. Such a try is neither won nor a mistake; after two, the tempo drops. All choices: [docs/JUDGE.md](docs/JUDGE.md#hesitating) and [docs/REPETITION.md](docs/REPETITION.md#hesitating)
+  - `Count` in `src/judge/count.ts` has the ticks and what one says to them, also in 3/4, 6/8 and after an upbeat
+  - For the tick and the visible beat: use `Pulse` in `src/judge/pulse.ts`. It never shows more than the note which was not answered yet. At the news "wait", take back the ticks which are already planned
+  - For "not sure": the beat now waits 4 seconds, so more noise falls into it. Whoever leaves a tone out while somebody talks is "not sure" each time, without a limit
+  - Not seen yet: real children. Whether 4 seconds and two tries are right, only they can tell
 - [ ] "Not sure" asks again and never counts as a mistake
 - [ ] Tests with made-up events, above all: **a missed tone never moves on**
 - [ ] The game does not listen while it plays; low, soft tick, but above A5 (about 960 Hz, §8), told to `Evidence.addTick`; visible beat

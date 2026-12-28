@@ -40,7 +40,7 @@ const judge = new Judge((news) => {
 
 After a mistake: `notes` (the missed one and the one before it, without the beat), then `play` (count in, the same phrase).
 
-| Mistakes in this phrase | Next try | `stage` |
+| Mistakes in this phrase, with [hesitated tries](#hesitating) | Next try | `stage` |
 |---|---|---|
 | 0, 1 | Whole phrase, full tempo | as written |
 | 2 | 80% | slower |
@@ -70,6 +70,17 @@ The full tempo is the slow one of the phrase, for the first star; in the concert
 | The same phrase comes twice in a song | Each is won on its own, as each has its place in the song |
 | The child walks away | One mistake, as the first note is missing. Then the game waits for the notes, however long |
 | Going on without having won | Only `skip()`, for an adult. It is noted in `state.finished` |
+
+### Hesitating
+
+On the **first two tries** of a phrase, the beat waits for a late tone and goes on from it: `step.waits`. How exactly: [JUDGE.md](JUDGE.md#hesitating).
+
+* **If all was right but the beat had to wait, the phrase comes again at once** (`"hesitated"`). It is not won, and it is no mistake. `step.missed` is the first note where the child hesitated, and glows. Looking for the notes without the beat is left out, as the child knew them.
+* **It counts as a try**, `state.hesitated`. So the table above goes by mistakes and hesitated tries together: after two of them, of either kind, comes 80%, and the offer after six. So nobody who always hesitates plays the same for ever.
+* **From the third try on, the beat does not wait**, also not when the help is gone again. A late tone is then a mistake, as in the design: to win, all must be in time.
+* **Not in the concert:** its phrases were all played before, and it is about playing through.
+* **While the delay is not known**, a tone which is late by less than half a beat is excused as before, and does not make the beat wait.
+* **A pause, or "not sure", after hesitating** counts nothing, not even as a try.
 
 ### The concert
 
@@ -218,11 +229,10 @@ The fox waits at each note until it is right. A phrase with a mistake is *helped
 
 | | Where |
 |---|---|
-| Hesitating on the first tries | `newTry`, which decides where the music stops; `state.mistakes` tells which try it is |
-| Counting the eighths below 80 beats a minute | `step.tempo` |
 | "Not sure" in songs | Counts nothing, and the same step comes again (`"not sure"`), without a limit. What to do if it goes on so belongs into `onPlayed` |
 
 ## How it was checked
 
 `test/repetition.test.ts` plays through the real `Judge` with made-up strikes. It also visits every state which up to 13 mistakes in the first phrase can lead to, in both ways to play, and checks for each: read again it is the same; only a try without help and without a mistake moves on; and who then plays all right wins the phrase in at most six tries.
+`test/hesitation.test.ts` lets made-up children hesitate: 20 who need up to 4 s for some notes, and a fifth less at each step, win all phrases; one who never gets quicker gets more help and the offer, but never wins; one who leaves a tone out never gets past it.
 `test/rhythm.test.ts` does the same for clapping with states reached by chance, and lets a child clap into the rest each time.

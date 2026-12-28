@@ -163,8 +163,8 @@ This is the heart of the game. It follows what the best pianists did in the stud
 * In the **concert**, the finished phrases are checkpoints: after a mistake the song goes on from the start of the current phrase, not from the beginning of the song.
 * **The game never moves on by itself after failures.** Only an adult can skip, on the page for the parents.
 * If a tone was missed because the computer was not sure (section 9), it asks for it again without counting a mistake.
-* **Hesitating is allowed on the first tries** of a phrase: a tone which is right but late makes the fox balance on its note, and the beat waits. Two of the three best pianists in Duke et al. (2009) slowed down before a hard spot, too. To win the phrase, it must be in time.
-* **Slower is not always easier for children.** In Kertész and Honbolygó (2023), third graders were further from the beat at 80 beats a minute than at 120 or 150. Below about 80 beats a minute the game counts the eighths as well ("1-and-2-and").
+* **Hesitating is allowed on the first tries** of a phrase: a tone which is right but late makes the fox balance on its note, and the beat waits. Two of the three best pianists in Duke et al. (2009) slowed down before a hard spot, too. To win the phrase, it must be in time. The first tries are two; the beat waits up to 4 seconds and goes on from the late tone; such a try is no mistake, but after two of them the tempo drops ([docs/REPETITION.md](docs/REPETITION.md#hesitating)).
+* **Slower is not always easier for children.** In Kertész and Honbolygó (2023), third graders were further from the beat at 80 beats a minute than at 120 or 150. Below about 80 beats a minute the game counts the eighths as well ("1-and-2-and"), and in 6/8 to six.
 * There are no lives, no points taken away, and no angry sounds.
 
 ## 5. Stars and progress

@@ -61,6 +61,8 @@ export type Step = { phrase: number } & (
       foxFirst: boolean;
       /** Without a mistake, the phrase is won: no help is left. */
       wins: boolean;
+      /** The beat waits for a late tone: on the first tries. */
+      waits: boolean;
       /** The note missed last, if it is in this passage: it still glows. */
       missed?: Expected;
     }
@@ -76,6 +78,8 @@ export type Step = { phrase: number } & (
  * - "same again": a mistake, but the first one changes nothing
  * - "more help", "offer": a mistake
  * - "other half", "less help", "phrase won", "all won": it went well
+ * - "hesitated": all was right, but the beat had to wait: no mistake, and the phrase comes again, the
+ *   second time slower
  * - "to the phrase": the notes were found, or the short game is over
  * - "show keys": the child looks for this note in vain; the try goes on, the step has changed
  * - "getting to know", "not sure", "stopped": no mistake was counted, and the same step comes again
@@ -88,6 +92,7 @@ export type Change =
   | "less help"
   | "phrase won"
   | "all won"
+  | "hesitated"
   | "to the phrase"
   | "show keys"
   | "getting to know"
@@ -128,7 +133,7 @@ export class Repetition {
     this.ladder = new Ladder(HELP, song.phrases.map((phrase) => passageOf(song, [phrase])), kept);
     const { passage } = this.ladder;
     // Without a mistake, nothing was missed.
-    if (passage !== undefined && this.ladder.state.mistakes > 0) {
+    if (passage !== undefined && this.ladder.state.mistakes + this.ladder.state.hesitated > 0) {
       this.missed = typeof kept.missed === "number" && passage.notes[kept.missed] !== undefined ? kept.missed : undefined;
       const at = (["notes", "offer", "game"] as const).find((one) => one === kept.at) ?? "play";
       this.at = at === "notes" && this.missed === undefined ? "play" : at;
@@ -154,11 +159,10 @@ export class Repetition {
     this.time = time;
     this.isClean = true;
     if (step.do !== "play") return new Waiting(step.passage);
-    const { passage, tempo } = step;
-    // NOTE: Hesitating on the first tries belongs here, too: it decides after what the music stops.
+    const { passage, tempo, waits } = step;
     const stopsAt = (verdict: NoteVerdict) => verdict.result !== "right" && !this.isExcused(verdict);
     if (step.foxFirst) return new Echo({ sounds: passage, answer: passage, tempo, answered: "in time", time, stopsAt });
-    return new InTime(passage, { tempo, time, stopsAt });
+    return new InTime(passage, { tempo, time, stopsAt, waits });
   }
 
   /** All news of the try from `newTry`. After its end, `step` is what comes next. */
@@ -241,19 +245,29 @@ export class Repetition {
     return "to the phrase";
   }
 
-  private onPlayed({ won, open, mistakes }: Ending): Change {
+  private onPlayed({ won, open, mistakes, verdicts }: Ending): Change {
     if (won) return this.onWon();
     const [first] = open;
     this.finishUntil(this.current.phrase + (first?.phrase ?? 0));
     // While excused, the try goes on, so what counts may come after the note where the child has to go on.
     const counted = mistakes.find((verdict) => verdict.note?.phrase === first?.phrase && !this.isExcused(verdict));
     if (counted?.note !== undefined) return this.onMistake(counted.note);
+    const isUnsure = verdicts.some(({ result }) => result === "not sure");
+    const hesitated = verdicts.find(({ result }) => result === "hesitated");
+    const { current: step } = this;
+    // Only if it went on to the end: a pause counts nothing.
+    if (hesitated?.note !== undefined && !isUnsure && step.do === "play" && verdicts.length === step.passage.notes.length) {
+      // There it glows.
+      this.missed = hesitated.note.index;
+      this.ladder.hesitate();
+      return "hesitated";
+    }
     if (mistakes.length > 0) {
       this.ladder.excuse();
       return "getting to know";
     }
     // NOTE: "Not sure" ends the try, and the same one comes again. What else to do belongs here.
-    return this.isClean ? "stopped" : "not sure";
+    return isUnsure ? "not sure" : "stopped";
   }
 
   private onWon(): Change {
@@ -306,6 +320,8 @@ export class Repetition {
       showKeys: stage === "keys shown" || stage === "fox first",
       foxFirst: stage === "fox first",
       wins,
+      // In the concert, all phrases were played before, and it has to go through.
+      waits: wins && !isConcert && ladder.isFirstTry,
       missed: missedNote && played.notes.find(({ notes }) => notes[0] === missedNote.notes[0]),
     };
   }

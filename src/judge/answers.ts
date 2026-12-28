@@ -10,7 +10,8 @@ import { type Way, wayOf } from "./timing.ts";
 
 /** In seconds. The decision forgets what is older than some seconds, so it must not leap. */
 const STEP = 0.05;
-const KEPT = 3;
+/** Longer than the beat waits for a late tone. */
+const KEPT = 6;
 
 interface Sound {
   seconds: number;
@@ -84,17 +85,20 @@ export class Answers {
   }
 
   advance(to: number): void {
-    while (this.now < to) {
-      this.now = Math.min(to, this.now + STEP);
-      const ready = this.coming.filter(({ seconds }) => seconds <= this.now).sort((a, b) => a.seconds - b.seconds);
-      this.coming = this.coming.filter(({ seconds }) => seconds > this.now);
-      this.past = [...this.past.filter(({ seconds }) => seconds > this.now - KEPT), ...ready];
-      for (const { seconds, played } of ready) {
-        if (played === undefined) this.decision.addUnclear(seconds);
-        else this.decision.addPlayed(played);
-      }
-      this.decision.setComplete(this.now);
+    while (this.now < to) this.step(to);
+  }
+
+  /** Goes on towards this moment, but only a little, as an answer may change what to wait for. */
+  step(to: number): void {
+    this.now = Math.min(to, this.now + STEP);
+    const ready = this.coming.filter(({ seconds }) => seconds <= this.now).sort((a, b) => a.seconds - b.seconds);
+    this.coming = this.coming.filter(({ seconds }) => seconds > this.now);
+    this.past = [...this.past.filter(({ seconds }) => seconds > this.now - KEPT), ...ready];
+    for (const { seconds, played } of ready) {
+      if (played === undefined) this.decision.addUnclear(seconds);
+      else this.decision.addPlayed(played);
     }
+    this.decision.setComplete(this.now);
   }
 
   /** What may have been the expected note, although nothing could be decided; `undefined`: nothing at all. */

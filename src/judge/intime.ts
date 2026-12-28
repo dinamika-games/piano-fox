@@ -2,12 +2,17 @@
 //
 // A song stops at the first note which is not right. A rhythm goes on to its end, also through
 // its last rest, and all its verdicts are told.
+//
+// With `waits`, the beat of a song waits for a late tone instead, and goes on from it, as two of the
+// three best pianists in Duke, Simmons and Cash (2009) slowed down before a hard spot. How, and
+// why so: docs/JUDGE.md, "Hesitating".
 
 import { TOGETHER, TOGETHER_SINGLE, type Verdict } from "../hearing/decision.ts";
 import type { Played } from "../input/played.ts";
 import { Answers } from "./answers.ts";
 import { assign } from "./assign.ts";
 import { Beat } from "./beat.ts";
+import { Count } from "./count.ts";
 import type { Expected, Passage } from "./passage.ts";
 import { PLAIN_TIME, type TimeRule, timingOf } from "./timing.ts";
 import { endingOf, type NoteVerdict, type Strike, type Tell, type Try } from "./try.ts";
@@ -21,7 +26,15 @@ export interface InTimeOptions {
   time?: TimeRule;
   /** Whether the music stops after this verdict. */
   stopsAt?: (verdict: NoteVerdict) => boolean;
+  /**
+   * The beat waits for a tone which is late, instead of stopping at it. Only for songs, as the point
+   * of a rhythm is the beat. A "too late" at which `stopsAt` does not stop stays as it is.
+   */
+  waits?: boolean;
 }
+
+/** In seconds after a note was due: so long the beat waits before the note is missing. Time to think goes by no tempo. */
+export const PATIENCE = 4;
 
 /** In beats: what is struck further away belongs to no note. */
 const NEAR = 0.5;
@@ -40,6 +53,7 @@ export class InTime implements Try {
   private readonly time: TimeRule;
   private readonly stopsAt: (verdict: NoteVerdict) => boolean;
   private readonly isRhythm: boolean;
+  private readonly waits: boolean;
   private readonly answers: Answers;
   private readonly verdicts: NoteVerdict[] = [];
   private tell: Tell = () => {};
@@ -48,10 +62,15 @@ export class InTime implements Try {
   private since = 0;
   private held: Held | undefined;
   private ended = false;
+  /** The beat stands still at the present note. */
+  private isWaiting = false;
+  /** From the first time on, the beat follows the child. */
+  private hasHesitated = false;
 
   constructor(passage: Passage, options: InTimeOptions) {
     this.passage = passage;
     this.isRhythm = passage.notes.every(({ keys }) => keys === "clap");
+    this.waits = options.waits === true && !this.isRhythm;
     this.tempo = options.tempo;
     this.countIn = options.countIn ?? countInOf(passage);
     this.time = options.time ?? PLAIN_TIME;
@@ -67,7 +86,7 @@ export class InTime implements Try {
     const first = this.passage.notes.at(0);
     this.since = first === undefined ? seconds : Math.max(seconds, this.nearFrom(first));
     this.answers.begin(this.since);
-    this.tell({ what: "beat", beat: this.beat, countIn: this.countIn });
+    this.tellBeat(-this.countIn, this.countIn);
     if (!this.ended) this.ask();
   }
 
@@ -88,7 +107,7 @@ export class InTime implements Try {
       const deadline = this.deadline();
       if (answers.time >= deadline) this.onDeadline();
       else if (answers.time >= complete) break;
-      else answers.advance(Math.min(complete, deadline));
+      else answers.step(Math.min(complete, deadline));
     }
   }
 
@@ -132,14 +151,28 @@ export class InTime implements Try {
     return this.beat.secondsAt(note.start) + this.latest(note) + Math.max(...Object.values(this.time.delay));
   }
 
-  /** When the note is missing, if there was no answer; after the last one, when the rhythm is over. */
+  /** Until here, a strike is one for this note, as the beat may wait for it. */
+  private openUntil(note: Expected): number {
+    const until = this.nearUntil(note);
+    return this.waits ? Math.max(until, this.beat.secondsAt(note.start) + PATIENCE) : until;
+  }
+
+  /** From here on, no strike for this note can be in time any more, in whichever way it comes. */
+  private lateFrom(note: Expected): number {
+    return this.beat.secondsAt(note.start) + this.tolerance + Math.max(...Object.values(this.time.delay));
+  }
+
+  /**
+   * When the beat begins to wait for the note; then, when the note is missing, if there was no answer;
+   * after the last one, when the rhythm is over.
+   */
   private deadline(): number {
     const { note, held } = this;
     if (held !== undefined) return held.until;
     if (note !== undefined) {
       // The decision waits so long to see what is struck together.
       const settled = note.keys === "clap" ? 0 : note.keys.length > 1 ? TOGETHER : TOGETHER_SINGLE;
-      return this.nearUntil(note) + settled;
+      return (this.waits && !this.isWaiting ? this.lateFrom(note) : this.openUntil(note)) + settled;
     }
     const last = this.passage.notes.at(-1);
     const end = this.beat.secondsAt(this.passage.length - NEAR);
@@ -167,6 +200,7 @@ export class InTime implements Try {
     const { way, late } = this.strikeOf(answer, note);
     const offset = late - this.time.delay[way];
     const { tolerance } = this;
+    if (this.waits && offset > tolerance && !this.isExcused(answer, note)) return this.onLate(answer, note, offset);
     // The next note is closer. Either this strike cannot be for the last one, or the key tells.
     const next = offset > this.after(note) ? this.passage.notes.at(note.index + 1) : undefined;
     if (next !== undefined && (offset > this.latest(note) || heard === "wrong")) return this.miss(note);
@@ -178,6 +212,33 @@ export class InTime implements Try {
     // Perhaps it is only one too many, and the right one comes yet. A song stops at once anyway.
     if (this.isRhythm && offset < -tolerance && offset >= -this.before(note)) return this.hold(answer, due + tolerance);
     this.judge(answer, note);
+  }
+
+  /** Being so late does not stop the music, as it may be a delay which we do not know yet. */
+  private isExcused(answer: Verdict, note: Expected): boolean {
+    const strike = this.strikeOf(answer, note);
+    const offset = strike.late - this.time.delay[strike.way];
+    const { result, played, seconds } = answer;
+    if (result === "wrong" || this.hasHesitated || offset > this.latest(note)) return false;
+    return !this.stopsAt({ result: "too late", note, played, seconds, offset, strike });
+  }
+
+  /** The beat waits for the right key, but not for another one. */
+  private onLate(answer: Verdict, note: Expected, offset: number): void {
+    if (answer.result === "right") return this.hesitate(answer, note, offset);
+    const next = this.passage.notes.at(note.index + 1);
+    // Whoever plays the next note at its moment has left this one out.
+    const isNext = next !== undefined && next.keys !== "clap" && next.keys.some((key) => answer.played.some(({ what }) => what === key));
+    if (isNext && Math.abs(offset - (next.start - note.start) * this.beat.length) <= this.tolerance) return this.miss(note);
+    this.judge(answer, note);
+  }
+
+  /** The right key, but not in time: from here on, the beat goes on as if it had been. */
+  private hesitate({ played, seconds, until }: Verdict, note: Expected, offset: number): void {
+    this.since = until;
+    this.hasHesitated = true;
+    this.beat = new Beat(this.beat.start + offset, this.tempo);
+    this.give({ result: "hesitated", note, played, seconds, offset }, true);
   }
 
   private hold(answer: Verdict, until: number): void {
@@ -211,11 +272,13 @@ export class InTime implements Try {
     const strike = this.strikeOf(answer, note);
     const offset = strike.late - this.time.delay[strike.way];
     const timing = timingOf(offset, this.tolerance);
+    // Perhaps the child found back to the old beat, or did not wait for the new one.
+    if (this.hasHesitated && heard === "right" && timing === "too early" && offset >= -this.before(note)) return this.hesitate(answer, note, offset);
     this.since = until;
     const isTooMany = this.isRhythm && timing === "too early" && offset < -this.before(note);
     if (isTooMany) return this.give({ result: "too many", note, played, seconds, offset }, false);
     const result = heard === "wrong" ? "wrong" : timing === "in time" ? "right" : timing;
-    this.give({ result, note, played, seconds, offset, strike }, true);
+    this.give({ result, note, played, seconds, offset, ...(this.hasHesitated ? {} : { strike }) }, true);
   }
 
   /** The note is missing, and what was struck is one for the next note. */
@@ -238,7 +301,11 @@ export class InTime implements Try {
       this.since = this.deadline();
       return this.end();
     }
-    const until = this.nearUntil(note);
+    if (this.waits && !this.isWaiting) {
+      this.isWaiting = true;
+      return this.tell({ what: "wait", note });
+    }
+    const until = this.openUntil(note);
     const played = this.answers.doubtful(note.keys, Math.max(this.since, this.nearFrom(note)), until);
     this.since = Math.max(this.since, until);
     const seconds = this.beat.secondsAt(note.start);
@@ -250,8 +317,18 @@ export class InTime implements Try {
     this.verdicts.push(verdict);
     this.tell({ what: "verdict", verdict });
     if (this.ended) return;
-    if (this.stopsAt(verdict)) this.end();
-    else this.ask();
+    const { result, note } = verdict;
+    if (result !== "hesitated" && this.stopsAt(verdict)) return this.end();
+    // NOTE: If it waited for a tone which is excused, it goes on as if it had not.
+    const goesOn = result === "hesitated" || this.isWaiting;
+    this.isWaiting = false;
+    if (goesOn && note !== undefined && this.note !== undefined) this.tellBeat(note.start);
+    if (!this.ended) this.ask();
+  }
+
+  private tellBeat(from: number, countIn = 0): void {
+    const { beat, passage, tempo, waits } = this;
+    this.tell({ what: "beat", beat, from, countIn, count: new Count(passage, tempo), waits });
   }
 
   private end(): void {

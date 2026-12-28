@@ -24,10 +24,12 @@ export interface Passage {
   beatsPerBar: number;
   /** The beats before the first bar line, if it begins with an upbeat; otherwise 0. */
   upbeat: number;
+  /** As in `Song`; 2 if it is not given. */
+  partsPerBeat?: Song["partsPerBeat"];
 }
 
 /** These phrases, one after the other, to be played on the keys or only clapped. */
-export function passageOf({ beatsPerBar }: Pick<Song, "beatsPerBar">, phrases: readonly Phrase[], as: "keys" | "claps" = "keys"): Passage {
+export function passageOf({ beatsPerBar, partsPerBeat }: Pick<Song, "beatsPerBar"> & Partial<Pick<Song, "partsPerBeat">>, phrases: readonly Phrase[], as: "keys" | "claps" = "keys"): Passage {
   const all: Omit<Expected, "index">[] = [];
   let length = 0;
   phrases.forEach((phrase, i) => {
@@ -42,7 +44,7 @@ export function passageOf({ beatsPerBar }: Pick<Song, "beatsPerBar">, phrases: r
     }
     length += phrase.length;
   });
-  return { notes: all.map((note, index) => ({ index, ...note })), length, beatsPerBar, upbeat: phrases.at(0)?.upbeat ?? 0 };
+  return { notes: all.map((note, index) => ({ index, ...note })), length, beatsPerBar, upbeat: phrases.at(0)?.upbeat ?? 0, partsPerBeat };
 }
 
 /** Tones without a song, one beat each, e.g., for *Hide and seek*. */
@@ -52,7 +54,7 @@ export function passageOfKeys(...keys: readonly number[]): Passage {
 }
 
 /** The notes which start from this beat on and before that one, as a passage of their own. */
-export function partOf({ notes, beatsPerBar, upbeat }: Passage, from: number, to: number): Passage {
+export function partOf({ notes, beatsPerBar, upbeat, partsPerBeat }: Passage, from: number, to: number): Passage {
   const part = notes.filter(({ start }) => start >= from && start < to);
   // Thirds of a beat are not exact, and a bar must not seem to miss a tiny part.
   const toBarLine = Math.round((upbeat - from) * 1e6) / 1e6;
@@ -61,6 +63,7 @@ export function partOf({ notes, beatsPerBar, upbeat }: Passage, from: number, to
     length: to - from,
     beatsPerBar,
     upbeat: ((toBarLine % beatsPerBar) + beatsPerBar) % beatsPerBar,
+    partsPerBeat,
   };
 }
 

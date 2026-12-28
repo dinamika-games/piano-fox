@@ -105,7 +105,11 @@ export class Timekeeper {
   }
 
   /** After each try with a beat; the other kinds teach nothing. */
-  learn({ verdicts, mistakes }: Pick<Ending, "verdicts" | "mistakes">): void {
+  learn({ verdicts: all, mistakes }: Pick<Ending, "verdicts" | "mistakes">): void {
+    // From there on, the beat went with the child, and all delays seem to be what we took them for.
+    const hesitated = all.findIndex(({ result }) => result === "hesitated");
+    const verdicts = hesitated < 0 ? all : all.slice(0, hesitated);
+    const isBroken = mistakes.length > 0 || hesitated >= 0;
     // The right one at the wrong moment tells as much. A wrong key may have been a search for the right one.
     const struck = verdicts.flatMap(({ result, strike }) => (strike !== undefined && result !== "wrong" ? [strike] : []));
     // Whoever misses a third of the notes, or strikes far too often, plays something else.
@@ -113,7 +117,7 @@ export class Timekeeper {
     for (const way of WAYS) {
       const own = struck.filter((strike) => strike.way === way && strike.room >= ALONE);
       // Too few to see whether the beat runs away. It had no time yet to do so in the first two.
-      const sure = own.length < ENOUGH && mistakes.length > 0 ? own.slice(0, 2) : own;
+      const sure = own.length < ENOUGH && isBroken ? own.slice(0, 2) : own;
       if (sure.length > 0) this.learnFrom(way, sure);
     }
   }

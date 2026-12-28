@@ -445,6 +445,9 @@ describe("every state", () => {
           for (const result of ["wrong", "missing", "not sure"] as const) tries.push([...rights.slice(0, note.index), { ...rights[note.index], result }]);
         }
       }
+      if (step.do === "play" && step.waits) {
+        for (const { index } of notes) tries.push(rights.map((verdict, i) => (i === index ? { ...verdict, result: "hesitated" } : verdict)));
+      }
       for (const verdicts of tries) {
         const repetition = start();
         expect(repetition.step).toEqual(step);

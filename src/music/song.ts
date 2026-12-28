@@ -58,6 +58,8 @@ export interface Phrase {
 export interface Song {
   file: string;
   beatsPerBar: number;
+  /** What lies between two beats when one counts slowly: halves, or thirds where a beat is a dotted note, as in 6/8. */
+  partsPerBeat: 2 | 3;
   /** In the order in which they are played. */
   phrases: Phrase[];
   /** The text as it is written, for drawing it; also the titles, the world and the rights. */
@@ -92,7 +94,8 @@ export function readSong(file: string, text: string): Song {
         .map((rest) => ({ ...rest, start: beats(rest.start), length: beats(rest.length) })),
     };
   });
-  return { file, beatsPerBar: beats(written.meter.count / written.meter.unit), phrases, written };
+  const partsPerBeat = Number.isInteger(Math.log2(written.beat)) ? 2 : 3;
+  return { file, beatsPerBar: beats(written.meter.count / written.meter.unit), partsPerBeat, phrases, written };
 }
 
 /** The notes which are struck at the same moment, with one hand or both, by their start. */

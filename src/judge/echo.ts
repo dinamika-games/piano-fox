@@ -6,6 +6,7 @@
 
 import type { Played } from "../input/played.ts";
 import { Beat } from "./beat.ts";
+import { Count } from "./count.ts";
 import { InTime, type InTimeOptions } from "./intime.ts";
 import type { Passage } from "./passage.ts";
 import { endingOf, type Tell, type Try } from "./try.ts";
@@ -40,7 +41,8 @@ export class Echo implements Try {
   start(seconds: number, tell: Tell): void {
     this.tell = tell;
     this.beat = new Beat(seconds, this.options.tempo);
-    tell({ what: "play", passage: this.options.sounds, beat: this.beat });
+    const { sounds, tempo } = this.options;
+    tell({ what: "play", passage: sounds, beat: this.beat, count: new Count(sounds, tempo) });
   }
 
   add(played: Played): void {

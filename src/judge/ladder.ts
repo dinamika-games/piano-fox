@@ -6,17 +6,19 @@ import { halvesOf, type Passage } from "./passage.ts";
 import type { TimeRule } from "./timing.ts";
 import type { NoteVerdict } from "./try.ts";
 
-/** After so many mistakes, the game offers a break, and then again after so many more. */
+/** After so many tries which went wrong, the game offers a break, and then again after so many more. */
 const OFFER_AFTER = 6;
 const OFFER_AGAIN = 3;
 /** So many tries may be off the beat while the delay is still learned. After that, it is the child. */
 const MOST_EXCUSED = 3;
+/** On so many tries of a phrase the beat waits: those before the first help in the table of the design. */
+const FIRST_TRIES = 2;
 
 /** The stages of the help. The first one is without any. */
 export interface Help<Stage extends string> {
   stages: readonly Stage[];
   /**
-   * After so many mistakes in the phrase; the last one stays. It never gives less than before, also
+   * After so many tries which went wrong in the phrase; the last one stays. It never gives less than before, also
    * if the phrase went well in between, so nobody goes to and fro for ever.
    */
   afterMistakes: readonly Stage[];
@@ -41,6 +43,8 @@ export interface LadderState<Stage extends string> {
   finished: FinishedPhrase[];
   /** All in the current phrase. */
   mistakes: number;
+  /** So many tries of it went on to the end, but the beat had to wait. No mistakes, but they count as tries. */
+  hesitated: number;
   stage: Stage;
   /** For the stages with halves: which one now, and whether the other one still comes. */
   half: 0 | 1;
@@ -98,6 +102,27 @@ export class Ladder<Stage extends string> {
     this.now.excused++;
   }
 
+  /** Tries of the phrase with a mistake, or with the beat waiting. */
+  private get tries(): number {
+    return this.now.mistakes + this.now.hesitated;
+  }
+
+  /** Whether this is one of the first tries of the phrase, in which the beat may wait. */
+  get isFirstTry(): boolean {
+    return this.tries < FIRST_TRIES;
+  }
+
+  /**
+   * A try without a mistake, but the beat had to wait. The help grows as after a mistake, so nobody
+   * can hesitate for ever, but nothing is counted against the child.
+   */
+  hesitate(): void {
+    const { now } = this;
+    if (!this.isFirstTry) return;
+    now.hesitated++;
+    now.stage = this.stageAfter(this.tries);
+  }
+
   /** The current phrase is over, and the next one begins without help. */
   finish(skipped = false): void {
     const { finished, mistakes, excused } = this.now;
@@ -131,7 +156,7 @@ export class Ladder<Stage extends string> {
     const halves = passage && halvesOf(passage);
     const before = now.stage;
     now.mistakes++;
-    now.stage = this.mended(this.stageAfter(now.mistakes), halves !== undefined);
+    now.stage = this.mended(this.stageAfter(this.tries), halves !== undefined);
     const wasHalf = halves !== undefined && this.isHalved(before);
     if (!this.isHalved(now.stage) || halves === undefined) now.otherHalf = false;
     else if (!wasHalf) {
@@ -139,7 +164,7 @@ export class Ladder<Stage extends string> {
       now.half = missed < halves[0].notes.length ? 0 : 1;
       now.otherHalf = true;
     }
-    if (now.mistakes >= OFFER_AFTER && (now.mistakes - OFFER_AFTER) % OFFER_AGAIN === 0) return "offer";
+    if (this.tries >= OFFER_AFTER && (this.tries - OFFER_AFTER) % OFFER_AGAIN === 0) return "offer";
     return now.stage === before ? "same again" : "more help";
   }
 
@@ -147,9 +172,9 @@ export class Ladder<Stage extends string> {
     return this.help.halved.includes(stage);
   }
 
-  private stageAfter(mistakes: number): Stage {
+  private stageAfter(tries: number): Stage {
     const { afterMistakes } = this.help;
-    return afterMistakes[Math.min(mistakes, afterMistakes.length - 1)];
+    return afterMistakes[Math.min(tries, afterMistakes.length - 1)];
   }
 
   private mended(stage: Stage, canHalve: boolean): Stage {
@@ -157,7 +182,7 @@ export class Ladder<Stage extends string> {
   }
 
   private newPhrase(): Omit<LadderState<Stage>, "finished" | "excused"> {
-    return { mistakes: 0, stage: this.help.stages[0], half: 0, otherHalf: false };
+    return { mistakes: 0, hesitated: 0, stage: this.help.stages[0], half: 0, otherHalf: false };
   }
 
   /** The child goes on as near as possible. */
@@ -170,12 +195,14 @@ export class Ladder<Stage extends string> {
     const fresh: LadderState<Stage> = { ...this.newPhrase(), finished, excused: countOf(kept.excused) };
     const passage = this.phrases.at(finished.length);
     const mistakes = countOf(kept.mistakes);
-    if (passage === undefined || mistakes === 0) return fresh;
+    const hesitated = Math.min(countOf(kept.hesitated), FIRST_TRIES);
+    if (passage === undefined || mistakes + hesitated === 0) return fresh;
     const canHalve = halvesOf(passage) !== undefined;
-    const stage = this.mended(this.help.stages.find((one) => one === kept.stage) ?? this.stageAfter(mistakes), canHalve);
+    const stage = this.mended(this.help.stages.find((one) => one === kept.stage) ?? this.stageAfter(mistakes + hesitated), canHalve);
     return {
       ...fresh,
       mistakes,
+      hesitated,
       stage,
       half: kept.half === 1 ? 1 : 0,
       otherHalf: kept.otherHalf === true && this.isHalved(stage) && canHalve,
