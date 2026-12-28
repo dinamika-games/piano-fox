@@ -478,7 +478,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/texts.ts` | The texts which people read, apart from the code, for the translations | Plain data |
 
 * **The songs are data.** ABC notation is plain text which one can read, compare and correct, so a new song needs no programming.
-* **Privacy.** The sound is processed in memory; it is never saved or sent. The only exception is the page for the test recordings: an adult starts it, reads first what is saved, and saves the files; it sends nothing either ([docs/RECORDINGS.md](docs/RECORDINGS.md)).
+* **Privacy.** The sound is processed in memory; it is never saved or sent. The only exception is the page for the test recordings: an adult starts it, reads first what is saved, and saves the files; it sends nothing either ([docs/RECORDINGS.md](docs/RECORDINGS.md)). As the repository is public, no recording with voices gets into it: a check runs before each commit.
 * **Languages.** English, German and Croatian/Bosnian/Serbian first. The **names of the notes** are a setting of their own: C D E F G A B; C D E F G A **H** (with B for B♭); or do re mi.
 
 ### Tests

@@ -100,7 +100,9 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Checked in Chrome on the computer, with a WAV file as the microphone. Not yet seen: the Galaxy A15, a real call in the middle, and a real microphone
 - [ ] 👤 Record at your piano: each key once; short tunes, right and with mistakes; two hands; clapping, also with counting aloud, talking and noise in the room. If possible on each device
   - The page above leads through it, on any number of days: parts 1 to 3 (11 minutes) are the most valuable, 1 to 6 take 21 minutes, all 34. The steps are in [docs/RECORDINGS.md](docs/RECORDINGS.md#how-to-record)
-- [ ] Keep the recordings out of the public repository if voices can be heard
+- [x] Keep the recordings out of the public repository if voices can be heard
+  - All recordings lie in `recordings/`, which git ignores. `npm run recordings:publish` copies chosen ones without voices to `test/recordings/`, after a person has listened to each, with a label that names no device and no time of the day. A check runs before each commit and in `npm test`: [docs/RECORDINGS.md](docs/RECORDINGS.md#what-may-be-published)
+  - For `npm run evaluate`: on the computer, it reads `recordings/**/*.json` with the WAV files beside them, `voices/` too; in the tests, `test/recordings/`, which is still empty, and has only pointers of Git LFS in CI. Published labels have the same format with fewer details; `recordedAt` is only the day
 - [ ] `npm run evaluate`: prints the table of goals (§9) from the recordings; also runs in the tests
 
 ### Gate 0

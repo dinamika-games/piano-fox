@@ -45,6 +45,11 @@ export interface Label {
   /** What this page knew then; `null`: nothing. Nothing of it was applied to the sound. */
   piano: StoredPiano | null;
   clapLevel: StoredClaps | null;
+  /**
+   * Only in test/recordings/, by tools/recordings/publish.mjs: a person listened to the sound with
+   * this SHA-256, and heard nobody. Such a label tells less, see docs/RECORDINGS.md.
+   */
+  published?: { listened: true; sha256: string };
 }
 
 /** `null` if this is no label which we understand. */

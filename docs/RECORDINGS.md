@@ -14,7 +14,7 @@ Works are cited in full in [REFERENCES.md](REFERENCES.md).
    * *No, delete it and do it again*.
    * *Keep it, but it was not as asked*, best with a note. It is left out of the numbers until somebody has looked at it.
    * If somebody can be heard, tick that, also in a part which is meant to be without voices.
-5. At the end of each day, *Save them all as one file*, and look whether it has arrived in the downloads. Copy it to the computer, for example with a USB cable. Only then delete the recordings on the page.
+5. At the end of each day, *Save them all as one file*, and look whether it has arrived in the downloads. Copy it to the computer, for example with a USB cable, into the folder `recordings/` of the project ([why there](#what-may-be-published)), and unpack it there. Only then delete the recordings on the page.
 
 **Do parts 1 to 3 on both devices**, the phone and the computer; each keeps its own recordings.
 
@@ -80,7 +80,7 @@ piano-fox-recordings-20261228-153012/
   voices/20261228-151740-counting.json
 ```
 
-The date and time are those of the device. **The folder `voices/` must never get into the public repository.** It has all recordings where the adult ticked that somebody can be heard, which is set beforehand for the tasks with counting, talking and singing. Listen also to those in `no-voices/` before publishing them, and look at `note` and at the name of the microphone (`microphone.applied.device`), as a headset may be named after its owner.
+The date and time are those of the device. **The folder `voices/` must never get into the public repository.** It has all recordings where the adult ticked that somebody can be heard, which is set beforehand for the tasks with counting, talking and singing. Those in `no-voices/` may have voices, too, if nobody noticed them: see [What may be published](#what-may-be-published).
 
 ### The sound
 
@@ -159,6 +159,50 @@ An example, shortened:
 * If `ending` is not `"complete"`, leave out the last asked action: it may not have been played any more. With `sound: null`, `asked` has the planned times of the whole task: take only those before the end of the file.
 * A task may have been recorded several times; all count.
 * The tuning and the gain come from the recording `five-keys` of the same day and device, as in "Hello, piano!", the level of the claps from `four-claps`.
+
+## What may be published
+
+The repository is public, and what was public once cannot be taken back. So all recordings stay on the computer, except those which a person chose and listened to.
+
+| Where | What | In git |
+|---|---|---|
+| `recordings/` in the project | All archives, packed and unpacked, also with voices | Never |
+| `test/recordings/` | Chosen recordings without voices, in Git LFS | Yes |
+
+`recordings/` is on this computer only, so keep a second copy of the archives elsewhere, but not in a public place. `git clean -x` would delete it, too.
+Git ignores recordings, other sound, films and archives also in all other folders, in case somebody drops them there.
+
+### Publishing a recording
+
+```
+npm run recordings:publish -- recordings/<archive>/no-voices/<name>.wav
+```
+
+It asks, for each recording, for a person who has **listened to all of it** and says that nobody can be heard. This is necessary, as the marks come from the task and from what the adult ticked, and somebody may have talked in a part without voices. No option answers in place of a person. It refuses what is marked with voices, and tasks which asked for counting, talking or singing, whatever was ticked.
+Then it copies the sound and a shorter label to `test/recordings/`. It commits nothing: look at the label, then `git add test/recordings` and commit. One minute takes 11.5 MB of the storage of Git LFS for good, so choose few.
+
+**The published label tells less.** Only the fields named in `publicLabel` (`tools/recordings/rules.mjs`) are kept:
+
+| Field | Published |
+|---|---|
+| `id`, and the names of the files | The task and the start of the SHA-256 of the sound, as in `buns-1f3a90c2`, without date and time |
+| `recordedAt`, `piano.measuredAt`, `clapLevel.measuredAt` | Only the day, in UTC |
+| `note` | Empty |
+| `microphone.applied.device` | Removed: a headset may be named after its owner |
+| `microphone.settings` | Empty; the filters, the rate and the channels are in `applied` |
+| `device` | Only the system, such as `Android` |
+| `published` | New: `listened: true`, and the `sha256` of the sound |
+
+Everything else stays, also `by`, which tells whether a child played, but not which.
+
+### The check
+
+`npm run recordings:check` looks at all files which git has or is about to commit. It fails if a recording is marked with voices, has no label, lies in the wrong place, is not in Git LFS, is not the one which somebody listened to, or if its label tells more than the table above. It also recognizes sound and labels by their content, if they were renamed. It runs
+
+* **before each commit**, by a git hook. `npm install` switches it on, as nobody should have to remember it; `node tools/recordings/hook.mjs` does the same. It leaves the hooks of Git LFS alone. If you already have a `pre-commit` hook, or `core.hooksPath` is set, it changes nothing and tells which line to add;
+* **in `npm test`**, so also in CI. But CI runs only after the push, when it is too late.
+
+**What it cannot do:** hear voices. And `git commit --no-verify` skips the hook, as do `git cherry-pick`, `git rebase` and merges without conflicts; a file which was committed and then removed is still in the history, and would be pushed. If that happens, do not push, and take the commit back.
 
 ## How the recordings are kept safe
 

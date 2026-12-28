@@ -9,7 +9,10 @@
     "phone": "npm run build && vite preview --config vite.phone.config.ts",
     "phone:dev": "vite --config vite.phone.config.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepare": "node tools/recordings/hook.mjs",
+    "recordings:check": "node tools/recordings/check.mjs",
+    "recordings:publish": "node tools/recordings/publish.mjs"
   },
   "repository": {
     "type": "git",
