@@ -1,8 +1,9 @@
 // The web worker which listens. It gives the sound to the network, and to the
-// onset detector, which also works without the network. The classifier of claps
-// will get the onsets and the sound around them (`OnsetDetector.sound`) here, too.
+// onset detector, which also works without the network, and so do the features of
+// the claps. Their classifier will get these here, too.
 
 import type { Block } from "./blocks.ts";
+import { type ClapFeatures, ClapListener } from "./clapfeatures.ts";
 import { type KeyMeasured, KeyListener } from "./keylistener.ts";
 import { Level } from "./level.ts";
 import { type KeysHeard, Listener } from "./listener.ts";
@@ -49,6 +50,8 @@ export type WorkerMessage =
   | { type: "heard"; heard: KeysHeard }
   /** About 60 ms after each strike, or later if the network keeps the worker busy. */
   | { type: "onset"; onset: Onset }
+  /** Right after its onset, which has the same `seconds`: what may be a clap, or something else. */
+  | { type: "features"; features: ClapFeatures; seconds: number }
   /** Only after `measure`; about 0.8 s after the strike. */
   | { type: "measured"; measured: KeyMeasured };
 
@@ -89,13 +92,18 @@ function start({ port, sampleRate, networkUrl, piano }: StartMessage): void {
   const onsets = new OnsetDetector(sampleRate, (onset) => {
     tell({ type: "onset", onset });
     keyListener.addOnset(onset);
+    if (onset.range === "claps") claps.addOnset(onset.seconds);
   });
+  const claps = new ClapListener(sampleRate, onsets.sound, (features, seconds) =>
+    tell({ type: "features", features, seconds }),
+  );
 
   const stream = new SoundStream(sampleRate, {
     onSound(samples, frame) {
       level.add(samples);
       // NOTE: It sees by itself from the frame when sound was lost.
       onsets.add(samples, frame);
+      claps.update();
       keyListener.addSound(samples, frame);
       end = frame + samples.length;
     },

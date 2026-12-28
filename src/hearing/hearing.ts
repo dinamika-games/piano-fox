@@ -6,6 +6,7 @@
 // needs special headers, which GitHub Pages cannot send.
 
 import captureUrl from "./capture.worklet.ts?worker&url";
+import type { ClapFeatures } from "./clapfeatures.ts";
 import type { KeyMeasured } from "./keylistener.ts";
 import type { KeysHeard } from "./listener.ts";
 import type { Onset } from "./onsets.ts";
@@ -34,6 +35,8 @@ export interface HearingHandlers {
   onHeard(heard: KeysHeard): void;
   /** Something was struck: when exactly, but not what. Comes before `onHeard` tells of it. */
   onOnset(onset: Onset): void;
+  /** What the onset of the range "claps" at `seconds` sounded like. */
+  onFeatures(features: ClapFeatures, seconds: number): void;
   /** What came of a strike after `measureKey`, about 0.8 s after it. */
   onMeasured(measured: KeyMeasured): void;
   /** The worker or the worklet broke down, so nothing is heard any more. */
@@ -42,7 +45,7 @@ export interface HearingHandlers {
 
 export async function startHearing(
   { stream, track }: { stream: MediaStream; track: MediaStreamTrack },
-  { onReport, onNetwork, onHeard, onOnset, onMeasured, onFailure }: HearingHandlers,
+  { onReport, onNetwork, onHeard, onOnset, onFeatures, onMeasured, onFailure }: HearingHandlers,
   /** As last measured. */
   piano: PianoHeard,
 ): Promise<Hearing> {
@@ -62,6 +65,7 @@ export async function startHearing(
       if (data.type === "report") onReport(data.report);
       else if (data.type === "network") onNetwork(data.network);
       else if (data.type === "onset") onOnset(data.onset);
+      else if (data.type === "features") onFeatures(data.features, data.seconds);
       else if (data.type === "measured") onMeasured(data.measured);
       else onHeard(data.heard);
     };

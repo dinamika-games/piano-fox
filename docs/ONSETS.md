@@ -117,7 +117,7 @@ By `tools/onsets/measure.mjs` on 2026-12-27; README.md tells how to repeat it. E
 
 * **A real room with a real microphone.** The room here is a few hundred random echoes, the noise is even, and no phone filters the sound. A phone's own processing, a creaking chair, or a sibling talking are not in it.
 * **Real claps.** Ours are computed bursts of noise with a sudden start. Real ones differ from hand to hand, and some start less suddenly.
-* **Speech.** Our voice is a sung vowel. Consonants such as "t" and "k" in counted numbers *are* sudden and bright, so they will count as onsets for claps. To tell them apart is the task of the classifier.
+* **Speech.** Our voice is a sung vowel. Consonants such as "t" and "k" in counted numbers *are* sudden and bright, so they will count as onsets for claps. To tell them apart is the task of the classifier; [CLAPS.md](CLAPS.md) has recorded claps and speech.
 * **Unseen sounds, only in part.** The thresholds were chosen by looking at most of these very sounds, with other random numbers. Only the pieces of 2004 and 2011 were left out until all was fixed; they came out like the others.
 * **The delay of the device**, which is constant and has to be measured there.
 

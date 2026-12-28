@@ -1,6 +1,7 @@
 // The entry of the page; for now only a placeholder.
 
 import { createDecisionPanel } from "./decisionpanel.ts";
+import type { ClapFeatures } from "./hearing/clapfeatures.ts";
 import { type Hearing, startHearing } from "./hearing/hearing.ts";
 import type { KeysHeard } from "./hearing/listener.ts";
 import { matchStrikes } from "./hearing/matching.ts";
@@ -75,6 +76,9 @@ const onsetLists: Record<OnsetRange, HTMLOListElement> = {
   keys: document.createElement("ol"),
   claps: document.createElement("ol"),
 };
+// What the last onset of "claps" sounded like, for whoever tries out the features.
+const featuresText = document.createElement("p");
+featuresText.className = "features";
 const onsetPanel = document.createElement("div");
 onsetPanel.className = "onsets";
 onsetPanel.hidden = true;
@@ -83,6 +87,7 @@ for (const range of ["keys", "claps"] as const) {
   heading.textContent = ONSET_TEXTS[range];
   const column = document.createElement("section");
   column.append(heading, onsetLists[range]);
+  if (range === "claps") heading.after(featuresText);
   onsetPanel.append(column);
 }
 // To find the exact times of the strikes; what is older than this is forgotten.
@@ -112,6 +117,21 @@ function showOnset(onset: Onset): void {
   if (range !== "keys") return;
   recentOnsets = recentOnsets.filter((other) => other.seconds > seconds - REMEMBERED_SECONDS);
   recentOnsets.push(onset);
+}
+
+function showFeatures(features: ClapFeatures, seconds: number): void {
+  const { jump, early, fade, middle, brightness, peak, pitch } = features;
+  const percent = (part: number) => (100 * part).toFixed(0);
+  featuresText.textContent = fill(ONSET_TEXTS.features, {
+    seconds: seconds.toFixed(3),
+    jump: jump.toFixed(0),
+    early: percent(early),
+    fade: fade.toFixed(0),
+    middle: percent(middle),
+    brightness: brightness.toFixed(1),
+    peak: peak.toFixed(0),
+    pitch: percent(pitch),
+  });
 }
 
 function showReport({ seconds, level, networkLevel, lostSeconds }: Report): void {
@@ -166,7 +186,7 @@ function forgetHeard(): void {
   delete lastOnset.keys;
   delete lastOnset.claps;
   onsetPanel.hidden = true;
-  for (const text of [networkStatus, networkTimes, soundingText]) text.textContent = "";
+  for (const text of [networkStatus, networkTimes, soundingText, featuresText]) text.textContent = "";
 }
 
 function showProblem(problem: Problem, details: string): void {
@@ -239,6 +259,7 @@ async function turnOn(): Promise<void> {
     onNetwork: showNetwork,
     onHeard: showHeard,
     onOnset: showOnset,
+    onFeatures: showFeatures,
     onFailure: (message: string) => giveUp("broken", message),
   };
   const started = await startHearing(opened, handlers, tuningPanel.piano());

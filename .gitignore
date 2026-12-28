@@ -12,3 +12,4 @@ __pycache__/
 *.pt
 tools/onsets/downloads/
 tools/decision/downloads/
+tools/claps/downloads/

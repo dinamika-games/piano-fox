@@ -140,12 +140,35 @@ For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) te
 
 ## Recognizing claps
 
-Planned (§9).
+[CLAPS.md](CLAPS.md) tells how we use these, and what we measured. The classifier is still planned (§9).
 
 * **MartynU (2026).** [esp32-clap-detection](https://huggingface.co/MartynU/esp32-clap-detection), MIT.
-  A small classifier on a few features after an onset: how sudden, how bright, how quickly gone. We take the idea, neither the code nor the numbers. [read: the description]
+  A small classifier on a few features after an onset: how sudden, how bright, how quickly gone: `src/hearing/clapfeatures.ts`. We take the idea, and that the part from 1 to 4 kHz counts; neither the code nor the numbers. [read: the description, and the code of the features]
+* **Repp, B. H. (1987).** The sound of two hands clapping: An exploratory study. *The Journal of the Acoustical Society of America* 81(4), 1100–1109. [doi:10.1121/1.394630](https://doi.org/10.1121/1.394630)
+  That the spectrum of a clap depends on the person and on how the hands are held, so we look at many people and ways: CLAPS.md. [abstract]
 * **Jylhä, A., and Erkut, C. (2008).** Inferring the hand configuration from hand clapping sounds. *Proc. DAFx-08*, Espoo. [PDF](https://www.dafx.de/paper-archive/2008/papers/dafx08_52.pdf)
   A clap as a short burst of noise, coloured by the hollow between the hands. [not read: the site did not answer, so we know it, its details included, only from a search engine]
+* **Boll, S. F. (1979).** Suppression of acoustic noise in speech using spectral subtraction. *IEEE Transactions on Acoustics, Speech, and Signal Processing* 27(2), 113–120. [doi:10.1109/TASSP.1979.1163209](https://doi.org/10.1109/TASSP.1979.1163209)
+  Taking out what was heard before the onset, by subtracting its spectrum: `src/hearing/clapfeatures.ts`. [not read; textbook knowledge]
+* **Rabiner, L. R. (1977).** On the use of autocorrelation analysis for pitch detection. *IEEE Transactions on Acoustics, Speech, and Signal Processing* 25(1), 24–33. [doi:10.1109/TASSP.1977.1162905](https://doi.org/10.1109/TASSP.1977.1162905)
+  How much of a pitch there is, as the highest peak of the autocorrelation: `src/hearing/clapfeatures.ts`. [not read; textbook knowledge]
+* **Gray, A. H., and Markel, J. D. (1974).** A spectral-flatness measure for studying the autocorrelation method of linear prediction of speech analysis. *IEEE Transactions on Acoustics, Speech, and Signal Processing* 22(3), 207–217. [doi:10.1109/TASSP.1974.1162572](https://doi.org/10.1109/TASSP.1974.1162572)
+  How flat a spectrum is, as a measure of noise; tried and not used, see CLAPS.md. [not read; textbook knowledge]
+* **Hanley, J. A., and McNeil, B. J. (1982).** The meaning and use of the area under a receiver operating characteristic (ROC) curve. *Radiology* 143(1), 29–36. [doi:10.1148/radiology.143.1.7063747](https://doi.org/10.1148/radiology.143.1.7063747)
+  The separation of two kinds of sounds by one number, as the chance that one has more of it than the other: `tools/claps/measure.mjs`. [abstract]
+* **Cox, D. R. (1958).** The regression analysis of binary sequences. *Journal of the Royal Statistical Society, Series B* 20(2), 215–232. [doi:10.1111/j.2517-6161.1958.tb00292.x](https://doi.org/10.1111/j.2517-6161.1958.tb00292.x)
+  Logistic regression, to see how much all features tell together: `tools/claps/measure.mjs`. [not read; textbook knowledge]
+
+The recordings with which we measured, all got by `tools/claps/fetch.py`; none is in our repository:
+
+* **Lee, K., Lai, S.-Y., Moliner, E., and Meyer-Kahlen, N. (2026).** Anechoic Handclaps. Zenodo. [doi:10.5281/zenodo.22892926](https://doi.org/10.5281/zenodo.22892926), CC BY 4.0.
+  Claps of 17 people in ten ways, without a room. [read: the description]
+* **Fonseca, E., Favory, X., Pons, J., Font, F., and Serra, X. (2022).** FSD50K: An open dataset of human-labeled sound events. *IEEE/ACM Transactions on Audio, Speech, and Language Processing* 30, 829–852. [doi:10.1109/TASLP.2021.3133208](https://doi.org/10.1109/TASLP.2021.3133208), [arXiv:2010.00475](https://arxiv.org/abs/2010.00475)
+  Claps and other sounds from Freesound, each with its own license; the clips are listed in `tools/claps/sounds.tsv`. [abstract, and the description of the data]
+* **Becker, S., Vielhaben, J., Ackermann, M., Müller, K.-R., Lapuschkin, S., and Samek, W. (2024).** AudioMNIST: Exploring explainable artificial intelligence for audio analysis on a simple benchmark. *Journal of the Franklin Institute* 361(1), 418–428. [doi:10.1016/j.jfranklin.2023.11.038](https://doi.org/10.1016/j.jfranklin.2023.11.038), [data](https://github.com/soerenab/AudioMNIST), MIT.
+  Spoken numbers, as when counting aloud. [abstract, and the description of the data]
+* **Conneau, A., Ma, M., Khanuja, S., Zhang, Y., Axelrod, V., Dalmia, S., Riesa, J., Rivera, C., and Bapna, A. (2023).** FLEURS: Few-shot learning evaluation of universal representations of speech. *2022 IEEE Spoken Language Technology Workshop (SLT)*, 798–805. [doi:10.1109/SLT54892.2023.10023141](https://doi.org/10.1109/SLT54892.2023.10023141), [arXiv:2205.12446](https://arxiv.org/abs/2205.12446), [data](https://huggingface.co/datasets/google/fleurs), CC BY 4.0.
+  Read German, Croatian and English. [abstract, and the description of the data]
 
 ## Ideas from other games
 

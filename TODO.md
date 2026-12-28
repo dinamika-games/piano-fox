@@ -73,7 +73,10 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 ### Clapping
 
-- [ ] Features of a clap (attack, decay, brightness, noise) in the 50 ms after an onset
+- [x] Features of a clap (attack, decay, brightness, noise) in the 50 ms after an onset
+  - Seven numbers for each onset, on the page in small print. Compared on recordings of real claps from 46 people, talking in three languages, the piano, knocking and more, which are not in the repository: [docs/CLAPS.md](docs/CLAPS.md) tells how to get them, and which part is held out for the final check of the classifier
+  - They separate the piano well, but talking not well enough yet: with a simple rule, 8 to 14 false claps in a minute of reading, or 3 to 5 with the strength of the onset, where the goal is below 1. Finger snaps, typing and doors stay close to claps
+  - Not yet seen: claps of children, our room, and the microphone of the Galaxy A15. That comes with the recordings below
 - [ ] Classifier *clap / piano / something else*; pause of 90 ms after a clap
 - [ ] "Hello, hands!": the level from four claps
 

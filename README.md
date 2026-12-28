@@ -78,6 +78,17 @@ The onset detector tells when a key was struck or hands were clapped; it works w
 node tools/onsets/measure.mjs               # takes some minutes; --network also runs the network
 ```
 
+### What tells a clap
+
+For each onset which may be a clap, the page shows seven numbers in small print, such as how suddenly it started and how quickly it faded. [docs/CLAPS.md](docs/CLAPS.md) tells what they mean, and how well they separate claps from other sounds. To measure that again, with Python 3 and no further packages:
+
+```
+python3 tools/claps/fetch.py                # recorded claps, voices and other sounds (about 400 MB)
+node tools/decision/fetch.mjs               # recorded tones of pianos (about 250 MB)
+node tools/claps/listen.mjs                 # takes some minutes
+node tools/claps/measure.mjs                # the tables
+```
+
 ### The tuning of the piano
 
 *Is the piano in tune?* on the page asks for five keys, tells how far the piano is off, and corrects the sound for the network. It keeps the result on the device, until you press *Forget it*. [docs/TUNING.md](docs/TUNING.md) tells how it works, and how exact it is. To measure that again, install the tools for Python as above, then:

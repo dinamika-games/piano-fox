@@ -359,17 +359,17 @@ The answer comes about 0.3 s after the strike, as we wait 0.1 s to see whether t
 
 ### Clapping
 
-A clap is easier to recognize than a tone: it is short, sudden and bright, and has no pitch, while a piano tone has clear partials and rings on.
+A clap is easier to recognize than a tone: it is short and sudden, and has no pitch, while a piano tone has clear partials and rings on. How bright it is depends on the hands, so that alone does not tell it.
 **It needs no network**, only the onset detector which we have anyway, and a small decision on top.
 
 1. The onset detector finds a sudden rise in the high frequencies and its exact moment, apart from what happens below. So the tick at the same time does not shift it, and does not count itself.
-2. In the 50 ms after it, a few numbers are measured: how suddenly it starts, how quickly it fades, how much is high and how noise-like it is.
+2. In the 50 ms after it, seven numbers are measured: how suddenly it starts, how quickly it fades, where its frequencies lie and how noise-like it is. On recordings of real claps and other sounds, they separate claps well from the piano and less well from talking; consonants such as "t" are the hardest: [docs/CLAPS.md](docs/CLAPS.md).
 3. From these it is a **clap**, a **piano tone** or **something else**. A small classifier decides, trained on our own recordings (the idea is from the hobby project [esp32-clap-detection](https://huggingface.co/MartynU/esp32-clap-detection)).
 4. After a clap, nothing is accepted for about 90 ms, so that the echo of the room does not count. The fastest rhythm for clapping, sixteenths at 120, leaves 125 ms.
 
 | Situation | What we do |
 |---|---|
-| The child **counts aloud** or sings while clapping | Wanted! The voice starts softly and has a pitch, so it is not a clap |
+| The child **counts aloud** or sings while clapping | Wanted! A vowel starts softly and has a pitch, so it is not a clap. Consonants are the difficulty: a "t" is sudden and has no pitch, and so far too many are taken for claps |
 | Tapping on the table or the knees | The table is accepted, if loud enough; the knees are too soft |
 | Somebody else claps | Cannot be told apart. In games for two, the two take turns, or one claps and one plays |
 | Clap and piano at the same time | Not used in any game |

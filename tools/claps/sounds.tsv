@@ -1,0 +1,567 @@
+kind	part	folder	id	license	uploader
+clap	study	dev	46077	CC BY 3.0	1
+clap	study	dev	61288	CC0	2
+clap	study	dev	63530	CC0	3
+clap	study	dev	68698	CC BY 3.0	4
+clap	study	dev	68727	CC BY 3.0	4
+clap	study	dev	73084	CC BY 3.0	5
+clap	study	dev	73086	CC BY 3.0	5
+clap	study	dev	73087	CC BY 3.0	5
+clap	study	dev	73088	CC BY 3.0	5
+clap	study	dev	73089	CC BY 3.0	5
+clap	study	dev	76779	CC BY 3.0	6
+clap	study	dev	99026	CC0	7
+clap	study	dev	125415	CC0	8
+clap	study	dev	130327	CC0	9
+clap	study	dev	148444	CC0	10
+clap	study	dev	151219	CC BY 3.0	11
+clap	study	dev	151848	CC0	12
+clap	study	dev	160140	CC BY 3.0	13
+clap	study	dev	160145	CC BY 3.0	13
+clap	study	dev	161587	CC BY 3.0	13
+clap	study	dev	161588	CC BY 3.0	13
+clap	study	dev	164435	CC0	14
+clap	study	dev	164887	CC BY 3.0	15
+clap	study	dev	164888	CC BY 3.0	15
+clap	study	dev	175041	CC0	16
+clap	study	dev	175044	CC0	16
+clap	study	dev	175047	CC0	16
+clap	study	dev	175055	CC0	16
+clap	study	dev	175056	CC0	16
+clap	study	dev	192229	CC BY 3.0	17
+clap	study	dev	194260	CC BY 3.0	18
+clap	study	dev	194263	CC BY 3.0	18
+clap	study	dev	194267	CC BY 3.0	18
+clap	study	dev	194269	CC BY 3.0	18
+clap	study	dev	262659	CC0	19
+clap	study	dev	262660	CC0	19
+clap	study	dev	267930	CC0	20
+clap	study	dev	269381	CC0	21
+clap	study	dev	330296	CC0	22
+clap	study	dev	341593	CC BY 3.0	23
+clap	study	dev	343407	CC0	24
+clap	study	dev	351626	CC0	25
+clap	study	dev	351993	CC0	26
+clap	study	dev	351994	CC0	26
+clap	study	dev	351995	CC0	26
+clap	study	dev	351996	CC0	26
+clap	study	dev	361672	CC0	27
+clap	study	dev	368455	CC0	28
+clap	study	dev	394768	CC0	29
+clap	study	dev	409614	CC0	30
+clap	study	dev	411538	CC0	31
+clap	study	dev	417594	CC0	32
+clap	study	dev	428377	CC BY 3.0	33
+clap	study	dev	430716	CC0	34
+clap	study	dev	432910	CC0	35
+clap	held	dev	123805	CC0	36
+clap	held	dev	213055	CC BY 3.0	37
+clap	held	dev	213056	CC BY 3.0	37
+clap	held	dev	231890	CC BY 3.0	38
+clap	held	dev	231891	CC BY 3.0	38
+clap	held	dev	231892	CC BY 3.0	38
+clap	held	dev	231893	CC BY 3.0	38
+clap	held	dev	231894	CC BY 3.0	38
+clap	held	dev	347231	CC0	39
+clap	held	dev	426680	CC BY 3.0	40
+clap	held	dev	428892	CC0	40
+clap	held	dev	429919	CC0	41
+clap	held	eval	130794	CC BY 3.0	42
+clap	held	eval	154399	CC0	43
+clap	held	eval	216659	CC0	44
+clap	held	eval	251931	CC0	45
+clap	held	eval	256582	CC BY 3.0	46
+clap	held	eval	320273	CC BY 3.0	47
+clap	held	eval	320274	CC BY 3.0	47
+clap	held	eval	320277	CC BY 3.0	47
+clap	held	eval	320278	CC BY 3.0	47
+clap	held	eval	345258	CC0	48
+clap	held	eval	348257	CC BY 3.0	49
+clap	held	eval	349695	CC0	50
+clap	held	eval	388042	CC BY 3.0	51
+clap	held	eval	408601	CC0	52
+clap	held	eval	425909	CC0	53
+clap	held	eval	430816	CC0	54
+child	study	dev	18287	CC BY 3.0	55
+child	study	dev	44704	CC BY 3.0	56
+child	study	dev	50497	CC BY 3.0	57
+child	study	dev	63339	CC BY 3.0	58
+child	study	dev	156910	CC BY 3.0	15
+child	study	dev	189202	CC BY 3.0	59
+child	study	dev	416698	CC0	27
+child	held	dev	32168	CC BY 3.0	60
+child	held	dev	160996	CC0	61
+child	held	dev	171101	CC0	62
+child	held	dev	194484	CC BY 3.0	63
+child	held	dev	394408	CC BY 3.0	64
+child	held	eval	31489	CC BY 3.0	65
+child	held	eval	35840	CC0	66
+child	held	eval	64556	CC BY 3.0	67
+child	held	eval	102965	CC BY 3.0	68
+child	held	eval	108284	CC BY 3.0	69
+child	held	eval	115611	CC BY 3.0	70
+child	held	eval	146291	CC0	71
+child	held	eval	330845	CC BY 3.0	72
+child	held	eval	391300	CC0	73
+child	held	eval	393497	CC BY 3.0	74
+cough	study	dev	41386	CC BY 3.0	56
+cough	study	dev	47135	CC BY 3.0	75
+cough	study	dev	90073	CC0	76
+cough	study	dev	109639	CC BY 3.0	77
+cough	study	dev	125418	CC0	8
+cough	study	dev	145487	CC BY 3.0	78
+cough	study	dev	171542	CC BY 3.0	79
+cough	study	dev	211524	CC BY 3.0	80
+cough	study	dev	218306	CC0	81
+cough	study	dev	240373	CC0	82
+cough	study	dev	257765	CC BY 3.0	83
+cough	study	dev	263935	CC BY 3.0	84
+cough	study	dev	273602	CC BY 3.0	85
+cough	study	dev	323510	CC0	86
+cough	study	dev	324769	CC BY 3.0	87
+cough	study	dev	326891	CC BY 3.0	88
+cough	study	dev	334154	CC BY 3.0	89
+cough	study	dev	336672	CC0	90
+cough	study	dev	346490	CC BY 3.0	91
+cough	study	dev	346648	CC BY 3.0	92
+cough	study	dev	381372	CC0	27
+cough	study	dev	389285	CC BY 3.0	93
+cough	study	dev	410493	CC0	94
+cough	study	dev	432377	CC0	95
+cough	held	dev	19116	CC BY 3.0	96
+cough	held	dev	32169	CC BY 3.0	60
+cough	held	dev	55616	CC BY 3.0	97
+cough	held	dev	69491	CC0	98
+cough	held	dev	120213	CC BY 3.0	99
+cough	held	dev	148224	CC0	100
+cough	held	dev	149043	CC BY 3.0	101
+cough	held	dev	154443	CC0	61
+cough	held	dev	177835	CC BY 3.0	102
+cough	held	dev	178997	CC BY 3.0	103
+cough	held	dev	189786	CC0	104
+cough	held	dev	195771	CC BY 3.0	105
+cough	held	dev	253775	CC0	106
+cough	held	dev	254466	CC BY 3.0	63
+cough	held	dev	262017	CC BY 3.0	107
+cough	held	dev	432380	CC0	108
+dishes	study	dev	50048	CC0	109
+dishes	study	dev	50113	CC BY 3.0	110
+dishes	study	dev	51105	CC0	111
+dishes	study	dev	51423	CC BY 3.0	55
+dishes	study	dev	70893	CC BY 3.0	112
+dishes	study	dev	71809	CC BY 3.0	113
+dishes	study	dev	80110	CC BY 3.0	114
+dishes	study	dev	88826	CC BY 3.0	115
+dishes	study	dev	92601	CC BY 3.0	15
+dishes	study	dev	94686	CC BY 3.0	57
+dishes	study	dev	94988	CC0	116
+dishes	study	dev	97559	CC0	117
+dishes	study	dev	164579	CC0	118
+dishes	study	dev	179179	CC BY 3.0	119
+dishes	study	dev	209002	CC BY 3.0	11
+dishes	study	dev	214190	CC0	120
+dishes	study	dev	219550	CC BY 3.0	121
+dishes	study	dev	233586	CC BY 3.0	122
+dishes	study	dev	234582	CC BY 3.0	123
+dishes	study	dev	257938	CC0	124
+dishes	study	dev	334506	CC BY 3.0	125
+dishes	study	dev	361194	CC0	126
+dishes	study	dev	389685	CC0	127
+dishes	study	dev	418513	CC0	128
+dishes	held	dev	33931	CC0	129
+dishes	held	dev	60472	CC0	130
+dishes	held	dev	94205	CC BY 3.0	131
+dishes	held	dev	134816	CC0	132
+dishes	held	dev	202015	CC0	133
+dishes	held	dev	212627	CC BY 3.0	37
+dishes	held	dev	322406	CC0	134
+dishes	held	dev	341466	CC0	135
+dishes	held	dev	365519	CC0	136
+dishes	held	dev	380669	CC0	137
+dishes	held	dev	381261	CC BY 3.0	138
+dishes	held	dev	394795	CC0	139
+dishes	held	dev	394911	CC0	140
+dishes	held	dev	412382	CC BY 3.0	141
+dishes	held	eval	321200	CC0	142
+dishes	held	eval	390342	CC0	143
+door	study	dev	374	CC BY 3.0	144
+door	study	dev	11582	CC0	145
+door	study	dev	29542	CC BY 3.0	146
+door	study	dev	32327	CC BY 3.0	147
+door	study	dev	52289	CC0	148
+door	study	dev	73068	CC BY 3.0	5
+door	study	dev	104528	CC0	149
+door	study	dev	138320	CC BY 3.0	150
+door	study	dev	153362	CC0	151
+door	study	dev	169626	CC0	152
+door	study	dev	175669	CC BY 3.0	153
+door	study	dev	184689	CC BY 3.0	154
+door	study	dev	203307	CC0	155
+door	study	dev	213392	CC0	156
+door	study	dev	219495	CC0	157
+door	study	dev	222441	CC0	158
+door	study	dev	238981	CC0	159
+door	study	dev	241830	CC BY 3.0	160
+door	study	dev	334683	CC0	161
+door	study	dev	367422	CC BY 3.0	162
+door	study	dev	372901	CC0	163
+door	study	dev	393787	CC BY 3.0	164
+door	study	dev	395655	CC0	165
+door	study	dev	406197	CC0	166
+door	held	dev	71922	CC BY 3.0	167
+door	held	dev	80928	CC BY 3.0	168
+door	held	dev	131991	CC0	169
+door	held	dev	195772	CC BY 3.0	105
+door	held	dev	213876	CC BY 3.0	170
+door	held	dev	217787	CC0	171
+door	held	dev	238402	CC BY 3.0	172
+door	held	dev	239444	CC BY 3.0	173
+door	held	dev	266922	CC BY 3.0	174
+door	held	dev	274935	CC BY 3.0	175
+door	held	dev	365478	CC0	136
+door	held	dev	411526	CC0	176
+door	held	dev	413272	CC0	177
+door	held	dev	416883	CC0	178
+door	held	dev	426734	CC0	179
+door	held	dev	431897	CC BY 3.0	180
+drawer	study	dev	11482	CC BY 3.0	75
+drawer	study	dev	20084	CC BY 3.0	181
+drawer	study	dev	50734	CC0	111
+drawer	study	dev	68676	CC BY 3.0	4
+drawer	study	dev	85124	CC BY 3.0	182
+drawer	study	dev	120359	CC BY 3.0	183
+drawer	study	dev	123014	CC0	116
+drawer	study	dev	151907	CC0	12
+drawer	study	dev	152305	CC BY 3.0	184
+drawer	study	dev	183614	CC BY 3.0	185
+drawer	study	dev	237379	CC0	186
+drawer	study	dev	245782	CC0	187
+drawer	study	dev	334966	CC BY 3.0	188
+drawer	study	dev	336323	CC BY 3.0	189
+drawer	study	dev	336514	CC0	190
+drawer	study	dev	344353	CC0	191
+drawer	study	dev	347788	CC0	192
+drawer	study	dev	364105	CC0	193
+drawer	study	dev	366113	CC0	194
+drawer	study	dev	393792	CC BY 3.0	164
+drawer	study	dev	413026	CC0	165
+drawer	study	dev	414467	CC0	195
+drawer	study	dev	418792	CC0	196
+drawer	study	dev	421643	CC BY 3.0	197
+drawer	held	dev	108523	CC0	198
+drawer	held	dev	119141	CC0	199
+drawer	held	dev	119726	CC BY 3.0	200
+drawer	held	dev	120215	CC BY 3.0	99
+drawer	held	dev	211919	CC BY 3.0	37
+drawer	held	dev	237397	CC BY 3.0	201
+drawer	held	dev	237936	CC0	202
+drawer	held	dev	245908	CC BY 3.0	203
+drawer	held	dev	250850	CC BY 3.0	204
+drawer	held	dev	371300	CC0	205
+drawer	held	dev	376599	CC0	206
+drawer	held	dev	382659	CC0	207
+drawer	held	dev	396874	CC BY 3.0	208
+drawer	held	dev	413284	CC0	177
+drawer	held	dev	427300	CC0	209
+drawer	held	dev	429144	CC0	210
+keys	study	dev	9187	CC BY 3.0	211
+keys	study	dev	43707	CC BY 3.0	212
+keys	study	dev	73090	CC BY 3.0	5
+keys	study	dev	81000	CC0	213
+keys	study	dev	85121	CC BY 3.0	182
+keys	study	dev	102960	CC0	214
+keys	study	dev	146335	CC0	215
+keys	study	dev	156187	CC0	216
+keys	study	dev	166007	CC0	217
+keys	study	dev	182713	CC0	218
+keys	study	dev	187269	CC0	219
+keys	study	dev	194661	CC BY 3.0	220
+keys	study	dev	214988	CC0	221
+keys	study	dev	220420	CC BY 3.0	222
+keys	study	dev	220942	CC BY 3.0	223
+keys	study	dev	235466	CC0	224
+keys	study	dev	274819	CC BY 3.0	225
+keys	study	dev	336564	CC0	226
+keys	study	dev	336659	CC0	190
+keys	study	dev	367302	CC0	227
+keys	study	dev	390368	CC0	228
+keys	study	dev	402298	CC0	229
+keys	study	dev	411179	CC0	230
+keys	study	dev	412036	CC0	231
+keys	held	dev	32940	CC0	232
+keys	held	dev	51442	CC0	233
+keys	held	dev	68139	CC0	234
+keys	held	dev	79143	CC BY 3.0	235
+keys	held	dev	114188	CC BY 3.0	236
+keys	held	dev	119728	CC BY 3.0	200
+keys	held	dev	135636	CC BY 3.0	237
+keys	held	dev	137252	CC0	238
+keys	held	dev	156892	CC BY 3.0	239
+keys	held	dev	181160	CC0	240
+keys	held	dev	232918	CC0	241
+keys	held	dev	321476	CC0	242
+keys	held	dev	324328	CC BY 3.0	243
+keys	held	dev	389220	CC BY 3.0	208
+keys	held	dev	416286	CC0	244
+keys	held	dev	433669	CC0	245
+knock	study	dev	68702	CC BY 3.0	4
+knock	study	dev	120331	CC BY 3.0	183
+knock	study	dev	170574	CC BY 3.0	246
+knock	study	dev	182034	CC BY 3.0	247
+knock	study	dev	190026	CC BY 3.0	248
+knock	study	dev	193853	CC0	17
+knock	study	dev	218987	CC BY 3.0	249
+knock	study	dev	233795	CC0	250
+knock	study	dev	250539	CC0	251
+knock	study	dev	265003	CC0	252
+knock	study	dev	336391	CC0	253
+knock	study	dev	342551	CC0	254
+knock	study	dev	349242	CC BY 3.0	255
+knock	study	dev	349291	CC0	118
+knock	study	dev	364678	CC BY 3.0	256
+knock	study	dev	370913	CC BY 3.0	257
+knock	study	dev	371661	CC BY 3.0	258
+knock	study	dev	378740	CC BY 3.0	259
+knock	study	dev	410827	CC BY 3.0	260
+knock	study	dev	412855	CC0	165
+knock	study	dev	422639	CC0	261
+knock	study	dev	427613	CC BY 3.0	262
+knock	study	dev	428164	CC BY 3.0	263
+knock	study	dev	429312	CC0	264
+knock	held	dev	32298	CC BY 3.0	265
+knock	held	dev	114041	CC BY 3.0	236
+knock	held	dev	144510	CC0	60
+knock	held	dev	180147	CC0	266
+knock	held	dev	188878	CC BY 3.0	267
+knock	held	dev	208317	CC0	268
+knock	held	dev	211496	CC BY 3.0	37
+knock	held	dev	217388	CC0	170
+knock	held	dev	232923	CC0	241
+knock	held	dev	237937	CC0	202
+knock	held	dev	251424	CC0	269
+knock	held	dev	274943	CC BY 3.0	175
+knock	held	dev	345474	CC BY 3.0	270
+knock	held	dev	412375	CC BY 3.0	141
+knock	held	dev	413271	CC0	177
+knock	held	dev	426736	CC0	179
+paper	study	dev	13849	CC0	271
+paper	study	dev	18317	CC BY 3.0	272
+paper	study	dev	21762	CC BY 3.0	212
+paper	study	dev	37173	CC BY 3.0	114
+paper	study	dev	69289	CC BY 3.0	273
+paper	study	dev	116757	CC BY 3.0	274
+paper	study	dev	151216	CC BY 3.0	11
+paper	study	dev	199418	CC0	14
+paper	study	dev	208678	CC BY 3.0	275
+paper	study	dev	235200	CC BY 3.0	83
+paper	study	dev	235934	CC0	276
+paper	study	dev	272015	CC0	277
+paper	study	dev	275681	CC0	278
+paper	study	dev	320389	CC BY 3.0	279
+paper	study	dev	323635	CC0	280
+paper	study	dev	334201	CC0	281
+paper	study	dev	337523	CC0	226
+paper	study	dev	359143	CC BY 3.0	282
+paper	study	dev	389657	CC0	283
+paper	study	dev	418859	CC0	284
+paper	study	dev	426256	CC0	285
+paper	study	dev	426429	CC0	286
+paper	study	dev	429509	CC0	287
+paper	study	dev	431213	CC0	288
+paper	held	dev	66813	CC BY 3.0	289
+paper	held	dev	82373	CC0	290
+paper	held	dev	119142	CC0	199
+paper	held	dev	137247	CC0	238
+paper	held	dev	211003	CC0	291
+paper	held	dev	214854	CC0	292
+paper	held	dev	215849	CC0	293
+paper	held	dev	235755	CC0	294
+paper	held	dev	257828	CC BY 3.0	295
+paper	held	dev	323755	CC0	106
+paper	held	dev	344552	CC0	296
+paper	held	dev	345035	CC0	270
+paper	held	dev	377634	CC0	206
+paper	held	dev	382654	CC0	207
+paper	held	dev	389548	CC0	297
+paper	held	dev	426816	CC0	298
+snap	study	dev	151214	CC BY 3.0	11
+snap	study	dev	169619	CC0	299
+snap	study	dev	177500	CC BY 3.0	119
+snap	study	dev	236798	CC BY 3.0	300
+snap	study	dev	336938	CC0	301
+snap	held	dev	235276	CC0	38
+snap	held	eval	16451	CC0	302
+snap	held	eval	33835	CC0	303
+snap	held	eval	117117	CC0	304
+snap	held	eval	117648	CC BY 3.0	69
+snap	held	eval	161268	CC BY 3.0	305
+snap	held	eval	189567	CC0	306
+snap	held	eval	216660	CC0	44
+snap	held	eval	219289	CC BY 3.0	307
+snap	held	eval	256569	CC BY 3.0	46
+snap	held	eval	275103	CC0	308
+snap	held	eval	369549	CC0	309
+snap	held	eval	369598	CC BY 3.0	310
+snap	held	eval	386717	CC0	311
+snap	held	eval	392115	CC0	312
+snap	held	eval	430814	CC0	54
+steps	study	dev	27977	CC BY 3.0	55
+steps	study	dev	55064	CC0	313
+steps	study	dev	68739	CC BY 3.0	4
+steps	study	dev	94322	CC0	314
+steps	study	dev	156627	CC0	315
+steps	study	dev	205749	CC0	316
+steps	study	dev	209474	CC BY 3.0	317
+steps	study	dev	215969	CC BY 3.0	318
+steps	study	dev	217901	CC BY 3.0	319
+steps	study	dev	232567	CC0	320
+steps	study	dev	233383	CC BY 3.0	321
+steps	study	dev	266824	CC0	322
+steps	study	dev	269856	CC BY 3.0	323
+steps	study	dev	272563	CC0	324
+steps	study	dev	319206	CC0	325
+steps	study	dev	321980	CC BY 3.0	85
+steps	study	dev	343689	CC BY 3.0	326
+steps	study	dev	365220	CC0	327
+steps	study	dev	379175	CC0	328
+steps	study	dev	398778	CC0	226
+steps	study	dev	420552	CC0	329
+steps	study	dev	421134	CC0	330
+steps	study	dev	428506	CC0	331
+steps	study	dev	431893	CC0	332
+steps	held	dev	22939	CC BY 3.0	333
+steps	held	dev	74924	CC0	334
+steps	held	dev	85132	CC BY 3.0	167
+steps	held	dev	119132	CC0	199
+steps	held	dev	142008	CC0	335
+steps	held	dev	184582	CC BY 3.0	336
+steps	held	dev	204468	CC0	337
+steps	held	dev	213305	CC BY 3.0	37
+steps	held	dev	221650	CC0	338
+steps	held	dev	349101	CC BY 3.0	339
+steps	held	dev	351785	CC0	340
+steps	held	dev	364244	CC0	341
+steps	held	dev	365509	CC0	136
+steps	held	dev	404472	CC0	342
+steps	held	dev	419931	CC0	343
+steps	held	dev	430173	CC0	344
+tap	study	dev	13993	CC0	271
+tap	study	dev	36426	CC0	345
+tap	study	dev	45511	CC BY 3.0	55
+tap	study	dev	49968	CC0	346
+tap	study	dev	88499	CC0	347
+tap	study	dev	89913	CC BY 3.0	115
+tap	study	dev	99967	CC BY 3.0	348
+tap	study	dev	137080	CC0	349
+tap	study	dev	152514	CC BY 3.0	300
+tap	study	dev	164220	CC0	118
+tap	study	dev	176232	CC BY 3.0	350
+tap	study	dev	176438	CC BY 3.0	351
+tap	study	dev	179189	CC BY 3.0	119
+tap	study	dev	194647	CC BY 3.0	220
+tap	study	dev	202909	CC0	352
+tap	study	dev	210192	CC BY 3.0	353
+tap	study	dev	221750	CC BY 3.0	354
+tap	study	dev	249160	CC0	355
+tap	study	dev	377531	CC0	356
+tap	study	dev	381662	CC0	357
+tap	study	dev	406271	CC0	226
+tap	study	dev	406658	CC0	358
+tap	study	dev	422332	CC0	359
+tap	study	dev	432574	CC BY 3.0	360
+tap	held	dev	20195	CC BY 3.0	361
+tap	held	dev	42929	CC BY 3.0	60
+tap	held	dev	217390	CC0	170
+tap	held	dev	242866	CC0	106
+tap	held	dev	318929	CC BY 3.0	362
+tap	held	dev	327822	CC0	363
+tap	held	dev	392070	CC0	364
+tap	held	eval	144902	CC0	365
+tap	held	eval	186401	CC0	366
+tap	held	eval	235613	CC0	367
+tap	held	eval	250386	CC BY 3.0	368
+tap	held	eval	267426	CC BY 3.0	369
+tap	held	eval	389995	CC0	370
+tap	held	eval	392482	CC0	371
+tap	held	eval	397265	CC0	372
+tap	held	eval	404814	CC0	373
+thump	study	dev	10756	CC0	374
+thump	study	dev	13883	CC0	271
+thump	study	dev	39655	CC BY 3.0	212
+thump	study	dev	79391	CC0	116
+thump	study	dev	93959	CC BY 3.0	348
+thump	study	dev	109122	CC0	375
+thump	study	dev	121684	CC BY 3.0	376
+thump	study	dev	146977	CC0	377
+thump	study	dev	146982	CC BY 3.0	184
+thump	study	dev	169544	CC BY 3.0	13
+thump	study	dev	209012	CC BY 3.0	11
+thump	study	dev	215476	CC0	378
+thump	study	dev	245033	CC BY 3.0	379
+thump	study	dev	254554	CC BY 3.0	247
+thump	study	dev	267921	CC0	380
+thump	study	dev	336492	CC0	381
+thump	study	dev	338181	CC0	382
+thump	study	dev	349193	CC BY 3.0	255
+thump	study	dev	349273	CC0	118
+thump	study	dev	369102	CC0	126
+thump	study	dev	382238	CC BY 3.0	383
+thump	study	dev	386007	CC0	384
+thump	study	dev	389665	CC0	283
+thump	study	dev	400832	CC BY 3.0	385
+thump	held	dev	20791	CC BY 3.0	60
+thump	held	dev	114179	CC BY 3.0	236
+thump	held	dev	128428	CC BY 3.0	386
+thump	held	dev	149899	CC0	387
+thump	held	dev	244757	CC0	106
+thump	held	dev	277205	CC BY 3.0	63
+thump	held	dev	345440	CC0	388
+thump	held	dev	376308	CC0	389
+thump	held	dev	397601	CC BY 3.0	390
+thump	held	dev	398399	CC0	136
+thump	held	dev	400866	CC0	391
+thump	held	dev	412125	CC BY 3.0	392
+thump	held	eval	96137	CC0	393
+thump	held	eval	181895	CC0	394
+thump	held	eval	330523	CC0	395
+thump	held	eval	394178	CC0	396
+typing	study	dev	63255	CC BY 3.0	397
+typing	study	dev	134962	CC0	398
+typing	study	dev	152887	CC0	399
+typing	study	dev	155570	CC0	400
+typing	study	dev	164658	CC0	118
+typing	study	dev	179017	CC BY 3.0	401
+typing	study	dev	188233	CC0	402
+typing	study	dev	195223	CC0	403
+typing	study	dev	211608	CC BY 3.0	218
+typing	study	dev	215744	CC0	404
+typing	study	dev	215980	CC BY 3.0	318
+typing	study	dev	223101	CC0	405
+typing	study	dev	250390	CC0	406
+typing	study	dev	256438	CC0	407
+typing	study	dev	333579	CC0	408
+typing	study	dev	348239	CC0	126
+typing	study	dev	360502	CC0	190
+typing	study	dev	379101	CC0	409
+typing	study	dev	388512	CC0	410
+typing	study	dev	389512	CC0	411
+typing	study	dev	390833	CC0	412
+typing	study	dev	391310	CC BY 3.0	256
+typing	study	dev	395119	CC0	413
+typing	study	dev	428380	CC BY 3.0	33
+typing	held	dev	28011	CC0	414
+typing	held	dev	91263	CC0	415
+typing	held	dev	119135	CC0	199
+typing	held	dev	133657	CC BY 3.0	416
+typing	held	dev	212522	CC BY 3.0	37
+typing	held	dev	232831	CC0	417
+typing	held	dev	268968	CC BY 3.0	418
+typing	held	dev	319326	CC0	419
+typing	held	dev	333575	CC0	420
+typing	held	dev	365487	CC0	136
+typing	held	dev	377462	CC0	421
+typing	held	dev	378085	CC0	422
+typing	held	dev	387930	CC0	423
+typing	held	dev	388915	CC BY 3.0	424
+typing	held	dev	422712	CC0	425
+typing	held	dev	423648	CC0	426

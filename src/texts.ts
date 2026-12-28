@@ -231,6 +231,8 @@ export const ONSET_TEXTS = {
   claps: "Struck brightly, as a clap (from 2 kHz)",
   first: "{seconds} s, +{strength} dB",
   next: "{seconds} s, {gap} ms after the last one, +{strength} dB",
+  features:
+    "The last one, at {seconds} s: jump {jump} dB, early {early}%, fade {fade} dB, 1–4 kHz {middle}%, brightness {brightness} octaves, peak {peak} dB, pitch {pitch}%",
   strike: "{key} at {time} s, {certainty}%",
   strikeWithoutOnset: "{key} at about {time} s (no exact time), {certainty}%",
 } as const;
