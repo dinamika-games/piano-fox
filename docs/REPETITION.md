@@ -380,6 +380,17 @@ The fox waits at each note until it is right. A phrase with a mistake is *helped
 * After four rounds with a mistake, and then after every two more, the fox suggests a break. `goOn()` leads back.
 * If only one phrase is left, it comes again at once.
 
+### Notes drawn by lot
+
+In *Stepping stones*, `DrawnNotes` in `src/judge/drawnnotes.ts` draws the notes and leaves the rest to `Rounds`. The design says only that the game trains single notes, favours the wrong ones and takes two to four minutes, so these are our choices:
+
+* **Five phrases, eight quarter notes each**, in two bars. That is 40 notes, thus about two minutes at three seconds a note, and longer with mistakes.
+* Each tone of the level comes at least once in a phrase, none three times in a row, and never the same order twice running. So nobody can learn it by heart.
+* A missed note counts three times as much in the lot, more if it was missed again, and comes at least twice in the next phrases. Each time it is right at once, half a miss is forgotten.
+* **A phrase which comes again has other notes** in another order, or one would play it from memory instead of reading it.
+* A note which is wrong several times in a row is missed once. "Not sure" never counts.
+* There are no fingers over the notes: with the hand in one place, the finger would tell the key, and nobody had to read.
+
 ## What holds for any input
 
 The promises to the child, checked with made-up events over the whole way: what was struck, the decision, the judge, the repetition, and what comes next.

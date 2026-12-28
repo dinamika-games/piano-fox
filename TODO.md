@@ -223,6 +223,12 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Checked in Chrome on the computer, in the sizes of all devices. Not yet seen: the Galaxy A15 itself, a real piano, Firefox and Safari
   - With two staffs, the fox is small (31 to 39 pixels), so that it covers nothing. To be looked at again for world 3
 - [ ] **Stepping stones**
+  - `src/games/steppingstones.ts`, to be tried on `games.html`. What one sees, and how to exchange the pictures: [docs/GAMES.md](docs/GAMES.md#stepping-stones); which notes come: [docs/REPETITION.md](docs/REPETITION.md#notes-drawn-by-lot)
+  - Without a microphone, there are keys on the screen, in all games but the clapping ones. They are provisional, until the task about the help
+  - Heard from three of four recorded pianos through the real network (`tools/game/listen.mjs`); the loud E4 of the fourth is hardly recognized, and once a right tone was told as wrong on a busy computer: [docs/GAMES.md](docs/GAMES.md#what-we-measured)
+  - 👤 Missing before the box is ticked: a real piano, the Galaxy A15, children
+  - For the screen of the level: level 1 has only C D E in its song. Give the game the tones of the song (`drawn: { tones }`); `games.html` has both, C D E and all five of world 1
+  - 👤 Look at the pictures, which a program has painted; and decide their license: the fox and the meadow are under CC BY 4.0, for these nothing is decided, so the MIT license of the repository holds
 - [ ] **Hurdles**
 - [ ] **Hide and seek**
 - [ ] **The run**

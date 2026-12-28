@@ -186,13 +186,17 @@ node tools/sounds/round.mjs                 # whole rounds: the fox, the count-i
 
 `fox.html` shows the fox in the sizes of the game. It is a sprite: pictures painted beforehand from `dev/fox.png`, moved as measured in dogs where measurements exist. Nothing is rendered in 3D. How they are made, what is measured and what is made up is in [docs/FOX.md](docs/FOX.md).
 
-### The frame of the games
+### The games
 
-`games.html` plays a very plain game, to try out what all games have in common: the notes in the landscape with the fox on them, the rules, the beat, the pause. The computer can play by itself, with and without mistakes. [docs/GAMES.md](docs/GAMES.md) tells how to write a game. To check it by numbers, in Chrome:
+`games.html` has the first real game, **Stepping stones**: play the note on the next stone, and the fox jumps there. With *Microphone*, it listens to the piano; without, play on the keys of the computer (A S D F G are C D E F G) or on those on the screen.
+
+Below is a very plain game, to try out what all games have in common: the notes in the landscape with the fox on them, the rules, the beat, the pause. The computer can play by itself, with and without mistakes. [docs/GAMES.md](docs/GAMES.md) tells how to write a game. To check it by numbers, in Chrome:
 
 ```
 npm run build
 node tools/game/check.mjs                   # contrast, what the fox covers, the pause, the time for drawing; about three minutes
+node tools/game/listen.mjs                  # from the sound to the picture: a recorded piano plays "Stepping stones"
+python tools/stones/make.py                 # makes public/stones/ again
 python tools/meadow/make.py                 # makes public/meadow/ again from dev/meadow/
 ```
 

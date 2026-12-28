@@ -11,8 +11,9 @@
 import { loadavg } from "node:os";
 import { DEVICES, openPage, wait } from "./browser.mjs";
 
-/** The song which is there, and two staffs. */
-const SONGS = [undefined, "World 3"];
+// NOTE: On the stones, the darkest is their thin outline, which only the lines of the staff cross; the note heads lie on the pale face.
+/** The plain game with the song which is there, and with two staffs; then the real games. */
+const SCENES = [{ name: "one staff" }, { name: "two staffs", song: "World 3" }, { name: "Stepping stones", game: "stones", contrast: 9 }];
 /** WCAG 2.2, 1.4.3 for text and 1.4.11 for signs; for black lines on paper we want much more. */
 const LEAST_CONTRAST = 12;
 /** In seconds: so long the times are measured. */
@@ -44,8 +45,8 @@ async function problems(name) {
 
 async function contrast() {
   for (const device of Object.keys(DEVICES).filter((name) => name !== "phone-upright")) {
-    for (const song of SONGS) {
-      await page.open(device, { song, player: "you", still: true });
+    for (const { name, contrast: least = LEAST_CONTRAST, ...scene } of SCENES) {
+      await page.open(device, { ...scene, player: "you", still: true });
       await page.untilPlaying();
       // Whatever stays there while one reads, but the notes and the fox.
       const band = await page.run(`(() => {
@@ -80,7 +81,7 @@ async function contrast() {
         const contrastOf = (light) => (light + 0.05) / 0.05;
         return { darkest: contrastOf(all[0]), usual: contrastOf(all[all.length >> 1]) };
       })()`);
-      tell(darkest >= LEAST_CONTRAST && gap >= 12, `contrast, ${device}, ${song ?? "one staff"}: black on the darkest dot ${darkest.toFixed(1)} : 1, usually ${usual.toFixed(1)} : 1; lines about ${gap} px apart`);
+      tell(darkest >= least && gap >= 12, `contrast, ${device}, ${name}: black on the darkest dot ${darkest.toFixed(1)} : 1, usually ${usual.toFixed(1)} : 1; lines about ${gap} px apart`);
       await problems(device);
     }
   }
@@ -88,8 +89,8 @@ async function contrast() {
 
 async function cover() {
   for (const device of Object.keys(DEVICES).filter((name) => name !== "phone-upright")) {
-    for (const song of SONGS) {
-      await page.open(device, { song });
+    for (const { name, contrast: _, ...scene } of SCENES) {
+      await page.open(device, scene);
       await page.untilPlaying();
       const { places, hidden, height } = await page.run(`(async () => {
         const fox = document.querySelector(".game-fox");
@@ -124,7 +125,7 @@ async function cover() {
         }
         return { places: places.size, hidden: [...hidden], height };
       })()`);
-      tell(places > 1 && hidden.length === 0, `cover, ${device}, ${song ?? "one staff"}: the fox, ${height.toFixed(0)} px high, stood at ${places} places and hid ${hidden.length === 0 ? "nothing" : hidden.join(", ")}`);
+      tell(places > 1 && hidden.length === 0, `cover, ${device}, ${name}: the fox, ${height.toFixed(0)} px high, stood at ${places} places and hid ${hidden.length === 0 ? "nothing" : hidden.join(", ")}`);
       await problems(device);
     }
   }
@@ -164,9 +165,9 @@ async function paint() {
     const { metrics } = await page.send("Performance.getMetrics");
     return Object.fromEntries(metrics.map(({ name, value }) => [name, value]));
   };
-  for (const slower of [1, 6]) {
+  for (const [game, slower] of [["trial", 1], ["trial", 6], ["stones", 1], ["stones", 6]]) {
     await page.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-    await page.open("phone");
+    await page.open("phone", { game, player: "mistakes" });
     await page.untilPlaying();
     await page.send("Emulation.setCPUThrottlingRate", { rate: slower });
     for (const what of ["played", "in a pause"]) {
@@ -177,7 +178,7 @@ async function paint() {
       const after = await read();
       const seconds = after.Timestamp - before.Timestamp;
       const [task, script, style] = [["TaskDuration"], ["ScriptDuration"], ["LayoutDuration", "RecalcStyleDuration"]].map((names) => names.reduce((sum, name) => sum + after[name] - before[name], 0));
-      console.log(`paint, phone, ${slower === 1 ? "this computer" : `${slower} times slower`}, ${what}: the page computes ${((100 * task) / seconds).toFixed(1)} % of the time (scripts ${((100 * script) / seconds).toFixed(1)} %, layout ${((100 * style) / seconds).toFixed(1)} %)`);
+      console.log(`paint, phone, ${game}, ${slower === 1 ? "this computer" : `${slower} times slower`}, ${what}: the page computes ${((100 * task) / seconds).toFixed(1)} % of the time (scripts ${((100 * script) / seconds).toFixed(1)} %, layout ${((100 * style) / seconds).toFixed(1)} %)`);
     }
   }
   await page.send("Emulation.setCPUThrottlingRate", { rate: 1 });

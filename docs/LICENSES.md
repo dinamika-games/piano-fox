@@ -98,6 +98,10 @@ Added on 2026-12-28.
 * **The movements** follow papers. We took single numbers from most, which is free. Only the run uses whole curves, from Catavitello et al. (2015) under CC BY 4.0, which goes with the license of the fox if they are [named](NOTICES.md#the-gallop-of-the-fox). No motion capture data is used, and no movement of the 3D model.
 * The tools use Python with [NumPy](https://github.com/numpy/numpy/blob/main/LICENSE.txt) and [SciPy](https://github.com/scipy/scipy/blob/main/LICENSE.txt) (BSD) and [Pillow](https://github.com/python-pillow/Pillow/blob/main/LICENSE) (MIT-CMU), and [Blender](https://www.blender.org/about/license/) (GPL). None of them is in this repository or in the game; what one makes with Blender is one's own.
 
+## The stones
+
+The pictures of *Stepping stones* in `public/stones/` are painted by a program of ours, `tools/stones/make.py`, and are provisional. **The owner of Piano Fox has not decided on their license yet.** Until then, the license of the repository holds, MIT.
+
 ## The meadow
 
 Added on 2026-12-28.

@@ -130,6 +130,12 @@ export class Sheet {
     });
   }
 
+  /** Another sheet comes to its place. */
+  end(): void {
+    clearTimeout(this.timer);
+    this.parent.replaceChildren();
+  }
+
   private step(): number {
     return this.layout === undefined ? 0 : stepAt(this.layout, this.at.phrase, this.at.beat);
   }

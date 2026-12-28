@@ -519,10 +519,39 @@ export const GAME_TEXTS = {
   showKeys: "Look at the keys: {keys}",
 } as const;
 
+/** The game "Stepping stones", `src/games/steppingstones.ts`. */
+export const STONES_TEXTS = {
+  begin: "Help the fox across! Play the note on the first stone.",
+  back: "There you are again! Let us start from the bank.",
+  waits: "Take your time! If you have played, I did not hear it.",
+  /** Never any blame: it was our ears. */
+  unsure: "My ears were not quick enough. Once more, please!",
+  won: "Across, with dry paws!",
+  helped: "Across! Another river like this one comes later.",
+  lessHelp: "Across! Later once more, without the names of the keys.",
+  allWon: "All rivers crossed! The water lilies are in bloom.",
+} as const;
+
+/** What was heard instead of the right tone: `wrongToneText` in `src/games/wrongtone.ts` chooses. A step goes from a line to the next space. */
+export const WRONG_TONE_TEXTS = {
+  oneUp: "That was {heard}. We need {wanted}, one step up.",
+  oneDown: "That was {heard}. We need {wanted}, one step down.",
+  up: "That was {heard}. We need {wanted}, {count} steps up.",
+  down: "That was {heard}. We need {wanted}, {count} steps down.",
+  nextUp: "That was {heard}. We need {wanted}, the very next key up.",
+  nextDown: "That was {heard}. We need {wanted}, the very next key down.",
+  octaveUp: "That was another {heard}. We need the higher one.",
+  octaveDown: "That was another {heard}. We need the lower one.",
+} as const;
+
 /** The page `games.html`, for the developers. */
 export const GAMES_PAGE_TEXTS = {
-  title: "🦊 The frame for the games",
-  hint: "A very plain game, only to try out the frame: the fox stands on the note to be played, and jumps on. With the keys of the computer, S is D, D is E and A is C, the space bar is a clap, and Escape is the pause.",
+  title: "🦊 The games",
+  game: "Game",
+  games: { stones: "Stepping stones", trial: "only the frame, very plain" },
+  tones: { label: "Notes", five: "C D E F G, all of world 1", three: "C D E, as in Hot Cross Buns" },
+  frame: "For the plain game",
+  hint: "Stepping stones: play the note on the next stone, and the fox jumps there. The plain game only tries out the frame: the fox stands on the note to be played, and jumps on. On the keys of the computer, A S D F G are C D E F G, the space bar is a clap, and Escape is the pause.",
   rules: {
     label: "Rules",
     song: "in time: phrase by phrase",

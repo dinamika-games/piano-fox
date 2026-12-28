@@ -40,7 +40,7 @@ export function distanceOf({ result, note, played }: NoteVerdict, written?: Writ
 }
 
 /** Counted in lines and spaces of the staff, from below. */
-function lineOf(key: number, isFlat: boolean): number {
+export function lineOf(key: number, isFlat = false): number {
   const inOctave = key % 12;
   const letter = LETTER_AT[inOctave] + (isFlat && BLACK.includes(inOctave) ? 1 : 0);
   return (Math.floor(key / 12) - 1) * 7 + letter;

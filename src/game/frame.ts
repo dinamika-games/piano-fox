@@ -265,7 +265,7 @@ export class Frame {
       const { result, note } = verdict;
       const isRight = result === "right" || result === "hesitated";
       const how = isRight ? "right" : rules.isExcused(verdict) ? "unsure" : "mistake";
-      this.tell({ what: "verdict", how, note, verdict, distance: distanceOf(verdict, written) });
+      this.tell({ what: "verdict", how, note, verdict, distance: distanceOf(verdict, this.current.is === "playing" ? (this.current.part.song?.written ?? written) : written) });
       if (isRight && note !== undefined && this.current.is === "playing" && this.current.part.do === "find") this.arrive(note);
     }
     if (news.what === "end") {
@@ -278,8 +278,10 @@ export class Frame {
       }
     } else if (change !== undefined && this.current.is === "playing" && rules.next.do !== "offer" && rules.next.do !== "done") {
       const { showKeys, trouble } = rules.next;
-      this.current = { is: "playing", part: { ...this.current.part, showKeys, trouble } };
-      this.tell({ what: "changed", part: this.current.part, change });
+      const part = { ...this.current.part, showKeys, trouble };
+      // The page has to tell of the help, too.
+      this.become({ is: "playing", part });
+      this.tell({ what: "changed", part, change });
     }
     if (change !== undefined) onChange?.(change);
   }

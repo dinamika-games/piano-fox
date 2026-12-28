@@ -2,7 +2,7 @@
 // again. It draws about 30 pictures a second, and only while something is going on. What a pause, a
 // turned phone and a page in the background mean for the game is in `frame.ts`.
 
-import { addTo, setText } from "../dom.ts";
+import { addTo } from "../dom.ts";
 import { PageClock } from "../input/clock.ts";
 import { Keys } from "../input/keys.ts";
 import { attachKeys } from "../input/pagekeys.ts";
@@ -20,6 +20,7 @@ import { Frame, type Status } from "./frame.ts";
 import type { GameKind } from "./game.ts";
 import { type Part, type RulesChoice, rulesOf } from "./rules.ts";
 import { type GameSound, openGameSound } from "./sound.ts";
+import { createScreenKeys } from "./screenkeys.ts";
 import { Stage } from "./stage.ts";
 
 /** Plain data, to be kept with the session of the child. */
@@ -57,10 +58,11 @@ const REST = 25;
 export function openGame(parent: HTMLElement, options: GameOptions): { element: HTMLElement; close(): void } {
   const { game: kind, rules: choice, fingers, coat, kept = {}, keep, onClose } = options;
   const isClapped = choice.kind === "clapping" || choice.kind === "woodpecker";
-  const song = "song" in choice ? choice.song : undefined;
+  const own = "song" in choice ? choice.song : undefined;
+  const rules = rulesOf(choice, kept.rules);
+  const song = own ?? ("song" in rules.next ? rules.next.song : undefined);
   const rhythm: Hand | undefined = isClapped && song !== undefined ? ((choice as { hand?: Hand }).hand ?? song.written.hands[0].hand) : undefined;
   const clock = new PageClock();
-  const rules = rulesOf(choice, kept.rules);
   const keeper = new Timekeeper(kept.time);
   let sound: GameSound | undefined;
   let frame: Frame | undefined;
@@ -87,9 +89,6 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   const pauseButton = addTo(stage.buttons, "button", "❚❚");
   pauseButton.setAttribute("aria-label", TEXTS.pause);
   pauseButton.addEventListener("click", () => frame?.pause());
-  const message = addTo(stage.message, "span");
-  message.setAttribute("role", "status");
-  message.hidden = true;
   const card = addTo(stage.element, "div", "", "game-card");
   card.setAttribute("role", "dialog");
   // It lies over the card, whatever that says.
@@ -97,10 +96,6 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   addTo(turn, "h2", "↻ 📱");
   addTo(turn, "p", TEXTS.turn);
 
-  const say = (text = "") => {
-    message.hidden = text === "";
-    setText(message, text);
-  };
   function show(title: string, text = "", buttons: readonly (readonly [text: string, onTap: () => void])[] = []): void {
     card.replaceChildren();
     card.setAttribute("aria-label", title);
@@ -112,6 +107,9 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   }
 
   const keys = new Keys((timeStamp) => clock.secondsAt(timeStamp), { onPlayed: (played) => frame?.add(played), onChange() {} });
+  // Only without the microphone: who sits at a piano needs them not.
+  const asked = "drawn" in choice ? choice.drawn.tones : (song?.phrases.flatMap(({ notes }) => notes.map(({ key }) => key)) ?? []);
+  const screenKeys = isClapped || asked.length === 0 ? undefined : createScreenKeys(asked, keys);
   const isPlaying = () => frame?.status.is === "playing" || frame?.status.is === "between";
   const endKeys = attachKeys(keys, isPlaying);
   const ended = new AbortController();
@@ -195,7 +193,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     const names = part.passage.notes.flatMap(({ keys }) => (keys === "clap" ? [] : keys)).map(noteName);
     // These texts are about the microphone.
     const trouble = sound?.listens === true ? part.trouble : undefined;
-    say(part.do === "ready" ? TEXTS.ready : trouble !== undefined ? TROUBLE_TEXTS[trouble] : part.showKeys ? fill(TEXTS.showKeys, { keys: [...new Set(names)].join(" ") }) : "");
+    stage.sayBehind(part.do === "ready" ? TEXTS.ready : trouble !== undefined ? TROUBLE_TEXTS[trouble] : part.showKeys ? fill(TEXTS.showKeys, { keys: [...new Set(names)].join(" ") }) : "");
   }
 
   /** NOTE: Only while it is played. In a pause, and while the child reads a question, the processor rests. */
@@ -238,6 +236,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     }
     if (isClosed) return opened.close();
     sound = opened;
+    stage.showKeys(opened.listens ? undefined : screenKeys);
     clock.follow(opened.context);
     frame = new Frame({
       rules, keeper,

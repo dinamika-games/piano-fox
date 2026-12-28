@@ -91,14 +91,14 @@ export class FoxActor {
 
   /**
    * Jumps there, and lands at `landing`, or as soon as it can. What it was going to do afterwards is forgotten, but a flight
-   * is finished first. The first time, it is simply there.
+   * is finished first. The first time, it is simply there. Returns when it lands.
    */
-  jumpTo(to: Where, now: number, { landing, secondsPerBeat }: { landing?: number; secondsPerBeat: number }): void {
+  jumpTo(to: Where, now: number, { landing, secondsPerBeat }: { landing?: number; secondsPerBeat: number }): number {
     this.settle(now);
-    if (this.base === undefined) return this.stand(to);
+    if (this.base === undefined) this.stand(to);
     this.moves = this.moves.filter(({ takeOff }) => takeOff <= now);
-    if (isSame(this.goal, to)) return;
-    this.addJump(to, now, landing, secondsPerBeat);
+    if (!isSame(this.goal, to)) this.addJump(to, now, landing, secondsPerBeat);
+    return Math.max(now, this.moves.at(-1)?.landing ?? now);
   }
 
   /** From note to note, each at its beat, e.g., while the game plays it. */

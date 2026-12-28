@@ -16,10 +16,10 @@ export const DEVICES = {
 export const wait = (seconds) => new Promise((resolve) => setTimeout(resolve, 1000 * seconds));
 
 /** What Chrome logs as an error is collected in `problems`, also what the Content Security Policy refuses. */
-export async function openPage() {
-  const server = await preview({ root: fileURLToPath(new URL("../..", import.meta.url)), logLevel: "error", preview: { port: 4391, host: "127.0.0.1" } });
+export async function openPage({ port = 4391, chrome = [] } = {}) {
+  const server = await preview({ root: fileURLToPath(new URL("../..", import.meta.url)), logLevel: "error", preview: { port, host: "127.0.0.1" } });
   const address = server.resolvedUrls.local[0];
-  const browser = await openBrowser("chrome", `${address}games.html`);
+  const browser = await openBrowser("chrome", `${address}games.html`, chrome);
   const { run, send } = browser;
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: `window.problems = []; addEventListener("error", (event) => problems.push(event.message)); addEventListener("unhandledrejection", (event) => problems.push(String(event.reason))); document.addEventListener("securitypolicyviolation", (event) => problems.push("refused: " + event.blockedURI));`,
@@ -29,19 +29,22 @@ export async function openPage() {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: dots, mobile: dots > 1 });
   }
 
-  /** Opens a game: `player` is "you", "right" or "mistakes"; `song` as in the list. */
-  async function open(device, { kind = "song", player = "right", song, still = false } = {}) {
+  /** Opens a game, "trial" or "stones": `player` is "you", "right" or "mistakes"; `song` as in the list. */
+  async function open(device, { game = "trial", kind = "song", tones = "five", seed = 1, player = "right", song, still = false, microphone = false } = {}) {
     await resize(DEVICES[device]);
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: still ? "reduce" : "no-preference" }] });
-    await send("Page.navigate", { url: `${address}games.html` });
+    await send("Page.navigate", { url: `${address}games.html?seed=${seed}` });
     await wait(0.5);
     await run(`(async () => {
       while (document.querySelector("#app button") === null) await new Promise((resolve) => setTimeout(resolve, 50));
-      const [kind, song, player] = document.querySelectorAll("#app select");
+      const [game, tones, player, kind, song] = document.querySelectorAll("#app select");
+      game.value = ${JSON.stringify(game)};
+      tones.value = ${JSON.stringify(tones)};
       kind.value = ${JSON.stringify(kind)};
       player.value = ${JSON.stringify(player)};
       ${song === undefined ? "" : `song.value = [...song.options].map(({ value }) => value).find((value) => value.startsWith(${JSON.stringify(song)}));`}
       if (song.value === "") throw new Error("There is no such song.");
+      document.querySelector("#app input[type=checkbox]").checked = ${microphone};
       document.querySelector("#app button").click();
       for (let i = 0; document.querySelector(".game") === null; i++) {
         if (i > 200) throw new Error("The game does not open.");

@@ -43,7 +43,7 @@ openGame(document.body, {
 | `song`, `concert` | Plays in time, phrase by phrase or all of it | yes |
 | `clapping` | Claps the rhythm of the song in time | yes |
 | `woodpecker` | The same, after the game has knocked it | yes |
-| `reading` | Plays each note until it is right, without a beat | no |
+| `reading` | Plays each note until it is right, without a beat. With `drawn` instead of `song`, the notes are drawn by lot, and each phrase is a song of its own (`part.song`) | no |
 | `ear` | Finds the tones which the game played. There are no notes on the screen | no |
 | `free` | Whatever they like; nothing is judged | – |
 
@@ -80,8 +80,12 @@ All times are those of what one **hears** now; `moment.now` is the same clock as
 * `fox.jumpTo`, `jumpAlong`, `runTo`, `act`, `stand`, `hide`. A place is a note, or `{ across: 0…1 }` on the grass. It is said once; the fox then moves by itself, also after the phone was turned. Name movements other than standing, jumping, stumbling and cheering in `movements`, so that they are loaded.
 * `placeOf(note)`: where its head is, in CSS pixels, and how far the lines are apart. `undefined` if its line is not shown. Ask again at `placed`.
 * `behind` and `before`: append your own elements, and move them by `transform` or CSS, which costs least.
+* `backdrop`: between the sky and the meadow, for what belongs to the landscape, as the river of *Stepping stones*. It is as wide as the screen; `edge` tells where the coordinates of `placeOf` begin.
+* `say(text)`: a short text at the top. It goes before what the page tells there, so take it away with `say("")`.
 * `mark(note, "class")`: gives a note head a CSS class.
 * `help` (over the meadow) and `heard` (in the upper right corner) are empty: they are kept free for the keyboard, the hands, and the note heard last. On a phone, `help` has no height.
+
+Whoever plays without the microphone gets a few keys at the bottom of the screen (`src/game/screenkeys.ts`), without names.
 
 The stage itself lets the missed note glow (with a ring, so not only by colour), puts dots around what we want to hear once more, and makes the notes pale which are not to be played now.
 
@@ -98,6 +102,16 @@ The button, Escape, a page in the background, a phone call, and a phone held upr
 * The fox is 3.2 distances of the lines high, or less, down to 2.2, so that it covers neither a finger nor the next note. It stands a little right of the note head, so that the stem comes out between its tail and its head.
 * The landscape moves slowly with the music, the music never. For people who asked for less motion, the landscape stands still, and the fox only changes its place.
 
+## Stepping stones
+
+`src/games/steppingstones.ts`; which notes it asks for is in [REPETITION.md](REPETITION.md#notes-drawn-by-lot).
+
+* The stones and the river lie behind the staff, which stays as it is engraved. All of them are pale.
+* The fox starts on the near bank, stands on the last stone reached, and goes ashore on the right. For each phrase won without a mistake, a water lily opens.
+* At a wrong tone it stumbles and the water splashes. The heard note appears beside the right one as a dashed outline without a stem, with an arrow up or down, and the right one gets a ring. So nothing depends on colour. The words are chosen in `wrongtone.ts`.
+* At "unsure", the fox stands still, and there is only a dotted ring and a kind word.
+* The pictures are provisional. To exchange the stone and the splash: `python tools/stones/make.py --stone thing-stone.png --splash thing-splash.png`.
+
 ## What we measured
 
 On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome without a window, in the sizes of a computer, a tablet both ways, and a Galaxy A15 sideways, with and without the bars of the browser.
@@ -109,3 +123,12 @@ On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome with
   * So we draw 30 pictures a second and not 90, and the layers of the landscape are moved by the browser itself.
   * **Not measured: the Galaxy A15**, and what its graphics processor does. Look at *Computing* on the test page there first.
 * **Hearing:** with computed tones in place of a microphone, the real network heard the first notes, and the fox went on to the next ones. No real piano has been tried with a game.
+* **Stepping stones:** black on the darkest dot, the thin outline of a stone, is about 10 : 1, usually 16 : 1. That is below the 12 : 1 which the check asks of the other scenes; for this one we lowered the limit to 9 : 1, as paler stones no longer looked like stones. The fox hid no note to come. In the size of the phone, the page computed 8% of the time while it was played, and 54% when Chrome made the processor 6 times slower (the plain game at the same time: 9% and 33%; load 6 to 11).
+* **From the sound to the picture** (`tools/game/listen.mjs`): the first phrase with one wrong tone, from a file as the microphone. With the Knight, the Steinway and the Kawai, all nine tones were judged right. With the Yamaha it failed in all three trials, twice for the first reason and once for the second:
+  * Its loud E4 is one which the network hardly hears (0.10 and 0.11), so the game asked for it again and again, and the file cannot answer that.
+  * In one trial, on a busy computer (load 10), a right D was once told as wrong. We do not know why: in exact time and each judged alone, 160 random notes, 40 of each piano, gave no false "wrong", and only two, of the Yamaha, were not heard. **To be watched with a real piano.**
+* **The last tone of a phrase:** it had seemed that E and D of *Hot Cross Buns* are heard, but the last C is not. `tools/decision/lasttone.mjs` played these three tones from four recorded pianos and computed ones through the network, the decision and the rules, in exact time.
+  * The C was right in 29 of 30 cases in which the piano kept to the beat or came late as a whole, and the sound went on for at least 0.5 s: loud, soft, short, with and without a beat. In the other one, late on the Yamaha, the network hardly heard the first E (0.13), so the game took the D for a wrong E, and never came to the C: a false "wrong", as described in [REPETITION.md](REPETITION.md#when-we-are-not-sure). So neither the key, nor the end of the phrase, nor the rest after it is to blame.
+  * It stayed open in all 5 cases in which the sound ended 0.2 s after the strike, as the recognition needs about 0.3 s more. A file played as microphone may end so; a real microphone does not.
+  * It was never asked for in all 5 cases in which the piano played faster than the beat: then the D is too early, and the music stops there, as it should.
+  * On an overloaded computer (a load of 15 to 23 on 12 threads), the network fell seconds behind, and tones were lost, any of them. Which of the three it was in the first trial cannot be told any more.

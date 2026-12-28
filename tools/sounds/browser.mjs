@@ -29,15 +29,15 @@ async function connect(url) {
   };
 }
 
-/** `run` takes an expression, waits for its promise, and gives its value; `close` ends the browser. Only Chrome: `send` is its DevTools protocol. */
-export async function openBrowser(name, page) {
+/** `run` takes an expression, waits for its promise, and gives its value; `close` ends the browser. Only Chrome: `send` is its DevTools protocol, and `more` are further arguments. */
+export async function openBrowser(name, page, more = []) {
   const isFirefox = name === "firefox";
   // NOTE: The Firefox of Ubuntu (a snap) cannot see our /tmp, only this folder of its own.
   const snap = join(homedir(), "snap/firefox/common");
   const profile = mkdtempSync(join(isFirefox && existsSync(snap) ? snap : tmpdir(), "piano-fox-browser-"));
   const args = isFirefox
     ? ["--headless", "--no-remote", "--profile", profile, "--remote-debugging-port", "0", "about:blank"]
-    : ["--headless=new", "--no-first-run", `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"];
+    : ["--headless=new", "--no-first-run", `--user-data-dir=${profile}`, "--remote-debugging-port=0", ...more, "about:blank"];
   const browser = spawn(isFirefox ? "firefox" : "google-chrome", args, { stdio: ["ignore", "ignore", "pipe"] });
   const address = await new Promise((resolve, reject) => {
     let text = "";

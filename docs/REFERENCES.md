@@ -25,7 +25,10 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
   The formulas of the high-pass filter: `src/hearing/highpass.ts`. [read, in parts]
 
 * **Ettinger, T. (2017).** Mulberry32, a generator of random numbers. [Gist](https://gist.github.com/tommyettinger/46a874533244883189143505d203312c), public domain.
-  The same noise in each run of the tests: `test/sounds.ts`. [not read: found through a search engine]
+  The same noise in each run of the tests: `test/sounds.ts`; the same notes in each check of a game: `src/games/seed.ts`. [not read: found through a search engine]
+
+* **Durstenfeld, R. (1964).** Algorithm 235: Random permutation. *Communications of the ACM* 7(7), 420. [doi:10.1145/364520.364540](https://doi.org/10.1145/364520.364540)
+  Shuffles the notes to be read, each order equally likely: `src/judge/drawnnotes.ts`. [not read; textbook knowledge. The entry was checked in the DOI register on 2026-12-28]
 
 * **PKWARE (2026).** APPNOTE.TXT: .ZIP file format specification, version 6.3.11. [pkware.cachefly.net](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT)
   The archive of the recordings: `src/recording/zip.ts`, and reading it: `tools/evaluate/unzip.ts`. [read, in parts]

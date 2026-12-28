@@ -4,6 +4,8 @@ import { addTo } from "./dom.ts";
 import type { GameKind } from "./game/game.ts";
 import { type KeptGame, openGame } from "./game/gamepage.ts";
 import type { RulesChoice } from "./game/rules.ts";
+import { randomNumbers } from "./games/seed.ts";
+import { steppingStones } from "./games/steppingstones.ts";
 import { trial } from "./games/trial.ts";
 import { passageOfKeys } from "./judge/passage.ts";
 import { CLAP_CODE, PLACES } from "./input/keys.ts";
@@ -14,7 +16,7 @@ import "./style.css";
 const app = document.querySelector<HTMLElement>("#app")!;
 addTo(app, "h1", TEXTS.title);
 addTo(app, "p", TEXTS.hint);
-const setting = addTo(app, "p");
+let setting = addTo(app, "p");
 function choice(text: string, options: readonly (readonly [value: string, text: string])[]): HTMLSelectElement {
   const select = addTo(addTo(setting, "label", `${text} `), "select");
   for (const [value, name] of options) select.add(new Option(name, value));
@@ -29,27 +31,39 @@ function check(text: string, checked: boolean): HTMLInputElement {
   label.append(` ${text} `);
   return box;
 }
+const game = choice(TEXTS.game, Object.entries(TEXTS.games));
+const tones = choice(TEXTS.tones.label, [["five", TEXTS.tones.five], ["three", TEXTS.tones.three]]);
+const player = choice(TEXTS.player.label, [["you", TEXTS.player.you], ["right", TEXTS.player.right], ["mistakes", TEXTS.player.mistakes]]);
+const microphone = check(TEXTS.microphone, false);
+const open = addTo(addTo(app, "p"), "button", TEXTS.open);
+addTo(app, "h2", TEXTS.frame);
+setting = addTo(app, "p");
 const { label, ...names } = TEXTS.rules;
 const kind = choice(label, Object.entries(names));
 const song = choice(TEXTS.song, MUSIC.map((name) => [name, name]));
-const player = choice(TEXTS.player.label, [["you", TEXTS.player.you], ["right", TEXTS.player.right], ["mistakes", TEXTS.player.mistakes]]);
 const fingers = check(TEXTS.fingers, true);
-const microphone = check(TEXTS.microphone, false);
-const open = addTo(addTo(app, "p"), "button", TEXTS.open);
+/** For the tools: the notes are drawn from this number, so the same ones each time; and all what a game was told is kept in `gameEvents`. */
+const seed = new URLSearchParams(location.search).get("seed");
+const events: object[] = [];
+Object.assign(window, { gameEvents: events });
 
 /** As a session will do it later: whoever leaves the game goes on at the same place. */
 const kept = new Map<string, KeptGame>();
 
 async function rulesOf(): Promise<RulesChoice> {
+  if (game.value === "stones") {
+    const random = seed === null ? undefined : randomNumbers(Number(seed));
+    return { kind: "reading", drawn: { tones: tones.value === "three" ? [60, 62, 64] : [60, 62, 64, 65, 67], random } };
+  }
   const chosen = kind.value as RulesChoice["kind"];
   if (chosen === "ear") return { kind: chosen, passages: [passageOfKeys(64, 62), passageOfKeys(60, 64), passageOfKeys(64, 62, 60)], tempo: 80 };
   if (chosen === "free") return { kind: chosen, seconds: 20 };
-  return { kind: chosen, song: await openMusic(song.value) };
+  return { kind: chosen, song: await openMusic(song.value) } as RulesChoice;
 }
 
 /** The C at the left end of the keys of the computer, as long as nobody moves it. */
 const LEFT = 60;
-/** With mistakes, every so many-th note is another one. */
+/** With mistakes, every so many-th note is the white key above it. */
 const EVERY = 6;
 
 /** The computer sits at its own keys: it sees what a game sees, and plays what is asked for, when it is due. */
@@ -67,9 +81,9 @@ function playedByItself(kind: GameKind, withMistakes: boolean): GameKind {
           game.hear?.(event);
           if (event.what === "verdict" && event.how !== "right") coming = undefined;
           if (event.what !== "ask") return;
-          const wrong = withMistakes && ++count % EVERY === 0 ? 1 : 0;
+          const isWrong = withMistakes && ++count % EVERY === 0;
           const { keys } = event.note;
-          const codes = keys === "clap" ? (wrong === 1 ? [] : [CLAP_CODE]) : keys.flatMap((key) => Object.entries(PLACES).flatMap(([code, place]) => (LEFT + place === key + wrong ? [code] : [])));
+          const codes = keys === "clap" ? (isWrong ? [] : [CLAP_CODE]) : keys.flatMap((key) => Object.entries(PLACES).flatMap(([code, place]) => (LEFT + place === (isWrong ? key + ([4, 11].includes(key % 12) ? 1 : 2) : key) ? [code] : [])));
           coming = { due: event.due ?? now + 0.8, codes };
         },
         draw(moment) {
@@ -85,12 +99,41 @@ function playedByItself(kind: GameKind, withMistakes: boolean): GameKind {
   };
 }
 
+/** Writes down for the tools what the game is told. */
+function watched(kind: GameKind): GameKind {
+  return {
+    ...kind,
+    make(stage) {
+      const game = kind.make(stage);
+      const note = (event: string, more = {}) => events.push({ at: stage.now, event, ...more });
+      return {
+        ...game,
+        begin(part) {
+          note("begin", { keys: part.passage.notes.map(({ keys }) => keys) });
+          game.begin?.(part);
+        },
+        hear(event) {
+          if (event.what === "ask") note("ask", { keys: event.note.keys });
+          if (event.what === "verdict") note("verdict", { keys: event.note?.keys, how: event.how, heard: event.verdict.played.map(({ what, seconds, certainty }) => `${what} at ${seconds.toFixed(2)} (${certainty.toFixed(2)})`) });
+          game.hear?.(event);
+        },
+        over(change, ending) {
+          note("over", { how: change });
+          return game.over?.(change, ending);
+        },
+      };
+    },
+  };
+}
+
 open.addEventListener("click", async () => {
   open.disabled = true;
   const rules = await rulesOf();
-  const name = `${kind.value} ${song.value}`;
+  const isStones = game.value === "stones";
+  const name = isStones ? `stones ${tones.value}` : `${kind.value} ${song.value}`;
+  const chosen = watched(isStones ? steppingStones : trial(rules.kind));
   openGame(document.body, {
-    game: player.value === "you" ? trial(rules.kind) : playedByItself(trial(rules.kind), player.value === "mistakes"),
+    game: player.value === "you" ? chosen : playedByItself(chosen, player.value === "mistakes"),
     rules,
     fingers: fingers.checked,
     listens: microphone.checked,

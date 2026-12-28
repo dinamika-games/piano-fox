@@ -277,4 +277,18 @@ describe("the frame", () => {
     one.frame.resume();
     expect(one.parts.at(-1)?.phrase).toBe(1);
   });
+
+  it("tells the page of the help which comes in the midst of a try", () => {
+    const one = open({ kind: "reading", song: SONG, phrases: [0] }, { plays: () => [] });
+    one.frame.start();
+    one.run(1);
+    const before = one.statuses.length;
+    for (let i = 0; i < 4; i++) {
+      one.frame.addUnclear(one.clock.currentTime);
+      one.run(4);
+    }
+    expect(one.of("verdict").map(({ how }) => how)).toEqual(["unsure", "unsure", "unsure", "unsure"]);
+    expect(one.of("changed").at(-1)?.part.trouble).toBe("unclear");
+    expect(one.statuses.slice(before)).toContain("playing");
+  });
 });

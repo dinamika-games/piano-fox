@@ -21,6 +21,12 @@
     max(0.75rem, env(safe-area-inset-left));
 }
 
+/* It lies in the meadow, between the sky and the hills. */
+.meadow > .game-backdrop {
+  inset: 0;
+  will-change: auto;
+}
+
 .game-halos,
 .game-behind,
 .game-before {
@@ -99,15 +105,29 @@
   align-items: center;
   justify-content: center;
   height: 2.75rem;
-  font-size: 1rem;
+  font-size: clamp(1rem, 0.6rem + 1vw, 1.5rem);
   line-height: 1.2;
   text-align: center;
+}
+
+.game-message > span[hidden] {
+  display: none;
 }
 
 .game-message > span {
   padding: 0.2rem 0.75rem;
   border-radius: 0.75rem;
   background: rgb(255 253 246 / 0.85);
+}
+
+.game-keys {
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+}
+
+.game-keys > * {
+  pointer-events: auto;
 }
 
 .game-help {
@@ -177,6 +197,8 @@
   background: #fffdf6;
 }
 
+.game-upright .game-backdrop,
+.game-upright .game-keys,
 .game-upright .game-sheet,
 .game-upright .game-fox,
 .game-upright .game-halos,

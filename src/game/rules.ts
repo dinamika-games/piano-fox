@@ -5,6 +5,7 @@
 import type { Hand } from "../music/abc.ts";
 import type { Song } from "../music/song.ts";
 import type { Trouble } from "../judge/doubt.ts";
+import { DrawnNotes, type DrawnNotesOptions } from "../judge/drawnnotes.ts";
 import { Echo } from "../judge/echo.ts";
 import { Free } from "../judge/free.ts";
 import { type Expected, type Passage, passageOf } from "../judge/passage.ts";
@@ -15,12 +16,14 @@ import type { TimeRule } from "../judge/timing.ts";
 import type { News, NoteVerdict, Try } from "../judge/try.ts";
 import { Waiting } from "../judge/waiting.ts";
 
-/** Which rules a game has. All but "ear" and "free" need a song. */
+/** Which rules a game has. All but "ear", "free" and drawn notes need a song. */
 export type RulesChoice =
   /** In time, phrase by phrase, or all of the song. */
   | { kind: "song" | "concert"; song: Song }
   /** Each note until it is right, without a beat. `phrases`: which ones, as indices of `song.phrases`; without it, all. */
   | { kind: "reading"; song: Song; phrases?: readonly number[] }
+  /** The same, but the game draws the notes by lot, and those which were wrong come more often. */
+  | { kind: "reading"; drawn: DrawnNotesOptions }
   /** Clapped in time; "woodpecker": the game sounds it first. */
   | { kind: "clapping" | "woodpecker"; song: Song; hand?: Hand }
   /** The game sounds these, and the child finds them, without a beat. `tempo` in beats a minute. */
@@ -40,6 +43,10 @@ export interface Part {
   /** Of the first note of the passage, as an index of `song.phrases`; `Expected.phrase` counts on from it. */
   phrase: number;
   passage: Passage;
+  /** If the notes were drawn by lot: only this phrase, and another object for each new one. */
+  song?: Song;
+  /** Where the game knows it: how many phrases are won already, and of how many. */
+  progress?: { won: number; of: number };
   /** Beats a minute; also of what the game sounds. `undefined`: there is no beat. */
   tempo?: number;
   /** The game sounds it first. */
@@ -94,6 +101,7 @@ export function rulesOf(choice: RulesChoice, state?: unknown): Rules {
     case "concert":
       return songRules(choice.kind, choice.song, state);
     case "reading": {
+      if ("drawn" in choice) return drawnRules(choice.drawn, state);
       const { song, phrases = song.phrases.map((_, i) => i) } = choice;
       return roundRules("reading", phrases.map((phrase) => ({ phrase, passage: passageOf(song, [song.phrases[phrase]]) })), undefined, state);
     }
@@ -192,6 +200,30 @@ function roundRules(kind: "reading" | "ear", all: readonly { phrase: number; pas
     setTooSoft() {},
     get state() {
       return rounds.state;
+    },
+  };
+}
+
+/** The same without a beat, with notes drawn by lot. Each phrase is a song of its own, so its number is 0. */
+function drawnRules(options: DrawnNotesOptions, state: unknown): Rules {
+  const notes = new DrawnNotes(options, state);
+  return {
+    kind: "reading",
+    get next(): Next {
+      const { step, song, progress } = notes;
+      if (step.do === "done") return { do: "done" };
+      if (step.do === "offer") return { do: "offer", phrase: 0, why: "mistakes", canPlay: false };
+      const { passage, showKeys, trouble } = step;
+      return { ...PLAIN, do: "find", phrase: 0, passage, song, progress, showKeys, wins: !showKeys, trouble };
+    },
+    newTry: () => (notes.step.do === "ask" ? new Waiting(notes.step.passage) : undefined),
+    hear: (news) => notes.hear(news),
+    isExcused: ({ result }) => result === "not sure",
+    answer: () => notes.goOn(),
+    skip: () => notes.skip(),
+    setTooSoft() {},
+    get state() {
+      return notes.state;
     },
   };
 }

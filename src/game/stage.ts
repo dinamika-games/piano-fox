@@ -2,6 +2,7 @@
 // games which the frame tells everything, and does what all have in common; the game itself then adds its own
 // pictures. How a game uses it: docs/GAMES.md.
 
+import { setText } from "../dom.ts";
 import type { Beat } from "../judge/beat.ts";
 import type { Expected, Passage } from "../judge/passage.ts";
 import type { Hand } from "../music/abc.ts";
@@ -38,6 +39,8 @@ const FOX_SHARE = 0.24;
 const LARGEST_FOX = 190;
 /** Where on the ground the fox stands on the grass, from its lower edge. */
 const GRASS = 0.42;
+/** In CSS pixels: so high the keys on the screen are at least, for a finger. */
+const LEAST_KEYS = 52;
 /** Without a beat, the landscape needs so long for a step; in seconds. */
 const STROLL = 1;
 
@@ -45,9 +48,9 @@ const STROLL = 1;
 export interface Fox {
   /**
    * Jumps to this note or place, to land when it is `due`, or as soon as it can. Once it is there, it breathes. The first
-   * time it is simply there.
+   * time it is simply there. Returns when it lands.
    */
-  jumpTo(where: Where, due?: number): void;
+  jumpTo(where: Where, due?: number): number;
   /** From note to note, each at its beat. */
   jumpAlong(passage: Passage, beat: Beat): void;
   /** Runs there on the ground, from one moment to another. */
@@ -65,6 +68,8 @@ export class Stage implements Game {
   /** What a game draws behind the notes and before them, in CSS pixels as `placeOf` tells them. The fox is before both. */
   readonly behind = layer("game-behind");
   readonly before = layer("game-before");
+  /** Between the sky and the meadow, as wide as the screen and `edge` wider than `size` on the left; for what belongs to the landscape. */
+  readonly backdrop = layer("game-backdrop");
   /** For the keyboard and the hands, over the meadow; for the note heard last, in the corner; and for a short text and the buttons. */
   readonly help = layer("game-help");
   readonly heard = layer("game-heard");
@@ -76,8 +81,10 @@ export class Stage implements Game {
   private readonly options: StageOptions;
   private readonly scene = layer("game-scene");
   private readonly sheetPlace = layer("game-sheet");
+  private readonly keys = layer("game-keys");
   private readonly halos = layer("game-halos");
-  private readonly sheet: Sheet | undefined;
+  private sheet: Sheet | undefined;
+  private song: Song | undefined;
   private readonly meadow = createMeadow(wantsLessMotion);
   private readonly beat = createBeatView();
   private readonly foxView = new FoxView();
@@ -96,13 +103,17 @@ export class Stage implements Game {
   /** `parent` must be on the page. */
   constructor(parent: HTMLElement, options: StageOptions) {
     this.options = options;
-    const { song, fingers, rhythm } = options;
+    const { song } = options;
     this.element.className = "game";
     this.beat.element.classList.add("game-beat");
-    this.scene.append(this.halos, this.behind, this.sheetPlace, this.before, this.help, this.foxView.element, this.beat.element, this.buttons, this.message, this.heard);
+    this.scene.append(this.halos, this.behind, this.sheetPlace, this.before, this.help, this.keys, this.foxView.element, this.beat.element, this.buttons, this.message, this.heard);
+    this.text.setAttribute("role", "status");
+    this.text.hidden = true;
+    this.message.append(this.text);
     this.element.append(this.meadow.element, this.scene);
     parent.append(this.element);
-    if (song !== undefined) this.sheet = new Sheet(this.sheetPlace, song, { phrases: song.phrases.map((_, i) => i), fingers, rhythm });
+    this.meadow.element.prepend(this.backdrop);
+    this.setSong(song);
 
     this.actor = new FoxActor((where) => this.pointOf(where), (name) => this.foxes.get(name)?.sprite, () => this.foxHeight);
     const { actor } = this;
@@ -110,7 +121,7 @@ export class Stage implements Game {
     this.fox = {
       jumpTo(where, due) {
         const { now, secondsPerBeat } = moment();
-        actor.jumpTo(where, now, { landing: due, secondsPerBeat });
+        return actor.jumpTo(where, now, { landing: due, secondsPerBeat });
       },
       jumpAlong: (passage, beat) => actor.jumpAlong(passage, beat, moment().now),
       runTo: (where, from, until) => actor.runTo(where, from, until, moment().secondsPerBeat),
@@ -123,6 +134,16 @@ export class Stage implements Game {
   /** In CSS pixels: the room for the game, without the notch. */
   get size(): { width: number; height: number } {
     return { width: this.width, height: this.height };
+  }
+
+  /** As `Moment.now`. */
+  get now(): number {
+    return this.options.moment().now;
+  }
+
+  /** How far `size` begins from the upper left corner of the whole screen. */
+  get edge(): { x: number; y: number } {
+    return { x: this.scene.offsetLeft, y: this.scene.offsetTop };
   }
 
   /** The screen still has the size of the last `fit`. */
@@ -167,6 +188,31 @@ export class Stage implements Game {
     for (const one of note.notes) this.sheet?.mark(one, name, on);
   }
 
+  /** Keys for the fingers, over the meadow. */
+  showKeys(keys: HTMLElement | undefined): void {
+    this.keys.replaceChildren(...(keys === undefined ? [] : [keys]));
+  }
+
+  /** A short text at the top, about what just happened. It goes before what the page tells there. "": none. */
+  say(text: string): void {
+    this.texts.game = text;
+    this.showText();
+  }
+
+  /** Only for the page. */
+  sayBehind(text: string): void {
+    this.texts.page = text;
+    this.showText();
+  }
+
+  private readonly texts = { game: "", page: "" };
+  private readonly text = document.createElement("span");
+  private showText(): void {
+    const text = this.texts.game || this.texts.page;
+    this.text.hidden = text === "";
+    setText(this.text, text);
+  }
+
   /** Whenever all places have changed: after turning the phone, and when a line of music was exchanged. */
   listenToPlaces(onPlaced: () => void): void {
     this.onPlaced.add(onPlaced);
@@ -178,13 +224,15 @@ export class Stage implements Game {
     if (width === 0 || height === 0) return false;
     this.width = width;
     this.height = height;
-    const { song, fingers, rhythm, whole = false } = this.options;
+    const { song } = this;
+    const { fingers, rhythm, whole = false } = this.options;
     const plan = (this.plan = planStage(width, height, { song, phrases: song?.phrases.map((_, i) => i) ?? [], phrase: this.phrase, whole, fingers, rhythm }));
     this.element.classList.toggle("game-upright", plan.turn);
     // NOTE: The scene ends above what the device covers at the bottom, but the meadow goes on to the edge.
     const below = this.element.clientHeight - (this.scene.offsetTop + height);
     this.meadow.setHeight(plan.ground + below);
     Object.assign(this.sheetPlace.style, { top: `${plan.bar}px`, height: `${plan.music.height}px` });
+    this.keys.style.height = `${Math.max(LEAST_KEYS, 0.9 * plan.ground)}px`;
     this.help.style.height = `${plan.help}px`;
     this.beat.element.style.width = `${plan.beat}px`;
     if (!plan.turn && this.sheet !== undefined) {
@@ -197,8 +245,25 @@ export class Stage implements Game {
     return !plan.turn;
   }
 
+  /** The notes on the sheet, from the next `fit` on. */
+  private setSong(song: Song | undefined): void {
+    const { fingers, rhythm } = this.options;
+    this.sheet?.end();
+    this.song = song;
+    this.resting = [];
+    this.sheet = song && new Sheet(this.sheetPlace, song, { phrases: song.phrases.map((_, i) => i), fingers, rhythm });
+  }
+
   begin(part: Part): void {
-    const { song } = this.options;
+    if (part.song !== undefined && part.song !== this.song) {
+      const { foxHeight } = this;
+      this.setSong(part.song);
+      this.phrase = part.phrase;
+      this.fit();
+      // As in `place`: it does not grow from one phrase to the next.
+      if (foxHeight > 0) this.foxHeight = Math.min(foxHeight, this.foxHeight);
+    }
+    const { song } = this;
     const isOther = part.phrase !== this.phrase;
     this.part = part;
     this.phrase = part.phrase;
@@ -216,7 +281,7 @@ export class Stage implements Game {
   }
 
   hear(event: GameEvent): void {
-    const { song } = this.options;
+    const { song } = this;
     if (event.what === "changed") this.part = event.part;
     if (event.what !== "at") return;
     const { note } = event;

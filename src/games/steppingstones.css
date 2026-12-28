@@ -1,0 +1,110 @@
+/* "Stepping stones", see `steppingstones.ts`. The pictures are in `public/stones/`, made by tools/stones/make.py. */
+
+.stones-river,
+.stones-lily,
+.stones-stone,
+.stones-splash,
+.stones-ripple,
+.stones-heard {
+  position: absolute;
+}
+
+.stones-river {
+  left: 0;
+  width: 100%;
+}
+
+/* The hills stand far away, and not in the river. */
+.game-backdrop:has(.stones-river) ~ .meadow-far {
+  display: none;
+}
+
+.stones-splash {
+  transform-origin: 50% 88%;
+  animation: stones-splash 0.9s ease-out both;
+}
+
+@keyframes stones-splash {
+  from {
+    transform: scale(0.5, 0.2);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1, 1.05);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.15, 0.5);
+    opacity: 0;
+  }
+}
+
+.stones-ripple {
+  border: 2px solid rgb(250 254 253 / 0.95);
+  border-radius: 50%;
+  animation: stones-ripple 0.9s ease-out both;
+}
+
+@keyframes stones-ripple {
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.stones-opens {
+  transform-origin: 50% 80%;
+  animation: stones-opens 0.8s ease-out both;
+}
+
+@keyframes stones-opens {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+
+/* What was heard: an outline, so that it differs from the black notes also without colour. */
+.stones-heard {
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.stones-head {
+  fill: rgb(255 253 246 / 0.9);
+  stroke: #7a3b12;
+  stroke-width: 0.17;
+  stroke-dasharray: 0.34 0.2;
+}
+
+.stones-ledger {
+  stroke: #7a3b12;
+  stroke-width: 0.1;
+}
+
+.stones-sharp {
+  fill: #7a3b12;
+}
+
+.stones-arrow {
+  fill: none;
+  stroke: #7a3b12;
+  stroke-width: 0.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Less motion: things come and go, and nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .stones-splash {
+    animation: none;
+  }
+
+  .stones-opens {
+    animation: none;
+  }
+}
