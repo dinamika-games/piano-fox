@@ -1,7 +1,7 @@
 # The piano of the game
 
 What the game itself plays: to *Listen*, in the echo games, and before a phrase is repeated. The code is in `src/sound/`; `sounds.html` plays it.
-The low, soft tick is not part of it yet, nor that the game stops listening meanwhile (§8).
+The tick, and that the game does not listen while it sounds, are in [BEAT.md](BEAT.md).
 
 ## How it is used
 
@@ -17,7 +17,7 @@ await playing.quiet;                         // now the child may answer
 ```
 
 * **All times are those of the AudioContext**, thus those of `Played` and of `PageClock`. `playing.start` tells when the phrase really starts: if the asked moment is already over, the whole phrase is later, and nothing is swallowed.
-* **`quiet`** comes when the last tone has died away and has also left the loudspeaker, as far as the browser tells its delay (`outputLatency`; Bluetooth is often much later). It does not know the echo of the room. `silentAt` is the same moment on the clock, without that delay, and known at once. `piano.quiet()` waits for all that was asked to play.
+* **`quiet`** comes when the last tone has died away and has also left the loudspeaker, as far as the browser tells its delay (`outputLatency`; Bluetooth is often much later). It does not know the echo of the room; for the microphone, give `playing` to `Air` ([BEAT.md](BEAT.md)), which does. `silentAt` is the same moment on the clock, without that delay, and known at once. `piano.quiet()` waits for all that was asked to play.
 * **`stop()`** fades all out within 20 ms, also what is still to come. Then `quiet` comes, too.
 * If the browser holds the AudioContext, as during a call, the music waits, and `quiet` with it. If the AudioContext is closed, as when the microphone is given up, it is quiet; make a new `GamePiano` then. The loaded tones can be used again.
 * **A key which is struck again** is let go 60 ms before. **The tones of a chord** are softer, by the square root of their number, so that a chord is about as loud as one tone.

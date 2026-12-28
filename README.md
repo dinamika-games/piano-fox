@@ -168,6 +168,20 @@ node tools/sounds/make.mjs                  # makes public/sounds/piano.flac aga
 node tools/sounds/check.mjs                 # pitch, time, loudness, peaks, and what our network hears
 ```
 
+### The beat, and who has the turn
+
+`beat.html` lets one hear the tick, see the beat, and try out with the microphone whether the game hears itself. It is for developers; on the test page, a link to it is at the bottom, in *Details for developers*. [docs/BEAT.md](docs/BEAT.md) tells how it works, and what we measured. To repeat that:
+
+```
+node tools/decision/fetch.mjs               # recorded pianos, about 250 MB
+python3 tools/claps/fetch.py                # recorded claps, about 400 MB
+node tools/sounds/ticks.mjs                 # the tick over the piano, about an hour on a busy computer; `0 4`, `1 4`, … share the work
+node tools/sounds/ticks.mjs --claps         # the tick between claps
+node tools/sounds/turns.mjs                 # what is still heard after the piano of the game
+node tools/sounds/turns.mjs --others        # the same after spoken numbers and knocking
+node tools/sounds/round.mjs                 # whole rounds: the fox, the count-in, the child
+```
+
 ### The fox
 
 `fox.html` shows the fox in the sizes of the game. It is a sprite: pictures painted beforehand from `dev/fox.png`, moved as measured in dogs where measurements exist. Nothing is rendered in 3D. How they are made, what is measured and what is made up is in [docs/FOX.md](docs/FOX.md).

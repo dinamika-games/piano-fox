@@ -25,9 +25,9 @@ const LOUDEST = 4;
 export interface Playing {
   /** When it starts, on the clock of the AudioContext: as asked, or later if that was too late. */
   readonly start: number;
-  /** When the last key is let go. */
+  /** When the last key is let go; earlier if it is stopped. */
   readonly end: number;
-  /** When the last tone has died away in the computer; the loudspeaker is later by `latencyOf`. */
+  /** When the last tone has died away in the computer; the loudspeaker is later by `latencyOf`. Earlier if it is stopped. */
   readonly silentAt: number;
   /**
    * The loudspeaker is silent, also because it was stopped. While the browser holds the sound,
@@ -85,8 +85,8 @@ export class GamePiano {
     const group = context.createGain();
     group.connect(this.output);
     const sources = planned.map((strike) => this.strike(strike, start, group));
-    const end = planned.reduce((last, { seconds, length }) => Math.max(last, start + seconds + length), start);
-    const silentAt = sources.reduce((last, { until }) => Math.max(last, until), start);
+    let end = planned.reduce((last, { seconds, length }) => Math.max(last, start + seconds + length), start);
+    let silentAt = sources.reduce((last, { until }) => Math.max(last, until), start);
 
     // A silent source, which tells when it is over: on the clock of the sound, not on that of the page.
     const timer = context.createConstantSource();
@@ -117,8 +117,20 @@ export class GamePiano {
       group.gain.linearRampToValueAtTime(0, now + STOP);
       for (const { source } of sources) source.stop(now + STOP);
       timer.stop(now + STOP);
+      silentAt = now + STOP;
+      end = Math.min(end, silentAt);
     };
-    const playing: Playing = { start, end, silentAt, quiet, stop };
+    const playing: Playing = {
+      start,
+      get end() {
+        return end;
+      },
+      get silentAt() {
+        return silentAt;
+      },
+      quiet,
+      stop,
+    };
     this.playings.add(playing);
     return playing;
   }

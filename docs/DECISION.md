@@ -196,7 +196,7 @@ By `tools/decision/measure.mjs` on 2026-12-28; README.md tells how to repeat it.
 
 * **Talking and singing** next to the open question give a false "right": 1.3 to 1.4 a minute for talking and 0.4 for singing, on average over the keys. For the worst key, in the range of the voice, it is up to 8 times. A wrong verdict came about every three minutes with the held-out speakers, and almost three times a minute with singing. The song or the game cannot tell that nobody played. So the design stays as it is: no other voices next to the piano, and the child should not sing the answer.
 * The singing is computed (`test/sounds.ts`), the speech is read by adults (Panayotov et al., 2015). Children's voices are higher.
-* **The tick** (600 Hz) sounds like D5. Told of the tick, the decision ignored it in the sounds for tuning, but not in the held-out ones: with D5 expected, it was "right" 25 times a minute. A tick at 960 Hz was taken only for A♯5 and B5, in a small trial with 30 ticks. **So the tick of the game should lie there, above the highest key of the songs.**
+* **The tick** (600 Hz) sounds like D5. Told of the tick, the decision ignored it in the sounds for tuning, but not in the held-out ones: with D5 expected, it was "right" 25 times a minute. A tick at 960 Hz was taken only for A♯5 and B5, in a small trial with 30 ticks. **So the tick of the game lies there, above the highest key of the songs**; how it does over real tones: [BEAT.md](BEAT.md).
 
 ### The thresholds
 

@@ -8,6 +8,7 @@
 import type { Mode } from "../input/played.ts";
 import { type Capture, startCapture } from "./capture.ts";
 import type { ClapLevel, SoundHeard } from "./clapfinder.ts";
+import type { Span } from "./deaf.ts";
 import type { KeyMeasured } from "./keylistener.ts";
 import type { KeysHeard } from "./listener.ts";
 import type { Onset } from "./onsets.ts";
@@ -28,6 +29,13 @@ export interface Hearing {
   setMode(mode: Mode): void;
   /** For "Hello, hands!": how loud this child claps; `undefined`: not known, so it does not count. */
   setClapLevel(level: ClapLevel | undefined): void;
+  /**
+   * When the game itself sounds, from `Air`: no clap and no measured key is told of these times. For the keys, tell
+   * `Evidence` as well.
+   */
+  setDeaf(spans: readonly Span[]): void;
+  /** From `Air` as well: the frequency of the tick while the game ticks, so that it hides no clap. */
+  setTick(hertz: number | undefined): void;
   /** Stops listening; the microphone itself stays open. */
   stop(): void;
 }
@@ -87,6 +95,8 @@ export async function startHearing(
     measureKey: (key) => tell({ type: "measure", key }),
     setMode: (newMode) => tell({ type: "mode", mode: newMode }),
     setClapLevel: (level) => tell({ type: "clapLevel", clapLevel: level }),
+    setDeaf: (spans) => tell({ type: "deaf", spans }),
+    setTick: (hertz) => tell({ type: "tick", hertz }),
     stop() {
       worker?.terminate();
       capture.stop();

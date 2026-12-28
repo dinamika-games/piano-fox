@@ -6,7 +6,7 @@ import { build, type Rolldown } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
 
 // Also the one for recordings: that nothing is sent is a promise there.
-describe.each(["index.html", "record.html", "notes.html", "sounds.html", "fox.html"])("the built page %s", (name) => {
+describe.each(["index.html", "record.html", "notes.html", "sounds.html", "fox.html", "beat.html"])("the built page %s", (name) => {
   let html = "";
   let names: string[] = [];
 

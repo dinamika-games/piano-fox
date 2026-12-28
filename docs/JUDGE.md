@@ -119,8 +119,8 @@ pulse.ticks(from, to);             // { seconds, beat, kind: "bar" | "beat" | "b
 | Repetition, slower, shorter, with help | Done, above the tries: `repetition.ts` for songs, `rhythm.ts` for clapping, `rounds.ts` for reading and ear games, see [REPETITION.md](REPETITION.md). The four kinds do not know how often something was tried |
 | Forgiving one clap | Done, in `rhythm.ts`. The try tells all and forgives nothing, so `ending.won` is false; see [REPETITION.md](REPETITION.md#forgiving-one-clap) |
 | Hesitating, counting the eighths | Done, see above |
-| Tick and visible beat | `Pulse`, see above |
+| Tick and visible beat | Done: `Pulse`, see above, and `Air`, which plans the ticks: [BEAT.md](BEAT.md) |
 | "Not sure" asks again | Done, in `Repetition`, `Rounds` and `RhythmRepetition`: [REPETITION.md](REPETITION.md#when-we-are-not-sure) |
-| Not listening while the game plays | `Judge.add`, for all kinds; now only `Echo` waits for `setQuiet` |
+| Not listening while the game plays | Done, before `Judge.add`: what the microphone heard then never gets there, see [BEAT.md](BEAT.md). `setQuiet` gets `Air.quietAt` |
 
 **Not solved here:** *The mill* mixes keys and claps, which the page cannot hear at the same time yet. A chord with a missing key is "not sure", never "missing", as the decision cannot tell the difference.

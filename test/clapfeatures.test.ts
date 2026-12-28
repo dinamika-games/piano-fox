@@ -2,19 +2,22 @@ import { describe, expect, it } from "vitest";
 import { type ClapFeatures, ClapListener } from "../src/hearing/clapfeatures.ts";
 import { CLAP_DELAY } from "../src/hearing/clapfinder.ts";
 import { OnsetDetector } from "../src/hearing/onsets.ts";
+import { withoutTone } from "../src/hearing/notch.ts";
+import { TICK_HZ, tickSamples } from "../src/sound/tick.ts";
 import { add, addClap, addNoise, addTone, addVoice, randomNumbers, silence } from "./sounds.ts";
 
 const NOISE = 0.0001;
 const START = 0.7;
 
 /** The features of all onsets, with their times. */
-function listen(sound: Float32Array, rate: number, block = 512): { features: ClapFeatures; seconds: number; told: number }[] {
+function listen(sound: Float32Array, rate: number, block = 512, tick?: number): { features: ClapFeatures; seconds: number; told: number }[] {
   const found: ReturnType<typeof listen> = [];
   let heard = 0;
   const detector = new OnsetDetector(rate, (onset) => {
     if (onset.range === "claps") claps.addOnset(onset);
   });
   const claps = new ClapListener(rate, detector.sound, (features, { seconds }) => found.push({ features, seconds, told: heard / rate }));
+  claps.setTick(tick);
   for (let at = 0; at < sound.length; at += block) {
     const samples = sound.subarray(at, at + block);
     heard = at + samples.length;
@@ -175,5 +178,42 @@ describe("ClapListener", { timeout: 60_000 }, () => {
     claps.addOnset({ range: "claps", seconds: 100.2, strength: 10 });
     claps.update();
     expect(found).toEqual([100.2]);
+  });
+});
+
+describe("the tick of the game", () => {
+  const rate = 48000;
+  /** A tick, and a clap at the same time if it has a peak. */
+  function withTick(clapPeak: number, tickPeak: number): Float32Array {
+    const sound = clapPeak > 0 ? clap(rate, clapPeak) : silence(1.2, rate);
+    if (clapPeak === 0) addNoise(sound, NOISE, randomNumbers(2));
+    tickSamples(rate).forEach((value, i) => (sound[Math.round(START * rate) + i] += tickPeak * value));
+    return sound;
+  }
+  const near = (sound: Float32Array, tick?: number) =>
+    listen(sound, rate, 512, tick).filter(({ seconds }) => Math.abs(seconds - START) < 0.01)[0]?.features;
+
+  it("is taken out from under a clap", () => {
+    const alone = near(clap());
+    const off = (features: ClapFeatures) => Math.abs(features.middle - alone.middle) + Math.abs(features.brightness - alone.brightness);
+    const sound = withTick(0.3, 0.1);
+    expect(off(near(sound, TICK_HZ))).toBeLessThan(0.5 * off(near(sound)));
+  });
+
+  it("stays as it is without a clap, so that what is left of it does not look like one", () => {
+    const sound = withTick(0, 0.3);
+    const [first] = listen(sound, rate);
+    if (first !== undefined) expect(listen(sound, rate, 512, TICK_HZ)[0].features).toEqual(first.features);
+  });
+
+  it("is the only thing which the notch takes", () => {
+    const loudness = (frequency: number) => {
+      const wave = Float32Array.from({ length: 16000 }, (_, i) => Math.sin((2 * Math.PI * frequency * i) / 16000));
+      const left = withoutTone(wave, TICK_HZ, 2, 16000).subarray(8000);
+      return Math.sqrt((2 * left.reduce((sum, value) => sum + value * value, 0)) / left.length);
+    };
+    expect(loudness(TICK_HZ)).toBeLessThan(0.001);
+    expect(loudness(300)).toBeGreaterThan(0.95);
+    expect(loudness(3000)).toBeGreaterThan(0.95);
   });
 });

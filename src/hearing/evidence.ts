@@ -5,6 +5,7 @@
 // expected needs less than one which is not (DESIGN.md, section 9).
 
 import type { Played } from "../input/played.ts";
+import { isWithin, type Span } from "./deaf.ts";
 import { KEY_COUNT, LOWEST_KEY } from "./keys.ts";
 import type { KeysHeard } from "./listener.ts";
 import { MATCH_TOLERANCE, matchStrikes } from "./matching.ts";
@@ -71,7 +72,7 @@ export interface EvidenceHandlers {
 /** A sound which the game itself makes while the child plays. */
 export interface Tick {
   seconds: number;
-  /** The key whose pitch is closest to it, as a MIDI number. */
+  /** The key with its pitch, as a MIDI number. The two neighbours count as well. */
   key: number;
 }
 
@@ -95,6 +96,7 @@ export class Evidence {
   /** When something was told, a key or something unclear. */
   private told: number[] = [];
   private ticks: Tick[] = [];
+  private deaf: readonly Span[] = [];
   private last: number | undefined;
   private deafUntil = -Infinity;
 
@@ -110,6 +112,15 @@ export class Evidence {
   /** The game itself makes a tick at this moment: that something sounds then is no answer. */
   addTick(tick: Tick): void {
     this.ticks.push(tick);
+  }
+
+  /**
+   * When the game itself sounds, from `Air` (`src/sound/air.ts`): nothing which was struck then is told.
+   *
+   * NOTE: The network goes on listening. If it started anew afterwards, it would take all that still rings for struck.
+   */
+  setDeaf(spans: readonly Span[]): void {
+    this.deaf = spans;
   }
 
   add(heard: KeysHeard): void {
@@ -155,6 +166,7 @@ export class Evidence {
     ready.forEach(({ strike, sounding }, i) => {
       const seconds = exact[i]?.seconds ?? strike.seconds;
       const strength = exact[i]?.strength ?? 0;
+      if (isWithin(this.deaf, seconds)) return;
       if (strike.seconds < this.deafUntil && strength < CLEAR_ONSET) {
         // Right after the gap, the network hears many keys at once.
         if (!this.told.includes(seconds)) this.handlers.onUnclear(seconds);
@@ -191,7 +203,7 @@ export class Evidence {
     const known = now - MATCH_TOLERANCE - (LASTING_STEPS + 2) * LONGEST_STEP;
     while (this.nextOnset < this.onsets.length && this.onsets[this.nextOnset].seconds < known) {
       const { seconds, strength } = this.onsets[this.nextOnset++];
-      if (strength < UNCLEAR_ONSET) continue;
+      if (strength < UNCLEAR_ONSET || isWithin(this.deaf, seconds)) continue;
       const isNear = (other: number) => Math.abs(other - seconds) <= MATCH_TOLERANCE;
       if (!this.told.some(isNear) && !this.ticks.some((tick) => isNear(tick.seconds))) this.handlers.onUnclear(seconds);
     }

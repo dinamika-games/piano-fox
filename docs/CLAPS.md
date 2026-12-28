@@ -277,7 +277,7 @@ On 2026-12-28, on the part for study only, before the classifier. Since then, tw
 | Finger snap | 5 | 10 | 0.48 | 0.25 | 0.54 | 0.32 | 0.12 | 0.17 | 0.42 | *0.53* |
 | The game's tick (computed) | – | 20 | 0.48 | 0.93 | 0.13 | 0.08 | 0.81 | 0.00 | 0.00 | *0.92* |
 
-The six onsets in 30 s of even noise are where it starts; while it goes on, there were none. The tick makes an onset for claps only when it is loud: each time at a peak of 0.3, hardly ever at 0.05 or less.
+The six onsets in 30 s of even noise are where it starts; while it goes on, there were none. The tick makes an onset for claps only when it is loud: each time at a peak of 0.3, hardly ever at 0.05 or less. This table has the first tick, of 600 Hz. The one of the game now has 960 Hz, and is taken out before we measure, so that no clap is hidden by it: [BEAT.md](BEAT.md#claps).
 
 **The values**, as median (5% to 95%):
 

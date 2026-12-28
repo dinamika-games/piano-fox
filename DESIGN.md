@@ -309,12 +309,12 @@ The list was written from memory: before a song goes in, its melody is compared 
 
 What the loudspeaker plays, the microphone hears. Therefore:
 
-* **The game and the child take turns.** While the fox plays, the computer does not listen.
+* **The game and the child take turns.** While the fox plays, the computer does not listen. What counts is when something was struck, not when we recognize it, so a child who begins right afterwards is heard ([docs/BEAT.md](docs/BEAT.md)).
 * While the child plays, there is **no accompaniment**, only a visible beat and a soft tick.
 * A tick and a clap are both short. The tick is therefore a soft, low tone (below 1 kHz), but above A5, the highest key of the songs, as the network takes it for a key (about 960 Hz; [docs/DECISION.md](docs/DECISION.md)). And claps are looked for well above it (from 2 kHz).
 * With **headphones or a MIDI cable**, the band accompanies the child. This is an option for the set-up.
 * The tones of the game are tuned to the child's piano, since old pianos are often a little flat. They are recorded piano tones, made so that low keys can also be heard on a phone ([docs/SOUNDS.md](docs/SOUNDS.md)).
-* After its last note, the game is not silent at once: the dampers take 0.34 to 0.6 s, then the loudspeaker is late by what the browser tells, and the room echoes a little. Only then the microphone counts again.
+* After its last note, the game is not silent at once: the dampers take 0.34 to 0.6 s. But what rings on is not taken for a new strike. So the microphone counts again 0.1 s after the last key was let go, as the microphone hears it. How late that is, the game learns from its own ticks, as browsers tell only a part of it.
 
 # Hearing the piano
 
@@ -489,6 +489,9 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/music/notation.ts`, `staff.ts` | Draws phrases on the staff, and tells where each note, line and bar line is; colours, hides and moves single notes | [abcjs](https://github.com/paulrosen/abcjs) (MIT), chosen over VexFlow: [docs/ENGRAVING.md](docs/ENGRAVING.md) |
 | `src/music/layout.ts`, `sheet.ts` | How large the notes are on each screen, which bars stand where, and how the lines turn over; the first without a browser | Plain TypeScript |
 | `src/sound/` | The piano of the game: plays keys and phrases at exact times, tuned to the child's piano, and tells when all is quiet; recorded tones, or computed ones if the file cannot be had ([docs/SOUNDS.md](docs/SOUNDS.md)) | Web Audio |
+| `src/sound/air.ts` | Who has the turn: when the microphone does not count, the ticks, and how late the game hears itself, which it learns from its own ticks ([docs/BEAT.md](docs/BEAT.md)) | Plain TypeScript |
+| `src/game/beatpicture.ts`, `beatview.ts` | The visible beat: a ball which hops around a ring; the first without a browser | SVG |
+| `src/beat.ts` | The page `beat.html`, for developers, to try out all of this | The same |
 | `src/sounds.ts` | The page `sounds.html`, for developers, to listen to it | The same |
 | `src/notes.ts`, `src/notes/` | The page `notes.html`, for developers: the songs and made-up music in all sizes, and on the whole screen as in a game, to look at the drawing | The same |
 | `src/judge/` | Compares the events with the score, by the four kinds of rules of section 3 ([docs/JUDGE.md](docs/JUDGE.md)); the rules of section 4 as a state machine ([docs/REPETITION.md](docs/REPETITION.md)) | Plain TypeScript |

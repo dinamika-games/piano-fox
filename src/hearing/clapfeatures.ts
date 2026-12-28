@@ -16,6 +16,7 @@
 
 import { HighPass } from "./highpass.ts";
 import type { SoundHistory } from "./history.ts";
+import { withoutTone } from "./notch.ts";
 import type { Onset } from "./onsets.ts";
 import { Resampler } from "./resampler.ts";
 import { Spectrum } from "./spectrum.ts";
@@ -88,6 +89,10 @@ const SHORTEST_PERIOD = ms(1);
 const LONGEST_PERIOD = ms(12.5);
 /** What is left has to be more than this part of all, or the difference is only chance. */
 const LEAST_LEFT = 0.3;
+/** How narrow the tick is taken out: with 2, about 480 Hz of 960. What is left of a clap still looks like one. */
+const TICK_QUALITY = 2;
+/** In dB: if less is left, it was the tick alone. */
+const LEFT_OF_TICK = -15;
 // Far below any microphone, so that nothing is divided by 0.
 const SILENCE = 1e-12;
 
@@ -103,6 +108,7 @@ export class ClapListener {
   private readonly piece: Float32Array;
   private readonly lead: number;
   private waiting: Onset[] = [];
+  private tick: number | undefined;
 
   /** `sound` is what the onset detector heard. */
   constructor(sampleRate: number, sound: SoundHistory, onFeatures: (features: ClapFeatures, onset: Onset) => void) {
@@ -115,6 +121,11 @@ export class ClapListener {
     this.lead = Math.round(((SETTLING + LONG_BEFORE) / RATE) * sampleRate);
     // The filter of the resampler needs some more sound at the end.
     this.piece = new Float32Array(this.lead + Math.ceil((LONG_AFTER / RATE) * sampleRate) + this.resampler.delayFrames + 2);
+  }
+
+  /** While the game ticks, the frequency of its tick in Hz: under a loud one, a clap would not look like a clap. */
+  setTick(hertz: number | undefined): void {
+    this.tick = hertz;
   }
 
   /** An onset of the range "claps". */
@@ -134,8 +145,17 @@ export class ClapListener {
       if (!known) continue;
       resampler.reset(0);
       const highest = this.highestIn(piece);
-      this.onFeatures({ ...this.measure(resampler.process(piece)), highest }, onset);
+      this.onFeatures({ ...this.measure(this.withoutTick(resampler.process(piece))), highest }, onset);
     }
+  }
+
+  private withoutTick(long: Float32Array): Float32Array {
+    if (this.tick === undefined) return long;
+    const left = withoutTone(long, this.tick, TICK_QUALITY, RATE);
+    const at = SETTLING + LONG_BEFORE;
+    const part = decibels(power(left, at, at + ATTACK_TO) / power(long, at, at + ATTACK_TO));
+    // NOTE: What is left of the tick itself is its sudden start, which looks like a very soft clap.
+    return part < LEFT_OF_TICK ? long : left;
   }
 
   private highestIn(piece: Float32Array): number {

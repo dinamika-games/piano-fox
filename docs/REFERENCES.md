@@ -145,6 +145,17 @@ For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) te
 * **Kertész, C., and Honbolygó, F. (2023).** First school year tapping predicts children's third-grade literacy skills. *Scientific Reports* 13, 2298. [doi:10.1038/s41598-023-29367-5](https://doi.org/10.1038/s41598-023-29367-5)
   The tolerance of a quarter of a beat (`src/judge/timing.ts`) and the tempos of the songs (§9), counting the eighths when it is slow (§4, `src/judge/count.ts`), and Raft (§3). Why clapping gets no slower than 80%: `src/judge/rhythm.ts`. How steady our made-up children are: `tools/timing/children.ts`, [TIMING.md](TIMING.md). [read, in parts]
 
+## The tick and the visible beat
+
+[BEAT.md](BEAT.md) tells how they work. Checked on 2026-12-28.
+
+* **Gan, L., Huang, Y., Zhou, L., Qian, C., and Wu, X. (2015).** Synchronization to a bouncing ball with a realistic motion trajectory. *Scientific Reports* 5, 11974. [doi:10.1038/srep11974](https://doi.org/10.1038/srep11974)
+  That people keep time with a ball which bounces like a real one as steadily as with a metronome, so the visible beat is a ball which hops: `src/game/beatpicture.ts`. Ours is much smaller, and hops around a ring. [abstract]
+* **Wilson, C. (2013).** A tale of two clocks. *web.dev*, 9 January 2013. [web.dev](https://web.dev/articles/audio-scheduling)
+  Planning sounds a little ahead on the clock of the sound, by a timer which may be late: `src/sound/ticker.ts`. We take back what is no longer wanted. [read, through a summary]
+* **W3C (2023).** Web Content Accessibility Guidelines (WCAG) 2.2, criterion 2.3.1, "Three flashes or below threshold". [w3.org](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)
+  What must not flash, and how large it may be: `src/game/beatview.ts`. [read, this criterion only]
+
 ## Judging the time
 
 [TIMING.md](TIMING.md) tells how it works, and what we measured with made-up children. Checked on 2026-12-28.

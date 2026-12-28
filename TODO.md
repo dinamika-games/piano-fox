@@ -202,6 +202,9 @@ A bare test page, no game (§9). It answers the biggest risk.
   - What is promised for any input, and what does not hold today: [docs/REPETITION.md](docs/REPETITION.md#what-holds-for-any-input). In `test/promises.test.ts`, `chance.test.ts` and `events.test.ts`, for songs, the concert, clapping, reading and ear games
   - For the robot below: `test/game.ts` plays all rules as a game will, and tells from the events alone what was really played; `test/children.ts` has the children
 - [ ] The game does not listen while it plays; low, soft tick, but above A5 (about 960 Hz, §8), told to `Evidence.addTick`; visible beat
+  - Done and tested with recorded and computed sounds: [docs/BEAT.md](docs/BEAT.md). `Air` tells who has the turn, plans the ticks and learns from them how late the game hears itself; `createBeatView` shows the beat. A game has only to use them
+  - 👤 Missing: try `beat.html` on the Galaxy A15 next to the piano, five minutes, [step by step](docs/BEAT.md#what-only-a-real-piano-can-tell). Is the tick loud enough, and softer than the piano and the claps?
+  - Later: `Timekeeper` should start from the delay which `Air` measured, for loudspeakers over Bluetooth which are more than 0.2 s late
 
 ### Fox and games
 

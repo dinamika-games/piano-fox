@@ -46,6 +46,11 @@ export class Pulse {
     return this.running !== undefined && this.stands;
   }
 
+  /** What is counted to the beat, for the picture of it; `undefined` if there is none. */
+  get count(): Count | undefined {
+    return this.running?.count;
+  }
+
   /** Which beat to show at this moment; `undefined` if there is none. */
   shownAt(seconds: number): number | undefined {
     const { running, open } = this;

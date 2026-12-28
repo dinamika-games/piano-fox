@@ -6,6 +6,7 @@ import type { Block } from "./blocks.ts";
 import type { Mode } from "../input/played.ts";
 import { ClapListener } from "./clapfeatures.ts";
 import { ClapFinder, type ClapLevel, type SoundHeard } from "./clapfinder.ts";
+import { isWithin, type Span } from "./deaf.ts";
 import { type KeyMeasured, KeyListener } from "./keylistener.ts";
 import { Level } from "./level.ts";
 import { type KeysHeard, Listener } from "./listener.ts";
@@ -40,7 +41,11 @@ export type PageMessage =
   /** From now on, listen for the piano or for claps. */
   | { type: "mode"; mode: Mode }
   /** How loud the child claps was measured; `undefined`: not known. */
-  | { type: "clapLevel"; clapLevel: ClapLevel | undefined };
+  | { type: "clapLevel"; clapLevel: ClapLevel | undefined }
+  /** When the game itself sounds: all such times which still matter, instead of those told before. */
+  | { type: "deaf"; spans: readonly Span[] }
+  /** The game ticks at this frequency, in Hz; `undefined`: not now. */
+  | { type: "tick"; hertz: number | undefined };
 
 /** Without the network, the rest still works. */
 export type NetworkState =
@@ -87,13 +92,17 @@ let onPiano: ((piano: PianoHeard) => void) | undefined;
 let onMeasure: ((key: number | undefined) => void) | undefined;
 let onMode: ((mode: Mode) => void) | undefined;
 let onClapLevel: ((level: ClapLevel | undefined) => void) | undefined;
+let onDeaf: ((spans: readonly Span[]) => void) | undefined;
+let onTick: ((hertz: number | undefined) => void) | undefined;
 
 addEventListener("message", ({ data }: MessageEvent<PageMessage>) => {
   if (data.type === "start") start(data);
   else if (data.type === "piano") onPiano?.(data.piano);
   else if (data.type === "measure") onMeasure?.(data.key);
   else if (data.type === "mode") onMode?.(data.mode);
-  else onClapLevel?.(data.clapLevel);
+  else if (data.type === "clapLevel") onClapLevel?.(data.clapLevel);
+  else if (data.type === "deaf") onDeaf?.(data.spans);
+  else onTick?.(data.hertz);
 });
 
 function start({ port, sampleRate, networkUrl, piano, mode: firstMode, clapLevel }: StartMessage): void {
@@ -104,6 +113,7 @@ function start({ port, sampleRate, networkUrl, piano, mode: firstMode, clapLevel
   let steps = 0;
   let lost = 0;
   let gain = 1;
+  let deaf: readonly Span[] = [];
   // How long the network computed for this block, and all else since the last report.
   let networkMs = 0;
   let otherMs = 0;
@@ -111,13 +121,18 @@ function start({ port, sampleRate, networkUrl, piano, mode: firstMode, clapLevel
   const keyListener = new KeyListener(sampleRate, (measured) => tell({ type: "measured", measured }));
   const onsets = new OnsetDetector(sampleRate, (onset) => {
     tell({ type: "onset", onset });
-    keyListener.addOnset(onset);
+    if (!isWithin(deaf, onset.seconds)) keyListener.addOnset(onset);
     if (onset.range === "claps" && mode === "clapping") claps.addOnset(onset);
   });
   const finder = new ClapFinder((sound) => tell({ type: "sound", sound }));
   finder.setLevel(clapLevel);
   onClapLevel = (level) => finder.setLevel(level);
+  onDeaf = (spans) => {
+    deaf = spans;
+    finder.setDeaf(spans);
+  };
   const claps = new ClapListener(sampleRate, onsets.sound, (features, onset) => finder.add(features, onset));
+  onTick = (hertz) => claps.setTick(hertz);
 
   const stream = new SoundStream(sampleRate, {
     onSound(samples, frame) {

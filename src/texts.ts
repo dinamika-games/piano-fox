@@ -253,6 +253,7 @@ export const APPLIED_TEXTS = {
 export const DETAILS_TEXTS = {
   notes: "How the notes are drawn, and how they fit on this screen",
   sounds: "How the piano of the game sounds",
+  beat: "The beat, and who has the turn",
   title: "Details for developers",
   needsTitle: "What this browser offers",
   needs: {
@@ -568,6 +569,48 @@ export const SOUNDS_TEXTS = {
     inTune: "In tune",
     computed: "Computed tones, as if the file could not be loaded",
   },
+  back: "To the test page",
+} as const;
+
+/** The visible beat of all games. */
+export const BEAT_TEXTS = {
+  label: "The beat",
+  and: "and",
+} as const;
+
+/** The page to try out the tick, the visible beat and the turns, `beat.html`. For developers. */
+export const BEAT_TRIAL_TEXTS = {
+  title: "🦊 The beat, and who has the turn",
+  hint: "Choose what to play, then start. After the count-in, play or clap along. Without the microphone, the keys of the computer do as well: A to K are white keys, and the space bar is a clap.",
+  what: {
+    label: "Play",
+    nothing: "Nothing: only the beat",
+    song: "The first phrase of Hot Cross Buns: E D C",
+    claps: "Eight claps, one on each beat",
+  },
+  tempo: "Beats a minute",
+  ticks: "The tick sounds",
+  first: "The fox plays it first",
+  still: "Hold still, as for people who asked their device for less motion",
+  microphone: "Listen with the microphone",
+  start: "▶ Start",
+  stop: "■ Stop",
+  pause: "❚❚ Pause",
+  states: {
+    idle: "Ready.",
+    loading: "Loading …",
+    fox: "🦊 The fox plays, and nobody listens.",
+    child: "🎹 Your turn.",
+    waits: "🎹 The beat waits for you.",
+    ended: "Over: {right} right, {mistakes} not right.",
+    paused: "Stopped, as the page was left or paused. Start again.",
+    failed: "It did not work: {reason}",
+  },
+  delays: "The loudspeaker is {output} ms late, says the browser. The microphone hears the tick {measured}.",
+  measured: "{delay} ms after it was planned",
+  notMeasured: "– not known yet, or it does not hear it",
+  counts: "Heard while the fox played, and not counted: {ignored}. Counted on your turn: {counted}. Unclear: {unclear}.",
+  sizes: "In the sizes of a phone and of a computer:",
   back: "To the test page",
 } as const;
 

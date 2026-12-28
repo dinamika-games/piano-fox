@@ -24,7 +24,7 @@ export interface Tick {
 export class Count {
   /** Into so many ticks each beat is divided: 1, 2, or 3 where a beat is a dotted note, as in 6/8. */
   readonly parts: 1 | 2 | 3;
-  private readonly beatsPerBar: number;
+  readonly beatsPerBar: number;
   private readonly upbeat: number;
 
   /** For one try: when help makes it slower, or takes that away again, the next try has another one. */
@@ -32,6 +32,15 @@ export class Count {
     this.parts = perMinute < SLOW - NEAR ? partsPerBeat : 1;
     this.beatsPerBar = beatsPerBar;
     this.upbeat = upbeat;
+  }
+
+  /** The last tick at or before this beat, and which part of the way to the next one has passed, from 0 on and below 1. */
+  at(beat: number): { tick: Tick; part: number } {
+    const ticks = (beat - this.upbeat) * this.parts;
+    const last = Math.floor(ticks + NEAR);
+    const from = this.upbeat + last / this.parts;
+    const [tick] = this.ticks(from, from + 0.5 / this.parts);
+    return { tick, part: Math.max(0, ticks - last) };
   }
 
   /** All from this beat on and before that one. They follow the bars, also if the passage begins between two beats. */

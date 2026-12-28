@@ -5,6 +5,7 @@
 import type { Played } from "../input/played.ts";
 import { certaintyOf, classify, type ClapWeights } from "./clapclassifier.ts";
 import type { ClapFeatures } from "./clapfeatures.ts";
+import { isWithin, type Span } from "./deaf.ts";
 import type { Onset } from "./onsets.ts";
 
 /** From this certainty on, it is a clap. The training sets the offset of the formula so. */
@@ -53,6 +54,7 @@ export class ClapFinder {
   private readonly weights: ClapWeights | undefined;
   private level: ClapLevel | undefined;
   private last = -Infinity;
+  private deaf: readonly Span[] = [];
 
   /** `weights` only for the tools; otherwise those of `clapweights.ts` count. */
   constructor(onSound: (sound: SoundHeard) => void, weights?: ClapWeights) {
@@ -65,9 +67,14 @@ export class ClapFinder {
     this.level = level;
   }
 
+  /** When the game itself sounds, as the woodpecker, from `Air` (`src/sound/air.ts`): nothing of it is told, nor pauses for a clap. */
+  setDeaf(spans: readonly Span[]): void {
+    this.deaf = spans;
+  }
+
   /** Takes the onsets of the range "claps", in the order of time. */
   add(features: ClapFeatures, { strength, seconds }: Pick<Onset, "strength" | "seconds">): void {
-    if (seconds - this.last < PAUSE) return;
+    if (seconds - this.last < PAUSE || isWithin(this.deaf, seconds)) return;
     const { clapEvidence, otherwise } = classify({ ...features, strength }, this.weights);
     const missing = this.level === undefined ? 0 : Math.max(0, this.level.level - SOFTER - features.level);
     const certainty = certaintyOf(clapEvidence - PER_DECIBEL * missing);
