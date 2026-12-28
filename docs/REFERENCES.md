@@ -143,7 +143,7 @@ For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) te
 * **DiCienzo, A. (2019).** A comparison of the middle C and the mixed intervallic reading approaches on music reading among beginner piano students. Master's thesis, University of Ottawa. [doi:10.20381/ruor-24183](https://doi.org/10.20381/ruor-24183)
   Starting at middle C, and reading by distance as well: Climbing tree (§3, §6). [read, in parts]
 * **Kertész, C., and Honbolygó, F. (2023).** First school year tapping predicts children's third-grade literacy skills. *Scientific Reports* 13, 2298. [doi:10.1038/s41598-023-29367-5](https://doi.org/10.1038/s41598-023-29367-5)
-  The tolerance of a quarter of a beat and the tempos of the songs (§9), counting the eighths when it is slow (§4), and Raft (§3). [read, in parts]
+  The tolerance of a quarter of a beat (`src/judge/timing.ts`) and the tempos of the songs (§9), counting the eighths when it is slow (§4), and Raft (§3). [read, in parts]
 
 ## The piano of the game
 

@@ -483,7 +483,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/sound/` | The piano of the game: plays keys and phrases at exact times, tuned to the child's piano, and tells when all is quiet; recorded tones, or computed ones if the file cannot be had ([docs/SOUNDS.md](docs/SOUNDS.md)) | Web Audio |
 | `src/sounds.ts` | The page `sounds.html`, for developers, to listen to it | The same |
 | `src/notes.ts`, `src/notes/` | The page `notes.html`, for developers: the songs and made-up music in all sizes, and on the whole screen as in a game, to look at the drawing | The same |
-| `src/judge/` | Compares the events with the score; the rules of section 4 as a state machine | Plain TypeScript |
+| `src/judge/` | Compares the events with the score, by the four kinds of rules of section 3 ([docs/JUDGE.md](docs/JUDGE.md)); the rules of section 4 as a state machine | Plain TypeScript |
 | `src/games/` | One small module per game: only how it looks and moves. It gets the notes and the verdicts, and never judges by itself | As below |
 | `src/game/` | Fox, worlds, screens | SVG for the staff, a canvas around it |
 | `src/progress/` | Sessions, stars, the morning round (section 11) | localStorage, as *Learn by Boxing* |

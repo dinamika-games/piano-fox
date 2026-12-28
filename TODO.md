@@ -167,7 +167,9 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 ### Rules (without any graphics)
 
-- [ ] The four kinds: waiting, in time, echo, free (§3)
+- [x] The four kinds: waiting, in time, echo, free (§3)
+  - `src/judge/`: `Judge` gets what was played and the time, and tells what happened and what is next. How to use it, and where the next tasks fit in: [docs/JUDGE.md](docs/JUDGE.md)
+  - Our reading of §4: a song stops at the first note which is not right, also at "not sure", while a rhythm goes on to its end and tells all mistakes. `stopsAt` changes that
 - [ ] Judging the time: a quarter of a beat, never stricter than ±120 ms; take out the constant delay
 - [ ] Repetition as a state machine (§4): stop, isolate the note, count in, repeat; slower, shorter, more help, and the help taken away again
 - [ ] Repetition for clapping, with "too early" and "too late"
