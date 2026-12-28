@@ -4,17 +4,21 @@
 import { addTo, setText } from "./dom.ts";
 import { COATS } from "./game/coat.ts";
 import { drawFox, type FoxPictures, loadFox, wantsLessMotion } from "./game/foxpictures.ts";
-import { frameAt } from "./game/sprite.ts";
+import { frameAt, secondsOf } from "./game/sprite.ts";
 import { fill, FOX_TEXTS as TEXTS } from "./texts.ts";
 import "./style.css";
 
 // Which movements there are.
-const SPRITES = ["stand"];
+const SPRITES = ["stand", "breathe", "run", "jump", "stumble", "dig", "cheer", "yawn"];
 const SIZES = [
   ["phone", 60],
   ["phone", 110],
   ["computer", 180],
 ] as const;
+// The room for the fox and the place of the ground in it, in heights of the standing fox. It jumps, too.
+const ROOM = { width: 1.7, height: 1.75, ground: 1.6 };
+// So long the fox stands before it does again what does not go round.
+const REST_BEATS = 2;
 const GROUNDS = { meadow: "#e4efcf", white: "#ffffff" } as const;
 
 const app = document.querySelector<HTMLElement>("#app")!;
@@ -37,7 +41,8 @@ function choice(text: string, options: readonly (readonly [value: string, text: 
 const sprite = choice(TEXTS.setting.sprite, names.map((name) => [name, name]));
 if (asked !== null && names.includes(asked)) sprite.value = asked;
 const coat = choice(TEXTS.setting.coat, Object.entries(TEXTS.coats));
-const tempo = choice(TEXTS.setting.tempo, ["60", "80", "100", "120"].map((beats) => [beats, beats]));
+const tempo = choice(TEXTS.setting.tempo, ["50", "60", "80", "100", "120"].map((beats) => [beats, beats]));
+tempo.value = "80";
 const stillLabel = addTo(setting, "label");
 const still = addTo(stillLabel, "input");
 still.type = "checkbox";
@@ -64,10 +69,10 @@ for (const [name, ground] of Object.entries(GROUNDS)) {
     const canvas = addTo(figure, "canvas");
     addTo(figure, "figcaption", fill(TEXTS.sizes[device], { height }));
     const ratio = devicePixelRatio;
-    const width = height * 1.6;
-    canvas.style.cssText = `width: ${width}px; height: ${height * 1.4}px; display: block`;
+    const width = height * ROOM.width;
+    canvas.style.cssText = `width: ${width}px; height: ${height * ROOM.height}px; display: block`;
     canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * 1.4 * ratio);
+    canvas.height = Math.round(height * ROOM.height * ratio);
     stages.push({ context: canvas.getContext("2d")!, ratio, height, width, ground });
   }
 }
@@ -91,16 +96,19 @@ async function load(): Promise<void> {
 function draw(now: number): void {
   for (const stage of stages) {
     if (stage.fox === undefined) continue;
-    const frame = frameAt(stage.fox.sprite, now / 1000, { secondsPerBeat: 60 / Number(tempo.value), still: still.checked });
+    const secondsPerBeat = 60 / Number(tempo.value);
+    const again = secondsOf(stage.fox.sprite, secondsPerBeat) + REST_BEATS * secondsPerBeat;
+    const seconds = stage.fox.sprite.loop ? now / 1000 : (now / 1000) % again;
+    const frame = frameAt(stage.fox.sprite, seconds, { secondsPerBeat, still: still.checked });
     if (frame === stage.drawn) continue;
     stage.drawn = frame;
     const { context, ratio, height, width } = stage;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.fillStyle = stage.ground;
-    context.fillRect(0, 0, width, height * 1.4);
+    context.fillRect(0, 0, width, height * ROOM.height);
     context.fillStyle = "#9aa58a";
-    context.fillRect(0, height * 1.25, width, 1);
-    drawFox(context, stage.fox, frame, [width * 0.5, height * 1.25], height);
+    context.fillRect(0, height * ROOM.ground, width, 1);
+    drawFox(context, stage.fox, frame, [width * 0.5, height * ROOM.ground], height);
   }
   requestAnimationFrame(draw);
 }

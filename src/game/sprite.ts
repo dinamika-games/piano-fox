@@ -33,6 +33,10 @@ export interface Sprite {
   readonly beats: number;
   /** The frame which tells the movement best if nothing may move. */
   readonly still: number;
+  /** With which frame something begins, e.g., `landing`: the first one with a paw on the ground again. */
+  readonly moments?: Readonly<Record<string, number>>;
+  /** How far the ground has to go by in one round, in heights of the standing fox, so that the paws do not slide. */
+  readonly travel?: number;
   readonly frames: readonly Frame[];
   readonly sheets: readonly Sheet[];
 }
@@ -48,6 +52,8 @@ export function readSprite(json: unknown): Sprite {
   if (!(sprite.beats > 0)) wrong("beats");
   if (!Array.isArray(sprite.frames) || sprite.frames.length === 0) wrong("no frames");
   if (!Number.isInteger(sprite.still) || !(sprite.still in sprite.frames)) wrong("still");
+  if (Object.values(sprite.moments ?? {}).some((frame) => !Number.isInteger(frame) || !(frame in sprite.frames))) wrong("moments");
+  if (sprite.travel !== undefined && !(sprite.travel > 0)) wrong("travel");
   for (const { duration, paws } of sprite.frames) {
     if (!(duration > 0)) wrong("duration");
     if (Object.keys(paws).some((paw) => !PAWS.includes(paw as Paw))) wrong("paws");
@@ -93,6 +99,39 @@ export function frameAt(sprite: Sprite, seconds: number, { secondsPerBeat, still
   }
   // Only by rounding: the very end of a round.
   return sprite.loop ? 0 : sprite.frames.length - 1;
+}
+
+/** How long a movement takes from its beginning until this moment, e.g., from crouching to `takeOff`. */
+export function secondsUntil(sprite: Sprite, moment: string, secondsPerBeat: number): number {
+  const frame = sprite.moments?.[moment];
+  if (frame === undefined) throw new Error(`The sprite ${JSON.stringify(sprite.name)} has no moment ${JSON.stringify(moment)}.`);
+  const sum = (frames: readonly Frame[]) => frames.reduce((total, { duration }) => total + duration, 0);
+  return (sum(sprite.frames.slice(0, frame)) / sum(sprite.frames)) * secondsOf(sprite, secondsPerBeat);
+}
+
+export interface Flight extends Playing {
+  /** When the hind paws leave the ground, and when the forepaws touch it again, on the clock of `seconds`. */
+  readonly takeOff: number;
+  readonly landing: number;
+  /** How much higher the middle of the flight is than painted, in heights of the standing fox: for a long jump. */
+  readonly higher?: number;
+}
+
+/**
+ * Which frame of a jump to show, and how much higher to draw it, so that the fox lands exactly in time. Only the
+ * flight is stretched. The fox crouches before, and gets up after it, at the speed of the beat.
+ */
+export function jumpAt(sprite: Sprite, seconds: number, { takeOff, landing, higher = 0, ...playing }: Flight): { frame: number; lift: number } {
+  if (!(landing > takeOff)) throw new RangeError("The fox cannot land before it takes off.");
+  const share = (seconds - takeOff) / (landing - takeOff);
+  const flying = share >= 0 && share < 1;
+  if (playing.still) return { frame: flying ? sprite.still : sprite.frames.length - 1, lift: 0 };
+  const from = secondsUntil(sprite, "takeOff", playing.secondsPerBeat);
+  const until = secondsUntil(sprite, "landing", playing.secondsPerBeat);
+  const own = share < 0 ? from + (seconds - takeOff) : flying ? from + share * (until - from) : until + (seconds - landing);
+  // NOTE: By rounding, the last instant before the landing must not count as landed already, nor the first one after it as flying.
+  const [first, last] = share < 0 ? [0, sprite.moments!.takeOff - 1] : flying ? [sprite.moments!.takeOff, sprite.moments!.landing - 1] : [sprite.moments!.landing, sprite.frames.length - 1];
+  return { frame: Math.min(Math.max(frameAt(sprite, own, playing), first), last), lift: flying ? higher * 4 * share * (1 - share) : 0 };
 }
 
 /** Up to so much, a picture may be enlarged before we load a larger one. */

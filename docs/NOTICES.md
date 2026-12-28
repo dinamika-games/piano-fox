@@ -57,6 +57,10 @@ The [text of the MIT license](#the-mit-license) follows below.
 Checked at the source on 2026-12-28, at the commit from which we take them (`7f9e4b5`): `LICENSE` is the text of CC0 1.0, and `README.md` says "you can do whatever you want with these sounds (even make commercial software), no royalties, no credit, no special terms". The folder of this piano was added by the owner of the library and names no other terms.
 CC0 asks for no notice; we give it to say thank you. What we changed is in [SOUNDS.md](SOUNDS.md). Our file is CC0, too.
 
+## The gallop of the fox
+
+`tools/fox/gallop.py`, and through it the run in `public/fox/`, uses numbers which we traced from the figures 1, 3 and 4 of G. Catavitello, Y. P. Ivanenko and F. Lacquaniti (2015), [Planar covariation of hindlimb and forelimb elevation angles during terrestrial and aquatic locomotion of dogs](https://doi.org/10.1371/journal.pone.0133936), *PLoS ONE* 10(7), e0133936, © 2015 Catavitello et al., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We smoothed the curves, set their middle anew, and fitted them to the legs of the fox.
+
 ## Software in the page
 
 ### ONNX Runtime Web (MIT)

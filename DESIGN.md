@@ -300,7 +300,7 @@ The list was written from memory: before a song goes in, its melody is compared 
 * The note heard last is always shown small in a corner. So the child sees that the computer listens, and the adult sees why something was not accepted.
 * The style is our own: a fox and calm landscapes as if drawn in ink and painted in watercolour. No characters, graphics or music from Mario.
 * **The look of the fox is `dev/fox.png`**, chosen on 2026-12-28: seen from the side and facing right, a brown outline of uneven width, washes on grainy paper, a blue and white scarf. All other pictures should match it. It is also the icon.
-* **Nothing is rendered in 3D in the game.** It shows sprites, pictures painted beforehand. A 3D model of the fox helps only while we develop them, as it is hard to draw a movement truthfully in 2D: its skeleton moves the parts of the painting ([docs/FOX.md](docs/FOX.md)).
+* **Nothing is rendered in 3D in the game.** It shows sprites, pictures painted beforehand. The parts of the painting are moved by a skeleton, as it is hard to draw a movement truthfully in 2D. The movements follow measurements of animals where there are any ([docs/FOX.md](docs/FOX.md#the-movements)).
 * The movements follow real ones, from motion capture or as reported in the literature; where one is adapted or invented, as a cheer, we say so.
 * For people who asked their device for less motion, the fox does not move in its place.
 * It works without telling red from green: right and wrong also differ by shape and movement.
@@ -496,7 +496,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/game/` | Fox, worlds, screens | SVG for the staff, a 2D canvas around it; no WebGL |
 | `src/game/sprite.ts`, `coat.ts`, `foxpictures.ts` | The fox: which picture when, tied to the beat; the colour of its fur; loading and drawing. The first two without a browser ([docs/FOX.md](docs/FOX.md)) | Sprites in WebP, with a JSON file for each movement |
 | `src/fox.ts` | The page `fox.html`, for developers, to look at the fox | The same |
-| `tools/fox/`, `dev/` | Makes the sprites and the icons from the painting and the skeleton of the 3D model; for development only, never in the built page | Python, Blender |
+| `tools/fox/`, `dev/` | Makes the sprites and the icons from the painting and the movements; for development only, never in the built page | Python; Blender only to try out actions of the 3D model |
 | `src/progress/` | Sessions, stars, the morning round (section 11) | localStorage, as *Learn by Boxing* |
 | `tools/songs/` | `npm run song`: whether a song fits its world, can be played by a child, has its rights, and fits on a phone; also in the tests ([songs/README.md](songs/README.md#what-is-checked)) | Plain TypeScript, Node.js |
 | `songs/` | One text file per song, with phrases, fingers, source and rights ([how to write one](songs/README.md)) | ABC notation |

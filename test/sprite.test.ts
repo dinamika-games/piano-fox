@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COATS, dye, furIn } from "../src/game/coat.ts";
-import { frameAt, placeFrame, readSprite, secondsOf, sheetFor, type Sprite } from "../src/game/sprite.ts";
+import { frameAt, jumpAt, PAWS, placeFrame, readSprite, secondsOf, secondsUntil, sheetFor, type Sprite } from "../src/game/sprite.ts";
 
 const cell = [0, 0, 10, 10, 5, 9] as const;
 function made(changes: Partial<Sprite> = {}): Sprite {
@@ -38,6 +38,43 @@ describe("which frame to show", () => {
 
   it("refuses a beat which is no time", () => {
     for (const secondsPerBeat of [0, -1, Number.NaN]) expect(() => frameAt(made(), 0, { secondsPerBeat })).toThrow(RangeError);
+  });
+});
+
+describe("a jump", () => {
+  const frames = [1, 1, 2, 2, 1, 1].map((duration) => ({ duration, paws: {} }));
+  const sheet = { image: "jump-400.webp", height: 400, size: [20, 20] as const, frames: frames.map(() => cell) };
+  const sprite = made({ name: "jump", loop: false, beats: 1, still: 3, moments: { takeOff: 2, landing: 4 }, frames, sheets: [sheet] });
+
+  it.each([[0.5, 0.25], [0.75, 0.4], [1.2, 0.5], [0.75, 1.1], [60 / 77, 1 / 3]])("lands exactly in time, with a beat of %f s and a flight of %f s", (secondsPerBeat, flight) => {
+    const landing = 7.1;
+    const at = (seconds: number) => jumpAt(sprite, seconds, { secondsPerBeat, takeOff: landing - flight, landing }).frame;
+    expect(at(landing - 1e-6)).toBe(3);
+    expect(at(landing)).toBe(4);
+    expect(at(landing - flight - 1e-6)).toBe(1);
+    expect(at(landing - flight)).toBe(2);
+    expect(at(landing - 10)).toBe(0);
+    expect(at(landing + 10)).toBe(5);
+    // It crouches for a quarter of the beat.
+    expect(secondsUntil(sprite, "takeOff", secondsPerBeat)).toBeCloseTo(secondsPerBeat / 4);
+    expect([-0.24, -0.13, -0.12].map((beats) => at(landing - flight + beats * secondsPerBeat))).toEqual([0, 0, 1]);
+  });
+
+  it("is higher if it is long, but not on the ground", () => {
+    const lift = (seconds: number) => jumpAt(sprite, seconds, { secondsPerBeat: 1, takeOff: 1, landing: 2, higher: 0.4 }).lift;
+    expect([0.9, 1, 1.25, 1.5, 2, 2.1].map(lift)).toEqual([0, 0, expect.closeTo(0.3), expect.closeTo(0.4), 0, 0]);
+  });
+
+  it("shows only two pictures to people who asked for less motion", () => {
+    const at = (seconds: number) => jumpAt(sprite, seconds, { secondsPerBeat: 1, takeOff: 1, landing: 2, higher: 0.4, still: true });
+    expect([0.9, 1.1, 1.9, 2].map(at)).toEqual([{ frame: 5, lift: 0 }, { frame: 3, lift: 0 }, { frame: 3, lift: 0 }, { frame: 5, lift: 0 }]);
+  });
+
+  it("refuses what is no jump", () => {
+    expect(() => jumpAt(made(), 0, { secondsPerBeat: 1, takeOff: 0, landing: 1 })).toThrow("takeOff");
+    expect(() => jumpAt(sprite, 0, { secondsPerBeat: 1, takeOff: 1, landing: 1 })).toThrow(RangeError);
+    expect(() => made({ moments: { landing: 9 } })).toThrow("moments");
+    expect(() => made({ travel: 0 })).toThrow("travel");
   });
 });
 
@@ -103,6 +140,51 @@ describe("the sprites of the game", () => {
     const { frames } = readSprite(JSON.parse(readFileSync(`${directory}stand.json`, "utf8")));
     expect(Object.keys(frames[0].paws)).toHaveLength(4);
     for (const place of Object.values(frames[0].paws)) expect(Math.abs(place[1])).toBeLessThan(0.02);
+  });
+});
+
+describe("the movements", () => {
+  const read = (name: string) => readSprite(JSON.parse(readFileSync(fileURLToPath(new URL(`../public/fox/${name}.json`, import.meta.url)), "utf8")));
+
+  it.each(["jump", "stumble", "dig", "cheer", "yawn"])("%s begins and ends standing", (name) => {
+    const sprite = read(name);
+    const [{ paws }] = read("stand").frames;
+    expect(sprite.loop).toBe(false);
+    expect(sprite.frames[0].paws).toEqual(paws);
+    expect(sprite.frames[sprite.frames.length - 1].paws).toEqual(paws);
+  });
+
+  it("run gallops as dogs do: hind paws, then forepaws, then in the air, twice for each beat", () => {
+    const { frames, loop, beats, travel } = read("run");
+    expect([loop, beats]).toEqual([true, 1]);
+    const stride = frames.length / 2;
+    const lands = (paw: (typeof PAWS)[number]) => frames.findIndex((frame, i) => paw in frame.paws && !(paw in frames[(i + frames.length - 1) % frames.length].paws)) % stride;
+    expect(lands("front-far")).toBe(0);
+    const order = [...PAWS].sort((a, b) => lands(a) - lands(b));
+    expect(order).toEqual(["front-far", "front-near", "hind-near", "hind-far"]);
+    expect(frames.slice(lands("front-near"), lands("hind-near")).some((frame) => Object.keys(frame.paws).length === 0)).toBe(true);
+    // A paw on the ground goes back just as fast as the ground.
+    for (const [i, frame] of frames.entries())
+      for (const paw of PAWS) {
+        const [here, there] = [frame.paws[paw], frames[(i + 1) % frames.length].paws[paw]];
+        if (here && there) expect(Math.abs(there[0] - here[0] + travel! / frames.length)).toBeLessThan(0.03);
+      }
+  });
+
+  it("jump leaves the ground at the take-off, and touches it again at the landing", () => {
+    const { frames, moments } = read("jump");
+    const { takeOff, landing } = moments!;
+    expect(Object.keys(frames[takeOff].paws).sort()).toEqual(["hind-far", "hind-near"]);
+    for (const frame of frames.slice(takeOff + 1, landing)) expect(frame.paws).toEqual({});
+    expect(Object.keys(frames[landing].paws).sort()).toEqual(["front-far", "front-near"]);
+  });
+
+  it("keep to the budget of docs/FOX.md", () => {
+    const directory = fileURLToPath(new URL("../public/fox/", import.meta.url));
+    for (const [height, most] of [["412", 3.5e6], ["206", 1.5e6]] as const) {
+      const files = readdirSync(directory).filter((file) => file.endsWith(`-${height}.webp`));
+      expect(files.reduce((sum, file) => sum + readFileSync(directory + file).length, 0)).toBeLessThan(most);
+    }
   });
 });
 

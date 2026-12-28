@@ -210,9 +210,10 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [x] The look of the fox as sprites: from the painting and the model to a picture in the game; the standing fox; the icons
   - [docs/FOX.md](docs/FOX.md): the parts of the painting itself are moved by the skeleton of the model, so the look is that of the painting, and the paint does not flicker. One command makes a movement: `tools/fox/make.py`. Format and playing: `src/game/sprite.ts`, `foxpictures.ts`; the colour of the fur: `coat.ts`; to look at it: `fox.html`
   - Tried on the action *Walk* of the model, which is not in the game. Checked in Chrome on the computer, with the built page in a sub-directory. Not yet seen: the Galaxy A15, Firefox and Safari
-  - Limits: the fox is always seen from the side, and its face does not move yet. Closed eyes (cheer, yawn) and an open mouth (yawn) have to be painted
-- [ ] The movements of the fox: run, jump, stumble, dig, cheer, yawn, and a quiet breathing while it stands
+  - Limits: the fox is always seen from the side. Closed eyes and an open mouth are painted by `tools/fox/face.py`
+- [x] The movements of the fox: run, jump, stumble, dig, cheer, yawn, and a quiet breathing while it stands
   - They follow motion capture or the literature, for foxes or else dogs, and cite it (§7). The actions in the model are of unknown origin, so do not ship them
+  - Eight sprites in `public/fox/`. The run follows measured dogs, the jump and the breathing partly, stumble and yawn a little; digging and cheering are made up, as nothing was measured. The table is in [docs/FOX.md](docs/FOX.md#the-movements), with what a game has to do so that the fox lands on the beat and its paws do not slide
 - [ ] The frame for games: a game gets the notes and the verdicts, and only draws
 - [ ] **Stepping stones**
 - [ ] **Hurdles**

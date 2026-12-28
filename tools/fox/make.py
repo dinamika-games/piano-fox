@@ -1,10 +1,10 @@
-"""From the painted fox and the movements of the 3D model to the sprites of the game. See docs/FOX.md.
+"""From the painted fox and its movements to the sprites of the game. See docs/FOX.md.
 
-    python tools/fox/make.py stand
+    python tools/fox/make.py run jump
     python tools/fox/make.py walk --action Walk --beats 2 --every 2 --loop \\
-        --blender ~/blender-portable/blender
+        --blender ~/blender-portable/blender --out tools/fox/trials
 
-Without an action, the fox stands as it was painted, and neither Blender nor the model is needed.
+The first makes movements of movements.py. The second tries out one from the 3D model; only that needs Blender.
 """
 
 import argparse
@@ -12,13 +12,16 @@ import json
 import multiprocessing
 import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 import puppet
+from face import paint_face
 from layers import Painting, cut
+from movements import MOVEMENTS, Movement
 
 # The painting and the model, for development only: they never get into the game.
 DEVELOPMENT = Path(__file__).parents[2] / "dev"
@@ -82,10 +85,11 @@ def pack(frames: list[tuple[Image.Image, int, int]]) -> tuple[Image.Image, list[
 
 
 _layers = None
+_faces = None
 
 
 def _paint(pose: puppet.Pose) -> list[tuple[Image.Image, int, int]]:
-    pixels = puppet.paint(_layers, pose, MARGIN)
+    pixels = puppet.paint(_layers, pose, MARGIN, _faces)
     return [trimmed(small(pixels, height), height) for height in HEIGHTS]
 
 
@@ -117,61 +121,84 @@ def written(sprite: dict) -> str:
     return "{\n" + ",\n".join(f'  "{key}": {value}' for key, value in lines.items()) + "\n}\n"
 
 
+def from_model(how: argparse.Namespace) -> Movement:
+    """A movement which is an action of the 3D model."""
+    read = read_poses(how.blender, how.model, how.action)
+    numbers = range(0, len(read["frames"]) - (1 if how.loop else 0), how.every)
+    poses = [puppet.pose_of(read["frames"][number], read["rest"], read["parents"]) for number in numbers]
+    return Movement(poses, beats=how.beats, loop=how.loop, still=how.still)
+
+
+def from_anchor(at: puppet.Point) -> list[float]:
+    return [round((at[i] - puppet.ANCHOR[i]) / PAINTED_HEIGHT, 3) for i in (0, 1)]
+
+
+def write(name: str, movement: Movement, painted: list[list[tuple[Image.Image, int, int]]], how: argparse.Namespace) -> None:
+    order = movement.order or list(range(len(movement.poses)))
+    durations = movement.durations or [1] * len(order)
+    if not 0 <= movement.still < len(order):
+        raise SystemExit(f"{name}: the picture for less motion must be one of the {len(order)}.")
+    sheets = []
+    for index, height in enumerate(HEIGHTS):
+        # A picture which is shown several times lies in the file only once.
+        sheet, places = pack([sizes[index] for sizes in painted])
+        file = how.out / f"{name}-{height}.webp"
+        sheet.save(file, quality=how.quality, alpha_quality=90, method=6)
+        sheets.append({"image": file.name, "height": height, "size": list(sheet.size), "frames": [places[i] for i in order]})
+        print(f"{file}: {len(painted)} pictures, {sheet.width} x {sheet.height}, {file.stat().st_size / 1000:.0f} kB")
+    standing = [{paw: from_anchor(at) for paw, at in puppet.paws(pose).items()} for pose in movement.poses]
+    sprite = {
+        "name": name,
+        "loop": movement.loop,
+        "beats": movement.beats,
+        "still": movement.still,
+        **({"moments": movement.moments} if movement.moments else {}),
+        **({"travel": movement.travel} if movement.travel else {}),
+        "frames": [{"duration": duration, "paws": standing[i]} for i, duration in zip(order, durations, strict=True)],
+        "sheets": sheets,
+    }
+    (how.out / f"{name}.json").write_text(written(sprite), encoding="utf-8")
+
+
 def main() -> None:
-    global _layers
+    global _layers, _faces
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("name", help="what the sprite is called in the game")
-    parser.add_argument("--action", help="the movement in the model; without it, the fox stands")
-    parser.add_argument("--blender", default="blender", help="the program Blender, 4.3 or newer")
-    parser.add_argument("--model", type=Path, default=DEVELOPMENT / "piano-fox-rigged.blend", help="the .blend file of the fox")
+    parser.add_argument("names", nargs="+", help=f"which movements: {', '.join(MOVEMENTS)}; or with --action, what to call the sprite")
     parser.add_argument("--painting", type=Path, default=DEVELOPMENT / "fox.png")
-    parser.add_argument("--every", type=int, default=1, help="take only every n-th frame of the action")
-    parser.add_argument("--loop", action="store_true", help="it goes round; the action's last frame repeats the first")
-    parser.add_argument("--beats", type=float, default=1, help="how many beats the whole movement lasts")
-    parser.add_argument("--still", type=int, default=0, help="which picture to show to people who asked for less motion")
     parser.add_argument("--quality", type=int, default=82, help="of WebP")
     parser.add_argument("--out", type=Path, default=Path(__file__).parents[2] / "public" / "fox")
     parser.add_argument("--processes", type=int, default=4)
+    model = parser.add_argument_group("to try out an action of the 3D model")
+    model.add_argument("--action", help="the movement in the model")
+    model.add_argument("--blender", default="blender", help="the program Blender, 4.3 or newer")
+    model.add_argument("--model", type=Path, default=DEVELOPMENT / "piano-fox-rigged.blend", help="the .blend file of the fox")
+    model.add_argument("--every", type=int, default=1, help="take only every n-th frame of the action")
+    model.add_argument("--loop", action="store_true", help="it goes round; the action's last frame repeats the first")
+    model.add_argument("--beats", type=float, default=1, help="how many beats the whole movement lasts")
+    model.add_argument("--still", type=int, default=0, help="which picture to show to people who asked for less motion")
     how = parser.parse_args()
 
     if how.action:
-        read = read_poses(how.blender, how.model, how.action)
-        numbers = range(0, len(read["frames"]) - (1 if how.loop else 0), how.every)
-        poses = [puppet.pose_of(read["frames"][number], read["rest"], read["parents"]) for number in numbers]
+        if len(how.names) != 1:
+            parser.error("an action needs one name")
+        movements = {how.names[0]: from_model(how)}
+    elif unknown := set(how.names) - set(MOVEMENTS):
+        parser.error(f"unknown movements: {', '.join(sorted(unknown))}")
     else:
-        poses = [puppet.REST]
+        movements = {name: MOVEMENTS[name]() for name in how.names}
 
-    if not 0 <= how.still < len(poses):
-        parser.error(f"--still must be one of the {len(poses)} pictures")
-    _layers = cut(Painting(how.painting))
-    # NOTE: "fork" lets all processes share the parts of the painting.
-    if len(poses) > 1:
-        with multiprocessing.get_context("fork").Pool(how.processes) as pool:
-            painted = pool.map(_paint, poses, chunksize=1)
-    else:
-        painted = [_paint(pose) for pose in poses]
-
+    painting = Painting(how.painting)
+    _layers = cut(painting)
+    head = next(layer for layer in _layers if layer.name == "head")
+    _faces = {pose.face: head for movement in movements.values() for pose in movement.poses}
     how.out.mkdir(parents=True, exist_ok=True)
-    sheets = []
-    for index, height in enumerate(HEIGHTS):
-        sheet, places = pack([sizes[index] for sizes in painted])
-        file = how.out / f"{how.name}-{height}.webp"
-        sheet.save(file, quality=how.quality, alpha_quality=90, method=6)
-        sheets.append({"image": file.name, "height": height, "size": list(sheet.size), "frames": places})
-        print(f"{file}: {len(poses)} frames, {sheet.width} x {sheet.height}, {file.stat().st_size / 1000:.0f} kB")
-
-    def from_anchor(at: puppet.Point) -> list[float]:
-        return [round((at[i] - puppet.ANCHOR[i]) / PAINTED_HEIGHT, 3) for i in (0, 1)]
-
-    sprite = {
-        "name": how.name,
-        "loop": how.loop,
-        "beats": how.beats,
-        "still": how.still,
-        "frames": [{"duration": 1, "paws": {paw: from_anchor(at) for paw, at in puppet.paws(pose).items()}} for pose in poses],
-        "sheets": sheets,
-    }
-    (how.out / f"{how.name}.json").write_text(written(sprite), encoding="utf-8")
+    # NOTE: "fork" lets all processes share the parts of the painting.
+    fork = multiprocessing.get_context("fork")
+    with ThreadPoolExecutor(how.processes) as pool:
+        _faces = dict(zip(_faces, pool.map(lambda face: paint_face(head, face, painting), _faces), strict=True))
+    with fork.Pool(how.processes) as pool:
+        for name, movement in movements.items():
+            write(name, movement, pool.map(_paint, movement.poses, chunksize=1), how)
 
 
 if __name__ == "__main__":

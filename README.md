@@ -170,7 +170,7 @@ node tools/sounds/check.mjs                 # pitch, time, loudness, peaks, and 
 
 ### The fox
 
-`fox.html` shows the fox in the sizes of the game. It is a sprite: pictures painted beforehand from `dev/fox.png`, moved by the skeleton of a 3D model, which itself is not in the game. How to make them is in [docs/FOX.md](docs/FOX.md).
+`fox.html` shows the fox in the sizes of the game. It is a sprite: pictures painted beforehand from `dev/fox.png`, moved as measured in dogs where measurements exist. Nothing is rendered in 3D. How they are made, what is measured and what is made up is in [docs/FOX.md](docs/FOX.md).
 
 ### Without a piano
 

@@ -13,7 +13,7 @@ of all where the feet are. We do it with a leg of two bones for each picture alo
 """
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 from scipy import ndimage
@@ -35,11 +35,12 @@ def _minus(a: Point, b: Point) -> Point:
 
 @dataclass(frozen=True)
 class Joint:
-    """Turns what lies beyond it. Seen along `towards`, the turn begins at `start` and is complete at `end`."""
+    """Turns what lies beyond it. Seen along `towards`, the turn begins at `start` and is complete at `end`.
+    Without `towards`, they are distances from the joint, to all sides."""
 
     bone: str
     at: Point
-    towards: Point
+    towards: Point | None
     start: float
     end: float
     # Nothing right of the second x turns, everything left of the first one does.
@@ -48,8 +49,11 @@ class Joint:
     gain: float = 1
 
     def share(self, points: np.ndarray) -> np.ndarray:
-        direction = np.array(self.towards) / math.hypot(*self.towards)
-        along = np.clip(((points - self.at) @ direction - self.start) / (self.end - self.start), 0, 1)
+        if self.towards:
+            beyond = (points - self.at) @ (np.array(self.towards) / math.hypot(*self.towards))
+        else:
+            beyond = np.hypot(points[..., 0] - self.at[0], points[..., 1] - self.at[1])
+        along = np.clip((beyond - self.start) / (self.end - self.start), 0, 1)
         share = along * along * (3 - 2 * along)
         if self.left_of:
             across = np.clip((self.left_of[1] - points[..., 0]) / (self.left_of[1] - self.left_of[0]), 0, 1)
@@ -79,13 +83,18 @@ class Leg:
 
 
 # "R" is the right side of the fox, the near one.
+# NOTE: A leg bends to the side on which its knee lies here: the hind legs backwards at the hock, the front legs forwards at the wrist.
 LEGS: dict[str, Leg] = {
     "hind-near": Leg(("HindUpper.R", "HindLower.R", "HindPaw.R"), (490, 805), (383, 962), (347, 1066), ((325, 1112), (400, 1106)), (0, 95)),
     "hind-far": Leg(("HindUpper.L", "HindLower.L", "HindPaw.L"), (590, 815), (520, 968), (536, 1058), ((535, 1096), (600, 1092)), (-10, 70)),
     "front-near": Leg(("FrontUpper.R", "FrontLower.R", "FrontPaw.R"), (758, 815), (750, 958), (742, 1066), ((735, 1112), (802, 1106)), (20, 95)),
-    "front-far": Leg(("FrontUpper.L", "FrontLower.L", "FrontPaw.L"), (842, 815), (838, 958), (846, 1056), ((848, 1097), (908, 1093)), (0, 70)),
+    "front-far": Leg(("FrontUpper.L", "FrontLower.L", "FrontPaw.L"), (842, 815), (848, 958), (846, 1056), ((848, 1097), (908, 1093)), (0, 70)),
 }
 
+# The back bends in the loins. What lies near them bends with it, whichever part it belongs to, so no seam opens.
+SPINE = Joint("Spine", (600, 745), (-1, 0), -50, 95)
+# The far hind leg, half hidden behind the belly, goes with the hips as a whole.
+HIPS = Joint("Spine", (600, 745), (-1, 0), -10000, -9999)
 NECK = Joint("Neck", (800, 745), (0.4, -0.9), 0, 120)
 HEAD = Joint("Head", (865, 665), (0.2, -1), -30, 50)
 
@@ -95,17 +104,29 @@ JOINTS: dict[str, list[Joint]] = {
     "ear-far": [NECK, HEAD, Joint("Ear.L", (950, 330), (0, -1), 0, 90)],
     # NOTE: The painted tail is much thicker for its length than that of the model, and would fold.
     "tail": [
-        Joint("Tail.01", (450, 768), (-1, 0.1), -10, 100, gain=0.6),
+        SPINE,
+        # It reaches above its root and beyond, so the root turns what is around it on all sides.
+        Joint("Tail.01", (450, 768), None, 20, 130, gain=0.6),
         Joint("Tail.02", (330, 770), (-0.6, -0.8), -110, 110, gain=0.6),
         Joint("Tail.03", (285, 620), (-0.1, -1), -130, 130, gain=0.6),
         Joint("Tail.04", (250, 470), (-0.8, -0.6), -130, 130, gain=0.6),
     ],
-    "body": [NECK],
+    "body": [SPINE, NECK],
     "head": [NECK, HEAD, Joint("Ear.R", (800, 430), (-0.25, -0.97), -10, 120, left_of=(865, 905))],
     "scarf-end": [NECK, Joint("Scarf", (925, 737), (-0.9, 0.45), 0, 60)],
     "scarf": [NECK],
-    **{name: leg.joints() for name, leg in LEGS.items()},
+    **{name: [*({"hind-near": [SPINE], "hind-far": [HIPS]}.get(name, [])), *leg.joints()] for name, leg in LEGS.items()},
 }
+# The parts which widen when the fox breathes in.
+BREATHING = {"body", "hind-near", "front-near", "scarf-end", "hind-far", "front-far"}
+
+
+@dataclass(frozen=True)
+class Face:
+    """The eyes: "open", "half", "closed" or "happy". The mouth: how far the jaw is turned down, in degrees."""
+
+    eyes: str = "open"
+    mouth: int = 0
 
 
 @dataclass(frozen=True)
@@ -115,9 +136,27 @@ class Pose:
     move: Point
     turn: float
     turns: dict[str, float]
+    # How many pixels the chest is wider than in the painting.
+    breath: float = 0
+    face: Face = field(default_factory=Face)
 
 
 REST = Pose((0, 0), 0, {})
+
+
+@dataclass(frozen=True)
+class Step:
+    """Where a paw is, seen from its place in the painting: to the right and up. It is tilted around
+    the toes if the heel is up (positive, in radians), and around the heel if the toes are up."""
+
+    x: float = 0
+    up: float = 0
+    tilt: float = 0
+
+    def ankle(self, leg: Leg) -> Point:
+        pivot = leg.sole[1] if self.tilt > 0 else leg.sole[0]
+        x, y = _rotate(np.array(leg.ankle, dtype=float), pivot, self.tilt)
+        return (float(x) + self.x, float(y) - self.up)
 
 
 def _rotate(points: np.ndarray, about: Point, angle: np.ndarray | float) -> np.ndarray:
@@ -146,6 +185,43 @@ def bend(leg: Leg, hip: Point, ankle: Point) -> tuple[float, float]:
     )
 
 
+def _root(leg: Leg, turn: float, spine: float) -> tuple[np.ndarray, float]:
+    """The hip or shoulder before the body moves, and how much the leg is turned there."""
+    if not leg.bones[0].startswith("Hind"):
+        return _rotate(np.array(leg.hip), BODY, turn), turn
+    return _rotate(_rotate(np.array(leg.hip), SPINE.at, spine), BODY, turn), turn + spine
+
+
+def reach(leg: Leg) -> float:
+    return math.dist(leg.hip, leg.knee) + math.dist(leg.knee, leg.ankle)
+
+
+def pose_with(steps: dict[str, Step], move: Point, turn: float, turns: dict[str, float], breath: float, face: Face, planted: set[str]) -> Pose:
+    """Puts the paws where they shall be, and bends the legs for it. If a paw on the ground
+    is out of reach, the body comes down as far as needed."""
+    spine = turns.get("Spine", 0.0)
+    down = 0.0
+    for name in planted:
+        leg = LEGS[name]
+        hip = _root(leg, turn, spine)[0] + move
+        ankle = steps[name].ankle(leg)
+        longest = 0.995 * reach(leg)
+        across = ankle[0] - hip[0]
+        if abs(across) >= longest:
+            raise ValueError(f"{name} stands {across:.0f} pixels away from its hip, but is only {longest:.0f} long.")
+        down = max(down, ankle[1] - hip[1] - math.sqrt(longest**2 - across**2))
+    move = (move[0], move[1] + down)
+    turns = dict(turns)
+    for name, leg in LEGS.items():
+        upper, lower, paw = leg.bones
+        hip, root = _root(leg, turn, spine)
+        of_upper, of_lower = bend(leg, tuple(hip + move), steps[name].ankle(leg))
+        turns[upper] = math.remainder(of_upper - root, math.tau)
+        turns[lower] = math.remainder(of_lower - of_upper, math.tau)
+        turns[paw] = math.remainder(steps[name].tilt - of_lower, math.tau)
+    return Pose(move, turn, turns, breath, face)
+
+
 def pose_of(frame: dict, rest: dict, parents: dict) -> Pose:
     """From one frame of poses.py. The fox stays in its place: the game moves it over the ground."""
     ahead = frame["Root"]["at"][0] - rest["Root"][0]
@@ -171,12 +247,21 @@ def pose_of(frame: dict, rest: dict, parents: dict) -> Pose:
     return Pose(move, turn, turns)
 
 
+def _swell(points: np.ndarray) -> np.ndarray:
+    """The chest and the belly get wider on all sides, but the legs do not."""
+    away = (points - (690.0, 780.0)) / (210.0, 130.0)
+    strength = 2.3 * np.exp(-(away**2).sum(axis=-1)) * np.clip((985 - points[..., 1]) / 90, 0, 1)
+    return away * strength[..., None]
+
+
 def carry(points: np.ndarray, layer: str, pose: Pose) -> np.ndarray:
     """Where the points of a part get to."""
     points = np.asarray(points, dtype=float)
     joints = JOINTS[layer]
+    swollen = _swell(points) * pose.breath if pose.breath and layer in BREATHING else 0
     # NOTE: Each share counts from the place in the painting; then the outermost joint turns first.
     shares = [joint.share(points) for joint in joints]
+    points = points + swollen
     for joint, share in reversed(list(zip(joints, shares, strict=True))):
         points = _rotate(points, joint.at, share * joint.gain * pose.turns.get(joint.bone, 0.0))
     return _rotate(points, BODY, pose.turn) + np.array(pose.move)
@@ -228,17 +313,22 @@ def _bent(layer: Layer, pose: Pose, margin: int) -> tuple[np.ndarray, int, int] 
                 inside = (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6)
                 p, q, s = (net[corner] for corner in corners)
                 place = p + u[..., None] * (q - p) + v[..., None] * (s - p)
+                # Where the net folds, the empty border around the part must not wipe out its paint.
+                x, y = (np.clip(np.rint(place[..., k]).astype(int), 0, alpha.shape[1 - k] - 1) for k in (0, 1))
+                inside &= (alpha[y, x] > 0.5) | (source[t:d, l:r, 0] == -99)
                 source[t:d, l:r][inside] = place[inside]
     where = [source[..., 1], source[..., 0]]
     pixels = np.dstack([ndimage.map_coordinates(layer.pixels[..., i], where, order=1) for i in range(4)])
     return pixels, left, top
 
 
-def paint(layers: list[Layer], pose: Pose, margin: int = 400) -> np.ndarray:
+def paint(layers: list[Layer], pose: Pose, margin: int = 400, faces: dict[Face, Layer] | None = None) -> np.ndarray:
     """The whole fox in this pose, in the size of the painting with a margin around it. Colours are multiplied with alpha."""
     rows, columns = layers[0].pixels.shape[:2]
     whole = np.zeros((rows + 2 * margin, columns + 2 * margin, 4), dtype=np.float32)
     for layer in layers:
+        if layer.name == "head" and faces:
+            layer = faces[pose.face]
         pixels, left, top = _bent(layer, pose, margin)
         bottom, right = top + pixels.shape[0], left + pixels.shape[1]
         if left < 0 or top < 0 or right > whole.shape[1] or bottom > whole.shape[0]:

@@ -259,12 +259,37 @@ The old editions with which we compared a melody. The file of each song names th
 
 ## The movements of the fox
 
-Checked on 2026-12-28. How the sprites are made is in [FOX.md](FOX.md).
+Checked on 2026-12-28. How the sprites are made, and which movement follows which work, is in [FOX.md](FOX.md#the-movements).
 
 * **Magnenat-Thalmann, N., Laperrière, R., and Thalmann, D. (1988).** Joint-dependent local deformations for hand animation and object grasping. *Proc. Graphics Interface '88*, 26–33. [doi:10.20380/GI1988.04](https://doi.org/10.20380/GI1988.04), [record at EPFL](https://infoscience.epfl.ch/handle/20.500.14299/238891)
   That the skeleton carries the surface, and each joint bends what lies near it: `tools/fox/puppet.py`. How we share out the turn is our own. [abstract]
 * **Gleicher, M. (1998).** Retargetting motion to new characters. *Proc. SIGGRAPH '98*, 33–42. [doi:10.1145/280814.280820](https://doi.org/10.1145/280814.280820), [page of the author](https://graphics.cs.wisc.edu/Papers/1998/Gle98/)
   Carrying a movement over to a figure with other proportions, while what matters is kept, for us the places of the paws: `tools/fox/puppet.py`. We solve each picture alone, not the whole movement at once as in the paper. [abstract, through a search engine]
+
+* **Catavitello, G., Ivanenko, Y. P., and Lacquaniti, F. (2015).** Planar covariation of hindlimb and forelimb elevation angles during terrestrial and aquatic locomotion of dogs. *PLoS ONE* 10(7), e0133936. [doi:10.1371/journal.pone.0133936](https://doi.org/10.1371/journal.pone.0133936), CC BY 4.0
+  The run: the order and the times of the paws, how long each is on the ground, and the angles of the legs over the stride, traced from Fig. 1, 3 and 4 into `tools/fox/gallop.py`. Six retrievers filmed at 60 pictures a second. [full text]
+* **Schilling, N., and Carrier, D. R. (2010).** Function of the epaxial muscles in walking, trotting and galloping dogs: implications for the evolution of epaxial muscle function in tetrapods. *J. Exp. Biol.* 213, 1490–1502. [doi:10.1242/jeb.039487](https://doi.org/10.1242/jeb.039487)
+  That the back bends and stretches once in each stride of the gallop: `run` in `tools/fox/movements.py`. How much is our own. [read in parts]
+* **Heglund, N. C., and Taylor, C. R. (1988).** Speed, stride frequency and energy cost per stride: how do they change with body size and gait? *J. Exp. Biol.* 138, 301–318. [doi:10.1242/jeb.138.1.301](https://doi.org/10.1242/jeb.138.1.301)
+  How many strides for each beat: the rate falls with the −0.15 power of the body mass, so a fox takes quicker strides than a retriever. [abstract]
+* **Miró, F., López, P., Vilar, J. M., Galisteo, A. M., Vivo, J., Garrido-Castro, J. L., and Gutierrez-Cepeda, L. (2020).** Comparative kinematic analysis of hurdle clearance technique in dogs: a preliminary report. *Animals* 10(12), 2405. [doi:10.3390/ani10122405](https://doi.org/10.3390/ani10122405), CC BY 4.0
+  The flight of the jump: its duration, and how the back is inclined from the take-off to the landing. `jump` in `tools/fox/movements.py`. Seven agility dogs filmed at 240 pictures a second. [full text]
+* **Inkilä, L., Boström, A., Valadão, P., Avela, J., Walker, S., Mäkitaipale, J., Bergh, A., and Hyytiäinen, H. K. (2025).** Effect of bar jump height on kinetics and kinematics of take-off in agility dogs. *PLoS ONE* 20(1), e0315907. [doi:10.1371/journal.pone.0315907](https://doi.org/10.1371/journal.pone.0315907), CC BY 4.0
+  The take-off, by motion capture of 17 Border Collies: the forepaws leave first, then the hind paws almost together, with the hock stretched to 175°. `jump`, as above. [full text]
+* **Yuk, J., Pandey, A., Park, L., Bemis, W. E., and Jung, S. (2024).** Effect of skull morphology on fox snow diving. *PNAS* 121, e2321179121. [doi:10.1073/pnas.2321179121](https://doi.org/10.1073/pnas.2321179121)
+  How high foxes jump when they pounce on mice, 50 to 60 cm. Our `jump` is much lower by itself, as it has to fit between two quarter notes; a game can lift it. Only this number is used. [full text, in parts]
+* **Gorassini, M. A., Prochazka, A., Hiebert, G. W., and Gauthier, M. J. A. (1994).** Corrective responses to loss of ground support during walking. I. Intact cats. *J. Neurophysiol.* 71(2), 603–610. [doi:10.1152/jn.1994.71.2.603](https://doi.org/10.1152/jn.1994.71.2.603)
+  The beginning of the stumble: a paw which steps into a hole is lifted out quickly after 35 to 200 ms. `stumble` in `tools/fox/movements.py`. They studied hind paws of cats; we use it for a forepaw. [full text, in parts]
+* **Forssberg, H. (1979).** Stumbling corrective reaction: a phase-dependent compensatory reaction during locomotion. *J. Neurophysiol.* 42(4), 936–953. [doi:10.1152/jn.1979.42.4.936](https://doi.org/10.1152/jn.1979.42.4.936)
+  That a leg which is held up in its swing bends more, and lifts the paw over what is in the way: `stumble`, as above. [abstract]
+* **Gallup, A. C., Moscatello, L., and Massen, J. J. M. (2020).** Brain weight predicts yawn duration across domesticated dog breeds. *Current Zoology* 66(4), 401–405. [doi:10.1093/cz/zoz060](https://doi.org/10.1093/cz/zoz060)
+  How long the yawn lasts, 1.4 to 1.9 s in dogs of 5 to 9 kg, and its phases (after Barbizet, 1958, which we did not read): `yawn` in `tools/fox/movements.py`. Only these numbers are used. [full text]
+* **Rishniw, M., Ljungvall, I., Porciello, F., Häggström, J., and Ohad, D. G. (2012).** Sleeping respiratory rates in apparently healthy adult dogs. *Research in Veterinary Science* 93(2), 965–969. [doi:10.1016/j.rvsc.2011.12.014](https://doi.org/10.1016/j.rvsc.2011.12.014)
+  How often a dog at rest breathes, about 19 times a minute: `breathe` in `tools/fox/movements.py`. [abstract]
+* **Rottier, T., Schulz, A. K., Söhnel, K., Mccarthy, K., Fischer, M. S., and Jusufi, A. (2022).** "Tail wags the dog" is unsupported by biomechanical modeling of Canidae tails use during terrestrial motion. Preprint, *bioRxiv*. [doi:10.1101/2022.12.30.522334](https://doi.org/10.1101/2022.12.30.522334)
+  That the tail hardly steers the body of canids in a jump: so ours only follows, late and softly. [abstract]
+* **Baldwin, M.** Red fox diet: hunting strategies and behaviour. *Wildlife Online*. [Page](https://www.wildlifeonline.me.uk/animals/article/red-fox-diet-hunting-strategies-behaviour)
+  How a fox pounces: up on its hind legs, off at about 40° (it cites J. D. Henry, *Red Fox: The Catlike Canine*, which we did not read), and down on the forepaws. `jump`, as above.
 
 ## Ideas from other games
 
