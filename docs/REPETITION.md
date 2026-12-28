@@ -380,6 +380,27 @@ The fox waits at each note until it is right. A phrase with a mistake is *helped
 * After four rounds with a mistake, and then after every two more, the fox suggests a break. `goOn()` leads back.
 * If only one phrase is left, it comes again at once.
 
+## What holds for any input
+
+The promises to the child, checked with made-up events over the whole way: what was struck, the decision, the judge, the repetition, and what comes next.
+
+* **A missed tone never moves on.** A phrase is won only if each of its tones was heard clearly, in the beat, without help. Left out, another key, an octave, too soft, unclear, too early or too late: none of them wins, at whichever note it comes.
+* **Excused is not played.** What counts no mistake still has to be played clearly later. A tone which was unclear may be so in one of the next tries, as long as the music does not stop; once it has stopped, the whole phrase begins anew. For clapping, it is always the whole rhythm in one try, with no clap missing or too many.
+* **One strike counts for one note**, also exactly on the border between two notes: three strikes never win four notes.
+* **Silence never wins, nor does talking**, nor hammering on any keys, all keys at once, or clapping on and on. For who is silent, the game counts in once, then it waits, and counts no mistake.
+* **Who plays all right always gets on**: at once from the start, and from any place in at most seven tries for the phrase.
+* **Nobody plays the same for ever.** If no try with a beat is right, an offer comes after 18 tries at the latest once the delay is known, mostly much sooner.
+* **A place once reached is kept**, also if the page is closed after any step, or in the midst of a try.
+* **How the events come does not matter**: late, twice, out of order, or the time in leaps.
+
+"Heard" is what the microphone told: a voice which it takes for the right key counts as this key ([DECISION.md](DECISION.md)).
+
+**What does not hold today**, and is accepted; the first one until world 4. The tests say so as well, so whoever makes it better will notice:
+
+* With two hands, whoever leaves out one of them, at another chord each time, wins.
+* So does whoever leaves out a single tone, another one each time, if something else sounds just when it is due.
+* Another key together with the right one passes unless it was clearly heard.
+
 ## How it was checked
 
 `test/repetition.test.ts` plays through the real `Judge` with made-up strikes. It also visits every state which up to 13 mistakes in the first phrase can lead to, in both ways to play, and checks for each: read again it is the same; only a try without help and without a mistake moves on; and who then plays all right wins the phrase in at most six tries.
@@ -387,3 +408,4 @@ The states with unclear and unheard tones are reached by chance: whatever is won
 `test/notsure.test.ts` has the rules for tones which were not clear or not heard, for songs, the concert, and reading and ear games.
 `test/hesitation.test.ts` lets made-up children hesitate: 20 who need up to 4 s for some notes, and a fifth less at each step, win all phrases; one who never gets quicker gets more help and the offer, but never wins; one who leaves a tone out never gets past it.
 `test/rhythm.test.ts` does the same for clapping with states reached by chance, and lets a child clap into the rest each time.
+`test/promises.test.ts`, `test/chance.test.ts` and `test/events.test.ts` check [what holds for any input](#what-holds-for-any-input), in all games, on five songs and two rhythms. `test/game.ts` tells by itself, only from the events and the beat, what was really played, so a fault of the rules cannot hide itself. All chance has fixed seeds.

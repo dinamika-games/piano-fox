@@ -198,7 +198,9 @@ A bare test page, no game (§9). It answers the biggest risk.
   - For the games: ask `isExcused(verdict)` before the fox stumbles, and show `step.unclear` and `step.trouble` without any blame; the words are in `TROUBLE_TEXTS`. At the offer with `why: "not sure"`, suggest "Hello, piano!", the keys of the computer, or a break
   - If a child only waits in a reading game, the rules cannot tell whether it thinks or plays too softly: the game may ask after some time
   - Open until world 4: eight chords in a row still take about six tries, and whoever leaves out one hand each time at another chord may win. Not seen yet: real children, and how softly they play
-- [ ] Tests with made-up events, above all: **a missed tone never moves on**
+- [x] Tests with made-up events, above all: **a missed tone never moves on**
+  - What is promised for any input, and what does not hold today: [docs/REPETITION.md](docs/REPETITION.md#what-holds-for-any-input). In `test/promises.test.ts`, `chance.test.ts` and `events.test.ts`, for songs, the concert, clapping, reading and ear games
+  - For the robot below: `test/game.ts` plays all rules as a game will, and tells from the events alone what was really played; `test/children.ts` has the children
 - [ ] The game does not listen while it plays; low, soft tick, but above A5 (about 960 Hz, §8), told to `Evidence.addTick`; visible beat
 
 ### Fox and games
