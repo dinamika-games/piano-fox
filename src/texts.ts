@@ -480,6 +480,19 @@ export const KEYS_TEXTS = {
   clap: "👏 Clap here",
 } as const;
 
+/** The page which shows how notes are drawn, `notes.html`. For developers. */
+export const NOTES_TEXTS = {
+  example: "Music",
+  phrase: "Phrase",
+  size: "Distance of the lines",
+  bars: "Bars in a line",
+  fingers: "Fingers",
+  all: "all",
+  hint: "Touch a note: it changes its colour, then hides, then moves up, then is as before. Turn the device: it stays so.",
+  tooWide: "This does not fit into the width: choose fewer bars, or a smaller size.",
+  touched: "Key {key}, {start} beats after the start of its phrase.",
+} as const;
+
 /** The page for recording at the real piano, `record.html`. For an adult who reads little music. */
 export const RECORDING_TEXTS = {
   /** On the test page, with the way to the other one. */

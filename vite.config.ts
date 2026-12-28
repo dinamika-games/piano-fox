@@ -64,8 +64,9 @@ export default defineConfig({
   server: { headers: isolation },
   preview: { headers: isolation },
   worker: { format: "es" },
-  // The second page is for recordings, see docs/RECORDINGS.md.
-  build: { target: "es2022", rolldownOptions: { input: ["index.html", "record.html"] } },
+  // The second page is for recordings, see docs/RECORDINGS.md; the third shows how notes are
+  // drawn, see docs/ENGRAVING.md.
+  build: { target: "es2022", rolldownOptions: { input: ["index.html", "record.html", "notes.html"] } },
   define: { __APP__: JSON.stringify(app) },
   // Its files are loaded by their address, see `src/hearing/runtime.ts`.
   optimizeDeps: { exclude: ["onnxruntime-web"] },

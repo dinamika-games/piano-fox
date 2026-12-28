@@ -148,6 +148,10 @@ node tools/decision/measure.mjs             # the tables; --sweep compares thres
 
 `node tools/decision/listen.mjs 0 4` does only the first of four parts, so that several processes can share the work.
 
+### How the notes are drawn
+
+`notes.html` shows made-up music as the game will draw it, in different sizes; touch a note to see it change. It is for developers, and nothing leads there from the page. [docs/ENGRAVING.md](docs/ENGRAVING.md) tells how it works, and why we chose abcjs.
+
 ### Without a piano
 
 The page can be tried out without a piano, a microphone and the network, under *Without a piano*:

@@ -134,8 +134,12 @@ A bare test page, no game (§9). It answers the biggest risk.
   - `readSong` in `src/music/song.ts` gives what the child plays, with repeats written out and ties joined, and `written` for drawing. Incomplete bars, wrong ties and missing sources are errors with file, line and column. Range, playable fingers and the 70 years are left to the tests for each song
   - The parser is our own, not that of `abcjs`: it has to refuse what is unclear instead of skipping it, and leaves the choice for the drawing open. Each note knows its characters in the text, and `abcjs` tells the same (`startChar`, `endChar`), so its notes on the staff can be found
   - On three made-up songs, `abcjs` 6.7.3 read the same keys, times and repeats as we, and warned only of `%%piano-fox:`. Only its playback strikes a key again which is held within a changing chord (`[C-E] [CF]`), so do not take the times from there
-- [ ] Check `abcjs`: correct engraving, single notes can be found and animated. If not, use VexFlow
+- [x] Check `abcjs`: correct engraving, single notes can be found and animated. If not, use VexFlow
+  - Decided: `abcjs`. It engraves all that the songs need, with small faults in chords, and needs much less code of ours than VexFlow. Reasons, faults and measurements: [docs/ENGRAVING.md](docs/ENGRAVING.md)
+  - `Staff` in `src/music/staff.ts` draws phrases at a given width and size, and tells the place of each note, line and bar line. Colour, hiding and moving survive drawing again. To look at it: `notes.html`
+  - Checked in Chrome on the computer, with the built page. Not yet seen: the Galaxy A15, Firefox and Safari
 - [ ] Staff on the screen in the sizes for computer, tablet and phone (§7)
+  - Choose size and bars in a line so that `tooWide` is false. Between two lines of both hands, the fingers may touch: see the faults in [docs/ENGRAVING.md](docs/ENGRAVING.md#the-faults-which-remain)
 - [ ] Piano sound for the game (CC0), tuned to the child's piano (`playbackRateFor` in `src/hearing/tuning.ts`)
 - [ ] Tests for each song: complete bars, range, fingers, source and rights
 - [ ] Write out *Hot Cross Buns*
@@ -244,6 +248,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 ## Step 4: Worlds 4 and 5, the village and the mountain
 
 - [ ] Recordings with two hands, right and with mistakes 👤
+- [ ] Recordings and goals for the lowest notes of world 5, from G2 down to E2 (§6) 👤. So far `LOWEST_PLAYED` in `src/input/played.ts` is G2: lower it to E2, and check the hearing there
 - [ ] Chords: notes within 150 ms count as together; extra tones only when clearly heard
 - [ ] Meet the goals for two hands, with plan B if needed. **Do this before the songs and the games**
 - [ ] 6/8, ties, accidentals, sixteenths, syncopes, dynamics (shown only)

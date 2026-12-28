@@ -186,7 +186,9 @@ The recordings with which we measured, all got by `tools/claps/fetch.py`; none i
 * **Walshaw, C. (2011).** The abc music standard 2.1. [abcnotation.com](https://abcnotation.com/wiki/abc:standard:v2.1)
   The notation of the songs: `songs/README.md`, read by `src/music/abc.ts`. We allow only a part of it, and refuse what it leaves open. [read, in parts]
 * **Rosen, P., and Dyke, G. (2009–2026).** abcjs, version 6.7.3. [GitHub](https://github.com/paulrosen/abcjs), MIT.
-  We compared our reading of made-up songs with its own; no code of it is in `src/music/`. [its results and license, not its code]
+  Draws the notes: `src/music/staff.ts`, with the text from `src/music/notation.ts`; see [ENGRAVING.md](ENGRAVING.md). We also compared our reading of made-up songs with its own. [its results, license, types and the parts of its code which draw]
+* **VexFlow contributors, and Cheppudira, M. M. (2010–2026).** VexFlow, version 5.12.0. [GitHub](https://github.com/vexflow/vexflow), MIT.
+  Compared with abcjs for the drawing, and not used: [ENGRAVING.md](ENGRAVING.md). [its results and license]
 
 ## Ideas from other games
 

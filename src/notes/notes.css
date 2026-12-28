@@ -1,0 +1,31 @@
+.notes-page {
+  max-width: none;
+}
+
+.notes-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.paper {
+  overflow-x: auto;
+  background: #fff;
+}
+
+.paper svg {
+  display: block;
+}
+
+.paper .abcjs-note path {
+  transition: transform 0.2s;
+}
+
+.note-played {
+  color: #b34700;
+}
+
+.note-hidden {
+  visibility: hidden;
+}

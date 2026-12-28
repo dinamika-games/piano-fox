@@ -38,6 +38,7 @@
   },
   "private": true,
   "dependencies": {
+    "abcjs": "6.7.3",
     "onnxruntime-web": "^1.31.1"
   }
 }
