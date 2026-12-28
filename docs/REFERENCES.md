@@ -257,6 +257,15 @@ The old editions with which we compared a melody. The file of each song names th
 * **Gardiner, W. (1832).** *The Music of Nature*. [Page 308](https://archive.org/details/musicofnatureora00garduoft/page/n307)
   Another tune to the same cry, so not our source. [p. 308 seen]
 
+## The movements of the fox
+
+Checked on 2026-12-28. How the sprites are made is in [FOX.md](FOX.md).
+
+* **Magnenat-Thalmann, N., Laperrière, R., and Thalmann, D. (1988).** Joint-dependent local deformations for hand animation and object grasping. *Proc. Graphics Interface '88*, 26–33. [doi:10.20380/GI1988.04](https://doi.org/10.20380/GI1988.04), [record at EPFL](https://infoscience.epfl.ch/handle/20.500.14299/238891)
+  That the skeleton carries the surface, and each joint bends what lies near it: `tools/fox/puppet.py`. How we share out the turn is our own. [abstract]
+* **Gleicher, M. (1998).** Retargetting motion to new characters. *Proc. SIGGRAPH '98*, 33–42. [doi:10.1145/280814.280820](https://doi.org/10.1145/280814.280820), [page of the author](https://graphics.cs.wisc.edu/Papers/1998/Gle98/)
+  Carrying a movement over to a figure with other proportions, while what matters is kept, for us the places of the paws: `tools/fox/puppet.py`. We solve each picture alone, not the whole movement at once as in the paper. [abstract, through a search engine]
+
 ## Ideas from other games
 
 * ***Mario Teaches Typing*** (Interplay, 1992). [Wikipedia](https://en.wikipedia.org/wiki/Mario_Teaches_Typing)

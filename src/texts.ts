@@ -571,6 +571,26 @@ export const SOUNDS_TEXTS = {
   back: "To the test page",
 } as const;
 
+/** The page `fox.html`, for the developers. */
+export const FOX_TEXTS = {
+  title: "🦊 The fox",
+  hint: "The fox in the sizes of the game, as a sprite: a picture painted beforehand. The line is the ground.",
+  loading: "Loading the fox …",
+  loaded: "Pictures in {file}: {frames}, drawn {pixels} pixels high.",
+  problem: "The fox could not be loaded: {reason}",
+  sizes: { phone: "Phone, {height} pixels", computer: "Computer, {height} pixels" },
+  grounds: { meadow: "On the meadow", white: "On white" },
+  setting: {
+    title: "Setting",
+    sprite: "Movement",
+    tempo: "Beats a minute",
+    coat: "Colour of the fur",
+    still: "Hold still, as for people who asked their device for less motion",
+  },
+  coats: { fox: "As painted", red: "Red", gold: "Gold", brown: "Brown", grey: "Silver", violet: "Violet", green: "Green" },
+  back: "To the test page",
+} as const;
+
 /** The page for recording at the real piano, `record.html`. For an adult who reads little music. */
 export const RECORDING_TEXTS = {
   /** On the test page, with the way to the other one. */

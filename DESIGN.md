@@ -298,7 +298,11 @@ The list was written from memory: before a song goes in, its melody is compared 
 * **The notes stay correctly engraved.** The landscape grows around them: grass on the lines, lanterns, snow. The fox lands *on* the note heads. If decoration and legibility conflict, legibility wins.
 * The two hands are at the bottom of the screen, with the finger to use (as in *Mario Teaches Typing*). They fade out as the level goes on.
 * The note heard last is always shown small in a corner. So the child sees that the computer listens, and the adult sees why something was not accepted.
-* The style is our own: a hand-drawn fox and flat, calm landscapes. No characters, graphics or music from Mario.
+* The style is our own: a fox and calm landscapes as if drawn in ink and painted in watercolour. No characters, graphics or music from Mario.
+* **The look of the fox is `dev/fox.png`**, chosen on 2026-12-28: seen from the side and facing right, a brown outline of uneven width, washes on grainy paper, a blue and white scarf. All other pictures should match it. It is also the icon.
+* **Nothing is rendered in 3D in the game.** It shows sprites, pictures painted beforehand. A 3D model of the fox helps only while we develop them, as it is hard to draw a movement truthfully in 2D: its skeleton moves the parts of the painting ([docs/FOX.md](docs/FOX.md)).
+* The movements follow real ones, from motion capture or as reported in the literature; where one is adapted or invented, as a cheer, we say so.
+* For people who asked their device for less motion, the fox does not move in its place.
 * It works without telling red from green: right and wrong also differ by shape and movement.
 
 ## 8. Sound: the game and the piano share the air
@@ -489,7 +493,10 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/notes.ts`, `src/notes/` | The page `notes.html`, for developers: the songs and made-up music in all sizes, and on the whole screen as in a game, to look at the drawing | The same |
 | `src/judge/` | Compares the events with the score, by the four kinds of rules of section 3 ([docs/JUDGE.md](docs/JUDGE.md)); the rules of section 4 as a state machine ([docs/REPETITION.md](docs/REPETITION.md)) | Plain TypeScript |
 | `src/games/` | One small module per game: only how it looks and moves. It gets the notes and the verdicts, and never judges by itself | As below |
-| `src/game/` | Fox, worlds, screens | SVG for the staff, a canvas around it |
+| `src/game/` | Fox, worlds, screens | SVG for the staff, a 2D canvas around it; no WebGL |
+| `src/game/sprite.ts`, `coat.ts`, `foxpictures.ts` | The fox: which picture when, tied to the beat; the colour of its fur; loading and drawing. The first two without a browser ([docs/FOX.md](docs/FOX.md)) | Sprites in WebP, with a JSON file for each movement |
+| `src/fox.ts` | The page `fox.html`, for developers, to look at the fox | The same |
+| `tools/fox/`, `dev/` | Makes the sprites and the icons from the painting and the skeleton of the 3D model; for development only, never in the built page | Python, Blender |
 | `src/progress/` | Sessions, stars, the morning round (section 11) | localStorage, as *Learn by Boxing* |
 | `tools/songs/` | `npm run song`: whether a song fits its world, can be played by a child, has its rights, and fits on a phone; also in the tests ([songs/README.md](songs/README.md#what-is-checked)) | Plain TypeScript, Node.js |
 | `songs/` | One text file per song, with phrases, fingers, source and rights ([how to write one](songs/README.md)) | ABC notation |
@@ -526,7 +533,7 @@ There one can skip a level, set the tolerance of the rhythm, repeat "Hello, pian
 ## 12. Rights
 
 * **Songs:** each file names the composer with the year of death, or an old printed source, and is CC0 for our arrangement. A song is free for us if its authors died over 70 years ago. The old edition must be older than 95 years, as the page can also be opened in the USA. The tests check the years; whether they are true, a person has to check. To be looked at with special care: *Happy Birthday*, *When the Saints*, *We Wish You a Merry Christmas* and *Scarborough Fair*, which have well-known later versions.
-* **Piano sounds, pictures and voices:** our own, or CC0.
+* **Piano sounds, pictures and voices:** our own, or CC0. For the painting and the 3D model of the fox, see [docs/LICENSES.md](docs/LICENSES.md#the-fox).
 * **Code:** MIT, as the repository.
 * **The network:** the weights are not ours, and our MIT license must not seem to cover them. It has its own notice in `public/network/`; what we found is in [docs/LICENSES.md](docs/LICENSES.md).
 

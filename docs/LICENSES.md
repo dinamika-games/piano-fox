@@ -3,6 +3,8 @@
 May we publish [online_amt](https://github.com/jdasam/online_amt), its weights and code from the port [piano-listener](https://github.com/claudeberg/piano-listener) in a free game under MIT, on GitHub Pages?
 Checked on 2026-12-27, in the repositories themselves. We are not lawyers: *Facts* can be checked by the links, *Our reading* is only our opinion.
 
+The painting and the model of the fox are [at the end](#the-fox).
+
 ## In short
 
 | Part | License found | Fits? |
@@ -84,3 +86,12 @@ Another network does not simply solve this: MAESTRO is the usual training set. B
 * Whether Jeong could give the weights away alone, without the co-authors or the university.
 * Whether the word of the README is enough for the port. Probably, but we need not rely on it.
 * We have asked none of the authors.
+
+## The fox
+
+Added on 2026-12-28.
+
+* `dev/fox.png` (the painting) and `dev/piano-fox-rigged.blend` (the 3D model with its skeleton) were given by the owner of Piano Fox, who allowed us to publish them in this repository. The painting says in its own metadata that it was made with ChatGPT; where the model and the movements in it come from is not written down in it.
+* The pictures in `public/fox/` and `public/icons/` are made from the painting by `tools/fox/`.
+* **Open:** nobody has said yet under which license others may use them. Until then, do not take for granted that the MIT license of the code covers them.
+* The tools use Python with [NumPy](https://github.com/numpy/numpy/blob/main/LICENSE.txt) and [SciPy](https://github.com/scipy/scipy/blob/main/LICENSE.txt) (BSD) and [Pillow](https://github.com/python-pillow/Pillow/blob/main/LICENSE) (MIT-CMU), and [Blender](https://www.blender.org/about/license/) (GPL). None of them is in this repository or in the game; what one makes with Blender is one's own.

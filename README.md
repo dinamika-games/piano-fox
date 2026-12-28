@@ -166,6 +166,10 @@ node tools/sounds/make.mjs                  # makes public/sounds/piano.flac aga
 node tools/sounds/check.mjs                 # pitch, time, loudness, peaks, and what our network hears
 ```
 
+### The fox
+
+`fox.html` shows the fox in the sizes of the game. It is a sprite: pictures painted beforehand from `dev/fox.png`, moved by the skeleton of a 3D model, which itself is not in the game. How to make them is in [docs/FOX.md](docs/FOX.md).
+
 ### Without a piano
 
 The page can be tried out without a piano, a microphone and the network, under *Without a piano*:

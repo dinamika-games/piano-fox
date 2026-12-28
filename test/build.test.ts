@@ -1,12 +1,14 @@
 // The page as it is built, since the policy exists only in the build.
 
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build, type Rolldown } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
 
 // Also the one for recordings: that nothing is sent is a promise there.
-describe.each(["index.html", "record.html", "notes.html", "sounds.html"])("the built page %s", (name) => {
+describe.each(["index.html", "record.html", "notes.html", "sounds.html", "fox.html"])("the built page %s", (name) => {
   let html = "";
+  let names: string[] = [];
 
   beforeAll(async () => {
     const result = (await build({
@@ -14,6 +16,7 @@ describe.each(["index.html", "record.html", "notes.html", "sounds.html"])("the b
       logLevel: "silent",
       build: { write: false },
     })) as Rolldown.RolldownOutput;
+    names = result.output.map((file) => file.fileName);
     const page = result.output.find((file) => file.fileName === name);
     if (page?.type !== "asset") throw new Error(`There is no ${name} in the build.`);
     html = String(page.source).replaceAll("&#39;", "'");
@@ -32,5 +35,17 @@ describe.each(["index.html", "record.html", "notes.html", "sounds.html"])("the b
     const files = sources.filter((source) => !source.startsWith("data:"));
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) expect(file).toMatch(/^\.\//);
+  });
+
+  it("has icons which exist", () => {
+    const icons = [...html.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="\.\/([^"]+)"/g)].map((match) => match[1]);
+    expect(icons).toHaveLength(5);
+    // Vite copies `public/` as it is.
+    for (const icon of icons) expect(existsSync(new URL(`../public/${icon}`, import.meta.url)), icon).toBe(true);
+  });
+
+  it("has neither the painting nor the 3D model from dev/", () => {
+    expect(names.filter((name) => /\.(blend|glb|png)$/.test(name))).toEqual([]);
+    expect(existsSync(new URL("../public/dev", import.meta.url))).toBe(false);
   });
 });

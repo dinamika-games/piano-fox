@@ -1,0 +1,62 @@
+// Loads the pictures of the fox, and draws them on a 2D canvas.
+
+import { type Coat, dye } from "./coat.ts";
+import { type Place, placeFrame, readSprite, type Sheet, type Sprite, sheetFor } from "./sprite.ts";
+
+// In `public/`, thus next to the page. The pictures are in Git LFS.
+const DIRECTORY = "fox/";
+const PATIENCE_MS = 15_000;
+
+export interface FoxPictures {
+  readonly sprite: Sprite;
+  readonly sheet: Sheet;
+  readonly picture: CanvasImageSource;
+}
+
+/**
+ * One movement, for a fox so many pixels of the screen high: CSS pixels times `devicePixelRatio`.
+ * Fails if it cannot be had; load what a game needs before it begins.
+ */
+export async function loadFox(name: string, pixels: number, coat?: Coat): Promise<FoxPictures> {
+  const directory = new URL(DIRECTORY, document.baseURI);
+  const answer = await fetch(new URL(`${name}.json`, directory), { signal: AbortSignal.timeout(PATIENCE_MS) });
+  if (!answer.ok) throw new Error(`${name}.json: ${answer.status} ${answer.statusText}`);
+  const sprite = readSprite(await answer.json());
+  const sheet = sheetFor(sprite, pixels);
+  const image = new Image();
+  image.src = new URL(sheet.image, directory).href;
+  try {
+    await image.decode();
+  } catch {
+    // NOTE: Without Git LFS, there is only its pointer. Then this fails, too.
+    throw new Error(`${sheet.image} is missing or no picture`);
+  }
+  return { sprite, sheet, picture: coat === undefined ? image : dyed(image, coat) };
+}
+
+function dyed(image: HTMLImageElement, coat: Coat): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  // NOTE: In the memory of the processor, as we read all of it once. It is drawn from there, too.
+  const context = canvas.getContext("2d", { willReadFrequently: true })!;
+  context.drawImage(image, 0, 0);
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+  dye(pixels.data, coat);
+  context.putImageData(pixels, 0, 0);
+  return canvas;
+}
+
+/** The fox stands with its feet at `at`, and would be `height` high when it stands, in the units of the canvas. */
+export function drawFox(context: CanvasRenderingContext2D, fox: FoxPictures, frame: number, at: Place, height: number): void {
+  const { from, to } = placeFrame(fox.sheet, frame, at, height);
+  context.imageSmoothingQuality = "high";
+  context.drawImage(fox.picture, from.x, from.y, from.width, from.height, to.x, to.y, to.width, to.height);
+}
+
+const lessMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+
+/** Whether the person asked the device for less motion. It may change at any time, so ask for each picture. */
+export function wantsLessMotion(): boolean {
+  return lessMotion?.matches ?? false;
+}

@@ -14,6 +14,8 @@ tools/onsets/downloads/
 tools/decision/downloads/
 tools/claps/downloads/
 tools/sounds/downloads/
+# Trials of movements, by tools/fox/make.py --out tools/fox/trials.
+tools/fox/trials/
 
 # Recordings: the voices of children must never get into this public repository.
 # Their place is recordings/, but they are ignored wherever somebody drops them.

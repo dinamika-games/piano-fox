@@ -1,0 +1,112 @@
+// A page to look at the fox in the sizes and on the grounds of the game, for the developers (docs/FOX.md).
+// `?sprite=walk` shows another movement of public/fox/.
+
+import { addTo, setText } from "./dom.ts";
+import { COATS } from "./game/coat.ts";
+import { drawFox, type FoxPictures, loadFox, wantsLessMotion } from "./game/foxpictures.ts";
+import { frameAt } from "./game/sprite.ts";
+import { fill, FOX_TEXTS as TEXTS } from "./texts.ts";
+import "./style.css";
+
+// Which movements there are.
+const SPRITES = ["stand"];
+const SIZES = [
+  ["phone", 60],
+  ["phone", 110],
+  ["computer", 180],
+] as const;
+const GROUNDS = { meadow: "#e4efcf", white: "#ffffff" } as const;
+
+const app = document.querySelector<HTMLElement>("#app")!;
+addTo(app, "h1", TEXTS.title);
+addTo(app, "p", TEXTS.hint);
+const state = addTo(app, "p", TEXTS.loading);
+state.setAttribute("role", "status");
+
+const asked = new URLSearchParams(location.search).get("sprite");
+const names = asked !== null && /^[\w-]+$/.test(asked) && !SPRITES.includes(asked) ? [...SPRITES, asked] : SPRITES;
+
+const setting = addTo(app, "p");
+function choice(text: string, options: readonly (readonly [value: string, text: string])[]): HTMLSelectElement {
+  const label = addTo(setting, "label", `${text} `);
+  const select = addTo(label, "select");
+  for (const [value, name] of options) addTo(select, "option", name).value = value;
+  setting.append(" ");
+  return select;
+}
+const sprite = choice(TEXTS.setting.sprite, names.map((name) => [name, name]));
+if (asked !== null && names.includes(asked)) sprite.value = asked;
+const coat = choice(TEXTS.setting.coat, Object.entries(TEXTS.coats));
+const tempo = choice(TEXTS.setting.tempo, ["60", "80", "100", "120"].map((beats) => [beats, beats]));
+const stillLabel = addTo(setting, "label");
+const still = addTo(stillLabel, "input");
+still.type = "checkbox";
+still.checked = wantsLessMotion();
+stillLabel.append(` ${TEXTS.setting.still}`);
+
+interface Stage {
+  context: CanvasRenderingContext2D;
+  ratio: number;
+  height: number;
+  width: number;
+  ground: string;
+  fox?: FoxPictures;
+  drawn?: number;
+}
+const stages: Stage[] = [];
+for (const [name, ground] of Object.entries(GROUNDS)) {
+  addTo(app, "h2", TEXTS.grounds[name as keyof typeof GROUNDS]);
+  const row = addTo(app, "div");
+  row.style.cssText = "display: flex; flex-wrap: wrap; align-items: end; gap: 1rem";
+  for (const [device, height] of SIZES) {
+    const figure = addTo(row, "figure");
+    figure.style.margin = "0";
+    const canvas = addTo(figure, "canvas");
+    addTo(figure, "figcaption", fill(TEXTS.sizes[device], { height }));
+    const ratio = devicePixelRatio;
+    const width = height * 1.6;
+    canvas.style.cssText = `width: ${width}px; height: ${height * 1.4}px; display: block`;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * 1.4 * ratio);
+    stages.push({ context: canvas.getContext("2d")!, ratio, height, width, ground });
+  }
+}
+
+let turn = 0;
+async function load(): Promise<void> {
+  const mine = ++turn;
+  setText(state, TEXTS.loading);
+  try {
+    const chosen = coat.value in COATS ? COATS[coat.value as keyof typeof COATS] : undefined;
+    const foxes = await Promise.all(stages.map(({ height, ratio }) => loadFox(sprite.value, height * ratio, chosen)));
+    if (mine !== turn) return;
+    for (const [index, stage] of stages.entries()) Object.assign(stage, { fox: foxes[index], drawn: undefined });
+    const pictures = new Map(foxes.map((fox, i) => [fox.sheet.image, Math.round(stages[i].height * stages[i].ratio)]));
+    setText(state, [...pictures].map(([file, pixels]) => fill(TEXTS.loaded, { file, frames: foxes[0].sprite.frames.length, pixels })).join(" "));
+  } catch (error) {
+    if (mine === turn) setText(state, fill(TEXTS.problem, { reason: error instanceof Error ? error.message : String(error) }));
+  }
+}
+
+function draw(now: number): void {
+  for (const stage of stages) {
+    if (stage.fox === undefined) continue;
+    const frame = frameAt(stage.fox.sprite, now / 1000, { secondsPerBeat: 60 / Number(tempo.value), still: still.checked });
+    if (frame === stage.drawn) continue;
+    stage.drawn = frame;
+    const { context, ratio, height, width } = stage;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.fillStyle = stage.ground;
+    context.fillRect(0, 0, width, height * 1.4);
+    context.fillStyle = "#9aa58a";
+    context.fillRect(0, height * 1.25, width, 1);
+    drawFox(context, stage.fox, frame, [width * 0.5, height * 1.25], height);
+  }
+  requestAnimationFrame(draw);
+}
+
+sprite.addEventListener("change", () => void load());
+coat.addEventListener("change", () => void load());
+addTo(addTo(app, "p"), "a", TEXTS.back).href = "./";
+void load();
+requestAnimationFrame(draw);

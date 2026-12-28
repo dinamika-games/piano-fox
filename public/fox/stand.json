@@ -1,0 +1,17 @@
+{
+  "name": "stand",
+  "loop": false,
+  "beats": 1,
+  "still": 0,
+  "frames": [
+    {"duration": 1, "paws": {"hind-near": [-0.221, 0.001], "hind-far": [-0.022, -0.014], "front-near": [0.173, 0.001], "front-far": [0.28, -0.013]}}
+  ],
+  "sheets": [
+    {"image": "stand-412.webp", "height": 412, "size": [466, 418], "frames": [
+      [0, 0, 466, 418, 223, 411]
+    ]},
+    {"image": "stand-206.webp", "height": 206, "size": [236, 210], "frames": [
+      [0, 0, 236, 210, 113, 206]
+    ]}
+  ]
+}
