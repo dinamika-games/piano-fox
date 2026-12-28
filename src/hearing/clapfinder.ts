@@ -30,7 +30,7 @@ export interface ClapLevel {
  * Papadakis and Stavroulakis, 2020), the most uneven one had a standard deviation of 5.2 dB, so
  * this is more than twice that.
  */
-const SOFTER = 12;
+export const SOFTER = 12;
 /** What each further dB takes from the evidence. */
 const PER_DECIBEL = 1;
 
@@ -40,8 +40,13 @@ export interface SoundHeard {
   seconds: number;
   /** From 0 to 1: that it was a clap, whatever `what` says. */
   certainty: number;
+  /** Only the level of the child speaks against a clap; see `ClapLevelFollower`. */
+  tooSoft: boolean;
   features: ClapFeatures;
 }
+
+/** Whether it is a clap by its sound alone, however soft. */
+export const soundsLikeClap = ({ what, tooSoft }: Pick<SoundHeard, "what" | "tooSoft">) => what === "clap" || tooSoft;
 
 export class ClapFinder {
   private readonly onSound: (sound: SoundHeard) => void;
@@ -64,11 +69,12 @@ export class ClapFinder {
   add(features: ClapFeatures, { strength, seconds }: Pick<Onset, "strength" | "seconds">): void {
     if (seconds - this.last < PAUSE) return;
     const { clapEvidence, otherwise } = classify({ ...features, strength }, this.weights);
-    const tooSoft = this.level === undefined ? 0 : Math.max(0, this.level.level - SOFTER - features.level);
-    const certainty = certaintyOf(clapEvidence - PER_DECIBEL * tooSoft);
+    const missing = this.level === undefined ? 0 : Math.max(0, this.level.level - SOFTER - features.level);
+    const certainty = certaintyOf(clapEvidence - PER_DECIBEL * missing);
     const isClap = certainty >= CLAP_CERTAINTY;
     if (isClap) this.last = seconds;
-    this.onSound({ what: isClap ? "clap" : otherwise, seconds, certainty, features });
+    const tooSoft = !isClap && certaintyOf(clapEvidence) >= CLAP_CERTAINTY;
+    this.onSound({ what: isClap ? "clap" : otherwise, seconds, certainty, tooSoft, features });
   }
 }
 

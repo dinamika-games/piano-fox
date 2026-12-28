@@ -16,10 +16,10 @@ export interface StoredPiano {
 export const PIANO_STORAGE_KEY = "piano-fox-piano";
 const VERSION = 1;
 
-type PianoStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+export type DeviceStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 /** Undefined where the browser forbids to store: then even asking for it throws. */
-export function deviceStorage(): PianoStorage | undefined {
+export function deviceStorage(): DeviceStorage | undefined {
   try {
     return window.localStorage;
   } catch {
@@ -28,7 +28,7 @@ export function deviceStorage(): PianoStorage | undefined {
 }
 
 /** Undefined if nothing is stored, or nothing which makes sense: the piano then counts as tuned. */
-export function loadPiano(storage: PianoStorage | undefined): StoredPiano | undefined {
+export function loadPiano(storage: DeviceStorage | undefined): StoredPiano | undefined {
   try {
     const data: unknown = JSON.parse(storage?.getItem(PIANO_STORAGE_KEY) ?? "null");
     if (typeof data !== "object" || data === null) return undefined;
@@ -42,7 +42,7 @@ export function loadPiano(storage: PianoStorage | undefined): StoredPiano | unde
 }
 
 /** Tells whether it was stored. If not, it holds until the page is closed. */
-export function savePiano(storage: PianoStorage | undefined, piano: StoredPiano): boolean {
+export function savePiano(storage: DeviceStorage | undefined, piano: StoredPiano): boolean {
   if (storage === undefined) return false;
   try {
     storage.setItem(PIANO_STORAGE_KEY, JSON.stringify({ version: VERSION, ...piano }));
@@ -52,7 +52,7 @@ export function savePiano(storage: PianoStorage | undefined, piano: StoredPiano)
   }
 }
 
-export function forgetPiano(storage: PianoStorage | undefined): void {
+export function forgetPiano(storage: DeviceStorage | undefined): void {
   try {
     storage?.removeItem(PIANO_STORAGE_KEY);
   } catch {
@@ -60,4 +60,4 @@ export function forgetPiano(storage: PianoStorage | undefined): void {
   }
 }
 
-const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+export const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);

@@ -58,7 +58,7 @@ Authors, years, titles and links were checked on 2026-12-27 at the publisher, in
 * **Jacobsen, E., and Kootsookos, P. (2007).** Fast, accurate frequency estimators. In R. G. Lyons (ed.), *Streamlining Digital Signal Processing*, 105–115. [doi:10.1002/9780470170090.ch10](https://doi.org/10.1002/9780470170090.ch10)
   Reading the frequency of a peak between the steps of the spectrum; we take the parabola through three levels in dB: `src/hearing/tuning.ts`. [abstract]
 * **Hampel, F. R. (1974).** The influence curve and its role in robust estimation. *Journal of the American Statistical Association* 69(346), 383–393. [doi:10.1080/01621459.1974.10482962](https://doi.org/10.1080/01621459.1974.10482962)
-  Why a single wrong key must not move the result: only keys near the median count, and the spread is the median distance: `src/hearing/tuning.ts`. [abstract]
+  Why a single wrong key must not move the result: only keys near the median count, and the spread is the median distance: `src/hearing/tuning.ts`. For the same reason, the level of the claps is a median: `src/hearing/hellohands.ts`. [abstract]
 * **Beaton, A. E., and Tukey, J. W. (1974).** The fitting of power series, meaning polynomials, illustrated on band-spectroscopic data. *Technometrics* 16(2), 147–185. [doi:10.1080/00401706.1974.10489171](https://doi.org/10.1080/00401706.1974.10489171)
   Tukey's biweight: peaks which lie far from a partial count less in the fit, or not at all: `src/hearing/tuning.ts`. [not read; textbook knowledge]
 * **Dixon, S., Mauch, M., and Tidhar, D. (2012).** Estimation of harpsichord inharmonicity and temperament from musical recordings. *The Journal of the Acoustical Society of America* 131(1), 878–887. [doi:10.1121/1.3651238](https://doi.org/10.1121/1.3651238)
@@ -166,7 +166,7 @@ For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) te
 The recordings with which we measured, all got by `tools/claps/fetch.py`; none is in our repository. With a part of them, and with the piano tones of VSCO 2 and VCSL, we trained the classifier (`src/hearing/clapweights.ts`):
 
 * **Lee, K., Lai, S.-Y., Moliner, E., and Meyer-Kahlen, N. (2026).** Anechoic Handclaps. Zenodo. [doi:10.5281/zenodo.22892926](https://doi.org/10.5281/zenodo.22892926), CC BY 4.0.
-  Claps of 17 people in ten ways, without a room. [read: the description]
+  Claps of 17 people in ten ways, without a room. Their loudness, clap after clap, also shows how evenly people clap: `tools/claps/hands.mjs`. [read: the description]
 * **Fonseca, E., Favory, X., Pons, J., Font, F., and Serra, X. (2022).** FSD50K: An open dataset of human-labeled sound events. *IEEE/ACM Transactions on Audio, Speech, and Language Processing* 30, 829–852. [doi:10.1109/TASLP.2021.3133208](https://doi.org/10.1109/TASLP.2021.3133208), [arXiv:2010.00475](https://arxiv.org/abs/2010.00475)
   Claps and other sounds from Freesound, each with its own license; the clips are listed in `tools/claps/sounds.tsv`. [abstract, and the description of the data]
 * **Becker, S., Vielhaben, J., Ackermann, M., Müller, K.-R., Lapuschkin, S., and Samek, W. (2024).** AudioMNIST: Exploring explainable artificial intelligence for audio analysis on a simple benchmark. *Journal of the Franklin Institute* 361(1), 418–428. [doi:10.1016/j.jfranklin.2023.11.038](https://doi.org/10.1016/j.jfranklin.2023.11.038), [data](https://github.com/soerenab/AudioMNIST), MIT.

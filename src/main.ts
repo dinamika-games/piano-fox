@@ -1,7 +1,8 @@
 // The entry of the page; for now only a placeholder.
 
 import { createDecisionPanel } from "./decisionpanel.ts";
-import { playedOf, type SoundHeard } from "./hearing/clapfinder.ts";
+import { CLAP_DELAY, playedOf, type SoundHeard } from "./hearing/clapfinder.ts";
+import { createHandsPanel } from "./handspanel.ts";
 import { type Hearing, startHearing } from "./hearing/hearing.ts";
 import type { KeysHeard } from "./hearing/listener.ts";
 import { matchStrikes } from "./hearing/matching.ts";
@@ -68,12 +69,14 @@ const modeStatus = document.createElement("p");
 modeStatus.setAttribute("role", "status");
 modeStatus.textContent = MODE_TEXTS.now[mode];
 modePanel.append(modeTitle);
+const modeInputs: Partial<Record<Mode, HTMLInputElement>> = {};
 for (const choice of ["piano", "clapping"] as const) {
   const label = document.createElement("label");
   const input = document.createElement("input");
   input.type = "radio";
   input.name = "mode";
   input.checked = choice === mode;
+  modeInputs[choice] = input;
   input.addEventListener("change", () => setMode(choice));
   label.append(input, ` ${MODE_TEXTS.choices[choice]}`);
   modePanel.append(label);
@@ -82,6 +85,8 @@ modePanel.append(modeStatus);
 
 function setMode(newMode: Mode): void {
   mode = newMode;
+  modeInputs[mode]!.checked = true;
+  if (mode !== "clapping") handsPanel.stop();
   modeStatus.textContent = MODE_TEXTS.now[mode];
   hearing?.setMode(mode);
   decisionPanel.setMode(mode);
@@ -155,6 +160,7 @@ function showOnset(onset: Onset): void {
 function showSound(sound: SoundHeard): void {
   // It may have been on its way when the mode was changed.
   if (mode !== "clapping") return;
+  handsPanel.add(sound);
   const played = playedOf(sound);
   if (played !== undefined) decisionPanel.addPlayed(played);
   const { what, seconds, certainty } = sound;
@@ -179,6 +185,8 @@ function showSound(sound: SoundHeard): void {
 
 function showReport(report: Report): void {
   decisionPanel.addReport(report);
+  // The claps are told a little later than the sound was heard.
+  if (mode === "clapping") handsPanel.setHeardUntil(report.seconds - CLAP_DELAY);
   const { seconds, level, networkLevel, lostSeconds } = report;
   levelMeter.value = Math.max(level, levelMeter.min);
   levelText.textContent =
@@ -256,6 +264,7 @@ function turnOff(): void {
   stopWatching?.();
   stopWatching = undefined;
   tuningPanel.setListening(false);
+  handsPanel.setMicrophone(undefined);
   clock.follow(undefined);
   decisionPanel.restart();
   hearing?.stop();
@@ -319,6 +328,8 @@ async function turnOn(): Promise<void> {
   hearing.correctPiano(tuningPanel.piano());
   hearing.setMode(mode);
   tuningPanel.setListening(true);
+  // This also tells the level of the claps, if we know it.
+  handsPanel.setMicrophone(opened.track.label);
   clock.follow(started.context);
   decisionPanel.restart();
   levelMeter.hidden = false;
@@ -350,6 +361,11 @@ const tuningPanel = createTuningPanel({
   onPiano: (piano) => hearing?.correctPiano(piano),
 });
 
+const handsPanel = createHandsPanel({
+  onStart: () => setMode("clapping"),
+  onLevel: (level) => hearing?.setClapLevel(level),
+});
+
 // Nothing else computes while the speed is measured.
 const speedPanel = createSpeedPanel({
   onStart() {
@@ -378,6 +394,7 @@ app.append(
   decisionPanel.element,
   keysPanel,
   tuningPanel.element,
+  handsPanel.element,
   speedPanel,
   networkNotice,
 );

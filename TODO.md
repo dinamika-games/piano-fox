@@ -83,7 +83,10 @@ A bare test page, no game (§9). It answers the biggest risk.
   - **Not met:** 31 of 480 missed if the voice is only 8 dB softer; 2.6 false claps in a minute of counting *without* clapping. The latter is 0.6 if the level of the claps is known (next task) and the voice is 12 dB softer
   - Tapping on the table counts only about 6 times in 10. Even within the goals, about every fifth phrase of eight claps has an error: the games have to forgive one
   - Not yet seen: claps of children, our room, the Galaxy A15, and how much softer the child's voice is. That comes with the recordings below. The held-out part is used up
-- [ ] "Hello, hands!": the level from four claps (to be given to `setClapLevel` in `src/hearing/hearing.ts`; it needs the median of `features.level`)
+- [x] "Hello, hands!": the level from four claps
+  - *Hello, hands!* on the page asks for four claps and keeps their level for one sitting (two hours), for one child and one microphone. After three tries it goes on without; if the claps get softer later, the level follows
+  - On the recordings for study, with claps as uneven as people really clap: the level from four claps is as good as the true one. It hides 1 clap of 832 while nobody talks, and brings the false claps while counting from 2.1 to 0.5 a minute, if the voice is 12 dB softer than the claps; at 6 dB softer only to 1.3. See [docs/CLAPS.md](docs/CLAPS.md#hello-hands)
+  - Checked in Chrome with recorded claps as the microphone. Not yet seen: children, who may clap less evenly, our room, and the Galaxy A15. That comes with the recordings below
 
 ### Test page and recordings
 
@@ -119,6 +122,8 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] Judging the time: a quarter of a beat, never stricter than ±120 ms; take out the constant delay
 - [ ] Repetition as a state machine (§4): stop, isolate the note, count in, repeat; slower, shorter, more help, and the help taken away again
 - [ ] Repetition for clapping, with "too early" and "too late"
+  - Forgive one clap missing or too many in a phrase of eight: even within the goals of §9, the detector makes such an error in about one phrase of five (§4)
+  - A phrase in which `ClapLevelFollower` lowered the level is asked for again without counting a mistake, as its first claps were not heard (§9)
 - [ ] Hesitating on the first tries; counting eighths below 80 beats a minute
 - [ ] "Not sure" asks again and never counts as a mistake
 - [ ] Tests with made-up events, above all: **a missed tone never moves on**
@@ -138,7 +143,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 ### Around it
 
-- [ ] "Hello, piano!" with five keys (what to ask next is in `src/hearing/hellopiano.ts`), and "Hello, hands!"
+- [ ] "Hello, piano!" with five keys (what to ask next is in `src/hearing/hellopiano.ts`), and "Hello, hands!" (what to ask next, and when to give up, is in `src/hearing/hellohands.ts`; what to keep, in `clapstore.ts`)
 - [ ] Screen of the level with its six sublevels, each repeatable; pause
 - [ ] Keep the screen on; first tap to start the sound
 - [ ] Spoken instructions in one language, provisional voice
@@ -154,7 +159,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 ### Sessions and progress
 
-- [ ] Sessions as in `../learn-by-boxing/src/storage.ts`: name, colours of the fox, last played, delete (§11)
+- [ ] Sessions as in `../learn-by-boxing/src/storage.ts`: name, colours of the fox, last played, delete (§11). Then give the child to `src/hearing/clapstore.ts`, as each claps with another loudness
 - [ ] Save after each phrase; continue at the same phrase
 - [ ] Back up to a file and restore, replacing or merging
 - [ ] Ask the browser to keep the data; explain the home screen on iPhone and iPad

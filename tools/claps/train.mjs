@@ -153,6 +153,9 @@ ${formula("clap", all.clap)}${formula("piano", all.piano)}};
 `,
 );
 
+// For hands.mjs, which also has to judge people by weights which have not seen them.
+writeFileSync(file("tools/claps/downloads/folds.json"), JSON.stringify(folds));
+
 console.log(`${forClaps.length} onsets, ${forClaps.filter(({ wanted }) => wanted).length} of them claps. The limit was ${limit.toFixed(2)}.\n`);
 console.log("On people who were left out of the training:\n");
 printAll(scenes, { weightsOf: ({ fold }) => folds[fold] });

@@ -151,7 +151,7 @@ export function printAll(scenes, options = {}) {
 }
 
 /** As "Hello, hands!" would find it: the median of claps, here of all people, as each recording has the same peak. */
-function usualLevel(scenes) {
+export function usualLevel(scenes) {
   const levels = scenes.filter(({ kind }) => kind === "clapping").flatMap(({ onsets }) => onsets.filter(({ isClap }) => isClap).map(({ features }) => features.level));
   return levels.sort((a, b) => a - b)[levels.length >> 1];
 }

@@ -55,7 +55,7 @@ Each row has only 4.5 minutes, so 0.7 a minute are 3 cases, 0.4 are 2, and 0.2 i
 | Reading in a room, the three | 180 sentences (180) | 36.1 | 1.9 to 2.9, 87 cases (2.5 to 4.4) | 0.3 to 1.0 | 0.2 to 0.7 | 0.1 to 0.2 | 0 |
 | Children talking | 15 (7) | 0.9 | 5.5, 5 cases (5.5) | 5.5 | 4.4 | 3.3 | 1.1 |
 
-The level missed no clap more in these phrases, but there, all claps of a person were within 4 dB up and down; children may clap less evenly.
+The level missed no clap more in these phrases, but there, all claps of a person were within 4 dB up and down. With claps as uneven as people really clap, see ["Hello, hands!"](#hello-hands).
 
 **The two goals** (section 9 of [DESIGN.md](../DESIGN.md)):
 
@@ -104,9 +104,67 @@ At 100 beats a minute, eight quarters take 4.8 s.
 * **Children's claps.** Small hands sound different, and only one clip here has a child who claps. Children counting aloud in German or Croatian are not here at all.
 * **Our room and the microphone of the Galaxy A15**, above all if the phone suppresses noise by itself.
 * **Tapping on our table.**
-* **Whether 12 dB is right** for how unevenly a child claps.
+* **Whether 12 dB is right** for how unevenly a child claps. For adults it is, see below.
 
 The held-out part is used up. Whoever changes the classifier needs new sounds for an honest check, best our own.
+
+## Hello, hands!
+
+`src/hearing/hellohands.ts` takes the level of the child from four claps, as their median (Hampel, 1974, tells why not the mean). Measured on 2026-12-28 with `tools/claps/hands.mjs`, **only on the part for study**, each person judged by weights which have not seen them.
+
+**The level from four claps is as good as the true one**, and hides hardly any clap:
+
+| Nobody claps: false claps a minute | Level not known | Voice 6 dB softer: true level, from four claps | 12 dB softer | 18 dB softer |
+|---|---|---|---|---|
+| Counting aloud | 2.1 | 1.3, 1.3 | 0.5, 0.5 | 0, 0 |
+| Numbers one by one | 6.7 | 1.8, 1.9 | 0.8, 0.7 | 0, 0.1 |
+| Reading German | 3.1 | 0.8, 0.9 | 0.5, 0.5 | 0, 0 |
+| Reading English | 5.3 | 2.0, 2.0 | 0.7, 0.8 | 0, 0 |
+| Reading Croatian | 4.1 | 0.9, 0.9 | 0.4, 0.4 | 0, 0 |
+
+| A phrase of eight, right after the four claps | Claps | Missed: level not known | True level | From four claps |
+|---|---|---|---|---|
+| Nobody talks | 832 | 5 | 6 | 6 |
+| Counting, 14 dB softer | 840 | 24 | 26 | 25 |
+| Counting, 8 dB softer | 688 | 50 | 50 | 50 |
+
+**How evenly do people clap?** The 15 claps in each row of the handclaps (11 people, 109 rows) were recorded one after the other, so their loudness is real. In a row, the standard deviation is 3.0 dB (median; 1.3 to 8.4), about as Repp (1987) found. The median of four claps is off by 1.3 dB, and by less than 4.9 in 95%. Of the next eight claps, 33 of 3544 (0.9%) are more than 12 dB softer than that; if the person then holds the hands in another way, 3.7%. Only some of these are lost, as each dB counts only a little. **These are adults who were told to clap alike**; children may differ more.
+
+### When it asks again
+
+| Scene | Level at the first try | Otherwise |
+|---|---|---|
+| Nobody talks | 104 of 109 | too uneven 4, something else 1 |
+| Somebody counts, 14 dB softer | 105 of 109 | something else 2, uneven 1, too few 1 |
+| Counts, 8 dB softer | 86 of 109 | mostly something else |
+| Counts, 2 dB softer | 44 of 109 | mostly something else |
+| Noise 20 dB below the usual clap | 87 of 109 | too few or none 14, too soft 7, uneven 1 |
+| Noise 8 dB below it | 0 of 109 | no clap 86, too soft 23 |
+| Usual peak about 4 dB below the limit of the microphone | 77 of 109 | too loud 31, uneven 1 |
+| About 8 dB above the limit | 0 of 109 | too loud 108, no clap 1 |
+
+* **Somebody who talks is hardly taken for the child**: 1 of 130 times, though talking alone makes false claps. A voice also makes other sounds, as loud as those, so we ask again if anything between the claps comes within 10 dB of them. An adult who claps cannot be told from the child.
+* **Claps have to stand out by 18 dB from the noise**, or we ask for louder ones: 21 to 24 dB above it, 6 of 428 claps were missed, at 18 to 21 dB 40 of 572, at 15 to 18 dB 43 of 257.
+* **Three claps are enough** if it is quiet afterwards, as the detector may miss one.
+* **After three tries, claps which are too loud or too soft are taken anyway**, and the page says so. Too loud ones are only louder than measured, so nothing gets hidden. Otherwise, the game goes on without a level. A try takes about 10 s at most.
+* The limits of 10 and 15 dB (for "uneven") are our choice; we did not search for the best ones.
+
+### When the claps get softer
+
+Four sounds within 20 s which would be claps but are too soft lower the level to theirs, if they are at least a quarter of all which was about as loud meanwhile. On 209 phrases, each coming four times, alone or with somebody counting:
+
+| All claps softer by | Missed if the level stayed | Missed in the first phrase | In the second | In the fourth |
+|---|---|---|---|---|
+| 0 dB | 1.9% | 1.9% | 1.9% | 1.9% |
+| 9 dB | 6.2% | 6.2% | 5.2% | 3.8% |
+| 12 dB | 13.5% | 13.1% | 9.0% | 3.9% |
+| 15 dB | 30.0% | 26.3% | 9.6% | 4.2% |
+| 18 dB | 54.2% | 41.0% | 8.4% | 2.8% |
+| 24 dB | 93.0% | 51.2% | 2.5% | 2.0% |
+
+* **So the first phrase is lost**, and the game must not count it as a mistake. Here the noise did not grow with the softer claps; really soft ones are lost in it, whatever the level.
+* **In none of these phrases did the level fall without need**, also not with a voice only 2 dB softer.
+* **While somebody only talks, it falls now and then**: with a voice 18 dB softer, 4 times in 16 minutes of counting and 6 times in 10 minutes of reading English, but never in 13 minutes of German. Then the voice counts as if no level were known, until the next "Hello, hands!".
 
 ### How to do it again
 
@@ -117,6 +175,8 @@ node tools/claps/scenes.mjs              # 10 to 20 minutes on our busy computer
 node tools/claps/train.mjs               # writes src/hearing/clapweights.ts, and prints how well it works
 node tools/claps/scenes.mjs --held       # the final check, already done
 node tools/claps/check.mjs --held
+node tools/claps/scenes.mjs --hands      # about 20 minutes
+node tools/claps/hands.mjs               # "Hello, hands!"
 ```
 
 ## The numbers
@@ -134,8 +194,9 @@ node tools/claps/check.mjs --held
 | `brightBefore` | The same above 2 kHz | little |
 | `after` | The level from 60 to 110 ms after the onset, against the same; a word goes on, a clap does not | little |
 | `level` | How loud the first 10 ms of the attack are, in dB. Only for the level of the child | – |
+| `highest` | The highest sample, as the microphone gave it; at 1, it was at its limit. Only for "Hello, hands!" | – |
 
-The last four came with the classifier, so the tables from "What we measured" on do not have them.
+`before`, `brightBefore`, `after`, `level` and `highest` came later, so the tables from "What we measured" on do not have them.
 
 
 * **`strength` of the onset** is not among them, but comes with the onset, and the classifier uses it. It separates talking better than any of them. But it depends on how far the sound stands out from the noise of the room, and our claps were recorded alone and in quiet places. So the classifier was trained with noise of -80, -66 and -54 dB.

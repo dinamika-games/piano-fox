@@ -2,7 +2,7 @@
 // section 9), measured in the 50 ms after an onset of the range "claps", and in what comes
 // before and goes on until 110 ms. `clapclassifier.ts` decides what to make of them.
 //
-// * All but `level` are ratios, so they do not depend on the loudness, as long as the sound
+// * All but `level` and `highest` are ratios, so they do not depend on the loudness, as long as it
 //   stands out from what was there before.
 // * All are computed at 16 kHz, thus from what lies below about 7 kHz, so they are
 //   the same at each sample rate.
@@ -43,6 +43,8 @@ export interface ClapFeatures {
   brightBefore: number;
   /** How loud it is: the level in the first 10 ms of the attack in dB; 0 is a sound at full scale. Not a ratio. */
   level: number;
+  /** The highest sample of the first 30 ms, 0 to 1, as the microphone gave it: at 1, it was at its limit. */
+  highest: number;
 }
 
 const RATE = 16000;
@@ -131,12 +133,20 @@ export class ClapListener {
       // Without the sound before, right after the start or a gap, there are no features.
       if (!known) continue;
       resampler.reset(0);
-      this.onFeatures(this.measure(resampler.process(piece)), onset);
+      const highest = this.highestIn(piece);
+      this.onFeatures({ ...this.measure(resampler.process(piece)), highest }, onset);
     }
   }
 
+  private highestIn(piece: Float32Array): number {
+    const samples = (length: number) => Math.round((length / RATE) * this.sampleRate);
+    let highest = 0;
+    for (let i = this.lead - samples(EDGE); i < this.lead + samples(ATTACK_TO); i++) highest = Math.max(highest, Math.abs(piece[i]));
+    return highest;
+  }
+
   /** `long` is at 16 kHz, with the onset after `SETTLING + LONG_BEFORE` samples. */
-  private measure(long: Float32Array): ClapFeatures {
+  private measure(long: Float32Array): Omit<ClapFeatures, "highest"> {
     const settling = long.subarray(LONG_BEFORE - BEFORE, LONG_BEFORE + SETTLING + AFTER);
     const filtered = (frequency: number) => new HighPass(frequency, RATE).process(settling).subarray(SETTLING);
     const high = filtered(BRIGHT_FROM);

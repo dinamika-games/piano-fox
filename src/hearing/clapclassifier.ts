@@ -11,7 +11,7 @@ import type { ClapFeatures } from "./clapfeatures.ts";
 import { CLAP_WEIGHTS } from "./clapweights.ts";
 
 /** What the formulas know of a sound: its features, and the `strength` of its onset. */
-export type Measured = Omit<ClapFeatures, "level"> & { strength: number };
+export type Measured = Omit<ClapFeatures, "level" | "highest"> & { strength: number };
 
 export interface Formula {
   /** What speaks for it before anything is measured. */

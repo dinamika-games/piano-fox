@@ -277,6 +277,49 @@ export const TUNING_TEXTS = {
   forget: "Forget it: take the piano for tuned",
 } as const;
 
+/** How loud the child claps, in `src/handspanel.ts`. `{…}` is filled in by `fill`. */
+export const HANDS_TEXTS = {
+  title: "Hello, hands!",
+  introduction:
+    "If the page knows how loud your child claps, it takes less talking for claps. The child claps four times, evenly and as in the game, and everybody else is quiet. Put the device where it will stay.",
+  needsMicrophone: "Turn on the microphone first.",
+  start: "Start",
+  startAgain: "Clap four times again",
+  stop: "Stop",
+  clap: "Clap four times!",
+  heard: "👏 {claps} of 4",
+  again: {
+    nothing: "I heard no clap. Come a little closer, and clap four times!",
+    few: "Those were not four in a row. Once more: clap four times, one right after the other!",
+    other: "I heard something else, too. Shh, everybody! Now clap four times, without talking!",
+    soft: "That was hard to hear. Come closer or clap louder, four times!",
+    loud: "Oh, that was very loud! Go a step back, and clap four times!",
+    uneven: "Some were loud and some were soft. Clap four times, all the same!",
+  },
+  failed: {
+    nothing: "I heard no clap.",
+    few: "I did not hear four claps in a row.",
+    other: "There was too much else to hear.",
+    soft: "The claps were hard to hear next to the noise of the room, so some may be missed.",
+    loud: "The claps were too loud.",
+    uneven: "The claps were too different.",
+  },
+  goOn: "It does not matter: we go on without it, and claps count however loud they are. But keep quiet while the child claps, as talking may count, too. You can try again at any time.",
+  done: "Thank you! Now I know how loud you clap.",
+  but: {
+    soft: "But the claps are hard to hear next to the noise of the room, so some will be missed. Closer to the device is better.",
+    loud: "But the claps are too loud for the microphone. A little further away is better.",
+  },
+  softer: "You clap more softly now, so from now on softer claps count, too.",
+  none: "Not measured: claps count however loud they are.",
+  level: "The usual clap has {level} dB. What is more than {softer} dB softer hardly counts.",
+  lowered: "Since then, it was lowered to {level} dB, as the claps became softer.",
+  stored:
+    "Measured at {time}. It holds for this child, this microphone and this place, so it is forgotten after two hours. If you move the device or another child claps, do it again.",
+  notStored: "This browser does not let the page keep it, so it holds only until the page is closed.",
+  forget: "Forget it: claps count however loud they are",
+} as const;
+
 /** What the page listens for. Only one of the two at a time. */
 export const MODE_TEXTS = {
   title: "What do you want to play?",

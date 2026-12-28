@@ -48,7 +48,7 @@ function burst(fall: number, wave: (seconds: number) => number): ClapFeatures {
 const sine = (frequency: number) => (t: number) => Math.sin(2 * Math.PI * frequency * t);
 
 function expectClose(a: ClapFeatures, b: ClapFeatures, within: Partial<ClapFeatures> = {}): void {
-  const limits: ClapFeatures = { jump: 1, early: 0.03, fade: 1.5, middle: 0.05, brightness: 0.1, peak: 1, pitch: 0.15, before: 2, after: 2, brightBefore: 2, level: Infinity, ...within };
+  const limits: ClapFeatures = { jump: 1, early: 0.03, fade: 1.5, middle: 0.05, brightness: 0.1, peak: 1, pitch: 0.15, before: 2, after: 2, brightBefore: 2, level: Infinity, highest: Infinity, ...within };
   for (const name of Object.keys(limits) as (keyof ClapFeatures)[]) {
     expect(Math.abs(a[name] - b[name]), `${name}: ${a[name]} and ${b[name]}`).toBeLessThan(limits[name]);
   }
@@ -141,7 +141,7 @@ describe("ClapListener", { timeout: 60_000 }, () => {
     expect(found.length).toBeGreaterThan(5);
     const ranges: Record<keyof ClapFeatures, [number, number]> = {
       jump: [0, 20], early: [0, 1], fade: [-30, 20], middle: [0, 1], brightness: [-2.4, 2.9], peak: [0, 17], pitch: [0, 1],
-      before: [-40, 20], after: [-40, 20], brightBefore: [-40, 20], level: [-100, 0],
+      before: [-40, 20], after: [-40, 20], brightBefore: [-40, 20], level: [-100, 0], highest: [0, 1.5],
     };
     for (const { features } of found) {
       for (const name of Object.keys(ranges) as (keyof ClapFeatures)[]) {

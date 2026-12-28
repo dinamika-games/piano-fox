@@ -1,7 +1,7 @@
 // Puts the recordings of fetch.py together as they may come in the game, and finds the onsets
 // in them, for train.mjs and check.mjs:
 //
-//     node tools/claps/scenes.mjs [--held]
+//     node tools/claps/scenes.mjs [--held | --hands]
 //
 // * Phrases of eight claps, each of one person who claps in one way: alone, and while somebody
 //   counts aloud. We know when each clap is, so we see also those which made no onset.
@@ -11,14 +11,18 @@
 // All with noise, and the voices and claps in a computed room, always the same ones. It writes
 // tools/claps/downloads/scenes-study.jsonl, or scenes-held.jsonl with --held: that part is for
 // one final check, see docs/CLAPS.md.
+//
+// With --hands, it makes other scenes instead, for hands.mjs: "Hello, hands!" and then a phrase, as
+// loud and as uneven as the people really clapped one after the other. Only of the part for study.
 
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { file, load } from "../tuning/network.mjs";
 import { recordings } from "./sounds.mjs";
 
-const PART = process.argv.includes("--held") ? "held" : "study";
+const HANDS = process.argv.includes("--hands");
+const PART = process.argv.includes("--held") && !HANDS ? "held" : "study";
 const THREADS = Math.max(1, Math.ceil(availableParallelism() / 2));
 const FOLDS = 5;
 /** Of the mixing, as the recorded speech has no more. */
@@ -46,6 +50,16 @@ const UNEVEN = 4;
 /** The numbers come one on each beat of 100 a minute, and miss it by so much at most. */
 const BEAT = 0.6;
 const LATE = 0.05;
+// Only for --hands. In dB as `level` in clapfeatures.ts: the usual clap of each person and way, which
+// has its peak at about 0.15, so that even much louder ones are not cut off.
+const USUAL = -28;
+const USUAL_PEAK = 0.15;
+/** Seconds between the four claps, and between them and the phrase. */
+const HELLO_GAP = 0.6;
+const REST = 2;
+/** What else the scenes are tried with: more noise, or all amplified by so many dB, so that the microphone comes to its limit. */
+const LOUD_NOISES = [0.004, 0.016];
+const AMPLIFIED = [12, 24];
 
 if (isMainThread) {
   const parts = await Promise.all(
@@ -56,7 +70,7 @@ if (isMainThread) {
   );
   // In an order which does not depend on the number of threads, so that the training gives the same.
   const scenes = parts.flat().sort((a, b) => a.number - b.number);
-  const path = file(`tools/claps/downloads/scenes-${PART}.jsonl`);
+  const path = file(`tools/claps/downloads/scenes-${HANDS ? "hands" : PART}.jsonl`);
   writeFileSync(path, `${scenes.map((scene) => JSON.stringify(scene)).join("\n")}\n`);
   console.log(`${scenes.length} scenes: ${path}`);
 } else {
@@ -108,10 +122,14 @@ async function listen(thread) {
     const mine = number++;
     if (mine % THREADS !== thread) return;
     const random = sounds.randomNumbers(7919 * mine + 1);
-    const { samples, claps = [], ...rest } = make(random, mine);
+    const { samples, claps = [], noise: chosen, tooLoud = 0, ...rest } = make(random, mine);
     // Any loudness of the noise with any kind of sound.
-    const noise = NOISES[Math.floor(3 * random())];
+    const noise = chosen ?? NOISES[Math.floor(3 * random())];
     sounds.addNoise(samples, noise, random);
+    if (tooLoud > 0) {
+      samples.forEach((value, i) => (samples[i] = Math.min(1, Math.max(-1, value * 10 ** (tooLoud / 20)))));
+      rest.tooLoud = tooLoud;
+    }
     scenes.push({ number: mine, ...rest, noise, minutes: samples.length / RATE / 60, claps, onsets: hear(samples) });
   };
   const roomed = (samples, random) => {
@@ -132,6 +150,10 @@ async function listen(thread) {
   const speakers = [...groupOf("numbers").entries()];
   // NOTE: Who claps and who counts are in the same fold, so that both are new at the trial.
   const foldOf = (index) => index % FOLDS;
+  if (HANDS) {
+    makeHands();
+    return scenes;
+  }
   [...groupOf("clap, no room")].forEach(([person, files], p) => {
     const ways = [...Map.groupBy(files, ({ id }) => id.split("_")[1]).entries()];
     const partners = speakers.filter((_, s) => foldOf(s) === foldOf(p));
@@ -180,4 +202,42 @@ async function listen(thread) {
     }
   }
   return scenes;
+
+  /** Each person in each way: twelve claps in the order in which they were recorded. */
+  function makeHands() {
+    const [, ...rows] = readFileSync(file("tools/claps/downloads/levels.tsv"), "utf8").trim().split("\n").map((line) => line.split("\t"));
+    const levels = Map.groupBy(rows, ([person, way]) => `${person} ${way}`);
+    /** The first 10 ms from where it gets loud, in dB. */
+    const levelOf = (samples) => {
+      const first = samples.findIndex((value) => Math.abs(value) > 0.3);
+      const body = samples.subarray(first, first + RATE / 100);
+      return 10 * Math.log10(body.reduce((sum, value) => sum + value * value, 0) / body.length);
+    };
+    const versions = [{}, ...LOUDER.slice(1).map((louder) => ({ louder })), ...LOUD_NOISES.map((noise) => ({ noise })), ...AMPLIFIED.map((tooLoud) => ({ tooLoud }))];
+    [...groupOf("clap, no room")].forEach(([person, files], p) => {
+      const partners = speakers.filter((_, s) => foldOf(s) === foldOf(p));
+      [...Map.groupBy(files, ({ id }) => id.split("_")[1])].forEach(([way, list], w) => {
+        const mine = levels.get(`${person.split(" ")[1]} ${way}`).map(([, , , level]) => Number(level));
+        const usual = mine.toSorted((a, b) => a - b)[mine.length >> 1];
+        versions.forEach((version, v) => {
+          scene((random) => {
+            const claps = [];
+            let at = 0.8;
+            for (const gap of [0, HELLO_GAP, HELLO_GAP, HELLO_GAP, REST, ...RHYTHMS[(w + p + v) % 3]]) claps.push((at += gap));
+            const dry = new Float32Array(Math.round((at + 1) * RATE));
+            const natural = claps.map((_, i) => mine[i % mine.length] - usual);
+            claps.forEach((seconds, i) => {
+              const samples = samplesOf(list[Math.floor(list.length * random())]);
+              const first = samples.findIndex((value) => Math.abs(value) > 0.1);
+              mix(dry, samples, Math.round(seconds * RATE) - first, 10 ** ((USUAL + natural[i] - levelOf(samples)) / 20));
+            });
+            const { louder } = version;
+            const partner = partners[(w + v) % partners.length];
+            if (louder !== undefined) count(dry, partner[1], 0.8, Math.ceil((at - 0.8) / BEAT) + 1, USUAL_PEAK * 10 ** (-louder / 20), random);
+            return { samples: roomed(dry, random), claps, natural, kind: "hello", ...version, source: `${person} ${way}`, person, fold: foldOf(p) };
+          });
+        });
+      });
+    });
+  }
 }

@@ -143,6 +143,7 @@ This is the heart of the game. It follows what the best pianists did in the stud
 **In reading and ear games (no beat):** the fox waits. A wrong tone makes it wobble, and the game says what it heard, by showing that note on the staff next to the right one: "That was E. We need D, one step down." The child tries again until it is right. The phrase then counts as *helped*, and comes again later in the same sublevel. It is won when it is played without a mistake.
 
 **In rhythm games (clapping):** a missing clap, one too many or one far off the beat makes the fox stumble. The game shows whether it was too early or too late, counts in, and repeats the same two to four bars. After two failures the woodpecker shows the rhythm first, and the child counts along: "1, 2-and, 3, 4".
+**One wrong clap in a phrase of eight must be forgiven.** Now and then, the microphone misses a clap or takes a "t" for one: even within the goals of section 9, that happens in about one phrase of five. So a single clap missing or too many does not make the fox stumble. At most, the phrase is asked for again kindly, without counting a mistake.
 
 **In songs (with a beat):** the music stops at once. Then:
 
@@ -376,10 +377,19 @@ How loud the child claps ("Hello, hands!"), and when the game expects a clap, ca
 | Tapping on the table or the knees | The table is accepted, if loud enough, but not each time: of recorded taps and knocks, about 6 in 10. The knees are too soft |
 | Somebody else claps | Cannot be told apart. In games for two, the two take turns, or one claps and one plays |
 | Clap and piano at the same time | Not used in any game |
-| A quiet clap, a small child | "Hello, hands!": at the start the child claps four times, which sets the level |
+| A quiet clap, a small child | "Hello, hands!": at the start the child claps four times, which sets the level. If the claps get softer later, the level follows |
 | **Noise suppression** of a phone or tablet | It may remove the claps as noise. Switched off where possible, and tested in step 0; otherwise one taps on the screen |
 
 The rhythm is judged in the same way for claps, keys and taps.
+
+### Hello, hands!
+
+The child claps **four times**. Their median level tells how loud this child claps here, and what is more than 12 dB softer hardly counts: mostly somebody who talks. It helps, but is not needed.
+
+* **We ask again** when nothing or only one or two claps came (three are enough, as the detector may miss one), when something else was nearly as loud, when the claps hardly stand out from the noise, differ too much, or are too loud for the microphone. After three tries of about ten seconds the game goes on without a level, and says so.
+* **It is kept for one sitting**: for one child and one microphone, for two hours. The level depends on the child, on the distance and on the room, and a tablet is moved from day to day. An old level could hide the claps, while four new ones take only some seconds. A piano, however, stays the same, so its tuning is kept for longer.
+* **Softer claps are not ignored for ever.** When four sounds within 20 s would be claps but are too soft, and they are at least a quarter of all which was about as loud meanwhile, the level falls to theirs, and the game says so. The phrase in which this happens must not count as a mistake. The level never rises by itself: at worst, the game hears as if it knew none.
+* **An adult who claps cannot be told from the child**, so everybody else has to be quiet meanwhile.
 
 ### Hello, piano!
 
@@ -421,7 +431,7 @@ These goals are our guesses of what feels fair, not values from the literature. 
 
 **So far, on made-up answers from recorded tones** of two pianos which were held out ([docs/DECISION.md](docs/DECISION.md)): no right single tone was called wrong in 2240, as long as nobody talked; wrong ones were accepted in 1 of 116. But 1 of 12 right tones got "not sure", mostly the softest. With two hands, right answers got it in almost every second case, and a key too many was accepted in every third. The real piano is still to be measured.
 
-**For claps, on recordings of people who were held out** ([docs/CLAPS.md](docs/CLAPS.md)): 5 of 480 were missed while nobody talked, and 8 of 480 while somebody counted 14 dB softer than the claps, but 31 of 480 at 8 dB softer. While clapping and counting, there were 6 false claps in 18 minutes; while only counting, 2.6 a minute, or 0.6 if the level of the claps is known and the voice is 12 dB softer. No children and no phone were in these recordings. Even within the goals, about one phrase of eight claps in five has an error, so a game has to forgive a single one.
+**For claps, on recordings of people who were held out** ([docs/CLAPS.md](docs/CLAPS.md)): 5 of 480 were missed while nobody talked, and 8 of 480 while somebody counted 14 dB softer than the claps, but 31 of 480 at 8 dB softer. While clapping and counting, there were 6 false claps in 18 minutes; while only counting, 2.6 a minute, or 0.6 if the level of the claps is known and the voice is 12 dB softer. With the level from four claps instead of the true one, it is the same. No children and no phone were in these recordings. Even within the goals, about one phrase of eight claps in five has an error, so a game has to forgive a single one.
 
 **Plan B:** if the network confuses neighbouring keys on your piano, the child plays each key of the world once, and the game also compares with these recorded sounds, as Cheng et al. (2008) did (survey, section 4). The rest of the game does not notice the difference.
 
@@ -451,6 +461,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/decisionpanel.ts` | Tries out the decision: choose the expected keys, and see the verdict | The same recognition |
 | `src/keyspanel.ts` | Tries out the keys of the computer and of the screen, and the place to clap | Pointer events |
 | `src/tuningpanel.ts` | Tries out the measurement of the tuning, until the fox asks for the five keys | The same recognition |
+| `src/handspanel.ts` | Tries out "Hello, hands!", until the fox asks for the four claps | The same onset detector and classifier |
 | `src/speed/` | Measures whether a device is fast enough for the network | The same network in a web worker of its own |
 | `src/input/` | Microphone, MIDI, keys: the same events | Web Audio, Web MIDI |
 | `src/music/` | Songs, phrases, ranges, tempo | [abcjs](https://github.com/paulrosen/abcjs) (MIT) |

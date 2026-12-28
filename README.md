@@ -91,6 +91,13 @@ node tools/claps/scenes.mjs                 # claps with somebody counting aloud
 node tools/claps/train.mjs                  # writes src/hearing/clapweights.ts, and tells how well it works
 ```
 
+*Hello, hands!* on the page asks for four claps, so that softer sounds, such as talking, count less. It is kept for two hours, or until you press *Forget it*. To measure what that is worth, after the above:
+
+```
+node tools/claps/scenes.mjs --hands         # four claps and then a phrase, as uneven as people clap (20 minutes)
+node tools/claps/hands.mjs                  # the tables
+```
+
 ### The tuning of the piano
 
 *Is the piano in tune?* on the page asks for five keys, tells how far the piano is off, and corrects the sound for the network. It keeps the result on the device, until you press *Forget it*. [docs/TUNING.md](docs/TUNING.md) tells how it works, and how exact it is. To measure that again, install the tools for Python as above, then:

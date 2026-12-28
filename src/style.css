@@ -47,12 +47,14 @@ body {
 .speed,
 .decision,
 .keys,
-.tuning {
+.tuning,
+.hands {
   margin-top: 2rem;
 }
 
 .speed > button,
-.tuning > button {
+.tuning > button,
+.hands > button {
   display: block;
   margin: 0.75rem 0;
   padding: 0.75rem;
@@ -60,7 +62,8 @@ body {
 }
 
 .speed > button[hidden],
-.tuning > button[hidden] {
+.tuning > button[hidden],
+.hands > button[hidden] {
   display: none;
 }
 
@@ -79,6 +82,7 @@ body {
 }
 
 .tuning > .prompt,
+.hands > .prompt,
 .decision > .prompt {
   font-size: 1.5rem;
 }
