@@ -37,7 +37,7 @@ export function createTuningPanel({ onMeasureKey, onPiano }: TuningPanelHandlers
     element.append(child);
     return child;
   };
-  add("h2", TUNING_TEXTS.title);
+  add("h3", TUNING_TEXTS.title);
   add("p", TUNING_TEXTS.introduction);
   const startButton = add("button", TUNING_TEXTS.start);
   const needsMicrophone = add("p", TUNING_TEXTS.needsMicrophone);

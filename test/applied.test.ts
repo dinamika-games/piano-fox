@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeApplied, readApplied } from "../src/input/applied.ts";
+import { describeApplied, filtersOn, readApplied } from "../src/input/applied.ts";
 
 // NOTE: `settings` is loose, as browsers give values which the types do not know.
 const track = (settings: Record<string, unknown>, label = "Built-in") => ({
@@ -46,5 +46,10 @@ describe("the applied settings", () => {
     const values = Object.values(shown({}, ""));
     expect(values).toHaveLength(6);
     for (const value of values) expect(value).toMatch(/the browser does not say$/);
+  });
+
+  it("names only the filters which are surely on", () => {
+    const applied = readApplied(track({ echoCancellation: "all", noiseSuppression: false }));
+    expect(filtersOn(applied)).toEqual(["Echo cancellation"]);
   });
 });

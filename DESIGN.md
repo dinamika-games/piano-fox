@@ -339,6 +339,7 @@ The network runs in the browser and answers as the original does: on half a minu
 
 **Whether it is fast enough is open.** The port reports 6–8 ms of computing for each 32 ms of sound, on two processor cores. We could only measure on a laptop with 12 threads: while other programs kept it busy (load of about 20), a step took about 30 to 60 ms, which is too slow for live sound, and the file of the port was as slow; when it was quieter (load of 5 to 3), about 17 ms. Most of the time goes into two convolutions, the large dense layer and the two LSTMs. Computing with weights of 8 bits is even slower there in the runtime of the browser, so the file only got smaller, not quicker ([docs/NETWORK-SIZE.md](docs/NETWORK-SIZE.md)). The phone is still to be measured, and nobody has played a real piano to it yet (section 13).
 The page can measure it, for ten minutes, on a generated sound at the pace of live sound. The goal is met if the 95th percentile of the time for a step stays below 20 ms in each minute, with one thread, as GitHub Pages allows no more. A single late step does no harm, since the sound waits for it.
+This is the network alone. While it listens, the page shows the time for everything: resampling and finding the onsets took about 5 ms more for each 32 ms on the same busy laptop.
 
 ### From the sound to the tone
 
@@ -458,6 +459,9 @@ The network is downloaded once, when the first game with a piano and the microph
 | Part | Contents | Built with |
 |---|---|---|
 | `src/hearing/` | The network, onsets, claps, tuning, decision; the decision is testable without a browser | AudioWorklet, ONNX Runtime Web in a web worker |
+| `src/main.ts` | The test page of step 0: connects the microphone and the recognition with the parts of the page | |
+| `src/live/` | What is heard right now, how loud, how late, and whether the device keeps up; readable from the music stand | Plain TypeScript, drawn with the pictures of the screen |
+| `src/detailspanel.ts` | All numbers of the recognition, folded away, for developers | |
 | `src/decisionpanel.ts` | Tries out the decision: choose the expected keys, and see the verdict | The same recognition |
 | `src/keyspanel.ts` | Tries out the keys of the computer and of the screen, and the place to clap | Pointer events |
 | `src/tuningpanel.ts` | Tries out the measurement of the tuning, until the fox asks for the five keys | The same recognition |

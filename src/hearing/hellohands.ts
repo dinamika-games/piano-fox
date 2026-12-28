@@ -9,6 +9,7 @@
 // `docs/CLAPS.md` has what we measured, `docs/REFERENCES.md` has the work.
 
 import { type ClapLevel, PAUSE, type SoundHeard, soundsLikeClap } from "./clapfinder.ts";
+import { LIMIT } from "./level.ts";
 import { median } from "./tuning.ts";
 
 const ASKED_CLAPS = 4;
@@ -55,8 +56,6 @@ const OTHER_SOFTER = 10;
 const LEAST_ABOVE = 18;
 /** So many dB may lie between the softest clap and the loudest. */
 const MOST_SPREAD = 15;
-/** From here on, a sample is at the limit of the microphone. */
-const LIMIT = 0.97;
 
 export class HelloHands {
   private tries = 0;

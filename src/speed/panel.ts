@@ -2,6 +2,7 @@
 // device, for ten minutes. It needs neither a microphone nor a piano.
 
 import { NETWORK_FILE } from "../hearing/hearing.ts";
+import { keepScreenOn } from "../screen.ts";
 import { fill, NETWORK_TEXTS, SPEED_TEXTS } from "../texts.ts";
 import { describeBrowser } from "./browser.ts";
 import { describeMinute, type FullSpeed, type Setup, writeReport } from "./report.ts";
@@ -190,29 +191,4 @@ export function createSpeedPanel({ onStart, onEnd }: SpeedPanelHandlers): HTMLEl
   });
 
   return panel;
-}
-
-/** Returns how to let the screen turn off again. */
-function keepScreenOn(onRefused: () => void): () => void {
-  let lock: WakeLockSentinel | undefined;
-  let released = false;
-  const request = async () => {
-    // NOTE: Older browsers do not have it, and one with a low battery refuses.
-    const got = await navigator.wakeLock.request("screen");
-    if (released) {
-      void got.release();
-      return;
-    }
-    lock = got;
-    got.addEventListener("release", () => {
-      if (!released) onRefused();
-    });
-  };
-  request().catch(() => {
-    if (!released) onRefused();
-  });
-  return () => {
-    released = true;
-    void lock?.release();
-  };
 }

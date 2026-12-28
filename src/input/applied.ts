@@ -4,6 +4,10 @@
 // NOTE: This is what the browser says about itself. The device may still filter
 // the sound before the browser gets it, and only a recording can show that.
 
+import { APPLIED_TEXTS, fill } from "../texts.ts";
+
+const FILTERS = ["echoCancellation", "noiseSuppression", "autoGainControl"] as const;
+
 /** "unknown" means that the browser does not say; never take it for "off". */
 export type FilterState = "off" | "on" | "unknown";
 
@@ -38,23 +42,18 @@ function filterState(value: unknown): FilterState {
   return "unknown";
 }
 
-const UNKNOWN = "the browser does not say";
-
-const FILTER_TEXT: Record<FilterState, string> = {
-  off: "✅ off",
-  on: "❌ on",
-  unknown: `❓ ${UNKNOWN}`,
-};
-
 /** The settings as pairs of a name and a value, to be shown on the page. */
 export function describeApplied(applied: AppliedSettings): [string, string][] {
   const { device, sampleRate, channelCount } = applied;
   return [
-    ["Device", device ?? UNKNOWN],
-    ["Echo cancellation", FILTER_TEXT[applied.echoCancellation]],
-    ["Noise suppression", FILTER_TEXT[applied.noiseSuppression]],
-    ["Automatic gain", FILTER_TEXT[applied.autoGainControl]],
-    ["Sample rate", sampleRate === undefined ? UNKNOWN : `${sampleRate} Hz`],
-    ["Channels", channelCount === undefined ? UNKNOWN : String(channelCount)],
+    [APPLIED_TEXTS.device, device ?? APPLIED_TEXTS.unknown],
+    ...FILTERS.map((name): [string, string] => [APPLIED_TEXTS[name], APPLIED_TEXTS.filter[applied[name]]]),
+    [APPLIED_TEXTS.sampleRate, sampleRate === undefined ? APPLIED_TEXTS.unknown : fill(APPLIED_TEXTS.hertz, { rate: sampleRate })],
+    [APPLIED_TEXTS.channelCount, channelCount === undefined ? APPLIED_TEXTS.unknown : String(channelCount)],
   ];
+}
+
+/** The names of the filters which are still on, although we did not want them. */
+export function filtersOn(applied: AppliedSettings): string[] {
+  return FILTERS.filter((name) => applied[name] === "on").map((name) => APPLIED_TEXTS[name]);
 }

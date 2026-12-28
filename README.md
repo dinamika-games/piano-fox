@@ -2,7 +2,7 @@
 
 Small fox games for children who start to play the piano: the child reads the notes and plays them on the real piano, or claps the rhythm, and the browser listens through the microphone.
 
-**Status:** just started, there is nothing to play yet.
+**Status:** just started, there is nothing to play yet, only a page which tries out how well the piano and claps are heard.
 [DESIGN.md](DESIGN.md) describes the game, [TODO.md](TODO.md) the steps to it, [docs/SURVEY.md](docs/SURVEY.md) what others did, and [docs/REFERENCES.md](docs/REFERENCES.md) the papers and ideas we build on.
 
 ## Running
@@ -27,7 +27,7 @@ npm run phone:dev  # the development server instead: changes show at once
 
 1. Type the address after `Network:` into Chrome on the phone, with `https://`, e.g., `https://192.168.1.23:4173/`.
 2. Chrome warns that the connection is not private, as the certificate is made by your computer and not by a known authority. Tap *Advanced*, then *Proceed to … (unsafe)*. Do this only for your own computer at home. *Not secure* stays in the address bar; that is fine.
-3. The page shows what the browser offers. All four lines should have a ✅.
+3. Open *Details for developers*, at the bottom of the page. All four lines under *What this browser offers* should have a ✅.
 4. When you are done, stop the server with Ctrl+C.
 
 * If the page does not load, a firewall on the computer may block the port (4173, or 5173 for `phone:dev`), or the Wi-Fi keeps its devices apart, as guest networks often do.
@@ -47,6 +47,17 @@ The network has to handle each 32 ms of sound in less than 20 ms, also when the 
 To see first whether all works, tick *Only 1 minute, to try it out*. If you like, let the phone cool down and repeat it with *Measure with several threads*; GitHub Pages allows only one, so this is only to compare.
 
 **The verdict uses the 95th percentile of the slowest full minute**: in each minute, 95 of 100 steps have to take less than 20 ms. It says separately if so much sound waited that some would have been lost live (more than 2.7 s).
+
+### What the page shows
+
+Turn on the microphone, and choose the piano or clapping. The top of the page is made to be read from the music stand:
+
+* the last key heard, or the last clap, with its certainty, and those before it
+* the loudness, with a warning if it is too loud for the microphone or if no sound comes at all
+* how long after the strike the answer came
+* whether the device keeps up: the computing time for each 32 ms of sound, how many steps take more than 20 ms, and how much sound waits or was lost. No browser tells a page how busy the processor is, so this is what we can measure
+
+Below it are the preparations (*Is the piano in tune?* and *Hello, hands!*), parts to try the recognition out, and the measurement of the speed. All exact numbers are at the bottom, in *Details for developers*.
 
 ### The network which hears the piano
 
@@ -80,7 +91,7 @@ node tools/onsets/measure.mjs               # takes some minutes; --network also
 
 ### What tells a clap
 
-Choose *Clapping* on the page, and it tells for each sudden, bright sound whether it was a clap, with the numbers behind it in small print. This needs no network. [docs/CLAPS.md](docs/CLAPS.md) tells what the numbers mean, and how well claps are told from other sounds. To measure that and train the classifier again, with Python 3 and no further packages:
+Choose *Clapping* on the page, and it tells for each sudden, bright sound whether it was a clap, with the numbers behind it in *Details for developers*. This needs no network. [docs/CLAPS.md](docs/CLAPS.md) tells what the numbers mean, and how well claps are told from other sounds. To measure that and train the classifier again, with Python 3 and no further packages:
 
 ```
 python3 tools/claps/fetch.py                # recorded claps, voices and other sounds (about 400 MB)

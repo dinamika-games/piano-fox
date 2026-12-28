@@ -111,9 +111,9 @@ describe("Level", () => {
   it("measures since the last call", () => {
     const level = new Level();
     level.add(Float32Array.of(1, -1));
-    expect(level.take()).toBe(0);
+    expect(level.take().level).toBe(0);
     level.add(Float32Array.of(0.1, -0.1));
-    expect(level.take()).toBeCloseTo(-20, 4);
-    expect(level.take()).toBe(-Infinity);
+    expect(level.take().level).toBeCloseTo(-20, 4);
+    expect(level.take().level).toBe(-Infinity);
   });
 });

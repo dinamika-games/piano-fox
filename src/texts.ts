@@ -1,4 +1,4 @@
-// All texts which tell of a problem or of the network, in English. They are only
+// All texts of the page, in English. They are only
 // data and nothing is put together from pieces, so that they can be translated
 // in step 5 of TODO.md.
 //
@@ -128,15 +128,18 @@ export const PROBLEM_TEXTS: Readonly<Record<Problem, ProblemText>> = {
     title: "The microphone is on, but no sound comes from it.",
     steps: {
       android: [
+        "Clap your hands once. If this message goes away, all is well.",
         "End any phone or video call, and close other apps which use the microphone.",
         "Swipe down from the top of the screen. If you see a button for the microphone access, make sure that it is on.",
         "This message goes away as soon as the sound is back. If it stays, turn the microphone off and on again here.",
       ],
       apple: [
+        "Clap your hands once. If this message goes away, all is well.",
         "End any phone or video call, and close other apps which use the microphone.",
         "This message goes away as soon as the sound is back. If it stays, turn the microphone off and on again here.",
       ],
       computer: [
+        "Clap your hands once. If this message goes away, all is well.",
         "Look for a mute button on the microphone, the headset or the keyboard, and switch the sound on.",
         "Check in the sound settings of the computer that the microphone is not muted.",
         "This message goes away as soon as the sound is back. If it stays, turn the microphone off and on again here.",
@@ -161,6 +164,114 @@ export const PROBLEM_TEXTS: Readonly<Record<Problem, ProblemText>> = {
 };
 
 export const DETAILS_LABEL = "Details for a bug report:";
+
+/** The parts of the page, from the top to the bottom, in `src/main.ts`. */
+export const PAGE_TEXTS = {
+  title: "🦊 Piano Fox",
+  introduction: "No game yet: try out how well it hears you.",
+  prepare: "Get ready",
+  tryOut: "Try it out",
+} as const;
+
+/** Turning the microphone on and off, in `src/main.ts`. */
+export const MICROPHONE_TEXTS = {
+  turnOn: "🎤 Turn on the microphone",
+  turnOff: "Turn off the microphone",
+  /** `{filters}` are names from `APPLIED_TEXTS`. */
+  filtersOn: "⚠️ The browser did not switch off: {filters}. The page may hear less because of that.",
+} as const;
+
+/**
+ * What is heard right now, in `src/live/`. `{…}` is filled in by `fill`.
+ *
+ * NOTE: To be read from the music stand, so the shorter the better. Good and bad must differ
+ * by the words and the signs, not only by the colour.
+ */
+export const LIVE_TEXTS = {
+  title: "What I hear",
+  off: "The microphone is off.",
+  /** Before the first clap. */
+  readyForClaps: "Ready: clap your hands.",
+  noTone: "–",
+  certain: "{certainty}% sure",
+  /** Of each key of a chord. */
+  keyCertain: "{certainty}%",
+  clap: "👏",
+  claps: "Claps: {claps}",
+  before: "Before:",
+  otherSound: "No clap: something else ({certainty}%)",
+  level: "Loudness",
+  levelValue: "{level} dB",
+  noLevel: "none",
+  sound: {
+    fine: "✅ Sound arrives",
+    "too loud": "⚠️ Too loud: move away a little",
+    "no sound": "❌ No sound at all",
+  },
+  delay: "Answer after",
+  delayValue: "{seconds} s",
+  usualDelay: "usually {seconds} s",
+  load: "Computing",
+  loadValue: "{ms} ms",
+  loadOf: "of 32 ms; {percent}% of steps over {goal} ms",
+  waiting: "Sound waiting",
+  waitingValue: "{seconds} s",
+  lost: "lost: {seconds} s",
+  /** While something is off or not known yet. */
+  unknown: "–",
+  states: {
+    starting: "⏳ Measuring …",
+    "keeps up": "✅ This device keeps up",
+    tight: "⚠️ This device only just keeps up",
+    "too slow": "❌ Too slow: sound waits or is lost",
+  },
+  explain: "What do these numbers mean?",
+  explanations: [
+    "Sure: how sure the page is of the key or the clap. It is no exact probability.",
+    "Loudness: 0 dB is the loudest which the microphone can take. While you play, the bar should move, but not reach the end.",
+    "Answer after: from the strike until this page knows of it. The delay within the microphone and the device itself cannot be measured here, so the true one is a little longer. Whether a key was right or wrong takes about 0.1 s more.",
+    "Computing: how long the device computes for each 32 ms of sound, on average over the last ten seconds. For the piano, at most 5 of 100 steps should take more than 20 ms. Claps need much less. A browser does not tell how busy the processor is, so this is what we can measure; other apps make it longer.",
+    "Sound waiting: how far the page is behind the sound. Normally that is less than 0.1 s. If more than about 2.7 s wait, sound is lost.",
+  ],
+} as const;
+
+/** What the browser says about the microphone, in `src/input/applied.ts`. */
+export const APPLIED_TEXTS = {
+  device: "Device",
+  echoCancellation: "Echo cancellation",
+  noiseSuppression: "Noise suppression",
+  autoGainControl: "Automatic gain",
+  sampleRate: "Sample rate",
+  hertz: "{rate} Hz",
+  channelCount: "Channels",
+  unknown: "the browser does not say",
+  filter: { off: "✅ off", on: "❌ on", unknown: "❓ the browser does not say" },
+} as const;
+
+/** The folded part for developers, in `src/detailspanel.ts`. `{…}` is filled in by `fill`. */
+export const DETAILS_TEXTS = {
+  title: "Details for developers",
+  needsTitle: "What this browser offers",
+  needs: {
+    secure: "Secure page",
+    microphone: "Microphone can be asked for",
+    worklet: "AudioWorklet",
+    threads: "Several threads",
+  },
+  met: "✅ {need}",
+  notMet: "❌ {need}",
+  microphoneTitle: "The microphone, as the browser says",
+  microphoneOff: "The microphone is off.",
+  fellBack: "The browser refused to open the microphone as we asked, so its filters are as it likes them.",
+  applied: "{name}: {value}",
+  networkTitle: "The network and the sound",
+  threads: "{state} (Threads: {threads})",
+  report: "Level {level} dB, at 16 kHz {networkLevel} dB; heard until {seconds} s, lost since the start {lost} s",
+  computing: "Computing for each 32 ms: {mean} ms, at most {max} ms, of that without the network {other} ms",
+  sounding: "Sounding: {keys}",
+  nothing: "nothing",
+  strikes: "Keys heard",
+} as const;
 
 /** What the page says about the network which hears the piano. */
 export const NETWORK_TEXTS = {
@@ -335,7 +446,7 @@ export const MODE_TEXTS = {
 export const DECISION_TEXTS = {
   title: "Right, wrong or not sure?",
   introduction:
-    "Choose the key which you want to play, or several to play together. Then play it, or another one, and see what the page says. It asks for the same again and again. For a real piano, turn on the microphone first; without it, the keys of the computer and those on the screen below work, too. When you clap, there is nothing to choose.",
+    "Choose the key which you want to play, or several to play together. Then play it, or another one, and see what the page says. It asks for the same again and again. For a real piano, turn on the microphone first; without it, the keys of the computer and those on the screen work, too, see “Without a piano”. When you clap, there is nothing to choose.",
   choice: "Expected key {number}",
   noMore: "–",
   play: "Play {keys}.",

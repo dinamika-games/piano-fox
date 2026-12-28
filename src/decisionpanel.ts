@@ -52,7 +52,7 @@ export function createDecisionPanel(clock: PageClock): DecisionPanel {
     element.append(child);
     return child;
   };
-  add("h2", DECISION_TEXTS.title);
+  add("h3", DECISION_TEXTS.title);
   add("p", DECISION_TEXTS.introduction);
   const choices = add("p");
   const selects = Array.from({ length: MOST_KEYS }, (_, i) => {

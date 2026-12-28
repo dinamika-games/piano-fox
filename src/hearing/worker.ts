@@ -70,6 +70,10 @@ export interface Report {
   /** In dB, at the original rate, and at 16 kHz before the gain for the network; see `Level`. */
   level: number;
   networkLevel: number;
+  /** How many samples were at the limit of the microphone since the last report. */
+  clipped: number;
+  /** How long all but the network computed for each 32 ms, on average since the last report. */
+  computeMs: number;
   /** How much sound was lost since the start, e.g., as the network was too slow. */
   lostSeconds: number;
 }
@@ -100,6 +104,9 @@ function start({ port, sampleRate, networkUrl, piano, mode: firstMode, clapLevel
   let steps = 0;
   let lost = 0;
   let gain = 1;
+  // How long the network computed for this block, and all else since the last report.
+  let networkMs = 0;
+  let otherMs = 0;
   let listener: Listener | undefined;
   const keyListener = new KeyListener(sampleRate, (measured) => tell({ type: "measured", measured }));
   const onsets = new OnsetDetector(sampleRate, (onset) => {
@@ -125,15 +132,22 @@ function start({ port, sampleRate, networkUrl, piano, mode: firstMode, clapLevel
       const moment = frame + (STEP_SIZE - NETWORK_DELAY) * stream.resampler.framesPerSample;
       networkLevel.add(samples);
       if (gain !== 1) for (let i = 0; i < samples.length; i++) samples[i] *= gain;
-      if (mode === "piano") listener?.add(samples, moment / sampleRate);
+      if (mode === "piano") {
+        const start = performance.now();
+        // NOTE: Most of the computing may happen within this call, see `Listener`.
+        listener?.add(samples, moment / sampleRate);
+        networkMs += performance.now() - start;
+      }
 
       if (++steps % STEPS_PER_REPORT !== 0) return;
       const report: Report = {
         seconds: end / sampleRate,
-        level: level.take(),
-        networkLevel: networkLevel.take(),
+        ...level.take(),
+        networkLevel: networkLevel.take().level,
         lostSeconds: lost / sampleRate,
+        computeMs: otherMs / STEPS_PER_REPORT,
       };
+      otherMs = 0;
       tell({ type: "report", report });
     },
     onGap(lostFrames) {
@@ -152,7 +166,10 @@ function start({ port, sampleRate, networkUrl, piano, mode: firstMode, clapLevel
   onMeasure = (key) => keyListener.expect(key);
 
   port.onmessage = ({ data: block }: MessageEvent<Block>) => {
+    const start = performance.now();
     stream.accept(block);
+    otherMs += performance.now() - start - networkMs;
+    networkMs = 0;
     port.postMessage(block.samples, [block.samples.buffer]);
   };
 

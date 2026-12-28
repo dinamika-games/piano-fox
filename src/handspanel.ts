@@ -47,7 +47,7 @@ export function createHandsPanel({ onStart, onLevel }: HandsPanelHandlers): Hand
     element.append(child);
     return child;
   };
-  add("h2", HANDS_TEXTS.title);
+  add("h3", HANDS_TEXTS.title);
   add("p", HANDS_TEXTS.introduction);
   const startButton = add("button");
   const needsMicrophone = add("p", HANDS_TEXTS.needsMicrophone);

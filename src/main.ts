@@ -1,268 +1,156 @@
-// The entry of the page; for now only a placeholder.
+// The entry of the page: the test page of step 0 (TODO.md). It connects the microphone and
+// the recognition with the parts of the page.
 
 import { createDecisionPanel } from "./decisionpanel.ts";
-import { CLAP_DELAY, playedOf, type SoundHeard } from "./hearing/clapfinder.ts";
+import { createDetailsPanel } from "./detailspanel.ts";
+import { addTo } from "./dom.ts";
 import { createHandsPanel } from "./handspanel.ts";
-import { type Hearing, startHearing } from "./hearing/hearing.ts";
-import type { KeysHeard } from "./hearing/listener.ts";
-import { matchStrikes } from "./hearing/matching.ts";
-import type { Onset, OnsetRange } from "./hearing/onsets.ts";
-import { soundingKeys, type Strike, StrikeFinder } from "./hearing/strikes.ts";
-import type { NetworkState, Report } from "./hearing/worker.ts";
-import { describeApplied, readApplied } from "./input/applied.ts";
+import { CLAP_DELAY, playedOf } from "./hearing/clapfinder.ts";
+import { type Hearing, type HearingHandlers, startHearing } from "./hearing/hearing.ts";
+import { StrikeTimes } from "./hearing/striketimes.ts";
+import { filtersOn, readApplied } from "./input/applied.ts";
 import { PageClock } from "./input/clock.ts";
 import { type Microphone, openMicrophone } from "./input/microphone.ts";
 import type { Mode } from "./input/played.ts";
-import { describeProblem, detailsOf, type Problem, platformOf, problemOf, watchMicrophone } from "./input/problems.ts";
+import { detailsOf, type Problem, problemOf, watchMicrophone } from "./input/problems.ts";
 import { createKeysPanel } from "./keyspanel.ts";
+import { createLivePanel } from "./live/panel.ts";
+import { NO_SOUND_AFTER, SoundWatch } from "./live/sound.ts";
+import { createModePanel } from "./modepanel.ts";
+import { createProblemPanel } from "./problempanel.ts";
+import { keepScreenOn } from "./screen.ts";
 import { createSpeedPanel } from "./speed/panel.ts";
-import { DETAILS_LABEL, fill, keyName, MODE_TEXTS, NETWORK_NOTICE, NETWORK_TEXTS, ONSET_TEXTS } from "./texts.ts";
+import { fill, MICROPHONE_TEXTS, NETWORK_NOTICE, PAGE_TEXTS } from "./texts.ts";
 import { createTuningPanel } from "./tuningpanel.ts";
 import "./style.css";
 
-const app = document.querySelector<HTMLElement>("#app")!;
-
-const title = document.createElement("h1");
-title.textContent = "🦊 Piano Fox";
-
-const status = document.createElement("p");
-status.textContent = "Nothing to play yet.";
-
-// What the recognition needs from the browser, to check a phone at a glance
-// (see "On a phone" in README.md).
-const needs: [string, boolean][] = [
-  ["Secure page", window.isSecureContext],
-  ["Microphone can be asked for", navigator.mediaDevices?.getUserMedia !== undefined],
-  ["AudioWorklet", "audioWorklet" in AudioContext.prototype],
-  ["Several threads", window.crossOriginIsolated && typeof SharedArrayBuffer !== "undefined"],
-];
-const checks = document.createElement("ul");
-for (const [need, met] of needs) {
-  const item = document.createElement("li");
-  item.textContent = `${met ? "✅" : "❌"} ${need}`;
-  checks.append(item);
-}
-
-// Only to try out the microphone, until the test page of step 0 is there.
+let mode: Mode = "piano";
 let microphone: Microphone | undefined;
 let hearing: Hearing | undefined;
 let stopWatching: (() => void) | undefined;
-const microphoneButton = document.createElement("button");
-microphoneButton.textContent = "Turn on the microphone";
-const microphoneStatus = document.createElement("p");
-const microphoneProblem = document.createElement("div");
-microphoneProblem.setAttribute("role", "alert");
-const microphoneSettings = document.createElement("ul");
-const levelMeter = document.createElement("meter");
-levelMeter.min = -80;
-levelMeter.max = 0;
-levelMeter.hidden = true;
-const levelText = document.createElement("p");
+let releaseScreen: (() => void) | undefined;
+let strikeTimes = new StrikeTimes();
+let soundWatch = new SoundWatch();
 
-// Whether the child plays the piano or claps; also without the microphone.
-let mode: Mode = "piano";
-const modePanel = document.createElement("fieldset");
-modePanel.className = "mode";
-const modeTitle = document.createElement("legend");
-modeTitle.textContent = MODE_TEXTS.title;
-const modeStatus = document.createElement("p");
-modeStatus.setAttribute("role", "status");
-modeStatus.textContent = MODE_TEXTS.now[mode];
-modePanel.append(modeTitle);
-const modeInputs: Partial<Record<Mode, HTMLInputElement>> = {};
-for (const choice of ["piano", "clapping"] as const) {
-  const label = document.createElement("label");
-  const input = document.createElement("input");
-  input.type = "radio";
-  input.name = "mode";
-  input.checked = choice === mode;
-  modeInputs[choice] = input;
-  input.addEventListener("change", () => setMode(choice));
-  label.append(input, ` ${MODE_TEXTS.choices[choice]}`);
-  modePanel.append(label);
-}
-modePanel.append(modeStatus);
+// One clock for all which is played, with the microphone and without.
+const clock = new PageClock();
+setInterval(() => {
+  clock.sample();
+  watchContext();
+}, 100);
+
+const microphoneButton = document.createElement("button");
+microphoneButton.className = "microphone";
+const filterWarning = document.createElement("p");
+filterWarning.className = "filters";
+const problemPanel = createProblemPanel();
+const modePanel = createModePanel(mode, setMode);
+const livePanel = createLivePanel([microphoneButton, modePanel.element, filterWarning, problemPanel.element], mode);
+const detailsPanel = createDetailsPanel();
+const decisionPanel = createDecisionPanel(clock);
+const keysPanel = createKeysPanel(clock, decisionPanel.addPlayed);
+const tuningPanel = createTuningPanel({
+  onMeasureKey: (key) => hearing?.measureKey(key),
+  onPiano: (piano) => hearing?.correctPiano(piano),
+});
+const handsPanel = createHandsPanel({
+  onStart: () => setMode("clapping"),
+  onLevel: (level) => hearing?.setClapLevel(level),
+});
+// Nothing else computes while the speed is measured.
+const speedPanel = createSpeedPanel({
+  onStart() {
+    if (microphone !== undefined) turnOff();
+    microphoneButton.disabled = true;
+  },
+  onEnd: () => (microphoneButton.disabled = false),
+});
 
 function setMode(newMode: Mode): void {
+  if (newMode === mode) return;
   mode = newMode;
-  modeInputs[mode]!.checked = true;
+  modePanel.setMode(mode);
   if (mode !== "clapping") handsPanel.stop();
-  modeStatus.textContent = MODE_TEXTS.now[mode];
   hearing?.setMode(mode);
+  strikeTimes = new StrikeTimes();
+  livePanel.setMode(mode, clock.now());
   decisionPanel.setMode(mode);
-  for (const text of [networkTimes, soundingText, soundText, featuresText]) text.textContent = "";
+  detailsPanel.forgetLast();
 }
 
-// What the network hears.
-const LISTED_STRIKES = 20;
-const networkStatus = document.createElement("p");
-const networkTimes = document.createElement("p");
-const soundingText = document.createElement("p");
-const strikeList = document.createElement("ol");
-const networkNotice = document.createElement("footer");
-const noticeLink = document.createElement("a");
-noticeLink.href = "./network/NOTICE.md";
-noticeLink.textContent = NETWORK_NOTICE;
-networkNotice.append(noticeLink);
-let strikeFinder = new StrikeFinder();
-let computeTimes: number[] = [];
-
-// When something was struck, a key or two hands; also without the network.
-const onsetLists: Record<OnsetRange, HTMLOListElement> = {
-  keys: document.createElement("ol"),
-  claps: document.createElement("ol"),
+// NOTE: What the page did not ask for any more may still be on its way when the mode is changed.
+const handlers: HearingHandlers = {
+  onMeasured: tuningPanel.add,
+  onReport(report) {
+    decisionPanel.addReport(report);
+    // The claps are told a little later than the sound was heard.
+    if (mode === "clapping") handsPanel.setHeardUntil(report.seconds - CLAP_DELAY);
+    const sound = soundWatch.add(report);
+    setSilent("only zeros", sound === "no sound");
+    livePanel.addReport(report, sound, clock.now());
+    detailsPanel.addReport(report, livePanel.load);
+  },
+  onNetwork(network) {
+    livePanel.showNetwork(network, clock.now());
+    detailsPanel.addNetwork(network);
+  },
+  onHeard(heard) {
+    if (mode !== "piano") return;
+    decisionPanel.addHeard(heard);
+    const strikes = strikeTimes.add(heard);
+    livePanel.addHeard(heard);
+    livePanel.addStrikes(strikes, clock.now());
+    detailsPanel.addHeard(heard);
+    detailsPanel.addStrikes(strikes);
+  },
+  onOnset(onset) {
+    decisionPanel.addOnset(onset);
+    strikeTimes.addOnset(onset);
+    detailsPanel.addOnset(onset);
+  },
+  onSound(sound) {
+    if (mode !== "clapping") return;
+    handsPanel.add(sound);
+    const played = playedOf(sound);
+    if (played !== undefined) decisionPanel.addPlayed(played);
+    livePanel.addSound(sound, clock.now());
+    detailsPanel.addSound(sound);
+  },
+  onFailure: (message) => giveUp("broken", message),
 };
-// What the last sound was which could have been a clap, and its features in small print.
-const soundText = document.createElement("p");
-soundText.className = "sound";
-const featuresText = document.createElement("p");
-featuresText.className = "features";
-const onsetPanel = document.createElement("div");
-onsetPanel.className = "onsets";
-onsetPanel.hidden = true;
-for (const range of ["keys", "claps"] as const) {
-  const heading = document.createElement("h2");
-  heading.textContent = ONSET_TEXTS[range];
-  const column = document.createElement("section");
-  column.append(heading, onsetLists[range]);
-  if (range === "claps") heading.after(soundText, featuresText);
-  onsetPanel.append(column);
-}
-// To find the exact times of the strikes; what is older than this is forgotten.
-const REMEMBERED_SECONDS = 3;
-let recentOnsets: Onset[] = [];
-let recentStrikes: Strike[] = [];
-const lastOnset: Partial<Record<OnsetRange, number>> = {};
 
-function prepend(list: HTMLOListElement, text: string): void {
-  const item = document.createElement("li");
-  item.textContent = text;
-  list.prepend(item);
-  while (list.children.length > LISTED_STRIKES) list.lastElementChild!.remove();
-}
+// Why no sound comes from the microphone although it is on; there may be several reasons at once.
+type Silence = "the track is muted" | "only zeros" | "the audio stands still";
+const silences = new Set<Silence>();
 
-function showOnset(onset: Onset): void {
-  decisionPanel.addOnset(onset);
-  const { range, seconds, strength } = onset;
-  const last = lastOnset[range];
-  lastOnset[range] = seconds;
-  const values = {
-    seconds: seconds.toFixed(3),
-    strength: strength.toFixed(1),
-    gap: last === undefined ? "" : (1000 * (seconds - last)).toFixed(0),
-  };
-  prepend(onsetLists[range], fill(last === undefined ? ONSET_TEXTS.first : ONSET_TEXTS.next, values));
-  if (range !== "keys") return;
-  recentOnsets = recentOnsets.filter((other) => other.seconds > seconds - REMEMBERED_SECONDS);
-  recentOnsets.push(onset);
-}
-
-function showSound(sound: SoundHeard): void {
-  // It may have been on its way when the mode was changed.
-  if (mode !== "clapping") return;
-  handsPanel.add(sound);
-  const played = playedOf(sound);
-  if (played !== undefined) decisionPanel.addPlayed(played);
-  const { what, seconds, certainty } = sound;
-  soundText.textContent = fill(ONSET_TEXTS.sounds[what], { seconds: seconds.toFixed(3), certainty: Math.round(100 * certainty) });
-  const { jump, early, fade, middle, brightness, peak, pitch, before, after, brightBefore, level } = sound.features;
-  const percent = (part: number) => (100 * part).toFixed(0);
-  featuresText.textContent = fill(ONSET_TEXTS.features, {
-    seconds: seconds.toFixed(3),
-    jump: jump.toFixed(0),
-    early: percent(early),
-    fade: fade.toFixed(0),
-    middle: percent(middle),
-    brightness: brightness.toFixed(1),
-    peak: peak.toFixed(0),
-    pitch: percent(pitch),
-    before: before.toFixed(0),
-    after: after.toFixed(0),
-    brightBefore: brightBefore.toFixed(0),
-    level: level.toFixed(0),
-  });
-}
-
-function showReport(report: Report): void {
-  decisionPanel.addReport(report);
-  // The claps are told a little later than the sound was heard.
-  if (mode === "clapping") handsPanel.setHeardUntil(report.seconds - CLAP_DELAY);
-  const { seconds, level, networkLevel, lostSeconds } = report;
-  levelMeter.value = Math.max(level, levelMeter.min);
-  levelText.textContent =
-    `Level ${level.toFixed(1)} dB, at 16 kHz ${networkLevel.toFixed(1)} dB; ` +
-    `heard until ${seconds.toFixed(1)} s, lost ${lostSeconds.toFixed(2)} s`;
-}
-
-function showNetwork(network: NetworkState): void {
-  networkStatus.textContent = NETWORK_TEXTS[network.state];
-  if (network.state === "ready") networkStatus.textContent += ` (Threads: ${network.threads})`;
-  if (network.state === "broken") networkStatus.textContent += ` ${DETAILS_LABEL} ${network.message}`;
-}
-
-function showHeard(heard: KeysHeard): void {
-  if (mode !== "piano") return;
-  decisionPanel.addHeard(heard);
-  const isRecent = ({ seconds }: { seconds: number }) => seconds > heard.seconds - REMEMBERED_SECONDS;
-  recentOnsets = recentOnsets.filter(isRecent);
-  recentStrikes = recentStrikes.filter(isRecent);
-  const strikes = strikeFinder.find(heard);
-  if (strikes.length > 0) {
-    recentStrikes.push(...strikes);
-    const exact = matchStrikes(recentStrikes, recentOnsets).onsets.slice(-strikes.length);
-    strikes.forEach(({ key, seconds, certainty }, i) => {
-      const text = exact[i] === undefined ? ONSET_TEXTS.strikeWithoutOnset : ONSET_TEXTS.strike;
-      const time = exact[i]?.seconds.toFixed(3) ?? seconds.toFixed(2);
-      prepend(strikeList, fill(text, { key: keyName(key), time, certainty: Math.round(100 * certainty) }));
-    });
+function setSilent(why: Silence, isSilent: boolean): void {
+  if (isSilent === silences.has(why)) return;
+  if (isSilent) {
+    if (silences.size === 0) problemPanel.show("silent", why);
+    silences.add(why);
+  } else {
+    silences.delete(why);
+    if (silences.size === 0) problemPanel.clear();
   }
-
-  // About once a second.
-  computeTimes.push(heard.computeMs);
-  if (computeTimes.length === 32) {
-    const mean = computeTimes.reduce((sum, time) => sum + time, 0) / computeTimes.length;
-    const late = hearing === undefined ? 0 : clock.now() - heard.seconds;
-    networkTimes.textContent =
-      `Computing for each 32 ms: ${mean.toFixed(1)} ms, at most ${Math.max(...computeTimes).toFixed(1)} ms; ` +
-      `the answer comes ${late.toFixed(2)} s after the sound`;
-    computeTimes = [];
-  }
-  soundingText.textContent = `Sounding: ${soundingKeys(heard).map(keyName).join(" ") || "nothing"}`;
 }
 
-function forgetHeard(): void {
-  strikeFinder = new StrikeFinder();
-  computeTimes = [];
-  strikeList.replaceChildren();
-  for (const list of Object.values(onsetLists)) list.replaceChildren();
-  recentOnsets = [];
-  recentStrikes = [];
-  delete lastOnset.keys;
-  delete lastOnset.claps;
-  onsetPanel.hidden = true;
-  for (const text of [networkStatus, networkTimes, soundingText, soundText, featuresText]) text.textContent = "";
+// NOTE: Without a running context, there are not even reports. Browsers stop it, e.g., during a call.
+let lastRunning = 0;
+function watchContext(): void {
+  if (hearing === undefined) return;
+  if (hearing.context.state === "running") lastRunning = performance.now();
+  setSilent("the audio stands still", performance.now() - lastRunning > 1000 * NO_SOUND_AFTER);
 }
 
-function showProblem(problem: Problem, details: string): void {
-  const { title, steps } = describeProblem(problem, platformOf(navigator));
-  const heading = document.createElement("p");
-  heading.className = "problem-title";
-  heading.textContent = title;
-  const list = document.createElement("ol");
-  for (const step of steps) {
-    const item = document.createElement("li");
-    item.textContent = step;
-    list.append(item);
-  }
-  const small = document.createElement("p");
-  small.className = "problem-details";
-  small.textContent = `${DETAILS_LABEL} ${problem}; ${details}; ${navigator.userAgent}`;
-  microphoneProblem.replaceChildren(heading, list, small);
+function nameButton(): void {
+  microphoneButton.textContent = microphone === undefined ? MICROPHONE_TEXTS.turnOn : MICROPHONE_TEXTS.turnOff;
 }
 
 function turnOff(): void {
   stopWatching?.();
   stopWatching = undefined;
+  releaseScreen?.();
+  releaseScreen = undefined;
   tuningPanel.setListening(false);
   handsPanel.setMicrophone(undefined);
   clock.follow(undefined);
@@ -271,52 +159,36 @@ function turnOff(): void {
   hearing = undefined;
   microphone?.stop();
   microphone = undefined;
-  microphoneSettings.replaceChildren();
-  levelMeter.hidden = true;
-  levelText.textContent = "";
-  forgetHeard();
-  microphoneStatus.textContent = "The microphone is off.";
-  microphoneProblem.replaceChildren();
+  silences.clear();
+  problemPanel.clear();
+  filterWarning.textContent = "";
+  livePanel.setListening(false);
+  detailsPanel.setMicrophone(undefined);
   nameButton();
-}
-
-function nameButton(): void {
-  microphoneButton.textContent = `Turn ${microphone === undefined ? "on" : "off"} the microphone`;
 }
 
 // NOTE: We turn everything off, so that one tap on the button starts afresh.
 function giveUp(problem: Problem, details: string): void {
   turnOff();
-  showProblem(problem, details);
+  problemPanel.show(problem, details);
 }
 
 async function turnOn(): Promise<void> {
-  microphoneProblem.replaceChildren();
+  problemPanel.clear();
   const opened = await openMicrophone();
   microphone = opened;
-  microphoneStatus.textContent = opened.fellBack
-    ? "The microphone is on, but the browser refused to open it as we asked. It says:"
-    : "The microphone is on. The browser says:";
-  for (const [name, value] of describeApplied(readApplied(opened.track))) {
-    const item = document.createElement("li");
-    item.textContent = `${name}: ${value}`;
-    microphoneSettings.append(item);
-  }
+  const applied = readApplied(opened.track);
+  detailsPanel.setMicrophone({ applied, fellBack: opened.fellBack });
+  const filters = filtersOn(applied);
+  if (filters.length > 0) filterWarning.textContent = fill(MICROPHONE_TEXTS.filtersOn, { filters: filters.join(", ") });
   stopWatching = watchMicrophone(opened.track, {
     onLost: () => giveUp("lost", "the track ended"),
-    onSilent: () => showProblem("silent", "the track is muted"),
-    onSoundAgain: () => microphoneProblem.replaceChildren(),
+    onSilent: () => setSilent("the track is muted", true),
+    onSoundAgain: () => setSilent("the track is muted", false),
   });
 
-  const handlers = {
-    onMeasured: tuningPanel.add,
-    onReport: showReport,
-    onNetwork: showNetwork,
-    onHeard: showHeard,
-    onOnset: showOnset,
-    onSound: showSound,
-    onFailure: (message: string) => giveUp("broken", message),
-  };
+  strikeTimes = new StrikeTimes();
+  soundWatch = new SoundWatch();
   const started = await startHearing(opened, handlers, tuningPanel.piano(), mode);
   // The microphone may have been lost in the meantime.
   if (microphone !== opened) {
@@ -324,6 +196,7 @@ async function turnOn(): Promise<void> {
     return;
   }
   hearing = started;
+  lastRunning = performance.now();
   // It may have been changed since.
   hearing.correctPiano(tuningPanel.piano());
   hearing.setMode(mode);
@@ -332,8 +205,8 @@ async function turnOn(): Promise<void> {
   handsPanel.setMicrophone(opened.track.label);
   clock.follow(started.context);
   decisionPanel.restart();
-  levelMeter.hidden = false;
-  onsetPanel.hidden = false;
+  livePanel.setListening(true);
+  releaseScreen = keepScreenOn();
 }
 
 microphoneButton.addEventListener("click", async () => {
@@ -350,51 +223,20 @@ microphoneButton.addEventListener("click", async () => {
   microphoneButton.disabled = false;
   nameButton();
 });
+nameButton();
 
-// One clock for all which is played, with the microphone and without.
-const clock = new PageClock();
-setInterval(() => clock.sample(), 100);
-const decisionPanel = createDecisionPanel(clock);
-const keysPanel = createKeysPanel(clock, decisionPanel.addPlayed);
-const tuningPanel = createTuningPanel({
-  onMeasureKey: (key) => hearing?.measureKey(key),
-  onPiano: (piano) => hearing?.correctPiano(piano),
-});
-
-const handsPanel = createHandsPanel({
-  onStart: () => setMode("clapping"),
-  onLevel: (level) => hearing?.setClapLevel(level),
-});
-
-// Nothing else computes while the speed is measured.
-const speedPanel = createSpeedPanel({
-  onStart() {
-    if (microphone !== undefined) turnOff();
-    microphoneButton.disabled = true;
-  },
-  onEnd: () => (microphoneButton.disabled = false),
-});
-
-app.append(
-  title,
-  status,
-  checks,
-  modePanel,
-  microphoneButton,
-  microphoneStatus,
-  microphoneProblem,
-  microphoneSettings,
-  levelMeter,
-  levelText,
-  networkStatus,
-  networkTimes,
-  soundingText,
-  strikeList,
-  onsetPanel,
-  decisionPanel.element,
-  keysPanel,
-  tuningPanel.element,
-  handsPanel.element,
-  speedPanel,
-  networkNotice,
-);
+const app = document.querySelector<HTMLElement>("#app")!;
+const header = addTo(app, "header");
+addTo(header, "h1", PAGE_TEXTS.title);
+addTo(header, "p", PAGE_TEXTS.introduction);
+app.append(livePanel.element);
+const addGroup = (title: string, ...parts: HTMLElement[]) => {
+  const group = addTo(app, "section", "", "group");
+  addTo(group, "h2", title);
+  addTo(group, "div", "", "columns").append(...parts);
+};
+addGroup(PAGE_TEXTS.prepare, tuningPanel.element, handsPanel.element);
+addGroup(PAGE_TEXTS.tryOut, decisionPanel.element, keysPanel);
+app.append(speedPanel, detailsPanel.element);
+const notice = addTo(addTo(app, "footer"), "a", NETWORK_NOTICE);
+notice.href = "./network/NOTICE.md";

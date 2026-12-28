@@ -1,64 +1,390 @@
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
+  color: #1c1c1c;
+  background: #f4f2ee;
   font-family: system-ui, sans-serif;
+  line-height: 1.4;
 }
 
 #app {
-  padding: 1rem;
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 2rem max(0.75rem, env(safe-area-inset-left));
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  margin-bottom: 0.5rem;
+}
+
+h1,
+header p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.25rem;
+}
+
+header p {
+  font-size: 0.875rem;
+}
+
+h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+button,
+summary,
+select {
+  min-height: 2.75rem;
+}
+
+button,
+select {
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+}
+
+button {
+  border: 2px solid #1c1c1c;
+  border-radius: 0.5rem;
+  color: inherit;
+  background: #fff;
+}
+
+button:disabled {
+  border-color: #999;
+  color: #666;
+  background: #eee;
+}
+
+summary {
+  align-content: center;
+  cursor: pointer;
+}
+
+.columns {
+  display: grid;
+  /* As many as fit, but never wider than the screen. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.live,
+.columns > section,
+.speed,
+.details {
+  padding: 0.75rem;
+  border: 1px solid #ccc7bd;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.speed,
+.details {
+  margin-top: 1.5rem;
+}
+
+.speed > h2 {
+  margin-top: 0;
+}
+
+/* The live view. The large sizes are for reading it from 60 cm away. */
+
+.live {
+  display: grid;
+  gap: 0.5rem 1.5rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.controls > .microphone {
+  flex: 1 1 15rem;
+  max-width: 24rem;
+  font-size: 1.15rem;
+}
+
+.controls > .filters,
+.problem {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.controls > :empty {
+  display: none;
+}
+
+.problem {
+  padding: 0.5rem 0.75rem;
+  border: 3px solid #a11;
+  border-radius: 0.5rem;
+}
+
+.problem > p {
+  margin: 0.25rem 0;
 }
 
 .problem-title {
+  font-size: 1.15rem;
   font-weight: bold;
 }
 
 .problem-details,
-.features {
-  color: #666;
+.small {
+  color: #555;
   font-size: 0.75rem;
   overflow-wrap: anywhere;
 }
 
 .mode {
-  max-width: 40rem;
-  margin: 1rem 0;
+  flex: 1 1 18rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The choices speak for themselves, but not for a screen reader. */
+.mode legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .mode label {
   display: inline-block;
-  margin-right: 1.5rem;
-  padding: 0.5rem 0;
-  font-size: 1.25rem;
+  margin-right: 1.25rem;
+  padding: 0.35rem 0;
+  font-size: 1.15rem;
 }
 
-.onsets {
+.mode input {
+  width: 1.15rem;
+  height: 1.15rem;
+  vertical-align: -0.1rem;
+}
+
+.mode p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.heard {
+  --largest: 7.5rem;
+  container-type: inline-size;
+  text-align: center;
+}
+
+.heard > p {
+  margin: 0;
+}
+
+.tone {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 2rem;
+  justify-content: center;
+  gap: 0.15em;
+  /* A name such as C♯4 is about 2 em wide. */
+  --size: min(var(--largest), 100cqw / (2.2 * var(--count)));
+  height: calc(var(--largest) + 0.75rem);
+  align-items: center;
+  font-size: var(--size);
+  font-weight: bold;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-.onsets[hidden] {
+.tone.new {
+  opacity: 0.35;
+}
+
+.tone small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.5rem;
+  font-weight: normal;
+}
+
+.certainty {
+  min-height: 1.4em;
+  font-size: 1.75rem;
+}
+
+.before {
+  min-height: 1.4em;
+  overflow: hidden;
+  font-size: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heard > .caption:empty {
   display: none;
 }
 
-.onsets h2 {
+.measures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 0.35rem 1rem;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.measure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid #ccc7bd;
+}
+
+.measure > .name {
+  flex: 1 1 100%;
   font-size: 1rem;
 }
 
-.speed,
-.decision,
-.keys,
-.tuning,
-.hands {
-  margin-top: 2rem;
+.measure.wide > .name {
+  flex: 0 1 auto;
 }
+
+.measure > .value {
+  line-height: 1.2;
+  font-size: 1.75rem;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  flex: 1 1 100%;
+  height: 1rem;
+  overflow: hidden;
+  border: 1px solid #1c1c1c;
+  border-radius: 0.25rem;
+}
+
+.bar > div {
+  height: 100%;
+  background: #2b6cb0;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.measure[data-state="too loud"] .note,
+.measure[data-state="no sound"] .note {
+  font-weight: bold;
+}
+
+.measure[data-state="too loud"] .bar > div {
+  background: repeating-linear-gradient(45deg, #a11 0 0.5rem, #fff 0.5rem 0.75rem);
+}
+
+.state {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.state[data-state="tight"],
+.state[data-state="too slow"] {
+  font-weight: bold;
+}
+
+/* Side by side: a phone lying on its side, a tablet, a computer. */
+@media (min-width: 40rem) {
+  .live {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: inherit;
+  }
+
+  .controls > .microphone {
+    max-width: none;
+  }
+
+  .controls > .filters,
+  .controls > .problem,
+  .live > .controls,
+  .live > .explanation {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 56rem) and (min-height: 40rem) {
+  .heard {
+    --largest: 12rem;
+  }
+}
+
+/* A phone lying on its side has little height, and the live view should fit. */
+@media (max-height: 30rem) and (min-width: 40rem) {
+  header p {
+    display: none;
+  }
+
+  .live {
+    gap: 0.25rem 1.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .controls > .microphone {
+    padding: 0.25rem;
+  }
+
+  .mode label {
+    padding: 0;
+  }
+
+  .mode p {
+    display: none;
+  }
+
+  .measures {
+    gap: 0.125rem 1rem;
+  }
+
+  .measure > .value {
+    font-size: 1.5rem;
+  }
+
+  .bar {
+    height: 0.9rem;
+  }
+}
+
+/* The other parts. */
 
 .speed > button,
 .tuning > button,
 .hands > button {
   display: block;
   margin: 0.75rem 0;
-  padding: 0.75rem;
-  font-size: 1rem;
 }
 
 .speed > button[hidden],
@@ -93,9 +419,13 @@ body {
   font-size: 2rem;
 }
 
-.decision select {
-  padding: 0.5rem;
-  font-size: 1rem;
+.details > summary {
+  font-size: 1.15rem;
+}
+
+.plain {
+  padding: 0;
+  list-style: none;
 }
 
 footer {
@@ -112,7 +442,6 @@ footer {
 
 .piano > div,
 .clapping {
-  box-sizing: border-box;
   border: 1px solid #333;
   border-radius: 0 0 0.4rem 0.4rem;
   /* The browser neither scrolls nor zooms, so it tells of each finger at once. */
@@ -158,9 +487,4 @@ footer {
   margin-top: 1rem;
   border-radius: 0.4rem;
   font-size: 1.5rem;
-}
-
-.keys button {
-  padding: 0.75rem;
-  font-size: 1rem;
 }

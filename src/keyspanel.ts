@@ -13,7 +13,7 @@ export function createKeysPanel(clock: PageClock, onPlayed: (played: Played) => 
 
   const element = document.createElement("section");
   element.className = "keys";
-  const title = document.createElement("h2");
+  const title = document.createElement("h3");
   title.textContent = KEYS_TEXTS.title;
   const introduction = document.createElement("p");
   introduction.textContent = KEYS_TEXTS.introduction;

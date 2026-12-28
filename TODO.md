@@ -51,6 +51,7 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Checked in Chrome with recorded piano tones as the microphone: it answers as the original on the same sound. Not yet seen: a real piano, and that it keeps up with live sound. On a busy laptop it did not (30 to 60 ms for each 32 ms), and sound was lost
 - [ ] **Early:** measure the time for each 32 ms of sound on the Galaxy A15, for ten minutes, as phones slow down when warm. It must stay below 20 ms
   - The measurement is there: *Is this device fast enough?* on the page, see [README.md](README.md#is-the-phone-fast-enough). It asks that in each minute, 95 of 100 steps take less than 20 ms, with 1 thread as on GitHub Pages
+  - It measures the network alone. Live, resampling and the onsets come on top: about 5 ms for each 32 ms on our busy laptop, 7 to 9 with the claps. So also look at *Computing* on the page while the piano plays, which counts everything
   - 👤 Missing: the numbers from the Galaxy A15. Paste the result here, then decide
 - [x] Try to shrink the 55 MB without losing accuracy
   - Done: 28 MB (25 MB over the wire), as the weights are stored with 16 bits. It finds the same strikes, and is about as fast as before. Weights of 8 bits would halve it again, but change what is heard at low volume, and computing with them is slower on our laptop: see [docs/NETWORK-SIZE.md](docs/NETWORK-SIZE.md)
@@ -74,7 +75,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 ### Clapping
 
 - [x] Features of a clap (attack, decay, brightness, noise) in the 50 ms after an onset
-  - Seven numbers for each onset, on the page in small print. Compared on recordings of real claps from 46 people, talking in three languages, the piano, knocking and more, which are not in the repository: [docs/CLAPS.md](docs/CLAPS.md) tells how to get them, and which part is held out for the final check of the classifier
+  - Seven numbers for each onset, on the page in *Details for developers*. Compared on recordings of real claps from 46 people, talking in three languages, the piano, knocking and more, which are not in the repository: [docs/CLAPS.md](docs/CLAPS.md) tells how to get them, and which part is held out for the final check of the classifier
   - They separate the piano well, but talking not well enough yet: with a simple rule, 8 to 14 false claps in a minute of reading, or 3 to 5 with the strength of the onset, where the goal is below 1. Finger snaps, typing and doors stay close to claps
   - Not yet seen: claps of children, our room, and the microphone of the Galaxy A15. That comes with the recordings below
 - [x] Classifier *clap / piano / something else*; pause of 90 ms after a clap
@@ -90,7 +91,10 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 ### Test page and recordings
 
-- [ ] Page which shows live: the tones heard, their certainty, claps, the level, the delay, the load of the processor
+- [x] Page which shows live: the tones heard, their certainty, claps, the level, the delay, the load of the processor
+  - One page, `src/main.ts` with `src/live/`: the live view first, then the preparations, trying out, the measurement of the speed, and the details for developers folded away. It also notices a microphone which sends only zeros
+  - No browser tells the load of the processor. The page shows the computing time for each 32 ms, the share of steps over 20 ms, and the sound which waits or was lost
+  - Checked in Chrome on the computer, in the sizes of the Galaxy A15 (upright and sideways), a tablet and a computer, with recorded piano tones and computed claps as the microphone. Drawing the page made a step at most about 1 ms longer in the last runs, within the noise of a busy computer. Not yet seen: the page on the real phone, at a real piano
 - [ ] Recording tool: gives a task ("play C D E", "play a wrong tone", "clap and count aloud"), and saves the sound with what was asked. Only when an adult starts it
 - [ ] 👤 Record at your piano: each key once; short tunes, right and with mistakes; two hands; clapping, also with counting aloud, talking and noise in the room. If possible on each device
 - [ ] Keep the recordings out of the public repository if voices can be heard
