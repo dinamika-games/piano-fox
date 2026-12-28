@@ -250,6 +250,7 @@ export const APPLIED_TEXTS = {
 
 /** The folded part for developers, in `src/detailspanel.ts`. `{…}` is filled in by `fill`. */
 export const DETAILS_TEXTS = {
+  notes: "How the notes are drawn, and how they fit on this screen",
   title: "Details for developers",
   needsTitle: "What this browser offers",
   needs: {
@@ -491,6 +492,24 @@ export const NOTES_TEXTS = {
   hint: "Touch a note: it changes its colour, then hides, then moves up, then is as before. Turn the device: it stays so.",
   tooWide: "This does not fit into the width: choose fewer bars, or a smaller size.",
   touched: "Key {key}, {start} beats after the start of its phrase.",
+  back: "To the test page",
+  /** The whole screen, as a game will share it out. */
+  stage: {
+    open: "Show it as in the game",
+    close: "✕ Close",
+    next: "Next note ▶",
+    again: "↺ Phrase again",
+    play: "Go on by itself",
+    rhythm: "Only the rhythm",
+    turn: "Please turn the phone: the notes need more width.",
+    turnIcon: "📱↻",
+    hands: "Here will be the two hands, with the finger to use.",
+    details: "{device}, {width} × {height}: lines {size} pixels apart, {lines} lines of music, {slots} seen at once",
+    devices: { wide: "Computer or tablet", tall: "Tablet upright", phone: "Phone" },
+    blind: "the next line is not seen in time",
+    noFingers: "no room for the fingers",
+    tooLarge: "it does not fit",
+  },
 } as const;
 
 /** The page for recording at the real piano, `record.html`. For an adult who reads little music. */

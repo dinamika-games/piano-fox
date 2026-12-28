@@ -1,10 +1,12 @@
 // A page to look at how the notes are drawn, on each device: made-up examples, for the
-// developers (docs/ENGRAVING.md). No game, no microphone.
+// developers (docs/ENGRAVING.md), and how they will fit on the screen in the game.
 
 import { addTo, setText } from "./dom.ts";
+import { linesOf } from "./music/notation.ts";
 import { type Note, readSong, type Song } from "./music/song.ts";
 import { Staff } from "./music/staff.ts";
 import { EXAMPLES } from "./notes/examples.ts";
+import { openStage } from "./notes/stage.ts";
 import { fill, NOTES_TEXTS as TEXTS } from "./texts.ts";
 import "./style.css";
 import "./notes/notes.css";
@@ -27,6 +29,7 @@ const bars = choice(TEXTS.bars, [TEXTS.all, "1", "2", "3"], TEXTS.all);
 const fingers = addTo(addTo(controls, "label", `${TEXTS.fingers} `), "input");
 fingers.type = "checkbox";
 fingers.checked = true;
+const asInGame = addTo(controls, "button", TEXTS.stage.open);
 const hint = addTo(app, "p", TEXTS.hint);
 hint.setAttribute("role", "status");
 const paper = addTo(app, "div", "", "paper");
@@ -47,8 +50,11 @@ function open(): void {
 
 function draw(): void {
   const { tooWide } = staff.draw({
-    phrases: phrase.value === TEXTS.all ? song.written.phrases.map((_, i) => i) : [Number(phrase.value) - 1],
-    barsPerLine: bars.value === TEXTS.all ? undefined : Number(bars.value),
+    lines: linesOf(
+      song.written,
+      phrase.value === TEXTS.all ? song.written.phrases.map((_, i) => i) : [Number(phrase.value) - 1],
+      bars.value === TEXTS.all ? undefined : Number(bars.value),
+    ),
     fingers: fingers.checked,
     width: paper.clientWidth,
     lineDistance: Number(size.value),
@@ -82,6 +88,11 @@ function touch(event: PointerEvent): void {
 
 example.addEventListener("change", open);
 for (const control of [phrase, size, bars, fingers]) control.addEventListener("change", draw);
+asInGame.addEventListener("click", () => {
+  const written = phrase.value === TEXTS.all ? undefined : Number(phrase.value) - 1;
+  const phrases = song.phrases.map((_, i) => i).filter((i) => written === undefined || song.phrases[i].written === written);
+  openStage(app, song, phrases, fingers.checked);
+});
 paper.addEventListener("pointerdown", touch);
 let width = 0;
 new ResizeObserver(() => {

@@ -1,0 +1,38 @@
+/* The lines of music on the screen: see `sheet.ts`. */
+
+.sheet {
+  position: relative;
+  height: 100%;
+}
+
+.sheet-line {
+  position: absolute;
+  /* Not "display: none", as abcjs has to measure there. */
+  visibility: hidden;
+}
+
+.sheet-line svg {
+  display: block;
+  overflow: visible;
+}
+
+.sheet-line-shown {
+  visibility: visible;
+}
+
+/* It comes softly, where one has just finished reading. Nothing moves. */
+.sheet-line-turned {
+  animation: sheet-line-turned 0.4s;
+}
+
+@keyframes sheet-line-turned {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-line-turned {
+    animation: none;
+  }
+}

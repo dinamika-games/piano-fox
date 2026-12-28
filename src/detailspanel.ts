@@ -33,6 +33,8 @@ export function createDetailsPanel(): DetailsPanel {
   element.className = "details";
   addTo(element, "summary", DETAILS_TEXTS.title);
 
+  addTo(addTo(element, "p"), "a", DETAILS_TEXTS.notes).href = "./notes.html";
+
   // What the recognition needs from the browser, to check a phone at a glance (see "On a
   // phone" in README.md).
   const needs: [string, boolean][] = [

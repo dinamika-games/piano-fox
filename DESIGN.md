@@ -281,10 +281,13 @@ The list was written from memory: before a song goes in, its melody is compared 
 
   | Device | On the screen |
   |---|---|
-  | Computer, tablet sideways | Two lines of music, or one grand staff, with the landscape |
+  | Computer, tablet sideways | Two lines of music, or one grand staff, with the landscape. If a grand staff cannot show all, two short ones next to each other |
   | Tablet upright | Up to four lines, as on paper |
   | Phone sideways | One phrase at a time, two bars at once if need be; less landscape, the hands hidden behind a button |
   | Phone upright | The menus, the ear games and the clapping games; for the staff, the game asks to turn the phone |
+
+* **The lines of the staff are at least 12 CSS pixels apart**, about 2.2 mm on the Galaxy A15, to be legible from 60 cm. If the music does not fit, there are fewer bars, never smaller notes ([docs/ENGRAVING.md](docs/ENGRAVING.md#on-each-screen)).
+* **No line of music ever moves.** When the child has left a line, the next one to come takes its place, so one can always look ahead. For both hands on a phone there is often room for one line only: there, the music has to wait at the end of the line.
 
 * The screen stays on during a level (Screen Wake Lock). All buttons are large enough for a child's finger; after the first tap, which the browser needs to start the sound, a level runs without touching the screen.
 * **The notes stay correctly engraved.** The landscape grows around them: grass on the lines, lanterns, snow. The fox lands *on* the note heads. If decoration and legibility conflict, legibility wins.
@@ -472,7 +475,8 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/input/` | Microphone, MIDI, keys: the same events | Web Audio, Web MIDI |
 | `src/music/` | Songs: from the text to phrases with keys, hands, fingers, beats and tempo; testable without a browser | A small, strict parser of our own |
 | `src/music/notation.ts`, `staff.ts` | Draws phrases on the staff, and tells where each note, line and bar line is; colours, hides and moves single notes | [abcjs](https://github.com/paulrosen/abcjs) (MIT), chosen over VexFlow: [docs/ENGRAVING.md](docs/ENGRAVING.md) |
-| `src/notes.ts`, `src/notes/` | The page `notes.html`, for developers: made-up music in all sizes, to look at the drawing | The same |
+| `src/music/layout.ts`, `sheet.ts` | How large the notes are on each screen, which bars stand where, and how the lines turn over; the first without a browser | Plain TypeScript |
+| `src/notes.ts`, `src/notes/` | The page `notes.html`, for developers: made-up music in all sizes, and on the whole screen as in a game, to look at the drawing | The same |
 | `src/judge/` | Compares the events with the score; the rules of section 4 as a state machine | Plain TypeScript |
 | `src/games/` | One small module per game: only how it looks and moves. It gets the notes and the verdicts, and never judges by itself | As below |
 | `src/game/` | Fox, worlds, screens | SVG for the staff, a canvas around it |

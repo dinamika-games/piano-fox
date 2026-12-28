@@ -4,13 +4,15 @@
 
 import abcjs from "abcjs";
 import type { Hand, Place, WrittenNote, WrittenSong } from "./abc.ts";
-import { heightOf, type NotationOptions, notate } from "./notation.ts";
+import { heightOf, LINE_DISTANCE, type MusicLine, type NotationOptions, notate } from "./notation.ts";
 
 export interface StaffOptions extends NotationOptions {
   /** Of the whole picture, in CSS pixels. */
   width: number;
   /** From one line of the staff to the next, in CSS pixels: the size of everything. */
   lineDistance: number;
+  /** Whether the first line shows the meter. In print, only that of a song does. Default: yes. */
+  meter?: boolean;
 }
 
 /** NOTE: All places are in CSS pixels from the upper left corner of the picture. */
@@ -41,11 +43,11 @@ export interface DrawnBarLine {
 export interface DrawnStaff {
   hand: Hand;
   line: number;
-  /** Which of `written.phrases` it shows. */
-  phrase: number;
+  /** The bars which it shows. */
+  bars: MusicLine;
   left: number;
   right: number;
-  /** The heights of its five lines, from the top. */
+  /** The heights of its five lines, from the top; for a rhythm, of its one. */
   lines: number[];
 }
 
@@ -64,10 +66,28 @@ export interface DrawnMusic {
 /** A note of the song, or anything else with places. */
 type Placed = { places: readonly Place[] };
 
-/** The distance of the lines in the units of abcjs. */
-const LINE_DISTANCE = 7.75;
 /** Around the music, in the units of abcjs. */
 const PADDING = 6;
+
+/** How single notes look differently from how they were drawn, by where they are written. */
+export class Looks {
+  readonly names = new Map<number, Set<string>>();
+  /** In distances of the lines, so that it fits each size. */
+  readonly moves = new Map<number, { x: number; y: number }>();
+
+  mark(places: readonly Place[], name: string, on: boolean): void {
+    for (const { from } of places) {
+      const names = this.names.get(from) ?? new Set();
+      if (on) names.add(name);
+      else names.delete(name);
+      this.names.set(from, names);
+    }
+  }
+
+  move(places: readonly Place[], x: number, y: number): void {
+    for (const { from } of places) this.moves.set(from, { x, y });
+  }
+}
 
 /** The notes on the screen. What was marked or moved stays so when they are drawn again. */
 export class Staff {
@@ -76,23 +96,25 @@ export class Staff {
 
   private readonly parent: HTMLElement;
   private readonly written: WrittenSong;
-  private scale = 1;
-  private readonly marks = new Map<number, Set<string>>();
-  /** In distances of the lines, so that it fits each size. */
-  private readonly moves = new Map<number, { x: number; y: number }>();
+  private readonly looks: Looks;
+  /** The classes which are on each note now, and on each group. */
+  private readonly shown = new Map<SVGGraphicsElement, Set<string>>();
 
-  /** `parent` must be on the page, as abcjs measures there, and must contain nothing else. */
-  constructor(parent: HTMLElement, written: WrittenSong) {
+  /**
+   * `parent` must be on the page, as abcjs measures there, and must contain nothing else.
+   * Several staffs of one song can share their `looks`.
+   */
+  constructor(parent: HTMLElement, written: WrittenSong, looks = new Looks()) {
     this.parent = parent;
     this.written = written;
+    this.looks = looks;
   }
 
   /** Draws the notes, again if need be, e.g., after the phone was turned. */
   draw(options: StaffOptions): DrawnMusic {
-    this.scale = options.lineDistance / LINE_DISTANCE;
-    this.music = draw(this.parent, this.written, options, this.scale);
-    for (const from of this.marks.keys()) this.showMarks(from);
-    for (const from of this.moves.keys()) this.showMove(from);
+    this.music = draw(this.parent, this.written, options, options.lineDistance / LINE_DISTANCE);
+    this.shown.clear();
+    for (const from of new Set([...this.looks.names.keys(), ...this.looks.moves.keys()])) this.showLook(from);
     return this.music;
   }
 
@@ -100,45 +122,42 @@ export class Staff {
    * Gives a note a CSS class, or takes it away: on its `parts`, and on the `group` when all
    * notes of the chord have it. With its ties, all its heads get it.
    */
-  mark({ places }: Placed, name: string, on = true): void {
-    for (const { from } of places) {
-      const names = this.marks.get(from) ?? new Set();
-      if (on) names.add(name);
-      else names.delete(name);
-      this.marks.set(from, names);
-      this.showMarks(from, on ? undefined : name);
-    }
+  mark(note: Placed, name: string, on = true): void {
+    this.looks.mark(note.places, name, on);
+    this.showLooks(note);
   }
 
   /** Shifts a note head with its accidental and dots, in distances of the lines. */
-  move({ places }: Placed, x: number, y: number): void {
-    for (const { from } of places) {
-      this.moves.set(from, { x, y });
-      this.showMove(from);
-    }
+  move(note: Placed, x: number, y: number): void {
+    this.looks.move(note.places, x, y);
+    this.showLooks(note);
   }
 
-  private showMarks(from: number, removed?: string): void {
+  /** After the shared `looks` of a note were changed. */
+  showLooks({ places }: Placed): void {
+    for (const { from } of places) this.showLook(from);
+  }
+
+  private showLook(from: number): void {
     const drawn = this.music?.notes.get(from);
     if (this.music === undefined || drawn === undefined) return;
-    const names = [...(this.marks.get(from) ?? [])];
-    for (const part of drawn.parts) {
-      part.classList.add(...names);
-      if (removed !== undefined) part.classList.remove(removed);
-    }
+    // In a rhythm, a chord has only one head.
+    const same = [...this.music.notes].filter(([, { head }]) => head === drawn.head);
+    const names = new Set(same.flatMap(([place]) => [...(this.looks.names.get(place) ?? [])]));
+    for (const part of drawn.parts) this.setClasses(part, names);
     const chord = [...this.music.notes].filter(([, { group }]) => group === drawn.group);
-    for (const name of names) {
-      if (chord.every(([place]) => this.marks.get(place)?.has(name))) drawn.group.classList.add(name);
-    }
-    if (removed !== undefined) drawn.group.classList.remove(removed);
-  }
-
-  private showMove(from: number): void {
-    const { x, y } = this.moves.get(from) ?? { x: 0, y: 0 };
-    for (const part of this.music?.notes.get(from)?.parts ?? []) {
+    this.setClasses(drawn.group, new Set([...names].filter((name) => chord.every(([place]) => this.looks.names.get(place)?.has(name)))));
+    const { x, y } = this.looks.moves.get(from) ?? { x: 0, y: 0 };
+    for (const part of drawn.parts) {
       // As a style and not as an attribute, so that CSS can animate it. In the units of abcjs.
       part.style.transform = x === 0 && y === 0 ? "" : `translate(${x * LINE_DISTANCE}px, ${y * LINE_DISTANCE}px)`;
     }
+  }
+
+  private setClasses(element: SVGGraphicsElement, names: ReadonlySet<string>): void {
+    for (const name of this.shown.get(element) ?? []) if (!names.has(name)) element.classList.remove(name);
+    element.classList.add(...names);
+    this.shown.set(element, new Set(names));
   }
 }
 
@@ -149,8 +168,22 @@ interface Drawn {
   abselem: { elemset: SVGGraphicsElement[] };
 }
 
+/**
+ * NOTE: "M:none" would do it too, but then abcjs draws the rest of a bar as long as it is,
+ * e.g., in 3/4 as a dotted half, and not as the one which stands for each full bar.
+ */
+function leaveOutMeter({ lines }: abcjs.TuneObject, bar: number): void {
+  for (const staff of lines.flatMap((line) => line.staff ?? [])) {
+    delete staff.meter;
+    for (const item of (staff.voices ?? []).flat() as { rest?: { type: string }; duration?: number }[]) {
+      if (item.rest?.type === "rest" && item.duration === bar) item.rest.type = "whole";
+    }
+  }
+}
+
 function draw(parent: HTMLElement, written: WrittenSong, options: StaffOptions, scale: number): DrawnMusic {
   const notation = notate(written, options);
+  const hands = written.hands.filter(({ hand }) => options.rhythm === undefined || hand === options.rhythm);
   const [tune] = abcjs.renderAbc(parent, notation.text, {
     add_classes: true,
     ariaLabel: "",
@@ -161,6 +194,10 @@ function draw(parent: HTMLElement, written: WrittenSong, options: StaffOptions, 
     selectTypes: false,
     staffwidth: options.width / scale - 2 * PADDING,
     stretchlast: 1,
+    afterParsing: (tune: abcjs.TuneObject) => {
+      if (options.meter === false) leaveOutMeter(tune, written.meter.count / written.meter.unit);
+      return tune;
+    },
   } as abcjs.AbcVisualParams);
   if (tune.warnings !== undefined) throw new Error(`abcjs does not understand: ${tune.warnings.join("; ")}`);
   const svg = parent.querySelector("svg");
@@ -195,13 +232,17 @@ function draw(parent: HTMLElement, written: WrittenSong, options: StaffOptions, 
     if (group === undefined) throw new Error(`Not drawn: "${notation.text.slice(at, at + 8)}".`);
     if (item.kind === "bar") {
       // Both hands have the same ones.
-      if (hand === written.hands[0].hand) barLines.push({ line, x: boxOf(group).x });
+      if (hand === hands[0].hand) barLines.push({ line, x: boxOf(group).x });
       continue;
     }
     const children = [...group.children] as SVGGraphicsElement[];
     const byHeight = (a: { y: number }, b: { y: number }) => b.y - a.y;
     const heads = children.filter((child) => child.classList.contains("abcjs-notehead"));
     const ordered = heads.map((head) => ({ head, ...boxOf(head) })).sort(byHeight);
+    if (options.rhythm !== undefined) {
+      for (const note of item.notes) notes.set(note.place.from, { note, hand, line, ...ordered[0], parts: [ordered[0].head], group });
+      continue;
+    }
     if (ordered.length !== item.notes.length) throw new Error(`${ordered.length} heads for ${item.notes.length} notes.`);
     [...item.notes]
       .sort((a, b) => heightOf(a) - heightOf(b))
@@ -218,12 +259,12 @@ function draw(parent: HTMLElement, written: WrittenSong, options: StaffOptions, 
 
   const staves: DrawnStaff[] = [];
   const staffs = [...svg.querySelectorAll<SVGGElement>(".abcjs-staff")];
-  notation.lines.forEach((phrase, line) => {
-    for (const { hand } of written.hands) {
+  notation.lines.forEach((bars, line) => {
+    for (const { hand } of hands) {
       const lines = [...staffs[staves.length].children] as SVGGraphicsElement[];
       const box = boxOf(lines[0]);
       staves.push({
-        hand, line, phrase,
+        hand, line, bars,
         left: box.x - box.width / 2,
         right: box.x + box.width / 2,
         lines: lines.map((each) => boxOf(each).y).sort((a, b) => a - b),

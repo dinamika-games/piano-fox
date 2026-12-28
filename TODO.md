@@ -139,7 +139,10 @@ A bare test page, no game (§9). It answers the biggest risk.
   - `Staff` in `src/music/staff.ts` draws phrases at a given width and size, and tells the place of each note, line and bar line. Colour, hiding and moving survive drawing again. To look at it: `notes.html`
   - Checked in Chrome on the computer, with the built page. Not yet seen: the Galaxy A15, Firefox and Safari
 - [ ] Staff on the screen in the sizes for computer, tablet and phone (§7)
-  - Choose size and bars in a line so that `tooWide` is false. Between two lines of both hands, the fingers may touch: see the faults in [docs/ENGRAVING.md](docs/ENGRAVING.md#the-faults-which-remain)
+  - Built: `planScreen` and `planLayout` in `src/music/layout.ts` decide, `Sheet` in `src/music/sheet.ts` draws and turns over. Reasons and measurements: [docs/ENGRAVING.md](docs/ENGRAVING.md#on-each-screen). Checked in Chrome on the computer, in the sizes of all devices
+  - The rhythm on one line for Hurdles is there: `rhythm` of `Sheet` and `Staff`. For clapping, it also fits on an upright phone, up to world 3
+  - For the concert with both hands on a phone, the next line cannot be seen in time (`Layout.ahead`): decide in steps 3 and 4 whether the music waits there
+  - 👤 Missing: put the Galaxy A15 on the music stand, open `notes.html`, *Show it as in the game*, and say whether the notes can be read from there, also by the children. The sizes are three numbers at the top of `layout.ts`
 - [ ] Piano sound for the game (CC0), tuned to the child's piano (`playbackRateFor` in `src/hearing/tuning.ts`)
 - [ ] Tests for each song: complete bars, range, fingers, source and rights
 - [ ] Write out *Hot Cross Buns*

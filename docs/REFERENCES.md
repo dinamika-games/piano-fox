@@ -187,6 +187,16 @@ The recordings with which we measured, all got by `tools/claps/fetch.py`; none i
   The notation of the songs: `songs/README.md`, read by `src/music/abc.ts`. We allow only a part of it, and refuse what it leaves open. [read, in parts]
 * **Rosen, P., and Dyke, G. (2009–2026).** abcjs, version 6.7.3. [GitHub](https://github.com/paulrosen/abcjs), MIT.
   Draws the notes: `src/music/staff.ts`, with the text from `src/music/notation.ts`; see [ENGRAVING.md](ENGRAVING.md). We also compared our reading of made-up songs with its own. [its results, license, types and the parts of its code which draw]
+* **Legge, G. E., and Bigelow, C. A. (2011).** Does print size matter for reading? A review of findings from vision science and typography. *Journal of Vision* 11(5), 8. [doi:10.1167/11.5.8](https://doi.org/10.1167/11.5.8), [text](https://pmc.ncbi.nlm.nih.gov/articles/PMC3428264)
+  Print is read fast from about 0.2° of visual angle on: the smallest size of the notes, `src/music/layout.ts`. It is about letters; using it for notes is our analogy. [read, in parts]
+* **Major Orchestra Librarians' Association (2006).** Music preparation guidelines for orchestral music. [PDF](https://njsymphony.org/assets/doc/Music-Preparation-Guidelines-for-Orchestral-Music-1-b9203af5a3.pdf)
+  Staffs of 8.5 mm are the most readable, and less than 7 mm is not accepted: the smallest size of the notes, `src/music/layout.ts`. [read, in parts]
+* **Furneaux, S., and Land, M. F. (1999).** The effects of skill on the eye–hand span during musical sight-reading. *Proceedings of the Royal Society B* 266(1436), 2435–2440. [doi:10.1098/rspb.1999.0943](https://doi.org/10.1098/rspb.1999.0943)
+  Pianists look about a second ahead: when a line is exchanged for the next, `viewsOf` in `src/music/layout.ts`. [abstract]
+* **Bell, T., Church, A., McPherson, J., and Bainbridge, D. (2005).** Page turning and image size in a digital music stand. *Proc. International Computer Music Conference (ICMC)*, Barcelona. [Research Commons](https://researchcommons.waikato.ac.nz/handle/10289/10241)
+  Replacing the music works better than scrolling it: `viewsOf` in `src/music/layout.ts`. [a summary of the abstract]
+* **Atkins, T., and Etemad, E. J. (eds.).** CSS values and units module level 4. W3C. [w3.org](https://www.w3.org/TR/css-values-4/)
+  What a CSS pixel is, and why its real size differs: [ENGRAVING.md](ENGRAVING.md#how-small-may-the-notes-be). [read, in parts]
 * **VexFlow contributors, and Cheppudira, M. M. (2010–2026).** VexFlow, version 5.12.0. [GitHub](https://github.com/vexflow/vexflow), MIT.
   Compared with abcjs for the drawing, and not used: [ENGRAVING.md](ENGRAVING.md). [its results and license]
 

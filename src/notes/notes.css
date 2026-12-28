@@ -29,3 +29,84 @@
 .note-hidden {
   visibility: hidden;
 }
+
+/* The whole screen, as a game will share it out: see `planScreen`. */
+.stage {
+  position: fixed;
+  inset: 0 0 auto;
+  /* NOTE: "svh" is the height with the bars of the browser. So the notes are not drawn anew,
+     and do not jump, when a bar goes away. */
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  overflow: hidden;
+  /* Neither the notch nor round corners may cover anything. */
+  padding: env(safe-area-inset-top) max(0.75rem, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(0.75rem, env(safe-area-inset-left));
+  background: #fff;
+}
+
+.stage [hidden] {
+  display: none;
+}
+
+.stage-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.stage-bar button {
+  padding: 0 0.75rem;
+}
+
+.stage-music {
+  position: relative;
+  background: linear-gradient(#eef6fb, #fff 40%, #f3f8ec);
+}
+
+.stage-fox {
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: 1;
+  pointer-events: none;
+  transition: transform 0.2s;
+}
+
+.stage-hands {
+  display: grid;
+  place-items: center;
+  border-top: 2px solid #7a9a58;
+  background: #e4edd6;
+}
+
+.stage-details {
+  position: absolute;
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: env(safe-area-inset-bottom);
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.stage-turn {
+  display: none;
+}
+
+.stage-upright .stage-music,
+.stage-upright .stage-hands {
+  display: none;
+}
+
+.stage-upright .stage-turn {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: 1.25rem;
+}
+
+.stage-turn-icon {
+  font-size: 4rem;
+}

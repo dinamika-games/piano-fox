@@ -1,0 +1,166 @@
+// The notes on the screen while one plays: as many lines as fit, as `layout.ts` decides. When
+// the reader gets to the next line, only the one which was left is exchanged for a later one.
+// So nothing moves under the eyes, and the next line is there before it is needed.
+
+import "./sheet.css";
+import { type Device, type Layout, planLayout, stepAt } from "./layout.ts";
+import type { Hand } from "./abc.ts";
+import type { Note, Song } from "./song.ts";
+import { type DrawnNote, Looks, Staff } from "./staff.ts";
+
+export interface SheetOptions {
+  /** What is played without a stop, as indices of `song.phrases`. */
+  phrases: readonly number[];
+  fingers: boolean;
+  /** Only the rhythm of this hand, on one line. */
+  rhythm?: Hand;
+}
+
+/** Where a note head is now, in CSS pixels from the upper left corner of the sheet. */
+export interface HeadPlace {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** From one line of the staff to the next. */
+  lineDistance: number;
+}
+
+interface Line {
+  element: HTMLElement;
+  staff: Staff;
+}
+
+export class Sheet {
+  layout: Layout | undefined;
+
+  private readonly parent: HTMLElement;
+  private readonly song: Song;
+  private options: SheetOptions;
+  private space: { device: Device; width: number; height: number } | undefined;
+  /** Where the reader is: a place in the music and not a line, as those change with the size. */
+  private at: { phrase: number; beat: number };
+  private readonly looks = new Looks();
+  /** Those drawn so far. */
+  private readonly lines = new Map<number, Line>();
+  private timer = 0;
+
+  /** `parent` must be on the page and contain nothing else. */
+  constructor(parent: HTMLElement, song: Song, options: SheetOptions) {
+    this.parent = parent;
+    this.song = song;
+    this.options = options;
+    this.at = { phrase: options.phrases[0], beat: 0 };
+    parent.classList.add("sheet");
+  }
+
+  /** Draws all again for this space, e.g., after the phone was turned. Marks and the place stay. */
+  fit(device: Device, width: number, height: number): Layout {
+    this.space = { device, width, height };
+    this.parent.replaceChildren();
+    this.lines.clear();
+    this.layout = planLayout(this.song, { ...this.options, device, width, height });
+    this.show(false);
+    return this.layout;
+  }
+
+  /** Shows other phrases, or the same ones with or without the fingers. */
+  change(options: Partial<SheetOptions>): void {
+    this.options = { ...this.options, ...options };
+    if (!this.options.phrases.includes(this.at.phrase)) this.at = { phrase: this.options.phrases[0], beat: 0 };
+    if (this.space !== undefined) this.fit(this.space.device, this.space.width, this.space.height);
+  }
+
+  /**
+   * The reader plays this beat of this one of `song.phrases`, or goes back to it after a
+   * mistake. Call it when a note has been struck: then the eyes have left the line before.
+   */
+  goTo(phrase: number, beat: number): void {
+    this.at = { phrase, beat };
+    this.show(true);
+  }
+
+  /** As `Staff.mark`. */
+  mark(note: Note, name: string, on = true): void {
+    this.looks.mark(note.places, name, on);
+    for (const { staff } of this.lines.values()) staff.showLooks(note);
+  }
+
+  /** As `Staff.move`. */
+  move(note: Note, x: number, y: number): void {
+    this.looks.move(note.places, x, y);
+    for (const { staff } of this.lines.values()) staff.showLooks(note);
+  }
+
+  /** Where the head of a note is, or undefined if its line is not to be seen now. */
+  placeOf(note: Note): HeadPlace | undefined {
+    if (this.layout === undefined) return undefined;
+    for (const line of this.visible()) {
+      const drawn = line === undefined ? undefined : this.lines.get(line);
+      const head: DrawnNote | undefined = drawn?.staff.music?.notes.get(note.places[0].from);
+      if (drawn === undefined || head === undefined) continue;
+      const { offsetLeft, offsetTop } = drawn.element;
+      const { x, y, width, height } = head;
+      return { x: offsetLeft + x, y: offsetTop + y, width, height, lineDistance: this.layout.lineDistance };
+    }
+    return undefined;
+  }
+
+  private step(): number {
+    return this.layout === undefined ? 0 : stepAt(this.layout, this.at.phrase, this.at.beat);
+  }
+
+  /** For each slot, its line. */
+  private visible(): readonly (number | undefined)[] {
+    return this.layout?.views[this.step()] ?? [];
+  }
+
+  private show(softly: boolean): void {
+    const { layout } = this;
+    if (layout === undefined) return;
+    const visible = this.visible();
+    visible.forEach((line, slot) => {
+      if (line === undefined) return;
+      const { element, staff } = this.drawn(line);
+      const { x, y } = layout.slots[slot];
+      element.style.left = `${x}px`;
+      element.style.top = `${y + layout.above - (staff.music?.staves[0].lines[0] ?? 0)}px`;
+      const appears = !element.classList.contains("sheet-line-shown");
+      element.classList.toggle("sheet-line-turned", softly && appears);
+      element.classList.add("sheet-line-shown");
+    });
+    for (const [line, { element }] of this.lines) if (!visible.includes(line)) element.classList.remove("sheet-line-shown");
+    this.prepare();
+  }
+
+  /** Draws the next line to come while there is time, as that takes longer than one picture. */
+  private prepare(): void {
+    clearTimeout(this.timer);
+    this.timer = window.setTimeout(() => {
+      const next = this.layout?.views[this.step() + 1]?.find((line) => line !== undefined && !this.lines.has(line));
+      if (next !== undefined) this.drawn(next);
+    }, 100);
+  }
+
+  private drawn(line: number): Line {
+    const known = this.lines.get(line);
+    if (known !== undefined) return known;
+    const layout = this.layout as Layout;
+    const element = document.createElement("div");
+    element.className = "sheet-line";
+    this.parent.append(element);
+    const staff = new Staff(element, this.song.written, this.looks);
+    staff.draw({
+      lines: [layout.lines[line]],
+      fingers: layout.fingers,
+      rhythm: this.options.rhythm,
+      meter: line === 0,
+      gap: layout.gap,
+      width: layout.slotWidth,
+      lineDistance: layout.lineDistance,
+    });
+    const made = { element, staff };
+    this.lines.set(line, made);
+    return made;
+  }
+}
