@@ -1,6 +1,6 @@
 # Notices for the work of others
 
-Piano Fox is under the [MIT license](../LICENSE). It uses or follows the works below, whose licenses ask us to pass on these notices.
+The code of Piano Fox is under the [MIT license](../LICENSE), and its fox under [CC BY 4.0](../dev/NOTICE.md). It uses or follows the works below, whose licenses ask us to pass on these notices.
 What we take from the literature is in [REFERENCES.md](REFERENCES.md), and what we found out about the licenses of the network in [LICENSES.md](LICENSES.md).
 
 ## The network which hears the piano
