@@ -102,6 +102,7 @@ const open = (mode: Mode): Promise<GameSound> =>
       heard.unclear++;
       judge.addUnclear(seconds);
     },
+    onLost: (from, to) => judge.addLost(from, to),
     onHeardUntil: (seconds) => (heardUntil = seconds),
     onOnset({ range, seconds }) {
       // Only for the page: how often the game heard itself.

@@ -45,7 +45,7 @@ export const STUCK = 3;
  * The music goes on over a tone which was not clear for one of these reasons, if something sounded when it was due. It
  * is asked for in the next try. How often this lets a wrong tone go on: docs/REPETITION.md.
  */
-const GOES_ON: readonly Why[] = ["unclear", "some keys"];
+const GOES_ON: readonly Why[] = ["unclear", "some keys", "lost sound"];
 /**
  * So often in a row, a note at which nothing was heard is not counted as a mistake, each time another one. The last time, the
  * game tells what may help, see `MOST_UNSURE`; only after that, it counts.

@@ -33,7 +33,7 @@ It is what the network says of the strike, made smaller by what does not look li
 * **A wrong key which is corrected** is wrong. If the game then asks for the same key again from the end of the last verdict on (`until`), the correction already counts as the next answer.
 * **The same key again** has to be struck again. What rings on is no strike, and what was struck before the question does not count.
 * **"Not sure" waits** until nothing else came for 0.6 s, or for 2.5 s at most. So a clear key after a cough is simply right, and the game does not ask while somebody talks. The question stays open after it.
-* **After a gap in the sound**, the network takes all that rings for new. For 0.25 s, only strikes with a clear onset count, the rest is "not sure".
+* **After a gap in the sound**, the network takes all that rings for new. For 0.25 s, only strikes with a clear onset count, the rest is "not sure". The rules are told as well (`Evidence.onLost`), so that a tone in the gap is never "missing" or wrong: [Lost sound](#lost-sound).
 * **If nothing is heard**, nothing is said. That is also what a key gets which is too soft for the onset detector.
 
 "Right" and "wrong" come **0.29 s after the strike** (median; 95% within 0.30 s), plus the time for computing. 0.16 s of it is the network, which looks ahead.
@@ -231,6 +231,33 @@ On the sounds for tuning, one threshold changed at a time. The numbers are cases
 * **other = 0.9**: below, there are ten times as many false "wrong", as voices count. Above, nothing gets better, and more wrong tones get "not sure".
 * **extra = 0.7**: from 0.6 to 0.9, no false "wrong" is added; we stay a step away from 0.5, where they begin.
 * **echo = 0.5**: makes no difference here except for the extra keys; a precaution.
+
+## Lost sound
+
+When the device is too slow, sound is lost, in three ways:
+
+* **Blocks are missing.** The worker is too far behind, or the audio thread left them out. The frame of the next block tells it, and the network begins anew.
+* **Chrome puts in 10 ms of zeros**, as it got the sound too late, and tells nobody. **In a ringing tone, the network takes the end of the zeros for a new strike.** So the C which was right a moment ago "came again" while the game asked for F, and was called wrong. `SoundStream` now takes 64 or more zeros right after something audible for lost sound. Silence which comes gradually does not count.
+* **Chrome cuts 10 or 20 ms out**, without any sign: the frames go on, and there are no zeros. We saw it by comparing what our worker got with the file which was played as microphone, on a laptop with a load of 12 to 19: in 3 of 6 trials, the sound suddenly was 441 or 882 samples further on (at 44100 Hz). **A tone which rings there is heard as struck again, with a certainty of up to 0.99.** We cannot notice it, so the rules allow for it: the key which was right just before, heard once more, is ignored once ([REPETITION.md](REPETITION.md#a-tone-which-we-missed)). Whether a real microphone loses sound in the same way, we do not know; the file is Chrome's own replacement for one.
+
+And once the reverse: **Chrome sometimes tells the frame of a piece of 128 samples wrongly**, and the next one is right again. Nothing was lost, but we took it for a gap, and the tone which was struck just then was not heard, also on a quiet computer. `BlockWriter` now ignores it.
+
+`node tools/decision/gaps.mjs 3` plays phrases of *Stepping stones* from the four pianos through the network, the decision and the rules in exact time, and loses a piece of sound at every second tone. The child plays on without looking, which is the worst case: the first lost tone is the second of the phrase, and the rules wait for it to the end. 96 tones in each row (2026-12-28):
+
+| What is lost | Called wrong, before | now | The lost tone is heard, before | now |
+|---|---|---|---|---|
+| Nothing | 0 | 0 | yes | yes |
+| 10 ms, just before the strike | 22 | 0 | no | no |
+| 10 ms, just after it | 33 | 0 | no | no |
+| 0.1 s long, 0.2 s before the strike | 0 | 0 | yes | yes |
+| 0.2 s long, over the strike | 34 | 0 | no | no |
+| 0.2 s long, 0.1 s after the strike | 36 | 0 | no | no |
+| 1 s long, over the strike | 23 | 0 | no | no |
+| 10 ms of zeros, just after the strike | 0 | 0 | yes | **no** |
+| 10 ms of zeros, 0.5 s after it, as it rings | 17 | 0 | yes | yes |
+| 10 ms of zeros, 0.9 s after it | 0 | 0 | yes | yes |
+
+**The price** is in the row in bold: with 10 ms of zeros just at the strike, the network would have heard the tone, and now we are not sure. We prefer that.
 
 ## What this cannot show
 

@@ -12,6 +12,8 @@ export interface KeysHeard extends KeyProbabilities {
   seconds: number;
   /** How long the network computed. It has to stay well below 32 ms. */
   computeMs: number;
+  /** Sound was lost before this step, and the network began anew. */
+  isAfterGap?: boolean;
 }
 
 /** The part of `Network` which is needed here. */
@@ -59,15 +61,18 @@ export class Listener {
     if (this.running) return;
     this.running = true;
     try {
+      let isAfterGap = false;
       for (let next = this.waiting.shift(); next !== undefined; next = this.waiting.shift()) {
         if (next === GAP) {
           this.network.reset();
+          isAfterGap = true;
           continue;
         }
         const start = performance.now();
         const probabilities = await this.network.step(next.samples);
         const computeMs = performance.now() - start;
-        this.handlers.onHeard({ seconds: next.seconds, computeMs, ...probabilities });
+        this.handlers.onHeard({ seconds: next.seconds, computeMs, ...probabilities, ...(isAfterGap ? { isAfterGap } : {}) });
+        isAfterGap = false;
       }
     } catch (error) {
       this.failed = true;

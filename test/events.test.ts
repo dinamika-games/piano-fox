@@ -28,7 +28,7 @@ describe("the same events", () => {
 
   it.each(GAMES)("lead to the same, whether they come late, twice, out of order, or in leaps; %s", (_, start) => {
     let count = 0;
-    for (let seed = 1; seed <= 5; seed++) {
+    for (let seed = 1; seed <= 6; seed++) {
       const random = randomNumbers(seed);
       const one = byChance(random, () => PLAIN_TIME);
       let game = start();

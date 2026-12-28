@@ -196,6 +196,8 @@ Below is a very plain game, to try out what all games have in common: the notes 
 npm run build
 node tools/game/check.mjs                   # contrast, what the fox covers, the pause, the time for drawing; about three minutes
 node tools/game/listen.mjs                  # from the sound to the picture: a recorded piano plays "Stepping stones"
+node tools/decision/gaps.mjs                # the same without a browser, with pieces of the sound lost
+node tools/decision/missed.mjs              # how often a missed tone makes a right one wrong, with made-up children
 python tools/stones/make.py                 # makes public/stones/ again
 python tools/meadow/make.py                 # makes public/meadow/ again from dev/meadow/
 ```

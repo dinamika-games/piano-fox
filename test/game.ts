@@ -172,9 +172,9 @@ const MOST_SECONDS = 40;
 
 /**
  * One step of the game. A child who does not come to its end is stopped, as if the page was closed; `most`: after so
- * many seconds.
+ * many seconds. `lost`: the device was too slow, and what sounded between these moments never came.
  */
-export function play(game: Game, child: Child, { from = 0, time = PLAIN_TIME, way = {}, most = MOST_SECONDS }: { from?: number; time?: TimeRule; way?: Way; most?: number } = {}): Went {
+export function play(game: Game, child: Child, { from = 0, time = PLAIN_TIME, way = {}, most = MOST_SECONDS, lost }: { from?: number; time?: TimeRule; way?: Way; most?: number; lost?: readonly [from: number, to: number] } = {}): Went {
   const { delay = 0.3, tick = 0.25, mixed } = way;
   const { step } = game;
   const news: News[] = [];
@@ -192,7 +192,8 @@ export function play(game: Game, child: Child, { from = 0, time = PLAIN_TIME, wa
     if (what === undefined) judge.addUnclear(seconds);
     else judge.add({ what, seconds, certainty, source });
   };
-  const take = (more: Sound[]) => {
+  const take = (all: Sound[]) => {
+    const more = lost === undefined ? all : all.filter(({ seconds }) => seconds < lost[0] || seconds > lost[1]);
     sounds.push(...more);
     if (mixed === undefined) coming = [...coming, ...more].sort((a, b) => a.seconds - b.seconds);
     else for (const sound of mixed(more)) give(sound);
@@ -215,12 +216,17 @@ export function play(game: Game, child: Child, { from = 0, time = PLAIN_TIME, wa
     if (one.what === "end") ({ ending } = one);
   });
   judge.begin(game.newTry(time), from);
+  let isLossTold = lost === undefined;
   while (ending === undefined && now < from + most) {
     now += tick;
     // The microphone has told all until then. Whatever is asked in the midst of a leap was answered by then, too.
     for (complete = Math.min(complete + 0.1, now - delay); ; complete = Math.min(complete + 0.1, now - delay)) {
       const ready = coming.filter(({ seconds }) => seconds <= complete);
       coming = coming.filter(({ seconds }) => seconds > complete);
+      if (!isLossTold && complete >= lost![0]) {
+        isLossTold = true;
+        judge.addLost(...lost!);
+      }
       ready.forEach(give);
       if (beat === undefined || complete >= now - delay) judge.setTime(now, complete);
       if (complete >= now - delay || ending !== undefined) break;
@@ -265,7 +271,10 @@ export function playedInTime(notes: readonly Expected[], sounds: readonly Sound[
   return played;
 }
 
-/** Without a beat: how many of the notes were played one after the other, and how many clear wrong keys came before the last of them. */
+/**
+ * Without a beat: how many of the notes were played one after the other, and how many clear wrong keys came before the last of
+ * them. A key of one of the later notes does not count as wrong, as we may have missed what was between, nor does one struck twice.
+ */
 export function playedInOrder(notes: readonly Expected[], sounds: readonly Sound[]): { count: number; wrong: number } {
   const strikes = [...sounds].sort((a, b) => a.seconds - b.seconds);
   let count = 0;
@@ -280,7 +289,9 @@ export function playedInOrder(notes: readonly Expected[], sounds: readonly Sound
     if (!found.includes(undefined)) {
       count++;
       since = Math.max(...found.map((sound) => sound!.seconds)) + 0.01;
-    } else if (first.what !== "clap" && (first.certainty ?? 0.99) >= THRESHOLDS.other && !keys.some((key) => ((first.what as number) - key) % 12 === 0)) wrong++;
+    } else if (first.what !== "clap" && (first.certainty ?? 0.99) >= THRESHOLDS.other && !keys.some((key) => ((first.what as number) - key) % 12 === 0)) {
+      if (!notes.slice(Math.max(0, count - 1)).some((note) => (note.keys as readonly number[]).includes(first.what as number))) wrong++;
+    }
   }
   return { count, wrong };
 }

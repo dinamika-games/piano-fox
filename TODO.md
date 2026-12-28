@@ -56,7 +56,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [x] Check the licenses of `online_amt`, its weights and the port `piano-listener` in their own LICENSE files
   - Decided: the weights are in the repository through Git LFS and served by our own page, apart from our MIT license, with [their own notice](public/network/NOTICE.md). No code comes from the port. See [docs/LICENSES.md](docs/LICENSES.md)
 - [x] Run the network with ONNX Runtime Web in a worker, on live sound
-  - Checked in Chrome with recorded piano tones as the microphone: it answers as the original on the same sound. Not yet seen: a real piano, and that it keeps up with live sound. On a busy laptop it did not (30 to 60 ms for each 32 ms), and sound was lost
+  - Checked in Chrome with recorded piano tones as the microphone: it answers as the original on the same sound. Not yet seen: a real piano, and that it keeps up with live sound. On a busy laptop it did not (30 to 60 ms for each 32 ms), and sound was lost; on the same laptop when it was quiet, it did (15 ms)
 - [ ] **Early:** measure the time for each 32 ms of sound on the Galaxy A15, for ten minutes, as phones slow down when warm. It must stay below 20 ms
   - The measurement is there: *Is this device fast enough?* on the page, see [README.md](README.md#is-the-phone-fast-enough). It asks that in each minute, 95 of 100 steps take less than 20 ms, with 1 thread as on GitHub Pages
   - It measures the network alone. Live, resampling and the onsets come on top: about 5 ms for each 32 ms on our busy laptop, 7 to 9 with the claps. So also look at *Computing* on the page while the piano plays, which counts everything
@@ -225,7 +225,8 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] **Stepping stones**
   - `src/games/steppingstones.ts`, to be tried on `games.html`. What one sees, and how to exchange the pictures: [docs/GAMES.md](docs/GAMES.md#stepping-stones); which notes come: [docs/REPETITION.md](docs/REPETITION.md#notes-drawn-by-lot)
   - Without a microphone, there are keys on the screen, in all games but the clapping ones. They are provisional, until the task about the help
-  - Heard from three of four recorded pianos through the real network (`tools/game/listen.mjs`); the loud E4 of the fourth is hardly recognized, and once a right tone was told as wrong on a busy computer: [docs/GAMES.md](docs/GAMES.md#what-we-measured)
+  - Heard from three of four recorded pianos through the real network (`tools/game/listen.mjs`); the loud E4 of the fourth is hardly recognized, which is due to that recording: [docs/GAMES.md](docs/GAMES.md#what-we-measured)
+  - Right tones were told as wrong after a missed tone and when the computer was busy. Now rather a mistake is told late than a right tone called wrong; the price is in [docs/REPETITION.md](docs/REPETITION.md#a-tone-which-we-missed). 👤 Watch with the children: do they leave out notes, or repeat the last key, without noticing it?
   - 👤 Missing before the box is ticked: a real piano, the Galaxy A15, children
   - For the screen of the level: level 1 has only C D E in its song. Give the game the tones of the song (`drawn: { tones }`); `games.html` has both, C D E and all five of world 1
   - 👤 Look at the pictures, which a program has painted; and decide their license: the fox and the meadow are under CC BY 4.0, for these nothing is decided, so the MIT license of the repository holds

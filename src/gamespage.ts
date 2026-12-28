@@ -114,7 +114,7 @@ function watched(kind: GameKind): GameKind {
         },
         hear(event) {
           if (event.what === "ask") note("ask", { keys: event.note.keys });
-          if (event.what === "verdict") note("verdict", { keys: event.note?.keys, how: event.how, heard: event.verdict.played.map(({ what, seconds, certainty }) => `${what} at ${seconds.toFixed(2)} (${certainty.toFixed(2)})`) });
+          if (event.what === "verdict") note("verdict", { keys: event.note?.keys, how: event.how, why: event.verdict.doubt?.why, heard: event.verdict.played.map(({ what, seconds, certainty }) => `${what} at ${seconds.toFixed(2)} (${certainty.toFixed(2)})`) });
           game.hear?.(event);
         },
         over(change, ending) {

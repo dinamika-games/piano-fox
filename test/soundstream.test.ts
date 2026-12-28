@@ -6,6 +6,49 @@ import { SoundStream } from "../src/hearing/soundstream.ts";
 // A sample tells its own frame, so that we see where it ends up.
 const ramp = (from: number, length: number) => Float32Array.from({ length }, (_, i) => from + i);
 
+describe("zeros which the browser puts in", () => {
+  /** What is passed on, and the gaps, for a sound in blocks of 512. */
+  function streamed(sound: Float32Array) {
+    const passed: number[] = [];
+    let lost = 0;
+    let gaps = 0;
+    let isSame = true;
+    const stream = new SoundStream(48000, {
+      onSound: (samples, frame) => samples.forEach((value, i) => {
+        passed.push(frame + i);
+        isSame &&= value === sound[frame + i];
+      }),
+      onStep() {},
+      onGap(frames) {
+        lost += frames;
+        gaps++;
+      },
+    });
+    for (let frame = 0; frame < sound.length; frame += 512) stream.accept({ frame, length: 512, samples: sound.slice(frame, frame + 512) });
+    expect(isSame).toBe(true);
+    return { passed, lost, gaps };
+  }
+  const tone = (loudness: number) => Float32Array.from({ length: 4096 }, (_, i) => loudness * Math.cos(0.05 * i + 0.01));
+
+  it("count as lost sound, wherever they are in the blocks", () => {
+    for (let from = 1000; from < 1520; from += 13) {
+      const { passed, lost, gaps } = streamed(tone(0.1).fill(0, from, from + 480));
+      expect(gaps).toBe(1);
+      expect(lost).toBeGreaterThan(480 - 64);
+      expect(lost).toBeLessThanOrEqual(480);
+      expect(passed.length + lost).toBe(4096);
+      expect(passed.every((frame, i) => i === 0 || frame > passed[i - 1])).toBe(true);
+    }
+  });
+
+  it("are no loss if they are few, or if the sound had faded away, or before the first sound", () => {
+    expect(streamed(tone(0.1).fill(0, 1000, 1050)).gaps).toBe(0);
+    expect(streamed(tone(0.0005).fill(0, 1000, 1480)).gaps).toBe(0);
+    expect(streamed(tone(0.1).map((value, i) => value * Math.max(0, 1 - i / 1000)).fill(0, 1000, 3000)).gaps).toBe(0);
+    expect(streamed(tone(0.1).fill(0, 0, 2000)).gaps).toBe(0);
+  });
+});
+
 describe("BlockWriter", () => {
   function writer(size: number, count: number) {
     const blocks: Block[] = [];
@@ -41,6 +84,24 @@ describe("BlockWriter", () => {
     w.giveBack(blocks[0].samples);
     w.write([ramp(640, 128)], 128, 640);
     expect(blocks[2]).toEqual({ frame: 640, length: 128, samples: ramp(640, 128) });
+  });
+
+  it.each([128, 256, 512])("does not take a wrong number of a single piece for lost sound, in blocks of %i", (size) => {
+    for (const wrong of [-128, 128]) {
+      for (let at = 1; at < 8; at++) {
+        const { blocks, writer: w } = writer(size, 20);
+        for (let i = 0; i < 12; i++) w.write([ramp(128 * i, 128)], 128, 128 * i + (i === at ? wrong : 0));
+        blocks.forEach(({ frame, samples }, i) => expect([frame, samples[0]]).toEqual([size * i, size * i]));
+      }
+    }
+  });
+
+  it("notices a loss of a single piece, at the latest with the next one", () => {
+    const { blocks, writer: w } = writer(256, 20);
+    for (let i = 0; i < 13; i++) if (i !== 5) w.write([ramp(128 * i, 128)], 128, 128 * i);
+    const gaps = blocks.slice(1).map(({ frame }, i) => frame - blocks[i].frame - blocks[i].length);
+    expect(gaps.filter((gap) => gap !== 0)).toEqual([128]);
+    expect(blocks.at(-1)!.frame + blocks.at(-1)!.length).toBe(13 * 128);
   });
 
   it("ends a block early if the browser leaves something out", () => {

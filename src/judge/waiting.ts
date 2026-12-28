@@ -1,30 +1,50 @@
 // "Waiting" (DESIGN.md, section 3): there is no beat, and each note is asked for until it is right.
 
-import type { Verdict } from "../hearing/decision.ts";
+import { THRESHOLDS, type Verdict } from "../hearing/decision.ts";
 import type { Played } from "../input/played.ts";
 import { Answers } from "./answers.ts";
-import { whyOf } from "./doubt.ts";
+import { countOf, isOnly, whyOf } from "./doubt.ts";
 import type { Passage } from "./passage.ts";
 import { endingOf, type NoteVerdict, type Tell, type Try } from "./try.ts";
+import { Whereabouts } from "./whereabouts.ts";
+
+/**
+ * In seconds: who strikes the same key again so soon after it was right did not read the next note yet. The answer comes
+ * 0.3 s after the strike at best, so a child may think that it was not heard.
+ */
+const AGAIN = 0.8;
+
+/**
+ * In seconds: so long after a key which was excused, the same one may only be ringing on. Whoever strikes it again as an
+ * answer to what the game said needs longer.
+ */
+const RINGS = 1;
 
 export class Waiting implements Try {
   readonly kind = "waiting";
   readonly passage: Passage;
   private readonly answers: Answers;
   private readonly verdicts: NoteVerdict[] = [];
+  private readonly whereabouts: Whereabouts;
   private tell: Tell = () => {};
   private index = 0;
   private since = 0;
   private ended = false;
+  /** Until here, all sounds have been thought of in `whereabouts`. */
+  private counted = 0;
+  /** The key which was heard instead of a missed one. */
+  private excused: { keys: readonly number[]; seconds: number } | undefined;
+  private lastRight: { keys: readonly number[]; seconds: number; mayRing: boolean } | undefined;
 
   constructor(passage: Passage) {
     this.passage = passage;
+    this.whereabouts = new Whereabouts(passage.notes);
     this.answers = new Answers(passage.notes.every(({ keys }) => keys === "clap"), (answer) => this.onAnswer(answer));
   }
 
   start(seconds: number, tell: Tell): void {
     this.tell = tell;
-    this.since = seconds;
+    this.since = this.counted = seconds;
     this.answers.begin(seconds);
     this.ask();
   }
@@ -35,6 +55,15 @@ export class Waiting implements Try {
 
   addUnclear(seconds: number): void {
     this.answers.addUnclear(seconds);
+  }
+
+  addLost(from: number, to: number): void {
+    this.answers.addLost(from, to);
+  }
+
+  /** Before the start: the child may have played a part of it already, while nobody listened. */
+  mayBeAnywhere(): void {
+    this.whereabouts.addUnclear(this.passage.notes.length);
   }
 
   setQuiet(): void {}
@@ -59,14 +88,63 @@ export class Waiting implements Try {
     if (this.ended) return;
     const note = this.passage.notes[this.index];
     this.since = until;
-    // The only way on.
-    if (result === "right") this.index++;
+    const keysFrom = (least: number) => played.flatMap(({ what, certainty }) => (what !== "clap" && certainty >= least ? [what] : []));
+    if (result === "wrong" && this.isAgain(played, seconds)) return this.answers.ask(note.keys, until);
+
     const verdict: NoteVerdict = { result, note, played, seconds };
     if (result === "not sure") verdict.doubt = { why: whyOf(note.keys, this.answers.doubtful(note.keys, seconds, until)) };
+    else {
+      // NOTE: As certain as an asked key has to be. Beside a right key, its octave may be the clearer one.
+      this.follow(verdict, keysFrom(THRESHOLDS.expected), seconds);
+    }
+    if (verdict.result === "wrong" && this.isRinging(played, seconds)) return this.answers.ask(note.keys, until);
+    this.excused = verdict.doubt?.why === "missed one" ? { keys: keysFrom(THRESHOLDS.expected), seconds } : undefined;
+    // The only way on.
+    if (result === "right") {
+      this.index++;
+      this.lastRight = { keys: note.keys === "clap" ? [] : note.keys, seconds, mayRing: true };
+      this.whereabouts.ask(this.index);
+    }
     this.verdicts.push(verdict);
     this.tell({ what: "verdict", verdict });
     // NOTE: After "not sure", the question of the decision stays open.
-    if (!this.ended && result !== "not sure") this.ask();
+    if (this.ended) return;
+    if (result !== "not sure") this.ask();
+    else if (verdict.doubt?.why === "missed one") this.answers.ask(note.keys, this.since);
+  }
+
+  /** The key which was right before, struck too soon to be an answer. */
+  private isAgain(played: readonly Played[], seconds: number): boolean {
+    const { lastRight } = this;
+    return lastRight !== undefined && seconds - lastRight.seconds < AGAIN && isOnly(lastRight.keys, played);
+  }
+
+  /** The key which was right or excused before, once more: it may only ring on. That excuses once. */
+  private isRinging(played: readonly Played[], seconds: number): boolean {
+    const { lastRight, excused, answers } = this;
+    if (!played.every((one) => answers.wayOf(one) === "piano")) return false;
+    if (excused !== undefined && seconds - excused.seconds < RINGS && isOnly(excused.keys, played)) {
+      this.excused = undefined;
+      return true;
+    }
+    if (lastRight?.mayRing !== true || !isOnly(lastRight.keys, played)) return false;
+    lastRight.mayRing = false;
+    return true;
+  }
+
+  /** Something was clear. If it was another key, but the child may have gone on after a tone which we missed, we are not sure. */
+  private follow(verdict: NoteVerdict, keys: readonly number[], seconds: number): void {
+    const { whereabouts, index, answers } = this;
+    const { result, played, note } = verdict;
+    if (note === undefined) return;
+    whereabouts.addUnclear(countOf(answers.doubtful(note.keys, this.counted, seconds).filter((sound) => sound.played === undefined || !played.includes(sound.played))));
+    this.counted = this.since;
+    if (result === "right") return whereabouts.setRight(index);
+    // Keys and the screen are never missed.
+    const isHeard = played.every((one) => answers.wayOf(one) === "piano");
+    if (!isHeard || !whereabouts.isFurtherOn(index, keys)) return;
+    verdict.result = "not sure";
+    verdict.doubt = { why: "missed one" };
   }
 
   private end(): void {

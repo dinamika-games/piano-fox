@@ -96,6 +96,8 @@ export interface Try {
   add(played: Played): void;
   /** Something sounded, and nobody knows what. */
   addUnclear(seconds: number): void;
+  /** The sound between these moments was lost, so nothing is known of it. No note in it may be called missing or wrong. */
+  addLost(from: number, to: number): void;
   /** The game has been silent since this moment. Only the echo waits for it. */
   setQuiet(seconds: number): void;
   /** All which was struck until this moment is known. */

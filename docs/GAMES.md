@@ -53,7 +53,7 @@ The same game must work with and without `due`: after some mistakes, the frame a
 
 All parts of `Game` (`src/game/game.ts`) are optional.
 
-* **`begin(part)`**: a try begins, also the same one again after a mistake or a pause. `part.passage.notes` are the notes to be played now. Put everything to its place.
+* **`begin(part)`**: a try begins, also the same one again after a mistake, a pause, or when the hearing had fallen behind. `part.passage.notes` are the notes to be played now. Put everything to its place.
 * **`hear(event)`**:
 
   | `event.what` | |
@@ -124,11 +124,23 @@ On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome with
   * **Not measured: the Galaxy A15**, and what its graphics processor does. Look at *Computing* on the test page there first.
 * **Hearing:** with computed tones in place of a microphone, the real network heard the first notes, and the fox went on to the next ones. No real piano has been tried with a game.
 * **Stepping stones:** black on the darkest dot, the thin outline of a stone, is about 10 : 1, usually 16 : 1. That is below the 12 : 1 which the check asks of the other scenes; for this one we lowered the limit to 9 : 1, as paler stones no longer looked like stones. The fox hid no note to come. In the size of the phone, the page computed 8% of the time while it was played, and 54% when Chrome made the processor 6 times slower (the plain game at the same time: 9% and 33%; load 6 to 11).
-* **From the sound to the picture** (`tools/game/listen.mjs`): the first phrase with one wrong tone, from a file as the microphone. With the Knight, the Steinway and the Kawai, all nine tones were judged right. With the Yamaha it failed in all three trials, twice for the first reason and once for the second:
-  * Its loud E4 is one which the network hardly hears (0.10 and 0.11), so the game asked for it again and again, and the file cannot answer that.
-  * In one trial, on a busy computer (load 10), a right D was once told as wrong. We do not know why: in exact time and each judged alone, 160 random notes, 40 of each piano, gave no false "wrong", and only two, of the Yamaha, were not heard. **To be watched with a real piano.**
+* **From the sound to the picture** (`node tools/game/listen.mjs --times 3`): recorded pianos play phrases with one wrong tone from a file as the microphone, with the loudness which "Hello, piano!" would have stored. The child plays on without looking, which is the worst case, as a tone which we miss shifts all the others. It counts how many right strikes were called wrong; "before" is the version of commit 060a92c:
+
+  | Right strikes called wrong | Knight | Steinway | Kawai | Yamaha | All |
+  |---|---|---|---|---|---|
+  | Quiet computer (load 3 to 5), before | 0 of 24 | 0 of 24 | 0 of 24 | 9 of 24 | **9 of 96** |
+  | The same, now | 0 of 24 | 0 of 24 | 0 of 24 | 0 of 24 | **0 of 96** |
+  | Other programs at work (load 6 to 49), before | 1 of 24 | 0 of 24 | 11 of 24 | 8 of 24 | **20 of 96** |
+  | The same (load 5 to 50), now | 0 of 24 | 0 of 24 | 0 of 24 | 0 of 24 | **0 of 96** |
+
+  The two busy rows were measured in turns, but the load changed by itself, so they were not equally busy for each piano. The quiet row "now" was measured before the last rules were added (the key which rings on, and a child who begins too early); these only excuse more. One second for an excused key was 1.5 s in the busy row. With the final rules, only four more trials were possible, at a load of 24 to 29: nobody was blamed, but the hearing was 2 to 4 s behind in all of them, so only 3 of 32 right strikes were heard. Busy, 31 of 96 right strikes were not heard at all (before: 22), most of them in the three trials in which the piano began before the game was ready.
+
+  * **Why a right tone was called wrong**, in short: a tone which was not heard shifted the rest; and lost sound made ringing tones seem struck again. Both, and what we do now: [REPETITION.md](REPETITION.md#a-tone-which-we-missed) and [DECISION.md](DECISION.md#lost-sound).
+  * **When the hearing is far behind:** with other programs at work (a load of 28 to 63), a step took 37 to 69 ms, the hearing was 4 to 8 s behind, and 6 to 9 s of sound were lost. In all 8 trials the game noticed it, told the child that it did nothing wrong and the adult what to do, and blamed nobody.
+  * **Open:** the final rules on a quiet computer, in Chrome; and whether a real microphone loses 10 or 20 ms without a sign, as Chrome's file does, above all on the Galaxy A15.
+  * **The loud E4 of the Yamaha** is hardly heard, and so is its F4 sometimes. The phrases of this piano do not come to their end, as a file cannot answer the question to play once more. It is not clipped (its peak is at 0.4), and neither is the loudness to blame alone: that E4 is the loud G4 of the collection, moved down by three semitones, and has a certainty of 0.30 to 0.35 at any loudness. The softer recordings of E4 have 0.85 and 0.91, and E4 made from the C4 has 0.98. So it is this one recording, with the shift. We changed no threshold for it, as the Yamaha is one of the pianos held out, and keep it as a hard case.
 * **The last tone of a phrase:** it had seemed that E and D of *Hot Cross Buns* are heard, but the last C is not. `tools/decision/lasttone.mjs` played these three tones from four recorded pianos and computed ones through the network, the decision and the rules, in exact time.
-  * The C was right in 29 of 30 cases in which the piano kept to the beat or came late as a whole, and the sound went on for at least 0.5 s: loud, soft, short, with and without a beat. In the other one, late on the Yamaha, the network hardly heard the first E (0.13), so the game took the D for a wrong E, and never came to the C: a false "wrong", as described in [REPETITION.md](REPETITION.md#when-we-are-not-sure). So neither the key, nor the end of the phrase, nor the rest after it is to blame.
+  * The C was right in 29 of 30 cases in which the piano kept to the beat or came late as a whole, and the sound went on for at least 0.5 s: loud, soft, short, with and without a beat. In the other one, late on the Yamaha, the network hardly heard the first E (0.13), so the game took the D for a wrong E, and never came to the C: a false "wrong". Since then, such a note is "missing", and a missed tone does not make the next one wrong ([REPETITION.md](REPETITION.md#a-tone-which-we-missed)). So neither the key, nor the end of the phrase, nor the rest after it is to blame.
   * It stayed open in all 5 cases in which the sound ended 0.2 s after the strike, as the recognition needs about 0.3 s more. A file played as microphone may end so; a real microphone does not.
   * It was never asked for in all 5 cases in which the piano played faster than the beat: then the D is too early, and the music stops there, as it should.
   * On an overloaded computer (a load of 15 to 23 on 12 threads), the network fell seconds behind, and tones were lost, any of them. Which of the three it was in the first trial cannot be told any more.

@@ -87,15 +87,21 @@ describe("waiting", () => {
 
   it("never moves on without the right note", () => {
     expect(run(new Waiting(passage), {}).map(({ what }) => what)).toEqual(["ask"]);
-    const news = run(new Waiting(passage), { played: [strike(E, 1), strike(C, 2), strike(C, 3), strike(E, 4)] });
-    expect(verdictsOf(news).map(({ result, note }) => [result, note?.index])).toEqual([["right", 0], ["wrong", 1], ["wrong", 1], ["wrong", 1]]);
+    const news = run(new Waiting(passage), { played: [strike(E, 1), strike(67, 2), strike(67, 3), strike(E, 4)] });
+    expect(verdictsOf(news).map(({ result, note }) => [result, note?.index])).toEqual([["right", 0], ["wrong", 1], ["wrong", 1]]);
     expect(news.at(-1)).toMatchObject({ what: "ask", note: { index: 1 } });
   });
 
   it("goes on after a mistake, tells what was heard, and has not won", () => {
-    const news = run(new Waiting(passage), { played: [strike(D, 1), strike(E, 2), strike(D, 3), strike(C, 4)] });
-    expect(verdictsOf(news)[0]).toMatchObject({ result: "wrong", seconds: 1, played: [{ what: D }], note: { keys: [E] } });
+    const news = run(new Waiting(passage), { played: [strike(67, 1), strike(E, 2), strike(D, 3), strike(C, 4)] });
+    expect(verdictsOf(news)[0]).toMatchObject({ result: "wrong", seconds: 1, played: [{ what: 67 }], note: { keys: [E] } });
     expect(endOf(news)).toMatchObject({ won: false, open: [], mistakes: [{ result: "wrong" }] });
+  });
+
+  it("excuses the next note after a missed one also if its octave was clearer than itself", () => {
+    // As a Yamaha was heard: C4 with 0.68, and C5 with 0.99.
+    const news = run(new Waiting(passage), { unclear: [1], played: [strike(D, 2, 0.68), strike(D + 12, 2.01)] });
+    expect(verdictsOf(news)).toMatchObject([{ result: "not sure" }, { result: "not sure", doubt: { why: "missed one" } }]);
   });
 
   it("does not count as a mistake what was not clear", () => {
@@ -147,10 +153,17 @@ describe("in time, a song", () => {
   });
 
   it("stops at a wrong key", () => {
-    const played = perfect(passage, from).map((one, i) => (i === 2 ? { ...one, what: D } : one));
+    const played = perfect(passage, from).map((one, i) => (i === 2 ? { ...one, what: 67 } : one));
     const news = run(start(), { played });
     expect(resultsOf(news)).toEqual(["right", "right", "wrong"]);
-    expect(verdictsOf(news)[2]).toMatchObject({ offset: 0, played: [{ what: D }], note: { keys: [C] } });
+    expect(verdictsOf(news)[2]).toMatchObject({ offset: 0, played: [{ what: 67 }], note: { keys: [C] } });
+  });
+
+  it("does not tell the key before from one which rings on, but does not move on, either", () => {
+    const again = perfect(passage, from).map((one, i) => (i === 2 ? { ...one, what: D } : one));
+    expect(resultsOf(run(start(), { played: again }))).toEqual(["right", "right", "missing"]);
+    const onScreen = again.map((one) => ({ ...one, source: "screen" as const }));
+    expect(resultsOf(run(start(), { played: onScreen }))).toEqual(["right", "right", "wrong"]);
   });
 
   it("tells how much the right key was too early or too late", () => {

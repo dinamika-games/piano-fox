@@ -79,6 +79,11 @@ export class Answers {
     this.coming.push({ seconds });
   }
 
+  /** The sound between these moments was lost. */
+  addLost(from: number, to: number): void {
+    this.coming.push({ seconds: to, lostFrom: from });
+  }
+
   advance(to: number): void {
     while (this.now < to) this.step(to);
   }
@@ -86,8 +91,10 @@ export class Answers {
   /** Goes on towards this moment, but only a little, as an answer may change what to wait for. */
   step(to: number): void {
     this.now = Math.min(to, this.now + STEP);
-    const ready = this.coming.filter(({ seconds }) => seconds <= this.now).sort((a, b) => a.seconds - b.seconds);
-    this.coming = this.coming.filter(({ seconds }) => seconds > this.now);
+    // Of lost sound, we know from its beginning on.
+    const isReady = ({ seconds, lostFrom = seconds }: Sound) => lostFrom <= this.now;
+    const ready = this.coming.filter(isReady).sort((a, b) => a.seconds - b.seconds);
+    this.coming = this.coming.filter((sound) => !isReady(sound));
     this.past = [...this.past.filter(({ seconds }) => seconds > this.now - KEPT), ...ready];
     for (const { seconds, played } of ready) {
       if (played === undefined) this.decision.addUnclear(seconds);
@@ -98,8 +105,8 @@ export class Answers {
 
   /** What may have been the expected note, although nothing could be decided. */
   doubtful(keys: Expected["keys"], from: number, to: number): Sound[] {
-    return this.past.filter(({ seconds, played }) => {
-      if (seconds < from || seconds > to) return false;
+    return this.past.filter(({ seconds, played, lostFrom = seconds }) => {
+      if (seconds < from || lostFrom > to) return false;
       // As in the decision: while somebody counts aloud, much sounds which is no clap.
       return keys !== "clap" || played === undefined || (played.what === "clap" && played.certainty >= THRESHOLDS.maybeClap);
     });

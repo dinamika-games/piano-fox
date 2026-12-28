@@ -62,7 +62,7 @@ async function play(piano, { soft = false, held = 1.3, waiting = false, late = 0
     if (news.what === "verdict") verdicts.push(`${news.verdict.note?.keys} ${news.verdict.result}`);
     if (news.what === "end") isOver = true;
   });
-  const evidence = new Evidence({ onPlayed: (played) => judge.add(played), onUnclear: (seconds) => judge.addUnclear(seconds), onComplete: (seconds) => (heardUntil = seconds) });
+  const evidence = new Evidence({ onPlayed: (played) => judge.add(played), onUnclear: (seconds) => judge.addUnclear(seconds), onLost: (from, to) => judge.addLost(from, to), onComplete: (seconds) => (heardUntil = seconds) });
   judge.begin(waiting ? new Waiting(passage) : new InTime(passage, { tempo: TEMPO, countIn: 4, waits: true }), BEGIN);
   network.reset();
   const steps = [];

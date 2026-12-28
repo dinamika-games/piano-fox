@@ -14,6 +14,7 @@ describe("Listener", () => {
   function listen({ slow = false, broken = false } = {}) {
     const calls: (number | string)[] = [];
     const heard: number[] = [];
+    const afterGaps: number[] = [];
     const failures: unknown[] = [];
     const answers: (() => void)[] = [];
     const listener = new Listener(
@@ -27,12 +28,15 @@ describe("Listener", () => {
         reset: () => calls.push("reset"),
       },
       {
-        onHeard: ({ seconds }) => heard.push(seconds),
+        onHeard({ seconds, isAfterGap }) {
+          heard.push(seconds);
+          if (isAfterGap) afterGaps.push(seconds);
+        },
         onFailure: (error) => failures.push(error),
       },
     );
     const add = (n: number) => listener.add(Float32Array.of(n), n / 10);
-    return { listener, add, calls, heard, failures, answers };
+    return { listener, add, calls, heard, afterGaps, failures, answers };
   }
 
   it("gives the steps in order, each with its time", async () => {
@@ -41,6 +45,16 @@ describe("Listener", () => {
     await settle();
     expect(calls).toEqual([1, 2, 3]);
     expect(heard).toEqual([0.1, 0.2, 0.3]);
+  });
+
+  it("tells which step is the first one after a gap", async () => {
+    const { listener, add, afterGaps } = listen();
+    for (const n of [1, 2, 3, 4]) {
+      if (n === 3) listener.gap();
+      add(n);
+    }
+    await settle();
+    expect(afterGaps).toEqual([0.3]);
   });
 
   it("never asks for two steps at once, and forgets the state exactly at the gap", async () => {

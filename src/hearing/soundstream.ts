@@ -12,6 +12,16 @@ export const NETWORK_RATE = 16000;
 /** The network works in steps of 32 ms (Kwon, Jeong and Nam, 2020). */
 export const STEP_SIZE = 512;
 
+/**
+ * When Chrome gets the sound too late, it puts in 10 ms of zeros, and tells nobody. In a ringing tone, the network takes the
+ * end of them for a new strike. A microphone never gives so many zeros in a row right after something audible, so these
+ * samples count as lost. Silence which comes gradually, as from a noise gate, does not.
+ */
+const ZEROS = 64;
+/** The peak of the last samples before the zeros; -60 dB. */
+const AUDIBLE = 0.001;
+const JUST_BEFORE = 128;
+
 export interface SoundHandlers {
   /**
    * The sound at the original rate, without gaps between two calls unless
@@ -39,9 +49,15 @@ export class SoundStream {
 
   private readonly handlers: SoundHandlers;
   private expected: number | undefined;
+  /** Of the last block, also if its end was no sound. */
+  private end: number | undefined;
   private step = new Float32Array(STEP_SIZE);
   private stepFrame = 0;
   private filled = 0;
+  /** So many zeros in a row until now. */
+  private zeros = 0;
+  /** How long ago something was audible, without these zeros. */
+  private sinceAudible = Infinity;
 
   constructor(sampleRate: number, handlers: SoundHandlers) {
     this.resampler = new Resampler(sampleRate, NETWORK_RATE);
@@ -49,6 +65,29 @@ export class SoundStream {
   }
 
   accept({ frame, length, samples }: Block): void {
+    if (frame !== this.end) this.sinceAudible = Infinity;
+    this.end = frame + length;
+    let from = 0;
+    for (let i = 0; i < length; i++) {
+      if (samples[i] === 0) {
+        this.zeros++;
+        // NOTE: Zeros at the end of the last block have been passed on already, which does no harm.
+        if (this.zeros === ZEROS && this.sinceAudible < JUST_BEFORE) this.take(frame + from, samples.subarray(from, Math.max(from, i + 1 - ZEROS)));
+      } else {
+        if (this.isCut) from = i;
+        this.sinceAudible = Math.abs(samples[i]) >= AUDIBLE ? 0 : this.sinceAudible + 1;
+        this.zeros = 0;
+      }
+    }
+    if (!this.isCut) this.take(frame + from, samples.subarray(from, length));
+  }
+
+  private get isCut(): boolean {
+    return this.zeros >= ZEROS && this.sinceAudible < JUST_BEFORE;
+  }
+
+  private take(frame: number, sound: Float32Array): void {
+    if (sound.length === 0) return;
     if (frame !== this.expected) {
       // NOTE: We do not fill the gap with silence: that would only be another
       // sudden end and start, and the time is right without it.
@@ -56,9 +95,7 @@ export class SoundStream {
       this.filled = 0;
       if (this.expected !== undefined) this.handlers.onGap(frame - this.expected);
     }
-    this.expected = frame + length;
-
-    const sound = samples.subarray(0, length);
+    this.expected = frame + sound.length;
     this.handlers.onSound(sound, frame);
 
     const first = this.resampler.nextFrame;

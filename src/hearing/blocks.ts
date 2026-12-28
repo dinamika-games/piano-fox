@@ -24,6 +24,9 @@ export class BlockWriter {
   private samples: Float32Array<ArrayBuffer> | undefined;
   private frame = 0;
   private length = 0;
+  // Where the next piece should begin, and by how much the last one was off.
+  private next: number | undefined;
+  private off = 0;
 
   /** `send` has to pass the block on at once. */
   constructor(size: number, count: number, send: (block: Block) => void) {
@@ -43,6 +46,16 @@ export class BlockWriter {
    * devices only one of them has a microphone.
    */
   write(channels: readonly Float32Array[], count: number, frame: number): void {
+    const off = this.next === undefined ? 0 : frame - this.next;
+    if (off < 0 || (off > 0 && off <= count && off !== this.off)) {
+      // NOTE: Now and then, Chrome tells the frame of the last piece once more, and the next one is right again. Nothing was
+      // lost then, but taken for a gap, it made the network begin anew and miss a tone. As the time never goes back, such a
+      // piece simply goes on. One which is too late by no more than its length counts as a gap only if the next one is, too.
+      frame = this.next!;
+      this.off = off;
+    } else this.off = 0;
+    this.next = frame + count;
+
     // The browser left something out: a block has no holes.
     if (this.length > 0 && frame !== this.frame + this.length) this.flush();
 

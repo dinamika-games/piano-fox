@@ -484,6 +484,8 @@ export const TROUBLE_TEXTS: Readonly<Record<Trouble, string>> = {
   octave: "I heard this note, but higher or lower. Let us look for the place of this one.",
   "other key": "I heard a tone, but I am not sure which one. Once more, please, only this key.",
   talking: "I hear many voices. When it is quiet around us, I can hear the piano better.",
+  "missed one": "I think I missed a tone. Please play this one once more, a little louder.",
+  "lost sound": "This device is too busy to hear every tone. It is not your fault! An adult can close other programs and tabs.",
   "not heard": "I heard nothing here. If you played it, try it a little louder, or put me closer to the piano.",
 };
 /** What to do at an offer, `why: "not sure"`. */
@@ -507,6 +509,8 @@ export const GAME_TEXTS = {
   goOn: "▶ Go on",
   leave: "Leave the game",
   turn: "Please turn the phone sideways. The notes need the room.",
+  late: "One moment, my ears are catching up …",
+  lateHint: "You did nothing wrong. For an adult: this device is too busy, so I hear the piano too late. Please close other programs and tabs. Then we go on by ourselves, and this phrase starts again.",
   offer: "This one is a tough nut! What shall we do?",
   choices: { game: "🐾 Look for the notes, without the beat", again: "▶ Once more", break: "☕ Take a break" },
   done: "All done! Well played.",

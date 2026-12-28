@@ -20,6 +20,8 @@ import { tickPlayer } from "../sound/tickplayer.ts";
 export interface GameSoundHandlers {
   onPlayed(played: Played): void;
   onUnclear(seconds: number): void;
+  /** The device was too slow, and the sound between these moments was lost. */
+  onLost(from: number, to: number): void;
   /** Until this moment, the microphone has told all: for `Judge.setTime`. */
   onHeardUntil(seconds: number): void;
   /** The claps were too soft for the level measured before. */
@@ -44,7 +46,7 @@ export interface GameSound {
 export async function openGameSound(listensFor: Mode | undefined, handlers: GameSoundHandlers): Promise<GameSound> {
   const storage = deviceStorage();
   const piano = loadPiano(storage);
-  const evidence = new Evidence({ onPlayed: handlers.onPlayed, onUnclear: handlers.onUnclear, onComplete: handlers.onHeardUntil });
+  const evidence = new Evidence({ onPlayed: handlers.onPlayed, onUnclear: handlers.onUnclear, onLost: handlers.onLost, onComplete: handlers.onHeardUntil });
   let air: Air | undefined;
   const listening = listensFor === undefined ? undefined : await listen(listensFor, storage, piano, evidence, handlers, (onset) => air?.addOnset(onset));
   const context = listening?.hearing.context ?? new AudioContext();
@@ -94,6 +96,9 @@ async function listen(
     handlers.onFailure(new Error(message));
   };
   const follower = new ClapLevelFollower();
+  /** Of the last report: how much sound was lost until then, and when it was. */
+  let lost = 0;
+  let reported: number | undefined;
   // NOTE: As long as there are no sessions (step 2 of TODO.md), the child has no name.
   const level = loadClaps(storage, { child: "", microphone: opened.track.label });
   opened.track.addEventListener("ended", () => fail("The microphone was taken away."), { once: true });
@@ -101,8 +106,13 @@ async function listen(
     hearing = await startHearing(
       opened,
       {
-        onReport({ seconds }) {
-          if (mode === "clapping") handlers.onHeardUntil(seconds - CLAP_DELAY);
+        onReport({ seconds, lostSeconds }) {
+          if (mode !== "clapping") return;
+          // NOTE: For the piano, `Evidence` knows it better.
+          if (lostSeconds > lost && reported !== undefined) handlers.onLost(reported - CLAP_DELAY, seconds);
+          lost = lostSeconds;
+          reported = seconds;
+          handlers.onHeardUntil(seconds - CLAP_DELAY);
         },
         onNetwork(network) {
           if (network.state === "ready") ready();

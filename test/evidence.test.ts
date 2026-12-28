@@ -17,10 +17,11 @@ interface Tone {
   after?: number;
 }
 
-/** What is told of these tones, for `steps` steps of the network from the time 0 on. */
-function listen(tones: Tone[], { steps = 60, lost = [] as number[], onsets = [] as number[], ticks = [] as Tick[] } = {}) {
+/** What is told of these tones, for `steps` steps of the network from the time 0 on. `gapBefore`: a loss too short for the times to tell. */
+function listen(tones: Tone[], { steps = 60, lost = [] as number[], gapBefore = -1, onsets = [] as number[], ticks = [] as Tick[] } = {}) {
   const played: Played[] = [];
   const unclear: number[] = [];
+  const gaps: { from: number; to: number }[] = [];
   let complete = -Infinity;
   const evidence = new Evidence({
     onPlayed(one) {
@@ -29,6 +30,11 @@ function listen(tones: Tone[], { steps = 60, lost = [] as number[], onsets = [] 
       played.push(one);
     },
     onUnclear: (seconds) => unclear.push(seconds),
+    onLost(from, to) {
+      // Nothing which may have been struck then was declared complete before.
+      expect(from).toBeGreaterThanOrEqual(complete - 1e-9);
+      gaps.push({ from, to });
+    },
     onComplete(seconds) {
       expect(seconds).toBeGreaterThanOrEqual(complete);
       complete = seconds;
@@ -55,9 +61,9 @@ function listen(tones: Tone[], { steps = 60, lost = [] as number[], onsets = [] 
       if (Math.abs(step - tone.step) === 1) struck[i] = Math.max(struck[i], 0.3 * tone.struck);
       if (step >= tone.step && step <= tone.step + (tone.sounds ?? 20)) sounding[i] = 1;
     }
-    evidence.add({ seconds: step * STEP, struck, sounding, computeMs: 1 });
+    evidence.add({ seconds: step * STEP, struck, sounding, computeMs: 1, ...(step === gapBefore ? { isAfterGap: true } : {}) });
   }
-  return { played, unclear };
+  return { played, unclear, gaps };
 }
 
 describe("the evidence for a strike", () => {
@@ -143,6 +149,24 @@ describe("the evidence for a strike", () => {
 
   it("forgets a strike of which the rest was lost", () => {
     expect(listen([{ key: 60, step: 27, struck: 0.99 }], { lost: [28, 29, 30, 31] }).played).toEqual([]);
+  });
+
+  it("tells between which moments a strike may have been lost, before, in and after the gap", () => {
+    const lost = [28, 29, 30, 31];
+    for (let step = 20; step < 45; step++) {
+      const { played, gaps } = listen([{ key: 60, step, struck: 0.99 }], { lost });
+      expect(gaps).toHaveLength(1);
+      const seconds = step * STEP + 0.01;
+      const isInside = seconds > gaps[0].from && seconds < gaps[0].to;
+      if (played.length === 0) expect(isInside, `step ${step}`).toBe(true);
+    }
+    expect(listen([]).gaps).toEqual([]);
+  });
+
+  it("notices a loss of some milliseconds, too, after which the network began anew", () => {
+    const { played, gaps } = listen([{ key: 60, step: 32, struck: 0.99, onset: 0 }], { gapBefore: 32 });
+    expect(played).toEqual([]);
+    expect(gaps).toHaveLength(1);
   });
 
   it("does not mind that the steps are a little longer when the piano is flat", () => {

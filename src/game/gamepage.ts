@@ -111,6 +111,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   const asked = "drawn" in choice ? choice.drawn.tones : (song?.phrases.flatMap(({ notes }) => notes.map(({ key }) => key)) ?? []);
   const screenKeys = isClapped || asked.length === 0 ? undefined : createScreenKeys(asked, keys);
   const isPlaying = () => frame?.status.is === "playing" || frame?.status.is === "between";
+  const isDrawn = () => isPlaying() || frame?.status.is === "late";
   const endKeys = attachKeys(keys, isPlaying);
   const ended = new AbortController();
   const { signal } = ended;
@@ -184,8 +185,10 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
         [TEXTS.choices.break, () => frame?.answer("break")],
       ]);
     }
+    // It goes on by itself as soon as it can.
+    if (status.is === "late") show(TEXTS.late, TEXTS.lateHint, [[TEXTS.withKeys, () => reload(false)], [TEXTS.leave, () => leave(false)]]);
     if (status.is === "done") show(TEXTS.done, "", [[TEXTS.back, () => leave(true)]]);
-    if (!isDrawing && isPlaying()) plan(0);
+    if (!isDrawing && isDrawn()) plan(0);
   }
 
   /** NOTE: Provisional: the keyboard picture is a later task, and shall come into `stage.help`. */
@@ -204,7 +207,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   }
   function draw(): void {
     isDrawing = false;
-    if (!isPlaying()) return;
+    if (!isDrawn()) return;
     // During a call, the browser holds the sound.
     if (sound?.context.state !== "running") return frame?.pause();
     plan(REST);
@@ -223,6 +226,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
         openGameSound(listens ? mode : undefined, {
           onPlayed: (played) => frame?.add(played),
           onUnclear: (seconds) => frame?.addUnclear(seconds),
+          onLost: (from, to) => frame?.addLost(from, to),
           onHeardUntil: (seconds) => frame?.setHeardUntil(seconds),
           onTooSoft: () => rules.setTooSoft(),
           onFailure: (error) => fail(error, listens),
@@ -265,13 +269,22 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     frame?.start();
   }
 
-  /** The place is kept in `rules`, so the same goes on with another way to play. */
-  function fail(error: Error, listened: boolean): void {
-    console.error(error);
+  function endSound(): void {
     frame?.pause();
     sound?.close();
     sound = undefined;
     frame = undefined;
+  }
+
+  /** The place is kept in `rules`, so the same goes on with another way to play. */
+  function reload(listens: boolean): void {
+    endSound();
+    void load(listens);
+  }
+
+  function fail(error: Error, listened: boolean): void {
+    console.error(error);
+    endSound();
     const again = (listens: boolean) => () => void load(listens);
     show(fill(listened ? TEXTS.noMicrophone : TEXTS.failed, { reason: error.message }), "", [
       [TEXTS.tryAgain, again(listened)],

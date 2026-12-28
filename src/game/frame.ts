@@ -9,6 +9,7 @@ import { Judge } from "../judge/judge.ts";
 import type { Expected, Passage } from "../judge/passage.ts";
 import type { Timekeeper } from "../judge/timekeeper.ts";
 import type { News } from "../judge/try.ts";
+import { Waiting } from "../judge/waiting.ts";
 import type { WrittenSong } from "../music/abc.ts";
 import type { Air, Sounding } from "../sound/air.ts";
 import type { Game, GameEvent, Moment } from "./game.ts";
@@ -21,6 +22,14 @@ const SHORTEST_BREAK = 0.5;
 const LONGEST_BREAK = 8;
 /** Without a beat, things move as at this one. */
 const QUIET_TEMPO = 80;
+/**
+ * In seconds: normally the microphone tells of all until about 0.3 s ago. When it is so far behind for so long, the device is
+ * too slow. The child would then get an answer only after it has gone on or tried again, so nothing is judged until the
+ * hearing has caught up.
+ */
+const LATE = 1;
+const LATE_FOR = 0.25;
+const CAUGHT_UP = 0.6;
 /** Beats are not exact. */
 const NEAR = 1e-6;
 
@@ -31,6 +40,8 @@ export type Status =
   /** A try is over, and one sees what came of it. */
   | { is: "between" }
   | { is: "paused" }
+  /** The hearing is far behind. The try was given up, nothing counts, and it begins again by itself. Tell the adult. */
+  | { is: "late" }
   /** Ask it, then `answer`. */
   | { is: "offer"; offer: Next & { do: "offer" } }
   | { is: "done" }
@@ -65,6 +76,8 @@ export class Frame {
   private sounding: (Sounding & { stop(): void }) | undefined;
   private awaitsQuiet = false;
   private heardUntil: number | undefined;
+  /** Since when the hearing is far behind. */
+  private lateSince: number | undefined;
   private beat: Beat | undefined;
   private at: Expected | undefined;
   /** We stop the try by ourselves. */
@@ -89,6 +102,11 @@ export class Frame {
 
   addUnclear(seconds: number): void {
     this.judge.addUnclear(seconds);
+  }
+
+  /** From `Evidence.onLost`: the device was too slow. */
+  addLost(from: number, to: number): void {
+    this.judge.addLost(from, to);
   }
 
   /** As in `Judge.setTime`; `undefined`: there is no microphone. */
@@ -154,6 +172,15 @@ export class Frame {
     const { is } = this.current;
     if (is === "waiting" || is === "paused" || is === "stopped") return;
     air.update();
+    if (is === "late") {
+      if (this.behind < CAUGHT_UP) this.begin();
+      return this.draw();
+    }
+    if (is === "playing" && this.isLate()) {
+      this.halt();
+      this.become({ is: "late" });
+      return this.draw();
+    }
     if (this.awaitsQuiet && !air.isSounding) {
       this.awaitsQuiet = false;
       judge.setQuiet(air.quietAt ?? now());
@@ -185,15 +212,32 @@ export class Frame {
     this.options.onStatus?.(status);
   }
 
+  /** How far the hearing is behind, in seconds; 0 without a microphone. */
+  private get behind(): number {
+    return this.heardUntil === undefined ? 0 : this.options.now() - this.heardUntil;
+  }
+
+  /** NOTE: After the page itself has stood still, what the hearing told meanwhile comes only a moment later. */
+  private isLate(): boolean {
+    const now = this.options.now();
+    this.lateSince = this.behind > LATE ? (this.lateSince ?? now) : undefined;
+    return this.lateSince !== undefined && now - this.lateSince >= LATE_FOR;
+  }
+
   private begin(): void {
     const { rules, keeper, air, games, now } = this.options;
     const { next } = rules;
     if (next.do === "offer") return this.become({ is: "offer", offer: next });
     if (next.do === "done") return this.become({ is: "done" });
+    this.lateSince = undefined;
+    // Also at the start: while the network was loaded, nobody could listen.
+    if (this.behind > LATE) return this.current.is === "late" ? undefined : this.become({ is: "late" });
     const { measuredDelay } = air;
     if (measuredDelay !== undefined) keeper.setDevice({ microphone: measuredDelay, output: air.output });
     const one = rules.newTry(keeper.rule());
     if (one === undefined) throw new Error(`Nothing to play at "${next.do}"`);
+    // The child may not have noticed that we begin again, and simply plays on; or it began while the game was still loading.
+    if ((this.current.is === "late" || this.at === undefined) && one instanceof Waiting) one.mayBeAnywhere();
     this.beat = undefined;
     this.at = undefined;
     this.become({ is: "playing", part: next });

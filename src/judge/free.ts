@@ -31,6 +31,8 @@ export class Free implements Try {
 
   addUnclear(): void {}
 
+  addLost(): void {}
+
   setQuiet(): void {}
 
   advance(complete: number): void {

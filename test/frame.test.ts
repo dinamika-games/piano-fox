@@ -118,6 +118,89 @@ describe("the frame", () => {
     expect(reading.of("beat")).toEqual([]);
   });
 
+  it.each(["song", "reading", "clapping"] as const)("%s: gives up the try when the hearing is far behind, blames nobody, and goes on by itself", (kind) => {
+    const one = open(CHOICES[kind]);
+    // Until the hearing has caught up with the loading, nothing begins.
+    one.frame.setHeardUntil(-Infinity);
+    one.frame.start();
+    expect(one.frame.status.is).toBe("late");
+    const listen = (seconds: number, behind: number) => {
+      for (let i = 0; i < seconds * 10; i++) {
+        one.frame.setHeardUntil(one.clock.currentTime - behind);
+        one.run(0.1);
+      }
+    };
+    listen(1, 0.3);
+    expect(one.frame.status.is).toBe("playing");
+    listen(3, 0.9);
+    expect(one.frame.status.is).not.toBe("late");
+    const before = JSON.stringify(one.rules.state);
+    listen(5, 1.5);
+    expect(one.frame.status.is).toBe("late");
+    const verdicts = one.of("verdict").length;
+    listen(20, 2.5);
+    expect(one.frame.status.is).toBe("late");
+    expect(one.of("verdict")).toHaveLength(verdicts);
+    expect(one.of("verdict").filter(({ how }) => how === "mistake")).toEqual([]);
+    expect(JSON.stringify(one.rules.state)).toBe(before);
+    // A pause and its end change nothing.
+    one.frame.pause();
+    one.frame.resume();
+    expect(one.frame.status.is).toBe("late");
+    listen(1, 0.3);
+    expect(one.frame.status.is).toBe("playing");
+    expect(JSON.stringify(one.rules.state)).toBe(before);
+  });
+
+  it("blames nobody who plays on while it gives up the try and begins again", () => {
+    const one = open({ kind: "reading", song: madeUpSong("[V:RH] C D E F | G A B2 |]"), phrases: [0] }, { plays: () => [] });
+    const listen = (seconds: number, behind: number) => {
+      for (let i = 0; i < seconds * 10; i++) {
+        one.frame.setHeardUntil(one.clock.currentTime - behind);
+        one.run(0.1);
+      }
+    };
+    listen(0.1, 0.3);
+    one.frame.start();
+    // The first one is heard, and the others while the hearing is behind; from the fourth on, it hears again.
+    one.parts[0].passage.notes.forEach(({ keys }, i) => {
+      listen(1, i > 0 && i < 4 ? 1.5 : 0.1);
+      const seconds = one.clock.currentTime;
+      for (const what of keys as readonly number[]) one.frame.add({ what, seconds, certainty: 1, source: "microphone" });
+      listen(0.4, i > 0 && i < 4 ? 1.5 : 0.1);
+    });
+    listen(3, 0.1);
+    expect(one.statuses).toContain("late");
+    expect(one.parts.length).toBe(2);
+    const verdicts = one.of("verdict");
+    expect(verdicts.length).toBeGreaterThan(1);
+    expect(verdicts.filter(({ how }) => how === "mistake")).toEqual([]);
+  });
+
+  it("blames nobody who began before the game listened", () => {
+    const one = open({ kind: "reading", song: madeUpSong("[V:RH] C D E F | G A B2 |]"), phrases: [0] }, { plays: () => [] });
+    one.frame.start();
+    for (const { keys } of one.parts[0].passage.notes.slice(3)) {
+      for (const what of keys as readonly number[]) one.frame.add({ what, seconds: one.clock.currentTime + 0.1, certainty: 1, source: "microphone" });
+      one.run(1);
+    }
+    expect(one.of("verdict").map(({ how }) => how)).toEqual(["unsure", "unsure", "unsure", "unsure"]);
+  });
+
+  it("does not mind a page which stood still for a moment", () => {
+    const one = open(CHOICES.reading);
+    one.frame.setHeardUntil(0);
+    one.frame.start();
+    one.frame.setHeardUntil(0.1);
+    one.run(0.5);
+    // The clock leaps, and what was heard meanwhile is told only after the first picture.
+    one.clock.currentTime += 2;
+    one.frame.update();
+    one.frame.setHeardUntil(one.clock.currentTime - 0.3);
+    one.run(0.3);
+    expect(one.frame.status.is).toBe("playing");
+  });
+
   it.each(["song", "woodpecker"] as const)("%s: after mistakes the same comes again, and later it asks what to do", (kind) => {
     const one = open(CHOICES[kind], { plays: wrong });
     one.frame.start();

@@ -74,8 +74,8 @@ describe("a late tone", () => {
     expect(run(FOUR, [[E, 0], [71, 2.9], [D, 4]]).results).toEqual(["right", "wrong"]);
     // Who leaves the note out and plays the next one in time is told so.
     expect(run(FOUR, [[E, 0], [C, 2], [D, 3]]).results).toEqual(["right", "missing"]);
-    // Much later, it is a search for the right one.
-    expect(run(FOUR, [[E, 0], [C, 4], [D, 5]]).results).toEqual(["right", "wrong"]);
+    // At another moment, too: perhaps we missed the note itself, and then the next one must not be called wrong.
+    expect(run(FOUR, [[E, 0], [C, 4], [D, 5]]).results).toEqual(["right", "missing"]);
   });
 
   it("may be followed by one which catches up with the old beat", () => {

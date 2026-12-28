@@ -29,10 +29,11 @@ judge.begin(new InTime(passageOf(song, [phrase]), { tempo: phrase.tempo.slow }),
 
 judge.add(played);                     // microphone (Evidence.onPlayed, playedOf), keys, screen, later MIDI
 judge.addUnclear(seconds);             // Evidence.onUnclear
+judge.addLost(from, to);               // Evidence.onLost: the device was too slow, and nobody knows what sounded there
 judge.setTime(clock.now(), heardUntil) // many times a second
 ```
 
-* **`heardUntil`** is the last `Evidence.onComplete`; for claps, `report.seconds - CLAP_DELAY`; `undefined` if the microphone is off. While it is on, the rules wait for it, however late it is: nothing is "missing" which was only not heard yet. If the microphone fails, somebody else has to notice, and say `undefined`.
+* **`heardUntil`** is the last `Evidence.onComplete`; for claps, `report.seconds - CLAP_DELAY`; `undefined` if the microphone is off. While it is on, the rules wait for it, however late it is: nothing is "missing" which was only not heard yet. If the microphone fails, somebody else has to notice, and say `undefined`. If it is more than a second behind, `Frame` gives up the try and waits (status `"late"`).
 * **The concert** is one `InTime` over several phrases, so that the beat goes on. `Expected.phrase` tells where to go back to. All phrases have one tempo; a song which changes it needs more of `Beat`.
 * **All times are those of the strike**, on the clock of `Played`.
 
@@ -66,7 +67,7 @@ An answer comes about 0.3 s after the strike, and the beat has gone on meanwhile
 **Which note a strike belongs to:** the next one which was not answered, unless it is closer to the one after it, or comes too early. Then we wait until we know what followed (until the next note can no longer come in time, or this one), and `assign.ts` takes the reading with the fewest mistakes. So one note missing or too many is one mistake, and shifts nothing. With notes further apart than twice the tolerance, only a clap which is too early waits.
 For a rhythm, what comes more than half a beat before a note, or before half-way from the last one, is "too many", and the note stays open. For a song, the right key is then "too early" and another one "wrong". Before the first note, nothing counts until half a beat before it, so one may clap along with the count-in.
 
-"Not sure" is told in time only if the note is over and something unclear was heard near it. It is no mistake, but the note stays open, so the try is not won. A song stops there as well, unless `stopsAt` lets it go on: `verdict.doubt` tells why we are not sure (`doubt.ts`), and whether something sounded when the note was due (`inTime`). "Missing" only means that nothing was heard. What becomes of both: [REPETITION.md](REPETITION.md#when-we-are-not-sure).
+"Not sure" is told in time only if the note is over and something unclear was heard near it. It is no mistake, but the note stays open, so the try is not won. A song stops there as well, unless `stopsAt` lets it go on: `verdict.doubt` tells why we are not sure (`doubt.ts`), and whether something sounded when the note was due (`inTime`). "Missing" only means that nothing was heard; if sound was lost at that moment, it is "not sure" instead. What becomes of both: [REPETITION.md](REPETITION.md#when-we-are-not-sure).
 
 ## Hesitating
 
@@ -79,7 +80,7 @@ With `waits`, the beat of a song waits for a tone which is late, and goes on fro
 | The right key comes | The verdict is `"hesitated"`, which is no mistake, but the note stays open, so the try is not won |
 | How does the beat go on? | **As if this strike had been in time**: the next note is due one note length after it. There is no beat to breathe in: whoever simply plays on would be too early then. Whoever needs longer makes the beat wait once more, and that costs nothing |
 | The next key comes early | After the first hesitating, the beat follows in this direction, too, up to half a beat or half-way to the last note: perhaps the child found back to the old beat. This is `"hesitated"` as well, with a negative `offset` |
-| A wrong key while the beat waits | A mistake, and the music stops: looking for the note comes next, without the beat. If it is the next note at its moment, the open one is `"missing"` |
+| A wrong key while the beat waits | A mistake, and the music stops: looking for the note comes next, without the beat. If it is the key of the next note, the open one is `"missing"`: at any moment if the microphone heard it, as we may have missed the note itself; from the keys and the screen only at the moment of the next note |
 | Something unclear when the note was due | Most probably this was the note, so the beat does not wait. If the right key still comes within half a beat, or half-way to the next note, it is `"hesitated"`; otherwise "not sure" |
 | Something unclear while it waits | The beat waits on. If nothing clear follows, it is "not sure" |
 | The same key several times, and one is left out | Cannot be told from a late one, so it is `"hesitated"`. One key is then missing at the end, so such a try is never won, and ends with a mistake |

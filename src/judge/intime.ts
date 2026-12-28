@@ -13,7 +13,7 @@ import { Answers } from "./answers.ts";
 import { assign } from "./assign.ts";
 import { Beat } from "./beat.ts";
 import { Count } from "./count.ts";
-import { type Sound, whyOf } from "./doubt.ts";
+import { isLost, isOnly, type Sound, whyOf } from "./doubt.ts";
 import type { Expected, Passage } from "./passage.ts";
 import { PLAIN_TIME, type TimeRule, timingOf } from "./timing.ts";
 import { endingOf, type NoteVerdict, type Strike, type Tell, type Try } from "./try.ts";
@@ -61,6 +61,8 @@ export class InTime implements Try {
   private beat = new Beat(0, 60);
   private index = 0;
   private since = 0;
+  /** At this note, the key of the one before was heard once more. */
+  private ringing: number | undefined;
   private held: Held | undefined;
   private ended = false;
   /** The beat stands still at the present note. */
@@ -99,6 +101,10 @@ export class InTime implements Try {
 
   addUnclear(seconds: number): void {
     this.answers.addUnclear(seconds);
+  }
+
+  addLost(from: number, to: number): void {
+    this.answers.addLost(from, to);
   }
 
   setQuiet(): void {}
@@ -173,7 +179,7 @@ export class InTime implements Try {
   /** Whether one of these came when the note was due, in whichever way it was struck. */
   private isInTime(note: Expected, sounds: readonly Sound[]): boolean {
     const from = this.beat.secondsAt(note.start) + Math.min(...Object.values(this.time.delay)) - this.tolerance;
-    return sounds.some(({ seconds }) => seconds >= from && seconds <= this.lateFrom(note));
+    return sounds.some(({ seconds, lostFrom = seconds }) => seconds >= from && lostFrom <= this.lateFrom(note));
   }
 
   /**
@@ -212,6 +218,11 @@ export class InTime implements Try {
       this.since = until;
       return this.give({ result: "too many", note, played, seconds }, false);
     }
+    if (heard === "wrong" && this.isRinging(answer, note)) {
+      this.ringing = note.index;
+      this.since = until;
+      return this.answers.ask(note.keys, until);
+    }
     const { way, late } = this.strikeOf(answer, note);
     const offset = late - this.time.delay[way];
     const { tolerance } = this;
@@ -229,6 +240,17 @@ export class InTime implements Try {
     this.judge(answer, note);
   }
 
+  /** The key of the note before, once more: it may only ring on. That excuses once at each note. */
+  private isRinging({ played }: Verdict, note: Expected): boolean {
+    const before = this.verdicts.at(-1);
+    if (this.ringing === note.index || note.keys === "clap" || before?.note === undefined || before.note.keys === "clap") return false;
+    if (before.result !== "right" && before.result !== "hesitated") return false;
+    // Or it is the next note, and this one was left out or missed.
+    const next = this.passage.notes.at(note.index + 1);
+    if (next !== undefined && next.keys !== "clap" && isOnly(next.keys, played)) return false;
+    return isOnly(before.note.keys, played) && played.every((one) => this.answers.wayOf(one) === "piano");
+  }
+
   /** Being so late does not stop the music, as it may be a delay which we do not know yet. */
   private isExcused(answer: Verdict, note: Expected): boolean {
     const strike = this.strikeOf(answer, note);
@@ -244,7 +266,9 @@ export class InTime implements Try {
     const next = this.passage.notes.at(note.index + 1);
     // Whoever plays the next note at its moment has left this one out.
     const isNext = next !== undefined && next.keys !== "clap" && next.keys.some((key) => answer.played.some(({ what }) => what === key));
-    if (isNext && Math.abs(offset - (next.start - note.start) * this.beat.length) <= this.tolerance) return this.miss(note);
+    // NOTE: From the microphone, at any other moment as well: the note itself was probably played, and we missed it.
+    const mayBeMissed = answer.played.every((played) => this.answers.wayOf(played) === "piano");
+    if (isNext && (mayBeMissed || Math.abs(offset - (next.start - note.start) * this.beat.length) <= this.tolerance)) return this.miss(note);
     this.judge(answer, note);
   }
 
@@ -298,6 +322,8 @@ export class InTime implements Try {
 
   /** The note is missing, and what was struck is one for the next note. */
   private miss(note: Expected): void {
+    const lost = this.doubtful(note, this.nearUntil(note)).filter(isLost);
+    if (lost.length > 0) return this.give({ result: "not sure", note, played: [], seconds: this.beat.secondsAt(note.start), doubt: { why: whyOf(note.keys, lost), inTime: this.isInTime(note, lost) } }, true);
     this.give({ result: "missing", note, played: [], seconds: this.beat.secondsAt(note.start) }, true);
   }
 

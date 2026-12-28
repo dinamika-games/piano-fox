@@ -33,6 +33,7 @@ export class Echo implements Try {
   // What comes before `setQuiet` may have been struck after that moment.
   private played: Played[] = [];
   private unclear: number[] = [];
+  private lost: (readonly [from: number, to: number])[] = [];
 
   constructor(options: EchoOptions) {
     this.options = options;
@@ -55,6 +56,11 @@ export class Echo implements Try {
     else this.answer.addUnclear(seconds);
   }
 
+  addLost(from: number, to: number): void {
+    if (this.answer === undefined) this.lost.push([from, to]);
+    else this.answer.addLost(from, to);
+  }
+
   setQuiet(seconds: number): void {
     if (this.answer !== undefined || this.ended) return;
     const { answer: passage, answered, tempo, time, stopsAt } = this.options;
@@ -68,6 +74,7 @@ export class Echo implements Try {
     }
     for (const played of this.played) this.answer.add(played);
     for (const unclear of this.unclear) this.answer.addUnclear(unclear);
+    for (const [from, to] of this.lost) this.answer.addLost(from, to);
   }
 
   /** The beat of what sounded goes on: the answer comes with the next bar, at least one beat later. */

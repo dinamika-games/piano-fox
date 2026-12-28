@@ -158,12 +158,13 @@ The child must never pay for what the microphone did not hear, a missed tone mus
 |---|---|
 | **Something unclear, in time**; or only some of several keys | **The music goes on.** At the end, the phrase comes again, and `step.unclear` has the notes which we want to hear once more. **Only these have to be clear then**, the others only must not be wrong |
 | Another key, but not clearly; an octave; talking; something unclear, but not in time | The music stops, nothing counts, and the same step comes again, all of it |
+| **Lost sound**, as the device was too slow | As for something unclear, in time |
 | **Nothing** | The music stops, and the note is asked for without the beat, as after a mistake: that helps whether it was left out or too soft. **It is no mistake the first time** (`"not heard"`). It is one if it is the same note as the last time, or after three such tries in a row |
 | The key of a note which was unclear, only when the next one was due | Perhaps the first sound was a noise and the child came late: nothing counts |
 
 * **A phrase is won when each of its tones was clearly right in the beat**, in tries one after the other in which the music never had to stop. A tone which was not clear is never taken for played.
 * **After three tries in a row which counted nothing**, comes `offer` with `why: "not sure"`. The place is kept, and so is what was clear.
-* **`trouble`** tells what may help, in each step: `"unclear"` and `"not heard"` (closer, or a little louder), `"some keys"` (together, and all of them louder), `"octave"`, `"other key"`, `"talking"`. The words are in `TROUBLE_TEXTS`. At the offer, there are also "Hello, piano!", the keys of the computer or the screen, which earn no stars, and a break (`TROUBLE_OFFER_TEXTS`).
+* **`trouble`** tells what may help, in each step: `"unclear"` and `"not heard"` (closer, or a little louder), `"some keys"` (together, and all of them louder), `"octave"`, `"other key"`, `"talking"`, `"missed one"`, `"lost sound"`. The words are in `TROUBLE_TEXTS`. At the offer, there are also "Hello, piano!", the keys of the computer or the screen, which earn no stars, and a break (`TROUBLE_OFFER_TEXTS`).
 * **Also when an unheard note counts as a mistake**, `trouble` is `"not heard"`, and the game should say only that. We know no more.
 * **Keys and the screen cannot be too soft**, so there a missing note counts at once.
 * **In the concert**, only the phrases from the first to the last one with an unclear tone come again. If a mistake comes after such a phrase, it does not count yet, as we go back before it.
@@ -172,6 +173,74 @@ The child must never pay for what the microphone did not hear, a missed tone mus
 ### Without a beat
 
 In reading and ear games, while looking for the missed note, and in the short game, the question stays open, and the child plays the tone again whenever it likes. After three times in a row "not sure" at one note, the change is `"hard to hear"`, and `step.trouble` tells what may help, until the tone is right. The try goes on meanwhile; for a break, `judge.stop()`, and the same phrase comes again. The phrase can still be won. If nothing at all is heard, the rules cannot tell a soft tone from a child who thinks: the game may ask after some time.
+
+### A tone which we missed
+
+**If we miss a tone without a beat and the child plays on, each right tone after it looks like a wrong one**: the game still asks for E and hears D and C. This was seen with a recorded piano: after one E which the network did not hear, up to six right tones were called wrong, one after the other. For the child, that is the worst which can happen.
+
+`Whereabouts` (`src/judge/whereabouts.ts`) follows where the child may be if all it played was right:
+
+* **Something unclear, or lost sound,** may have been the next note. So the child may be at the asked note, or one further on for each such sound.
+* **A clear key which is the note at one of these places** is "not sure" (`doubt.why` is `"missed one"`), and never "wrong". From then on, the child may be right after that note, or back at the asked one.
+* **The asked note may also have been missed without any sign of it**, but this excuses only once at each note, and not the same key again: that is rather the same mistake.
+* **It only excuses.** The asked note stays the asked one until it is clearly heard, so a missed tone still never moves on.
+* **The key which was right just before**, struck again within 0.8 s, is ignored. The fox answers only after about 0.35 s, so the child may think that it was not heard.
+* **The same key later on is ignored as well, but only once after each right tone**, as it may still ring: when Chrome loses a little sound, the network hears a ringing tone as struck again ([DECISION.md](DECISION.md#lost-sound)). A key which was excused is ignored for 1 s in the same way. The rule for the last right key holds in songs with a beat, too, unless the key is the next note. Whoever really repeats the last key by mistake gets no answer the first time (in a song: "missing" instead of "wrong"), and is told at the second.
+* **After the try was given up because the hearing was too late**, the child may be anywhere in the phrase, as it may have played on. So may it at the very first phrase, as it may have begun while the game was loading.
+* **Keys and the screen are never missed**, so there each other key is a mistake at once.
+* **With a beat**, the time tells which note was meant. Only while the beat waits for a late tone, the next key had the same effect. Then the open note is now "missing", which is no mistake the first time.
+
+**How often it helps, and what it costs**, computed with `node tools/decision/missed.mjs 3000`: made-up children, the phrases of *Stepping stones*, the real rules, and a microphone which hears as often as on the held-out pianos. Who "looks" plays the note at which the fox stands; who "plays on" looks only at the end of the phrase. **No child was measured; how many play on without looking, we do not know.** Compared were:
+
+* **Always a mistake:** as it was, but for the last right key, which is ignored in all four.
+* **The next note, once:** only the key right after the asked one is excused, once at each note.
+* **Any later note:** each key which still comes in the phrase is excused.
+* **Ours**, as described.
+
+A child who plays all right: phrases in which a right tone is called wrong.
+
+| | always a mistake | the next note, once | any later note | ours |
+|---|---|---|---|---|
+| all tones; looks | 0% | 0% | 0% | 0% |
+| all tones; plays on | 43% | 37% | 0% | 4.1% |
+| not the softest; looks | 0% | 0% | 0% | 0% |
+| not the softest; plays on | 16% | 13% | 0% | 0.3% |
+| a soft child; looks | 0% | 0% | 0% | 0% |
+| a soft child; plays on | 93% | 87% | 0% | 51% |
+| all tones; plays on, with one wrong tone which it corrects | 44% | 37% | 0% | 6.3% |
+| not the softest; the same | 16% | 13% | 0% | 1.4% |
+
+A child who looks and plays one tone wrong, without the softest tones: how often it is told, if we heard the wrong key clearly.
+
+| | always a mistake | the next note, once | any later note | ours |
+|---|---|---|---|---|
+| Once: the neighbouring key | 80% | 59% | 22% | 59% |
+| Once: leaves the note out and plays the next one | 88% | 0% | 0% | 0% |
+| Once: some other key of the five | 82% | 62% | 22% | 62% |
+| Up to three times: the neighbouring key | 100% | 97% | 37% | 90% |
+| Up to three times: leaves the note out | 100% | 91% | 0% | 70% |
+| Up to three times: some other key of the five | 100% | 95% | 40% | 85% |
+
+"Up to three times" are only those of whom we heard the wrong key clearly at least twice. How often the phrase is won although one tone was wrong, once:
+
+| | always a mistake | the next note, once | any later note | ours |
+|---|---|---|---|---|
+| The neighbouring key | 48% | 61% | 85% | 61% |
+| Leaves the note out and plays the next one | 48% | 100% | 100% | 100% |
+| Some other key of the five | 47% | 60% | 85% | 60% |
+
+* **To excuse only the next note does not help**, as the child plays on, and the second and third tone are called wrong.
+* **To excuse any later note** hides two of three mistakes, and the same one for ever.
+* **Ours is unjust to hardly anybody but those who play very softly**, and there the sound has to be made louder ([TUNING.md](TUNING.md)).
+* **The price:** about four in ten single mistakes are told only when they come again, and **who leaves out a note once is not told at all, and wins the phrase**. The left out note still has to be played, as the fox waits at it. Already before, a phrase with one wrong tone was won in more than one of three cases, as the wrong key was not heard clearly.
+* **This is the side we chose**: rather a mistake which is told late than a right tone which is called wrong. If the children leave out notes often and never notice, think again.
+
+### When the device is too slow
+
+* **Lost sound is told as such**: `Evidence.onLost`, then `Judge.addLost`, with the two moments between which a strike may have got lost. This is more than the gap itself, as the network needs what follows a strike, and must listen for a moment after the gap. For claps, it comes from the count of the lost seconds in the reports of the worker.
+* **A note in it is "not sure"** (`"lost sound"`), never "missing" or wrong. In a song the music goes on, and the phrase comes again. Without a beat, `Whereabouts` takes one possible note for each quarter of a second.
+* **If the hearing is more than 1 s behind**, `Frame` gives up the try (status `"late"`), and nothing of it counts. The answers would still be right, but the child would strike again, or play on, before it sees them. The page tells the child that it did nothing wrong, and an adult to close other programs, and offers the keys of the computer. Once it is less than 0.6 s behind, the same phrase begins again by itself.
+* **At the start as well**, the game waits until the hearing has caught up, since the browser cannot listen while it loads the network.
 
 ### Clapping
 
@@ -397,6 +466,7 @@ The promises to the child, checked with made-up events over the whole way: what 
 
 * **A missed tone never moves on.** A phrase is won only if each of its tones was heard clearly, in the beat, without help. Left out, another key, an octave, too soft, unclear, too early or too late: none of them wins, at whichever note it comes.
 * **Excused is not played.** What counts no mistake still has to be played clearly later. A tone which was unclear may be so in one of the next tries, as long as the music does not stop; once it has stopped, the whole phrase begins anew. For clapping, it is always the whole rhythm in one try, with no clap missing or too many.
+* **A right tone is never called wrong because we missed another one**, or because sound was lost, wherever that is: checked for one tone missed in any way at any note, and for losses of 0.03 to 3 s at any moment, in all games. Known exceptions: two tones missed one after the other without any sign, without a beat ([how often](#a-tone-which-we-missed)); and a tone which rings on and seems struck again within 0.06 s of the next one, or, with a beat, just before the same key is due again.
 * **One strike counts for one note**, also exactly on the border between two notes: three strikes never win four notes.
 * **Silence never wins, nor does talking**, nor hammering on any keys, all keys at once, or clapping on and on. For who is silent, the game counts in once, then it waits, and counts no mistake.
 * **Who plays all right always gets on**: at once from the start, and from any place in at most seven tries for the phrase.

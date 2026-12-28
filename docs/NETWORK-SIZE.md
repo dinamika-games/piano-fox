@@ -42,6 +42,15 @@ In headless Chrome with one thread, as on GitHub Pages, on a laptop (Intel Xeon 
 | `large-8-channel` | 1.09 (1.04–1.17) | 1.34 (1.18–1.35) | 1.05 (0.96–1.12) |
 | *A step with 32 bits, median* | *17 ms* | *28 ms* | *45 ms* |
 
+**Alone on a quiet computer** (2026-12-28, the same laptop and Chrome 159, one thread, the chosen file `stored-16`; nothing else of ours ran):
+
+| How | Load | A step, median | 95% of the steps below |
+|---|---|---|---|
+| One after the other, three runs of 2400 steps (`speed.mjs 60`) | 0.6 to 1.4 | 12.6, 12.6 and 13.2 ms | – |
+| At the pace of live sound, on the test page, 3 minutes | 1.0 to 0.6 | 14.6 to 14.9 ms in each minute | 18.3 to 19.6 ms |
+
+At the pace of live sound, nothing had to wait (at most 1 ms from the second minute on), and 1 to 2 steps of 100 took longer than 20 ms. So the network keeps up on this laptop when it is quiet, just within the goal of 20 ms. The 17 ms in the table above were measured at a load of 5 to 3.
+
 Single rounds went from 0.6 to 1.9. A fourth run (load 14, 60 rounds) was as noisy as the busiest one and told nothing else.
 
 * **Stored smaller is as fast as before**, since the computing is the same.

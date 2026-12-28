@@ -65,6 +65,8 @@ export interface EvidenceHandlers {
   onPlayed(played: Played): void;
   /** Something sounded, but no key was recognized. */
   onUnclear(seconds: number): void;
+  /** Sound was lost, so nobody knows what was struck between these moments: for `Judge.addLost`. */
+  onLost?(from: number, to: number): void;
   /** All which was struck until this moment has been told now. */
   onComplete(seconds: number): void;
 }
@@ -125,7 +127,11 @@ export class Evidence {
 
   add(heard: KeysHeard): void {
     const { struck, sounding, seconds } = heard;
-    if (this.last === undefined || seconds - this.last > LONGEST_STEP) {
+    // NOTE: Also a loss of some milliseconds, which the times alone would not tell, as the network began anew.
+    if (this.last === undefined || heard.isAfterGap === true || seconds - this.last > LONGEST_STEP) {
+      // What was struck just before the loss cannot be told any more, either.
+      const from = this.waiting.reduce((first, { strike }) => Math.min(first, strike.seconds), this.last ?? Infinity);
+      if (this.last !== undefined) this.handlers.onLost?.(from - MATCH_TOLERANCE, seconds + DEAF_AFTER_GAP);
       this.current.fill(undefined);
       this.waiting = [];
       this.deafUntil = seconds + DEAF_AFTER_GAP;

@@ -15,6 +15,7 @@ export class Judge {
   private complete = -Infinity;
   private played: Played[] = [];
   private unclear: number[] = [];
+  private lost: (readonly [from: number, to: number])[] = [];
 
   /** `tell` may begin the next try at once, also in the midst of the news of the last one. */
   constructor(tell: Tell) {
@@ -31,6 +32,7 @@ export class Judge {
     next.start(seconds, (news) => this.pass(next, news));
     for (const played of this.played) next.add(played);
     for (const unclear of this.unclear) next.addUnclear(unclear);
+    for (const [from, to] of this.lost) if (to > seconds) next.addLost(Math.max(from, seconds), to);
     // What is known already counts at once.
     if (this.current === next) next.advance(this.complete);
   }
@@ -45,6 +47,12 @@ export class Judge {
   addUnclear(seconds: number): void {
     this.unclear.push(seconds);
     this.current?.addUnclear(seconds);
+  }
+
+  /** From `Evidence.onLost`: the device was too slow, and the sound between these moments was lost. */
+  addLost(from: number, to: number): void {
+    this.lost.push([from, to]);
+    this.current?.addLost(from, to);
   }
 
   /** The loudspeaker has been silent since this moment, after `play`. */
@@ -66,6 +74,7 @@ export class Judge {
     // Not before: after a leap, a new try may have begun in the midst of it.
     this.played = this.played.filter(({ seconds }) => seconds > this.complete - KEPT);
     this.unclear = this.unclear.filter((seconds) => seconds > this.complete - KEPT);
+    this.lost = this.lost.filter(([, to]) => to > this.complete - KEPT);
   }
 
   /** Gives up the current try, which still tells its end. */

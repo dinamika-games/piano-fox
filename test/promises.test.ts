@@ -3,9 +3,13 @@
 // and in `events.test.ts` for how the events come. The single rules are checked in the tests of their modules.
 
 import { describe, expect, it } from "vitest";
-import type { Expected } from "../src/judge/passage.ts";
+import { DrawnNotes } from "../src/judge/drawnnotes.ts";
+import { Judge } from "../src/judge/judge.ts";
+import { type Expected, type Passage, passageOf } from "../src/judge/passage.ts";
+import type { NoteVerdict } from "../src/judge/try.ts";
+import { Waiting } from "../src/judge/waiting.ts";
 import { child, type Fault, FAULTS, ONE_HAND, type Random, RIGHT, triesToWin } from "./children.ts";
-import { type Child, Game, GAMES, go, hasNoBeat, isClapped, isTry, LONG, play, SONGS, TWO_HANDS } from "./game.ts";
+import { type Child, Game, GAMES, go, hasNoBeat, isClapped, isTry, LONG, play, SONGS, type Sound, TONES, TWO_HANDS } from "./game.ts";
 import { randomNumbers } from "./sounds.ts";
 
 describe("a tone which was not played", () => {
@@ -112,6 +116,158 @@ describe("a tone which was not played", () => {
       });
       expect(game.won).toEqual([]);
     }
+  }, LONG);
+});
+
+// The most important promise to a child (DESIGN.md, sections 4 and 9). What we do not hear must not make it wrong, neither the
+// tone itself nor those after it.
+describe("a tone which was played right is never called wrong", () => {
+  const UNHEARD: Record<string, (key: number, seconds: number) => Sound[]> = {
+    "nothing at all": () => [],
+    "something unclear": (_, seconds) => [{ seconds }],
+    "too soft to be sure": (what, seconds) => [{ seconds, what, certainty: 0.15 }],
+    "only its octave": (key, seconds) => [{ seconds, what: key + 12 }],
+    "another key, not clearly": (key, seconds) => [{ seconds, what: key + 1, certainty: 0.6 }],
+  };
+  /** Without a beat, and without looking: one tone each second. */
+  const fluent = ({ notes }: Passage) => notes.map(({ keys }, i) => (keys as readonly number[]).map((what) => ({ what, seconds: 1 + i })));
+  const drawn = Array.from({ length: 30 }, (_, seed) => {
+    const { song } = new DrawnNotes({ tones: [60, 62, 64, 65, 67], random: randomNumbers(seed) });
+    return passageOf(song, song.phrases);
+  });
+
+  function waiting(passage: Passage, sounds: readonly Sound[], lost?: readonly [number, number]) {
+    const verdicts: NoteVerdict[] = [];
+    let isWon = false;
+    const judge = new Judge((news) => {
+      if (news.what === "verdict") verdicts.push(news.verdict);
+      if (news.what === "end") isWon = news.ending.won;
+    });
+    judge.begin(new Waiting(passage), 0);
+    if (lost !== undefined) judge.addLost(...lost);
+    for (const { seconds, what, certainty = 0.99, source = "microphone" } of sounds) {
+      if (what === undefined) judge.addUnclear(seconds);
+      else judge.add({ what, seconds, certainty, source });
+    }
+    judge.setTime(60);
+    return { verdicts, isWon, wrong: verdicts.filter(({ result }) => result === "wrong") };
+  }
+
+  it.each(Object.entries(UNHEARD))("without a beat, if we missed any one before, and the child plays on; instead we heard: %s", (_, heard) => {
+    for (const passage of [...drawn, ...TONES]) {
+      for (const target of passage.notes) {
+        const all = fluent(passage);
+        const sounds = all.flatMap((sound, i) => (i === target.index ? heard((target.keys as readonly number[])[0], 1 + i) : sound));
+        const { wrong, isWon } = waiting(passage, sounds);
+        const where = `${passage.notes.map(({ keys }) => keys).join(" ")}, note ${target.index}`;
+        expect(wrong, where).toEqual([]);
+        // It is excused, but not played.
+        expect(isWon, where).toBe(false);
+      }
+    }
+  }, LONG);
+
+  it("without a beat, if sound was lost, however long", () => {
+    for (const passage of [...drawn, ...TONES]) {
+      for (let from = 0.5; from < passage.notes.length; from += 0.3) {
+        for (const length of [0.05, 0.6, 1.4, 3]) {
+          const lost = [from, from + length] as const;
+          const sounds = fluent(passage).flat().filter(({ seconds }) => seconds < lost[0] || seconds > lost[1]);
+          expect(waiting(passage, sounds, lost).wrong, `${passage.notes.map(({ keys }) => keys).join(" ")}, lost ${lost}`).toEqual([]);
+        }
+      }
+    }
+  }, LONG);
+
+  it("without a beat, if it is struck again before the fox could answer", () => {
+    for (const passage of drawn) {
+      const [first] = fluent(passage);
+      const other = passage.notes.findIndex(({ keys }) => String(keys) !== String(passage.notes[0].keys));
+      const sounds = [...first, ...first.map((sound) => ({ ...sound, seconds: 1.5 }))];
+      expect(waiting(passage, sounds).wrong).toEqual([]);
+      if (other === 1) expect(waiting(passage, sounds).verdicts).toHaveLength(1);
+    }
+  });
+
+  it("without a beat, if a right key rings on, and is heard once more", () => {
+    // As Chrome cut 10 or 20 ms out of the ringing tone, with nothing to tell it.
+    for (const passage of [...drawn, ...TONES]) {
+      const all = fluent(passage);
+      for (let i = 0; i < all.length; i++) {
+        // NOTE: Heard together with the next tone, it still counts as struck with it. That is rare.
+        for (const after of [0.4, 0.8]) {
+          const sounds = [...all.flat(), ...all[i].map((sound) => ({ ...sound, seconds: 1 + i + after }))];
+          expect(waiting(passage, sounds).wrong, `${passage.notes.map(({ keys }) => keys).join(" ")}, note ${i} again`).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it("without a beat, if we missed one, and one after it rings on and is heard once more", () => {
+    for (const passage of drawn) {
+      const all = fluent(passage);
+      for (const missed of passage.notes.keys()) {
+        for (let i = missed + 1; i < all.length; i++) {
+          const sounds = [...all.filter((_, j) => j !== missed).flat(), ...all[i].map((sound) => ({ ...sound, seconds: 1 + i + 0.5 }))];
+          expect(waiting(passage, sounds).wrong, `${passage.notes.map(({ keys }) => keys).join(" ")}, without note ${missed}, note ${i} again`).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it.each(GAMES.filter(([, start]) => !hasNoBeat(start()) && !isClapped(start())))("nor with a beat, if it rings on until the next note is due; %s", (_, start) => {
+    const { notes } = start().step.passage!;
+    notes.forEach((note, i) => {
+      const next = notes.at(i + 1);
+      // NOTE: The same key once more cannot be told from a strike which is too early, nor from the next but one, if that is due.
+      const isIn = (one?: Expected) => (note.keys as readonly number[]).some((key) => (one?.keys as readonly number[] | undefined)?.includes(key));
+      if (next === undefined || isIn(next) || isIn(notes.at(i + 2))) return;
+      for (const part of [0.3, 0.6]) {
+        const { news } = play(start(), {
+          ...RIGHT,
+          inTime: (step, beat) => [
+            ...RIGHT.inTime(step, beat),
+            ...(note.keys as readonly number[]).map((what) => ({ what, seconds: beat.secondsAt(note.start + part * (next.start - note.start)) })),
+          ],
+        });
+        const results = news.flatMap((one) => (one.what === "verdict" ? [one.verdict.result] : []));
+        expect(results.filter((result) => result !== "right"), `note ${i}, ${part}: ${results.join(", ")}`).toEqual([]);
+      }
+    });
+  }, LONG);
+
+  it("but a real mistake is told, at the latest when it is made again", () => {
+    for (const passage of drawn) {
+      const [asked, next] = passage.notes.map(({ keys }) => (keys as readonly number[])[0]);
+      // A key which does not come any more in this phrase: at once.
+      expect(waiting(passage, [{ seconds: 1, what: 71 }]).wrong).toHaveLength(1);
+      // From keys which are never missed: at once, too.
+      if (next === asked) continue;
+      expect(waiting(passage, [{ seconds: 1, what: next, source: "screen" }]).wrong).toHaveLength(1);
+      const times = [1, 3, 5, 7].map((seconds) => ({ seconds, what: next }));
+      const { verdicts, wrong } = waiting(passage, times);
+      expect(verdicts[0]).toMatchObject({ result: "not sure", doubt: { why: "missed one" } });
+      expect(wrong.length).toBeGreaterThan(0);
+    }
+  });
+
+  it.each(GAMES)("nor missing, too many, too early or too late, wherever sound was lost; %s", (_, start) => {
+    const { step } = start();
+    const { beat, now } = play(start(), RIGHT);
+    const begin = beat === undefined ? 0 : beat.secondsAt(-1);
+    let doubts = 0;
+    for (let from = begin; from < now; from += 0.21) {
+      for (const length of [0.03, 0.3, 1, 2.5]) {
+        const game = start();
+        const { news } = play(game, RIGHT, { lost: [from, from + length] });
+        const results = news.flatMap((one) => (one.what === "verdict" ? [one.verdict.result] : []));
+        const where = `lost from ${from.toFixed(2)} for ${length} s: ${results.join(", ")}`;
+        expect(results.filter((result) => result !== "right" && result !== "not sure" && result !== "hesitated"), where).toEqual([]);
+        expect(game.state, where).toMatchObject(step.do === "ask" ? { helped: TONES.map(() => 0) } : { mistakes: 0 });
+        doubts += results.filter((result) => result === "not sure").length;
+      }
+    }
+    expect(doubts).toBeGreaterThan(5);
   }, LONG);
 });
 
