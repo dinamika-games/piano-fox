@@ -131,19 +131,19 @@ For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) te
 ## Learning and practising
 
 * **Duke, R. A., Simmons, A. L., and Cash, C. D. (2009).** It's not how much; it's how: Characteristics of practice behavior and retention of performance skills. *Journal of Research in Music Education* 56(4), 310–321. [doi:10.1177/0022429408328851](https://doi.org/10.1177/0022429408328851)
-  Stopping at a mistake, isolating it, slowing down and repeating until it is right: `src/judge/repetition.ts`, [REPETITION.md](REPETITION.md); hesitating on the first tries (§4, planned). [read, for the survey]
+  Stopping at a mistake, isolating it, slowing down and repeating until it is right: `src/judge/repetition.ts`, `rhythm.ts`, [REPETITION.md](REPETITION.md); hesitating on the first tries (§4, planned). [read, for the survey]
 * **Stambaugh, L. A. (2011).** When repetition isn't the best practice strategy: Effects of blocked and random practice schedules. *Journal of Research in Music Education* 58(4), 368–383. [doi:10.1177/0022429410385945](https://doi.org/10.1177/0022429410385945)
   Mixing old and new phrases: the morning round (§5). [abstract]
 * **Mishra, J. (2014).** Improving sightreading accuracy: A meta-analysis. *Psychology of Music* 42(2), 131–156. [doi:10.1177/0305735612463770](https://doi.org/10.1177/0305735612463770)
   The ear before the eye, and the games Echo valley, Snowed tracks and The fox's own song (§3). [read, in parts, for the survey]
 * **Mishra, J. (2016).** Rhythmic and melodic sight reading interventions: Two meta-analyses. *Psychology of Music* 44(5), 1082–1094. [doi:10.1177/0305735615610925](https://doi.org/10.1177/0305735615610925)
-  Counting aloud and clapping, always with the written rhythm (§3, §4). [abstract]
+  Counting aloud and clapping, always with the written rhythm (§3, §4): `countAlong` in `src/judge/rhythm.ts`. [abstract]
 * **Deja, J. A., Mayer, S., Čopič Pucihar, K., and Kljun, M. (2022).** A survey of augmented piano prototypes: Has augmentation improved learning experiences? *Proceedings of the ACM on Human-Computer Interaction* 6 (ISS), 226–253. [doi:10.1145/3567719](https://doi.org/10.1145/3567719), [arXiv:2208.09929](https://arxiv.org/abs/2208.09929)
   No falling notes; the picture of the keyboard is only a help, next to the staff (§1). [read, in parts]
 * **DiCienzo, A. (2019).** A comparison of the middle C and the mixed intervallic reading approaches on music reading among beginner piano students. Master's thesis, University of Ottawa. [doi:10.20381/ruor-24183](https://doi.org/10.20381/ruor-24183)
   Starting at middle C, and reading by distance as well: Climbing tree (§3, §6). [read, in parts]
 * **Kertész, C., and Honbolygó, F. (2023).** First school year tapping predicts children's third-grade literacy skills. *Scientific Reports* 13, 2298. [doi:10.1038/s41598-023-29367-5](https://doi.org/10.1038/s41598-023-29367-5)
-  The tolerance of a quarter of a beat (`src/judge/timing.ts`) and the tempos of the songs (§9), counting the eighths when it is slow (§4), and Raft (§3). How steady our made-up children are: `tools/timing/children.ts`, [TIMING.md](TIMING.md). [read, in parts]
+  The tolerance of a quarter of a beat (`src/judge/timing.ts`) and the tempos of the songs (§9), counting the eighths when it is slow (§4), and Raft (§3). Why clapping gets no slower than 80%: `src/judge/rhythm.ts`. How steady our made-up children are: `tools/timing/children.ts`, [TIMING.md](TIMING.md). [read, in parts]
 
 ## Judging the time
 

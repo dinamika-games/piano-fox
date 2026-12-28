@@ -177,10 +177,13 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Not yet seen: real children and the Galaxy A15. The delays at the start (`DELAY_AT_START`) are guesses. Loudspeakers over Bluetooth may be later than the 200 ms which we believe
 - [x] Repetition as a state machine (§4): stop, isolate the note, count in, repeat; slower, shorter, more help, and the help taken away again
   - `Repetition` in `src/judge/repetition.ts` for songs, phrase by phrase and in the concert; `Rounds` in `rounds.ts` for reading and ear games; `distanceOf` in `distance.ts` tells how far off a tone was. How to use them, and all choices which §4 leaves open: [docs/REPETITION.md](docs/REPETITION.md)
-  - For the next tasks: hesitating belongs into `Repetition.newTry`, "not sure" into `onPlayed`; both places have a note. Clapping has no repetition yet
+  - For the next tasks: hesitating belongs into `Repetition.newTry`, "not sure" into `onPlayed`; both places have a note
   - For the sessions: keep `state` after each change. For the page for the parents: `skip`
   - Not seen yet: real children. Whether three excused tries, six mistakes before the offer and the order of the help are right, only they can tell
-- [ ] Repetition for clapping, with "too early" and "too late"
+- [x] Repetition for clapping, with "too early" and "too late"
+  - `RhythmRepetition` in `src/judge/rhythm.ts`, with `echo` for Woodpecker; what it shares with songs is in `ladder.ts`. How to use it, all choices and the numbers: [docs/REPETITION.md](docs/REPETITION.md#clapping)
+  - For the games: the fox stumbles only if `isForgiven(verdict)` is false. For the task about listening: nothing may reach `ClapFinder` and `ClapLevelFollower` while the woodpecker knocks or the game speaks. When the level is lowered: `setTooSoft`
+  - Computed, not measured with children: of right phrases of eight, 10 to 12 in 100 still get a mistake counted, 6 or 7 of them for claps too early or too late; without forgiving, 25 to 28. If children count nearly as loudly as they clap, it is 30, and knowing when a clap is expected would help
   - Forgive one clap missing or too many in a phrase of eight: even within the goals of §9, the detector makes such an error in about one phrase of five (§4)
   - A phrase in which `ClapLevelFollower` lowered the level is asked for again without counting a mistake, as its first claps were not heard (§9)
 - [ ] Hesitating on the first tries; counting eighths below 80 beats a minute

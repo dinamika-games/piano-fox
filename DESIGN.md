@@ -143,7 +143,7 @@ This is the heart of the game. It follows what the best pianists did in the stud
 **In reading and ear games (no beat):** the fox waits. A wrong tone makes it wobble, and the game says what it heard, by showing that note on the staff next to the right one: "That was E. We need D, one step down." The child tries again until it is right. The phrase then counts as *helped*, and comes again later in the same sublevel. It is won when it is played without a mistake.
 
 **In rhythm games (clapping):** a missing clap, one too many or one far off the beat makes the fox stumble. The game shows whether it was too early or too late, counts in, and repeats the same two to four bars. After two failures the woodpecker shows the rhythm first, and the child counts along: "1, 2-and, 3, 4".
-**One wrong clap in a phrase of eight must be forgiven.** Now and then, the microphone misses a clap or takes a "t" for one: even within the goals of section 9, that happens in about one phrase of five. So a single clap missing or too many does not make the fox stumble. At most, the phrase is asked for again kindly, without counting a mistake.
+**One wrong clap in a phrase of eight must be forgiven.** Now and then, the microphone misses a clap or takes a "t" for one: even within the goals of section 9, that happens in about one phrase of five. So a single clap missing or too many does not make the fox stumble: the phrase is asked for again kindly, without counting a mistake. If the same clap is wrong again, as in a rest, it is a mistake. A phrase with a flaw is never won: computed, three of four children who always clap in the rest would pass otherwise ([docs/REPETITION.md](docs/REPETITION.md#forgiving-one-clap)).
 
 **In songs (with a beat):** the music stops at once. Then:
 

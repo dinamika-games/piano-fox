@@ -20,7 +20,7 @@ Two logistic regressions (Cox, 1958): one for *clap or not*, and if not, one for
 * **The squares** are for "neither little nor much". They cut the false claps while counting to less than half (7.5 to 2.9 a minute, with all numbers). Products of two different numbers helped hardly more. Boosted trees, which one cannot read any more, came to 1.8, but missed more claps of the clips.
 * **Then `clapfinder.ts`:** a certainty from 0.5 on is a clap. After one, nothing is accepted for 90 ms.
 * **The level of the child** is optional. If "Hello, hands!" gave one (`setClapLevel`: the median of `level` of four claps), then each dB which a sound is more than 12 dB softer makes a clap less likely. Without it, the loudness does not count.
-* **What the game expects** is optional, too, and apart: `withExpectation` in `clapexpectation.ts` asks for a little less near an expected clap, and a little more elsewhere. A clear clap at a wrong moment still counts. No game uses it yet.
+* **What the game expects** is optional, too, and apart: `withExpectation` in `clapexpectation.ts` asks for a little less near an expected clap, and a little more elsewhere. A clear clap at a wrong moment still counts. No game uses it, as it hides too many claps in the rests: [REPETITION.md](REPETITION.md#does-it-help-to-know-when-a-clap-is-expected).
 * **A clap is told about 0.12 to 0.15 s after it**, if the worker keeps up. More than 110 ms of sound we cannot wait for: the next clap may come after 125 ms.
 * **The page listens either for the piano or for claps**, and says for which. For claps, the network neither runs nor is loaded.
 
@@ -96,7 +96,7 @@ At 100 beats a minute, eight quarters take 4.8 s.
 | 1 false clap a minute (the goal) | 8 in 100 get one too many |
 | 2.6 a minute (only counting, level not known) | 19 in 100 would |
 
-**So even the goals leave errors in about one phrase of five.** A game must not punish a single missing or extra clap: it should ask again kindly, or pass a phrase with 7 of 8. That is for the games to decide.
+**So even the goals leave errors in about one phrase of five.** A game must not punish a single missing or extra clap: it should ask again kindly, or pass a phrase with 7 of 8. We ask again; why, and how well it works: [REPETITION.md](REPETITION.md#forgiving-one-clap).
 
 ### What only our own recordings with the children can show
 

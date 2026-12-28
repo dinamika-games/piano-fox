@@ -72,8 +72,8 @@ For a rhythm, what comes more than half a beat before a note, or before half-way
 | Rule | Where |
 |---|---|
 | Judging the time, the constant delay | Done: `timing.ts` and `timekeeper.ts`, see below and [TIMING.md](TIMING.md) |
-| Repetition, slower, shorter, with help | Done, above the tries: `repetition.ts` for songs, `rounds.ts` for reading and ear games, see [REPETITION.md](REPETITION.md). The four kinds do not know how often something was tried |
-| Forgiving one clap | From `ending.mistakes` ("missing", "too many"); the try tells all and forgives nothing |
+| Repetition, slower, shorter, with help | Done, above the tries: `repetition.ts` for songs, `rhythm.ts` for clapping, `rounds.ts` for reading and ear games, see [REPETITION.md](REPETITION.md). The four kinds do not know how often something was tried |
+| Forgiving one clap | Done, in `rhythm.ts`. The try tells all and forgives nothing, so `ending.won` is false; see [REPETITION.md](REPETITION.md#forgiving-one-clap) |
 | Hesitating | `InTimeOptions.stopsAt`, set in `Repetition.newTry`, decides after which verdict the music stops. For the beat to wait, `InTime` must take a new `Beat`: it reads all moments from it, so it can be exchanged, and told again as "beat" |
 | "Not sure" asks again | `ending.won` is false while `ending.mistakes` is empty. `Repetition` then gives the same step again and counts nothing |
 | Not listening while the game plays | `Judge.add`, for all kinds; now only `Echo` waits for `setQuiet` |
