@@ -1,0 +1,284 @@
+// The stage of all games: the landscape, the notes on it, and the fox in front. It is itself the first of the
+// games which the frame tells everything, and does what all have in common; the game itself then adds its own
+// pictures. How a game uses it: docs/GAMES.md.
+
+import type { Beat } from "../judge/beat.ts";
+import type { Expected, Passage } from "../judge/passage.ts";
+import type { Hand } from "../music/abc.ts";
+import { type HeadPlace, Sheet } from "../music/sheet.ts";
+import type { Song } from "../music/song.ts";
+import { beatPictureAt } from "./beatpicture.ts";
+import { createBeatView } from "./beatview.ts";
+import { FoxActor, type Point, type Where } from "./foxactor.ts";
+import { type FoxPictures, wantsLessMotion } from "./foxpictures.ts";
+import { FoxView } from "./foxview.ts";
+import type { Game, GameEvent, Moment } from "./game.ts";
+import { createMeadow } from "./meadow.ts";
+import type { Part } from "./rules.ts";
+import { foxHeightFor, onHead, planStage, type StagePlan } from "./stageplan.ts";
+import type { Pulse } from "../judge/pulse.ts";
+import "./stage.css";
+
+export interface StageOptions {
+  /** Without a song, there is only the landscape. */
+  song?: Song;
+  /** Only the rhythm of this hand, on one line. */
+  rhythm?: Hand;
+  /** All of the song is played without a stop, as in the concert. */
+  whole?: boolean;
+  fingers: boolean;
+  /** The present moment, as the frame tells it. */
+  moment(): Moment;
+  /** The beat, once there is a sound: `Air.pulse`. */
+  pulse(): Pulse | undefined;
+}
+
+/** Without notes, the fox is so high, as a part of the screen, and at most so many pixels. */
+const FOX_SHARE = 0.24;
+const LARGEST_FOX = 190;
+/** Where on the ground the fox stands on the grass, from its lower edge. */
+const GRASS = 0.42;
+/** Without a beat, the landscape needs so long for a step; in seconds. */
+const STROLL = 1;
+
+/** What a game tells the fox. All comes at the present moment. */
+export interface Fox {
+  /**
+   * Jumps to this note or place, to land when it is `due`, or as soon as it can. Once it is there, it breathes. The first
+   * time it is simply there.
+   */
+  jumpTo(where: Where, due?: number): void;
+  /** From note to note, each at its beat. */
+  jumpAlong(passage: Passage, beat: Beat): void;
+  /** Runs there on the ground, from one moment to another. */
+  runTo(where: Where, from: number, until: number): void;
+  /** "stumble", "cheer", "dig", "yawn" or "run", where it stands. Returns for how many seconds. With `loop`, until something else comes. */
+  act(movement: string, loop?: boolean): number;
+  /** Puts it there at once. */
+  stand(where: Where): void;
+  hide(): void;
+}
+
+export class Stage implements Game {
+  /** The whole screen. */
+  readonly element = document.createElement("div");
+  /** What a game draws behind the notes and before them, in CSS pixels as `placeOf` tells them. The fox is before both. */
+  readonly behind = layer("game-behind");
+  readonly before = layer("game-before");
+  /** For the keyboard and the hands, over the meadow; for the note heard last, in the corner; and for a short text and the buttons. */
+  readonly help = layer("game-help");
+  readonly heard = layer("game-heard");
+  readonly message = layer("game-message");
+  readonly buttons = layer("game-buttons");
+  readonly fox: Fox;
+  plan: StagePlan | undefined;
+
+  private readonly options: StageOptions;
+  private readonly scene = layer("game-scene");
+  private readonly sheetPlace = layer("game-sheet");
+  private readonly halos = layer("game-halos");
+  private readonly sheet: Sheet | undefined;
+  private readonly meadow = createMeadow(wantsLessMotion);
+  private readonly beat = createBeatView();
+  private readonly foxView = new FoxView();
+  private readonly actor: FoxActor;
+  private foxes: ReadonlyMap<string, FoxPictures> = new Map();
+  private foxHeight = 0;
+  private width = 0;
+  private height = 0;
+  private phrase = 0;
+  private part: Part | undefined;
+  /** The notes with a class of ours, to take it away again. */
+  private resting: Expected["notes"] = [];
+  private readonly points = new Map<Expected, Point>();
+  private readonly onPlaced = new Set<() => void>();
+
+  /** `parent` must be on the page. */
+  constructor(parent: HTMLElement, options: StageOptions) {
+    this.options = options;
+    const { song, fingers, rhythm } = options;
+    this.element.className = "game";
+    this.beat.element.classList.add("game-beat");
+    this.scene.append(this.halos, this.behind, this.sheetPlace, this.before, this.help, this.foxView.element, this.beat.element, this.buttons, this.message, this.heard);
+    this.element.append(this.meadow.element, this.scene);
+    parent.append(this.element);
+    if (song !== undefined) this.sheet = new Sheet(this.sheetPlace, song, { phrases: song.phrases.map((_, i) => i), fingers, rhythm });
+
+    this.actor = new FoxActor((where) => this.pointOf(where), (name) => this.foxes.get(name)?.sprite, () => this.foxHeight);
+    const { actor } = this;
+    const { moment } = options;
+    this.fox = {
+      jumpTo(where, due) {
+        const { now, secondsPerBeat } = moment();
+        actor.jumpTo(where, now, { landing: due, secondsPerBeat });
+      },
+      jumpAlong: (passage, beat) => actor.jumpAlong(passage, beat, moment().now),
+      runTo: (where, from, until) => actor.runTo(where, from, until, moment().secondsPerBeat),
+      act: (movement, loop) => actor.act(movement, moment().now, { secondsPerBeat: moment().secondsPerBeat, loop }),
+      stand: (where) => actor.stand(where),
+      hide: () => actor.hide(),
+    };
+  }
+
+  /** In CSS pixels: the room for the game, without the notch. */
+  get size(): { width: number; height: number } {
+    return { width: this.width, height: this.height };
+  }
+
+  /** The screen still has the size of the last `fit`. */
+  get isFitted(): boolean {
+    return this.width === this.scene.clientWidth && this.height === this.scene.clientHeight;
+  }
+
+  /** The height of the fox in dots of the screen, for `loadFox`. */
+  get foxPixels(): number {
+    return this.foxHeight * devicePixelRatio;
+  }
+
+  /** Whose pictures are loaded; before that, there is no fox. */
+  setFoxes(foxes: ReadonlyMap<string, FoxPictures>): void {
+    this.foxes = foxes;
+  }
+
+  /** Where the head of this note is, or that of the highest one struck with it; `undefined` if its line is not shown now, or there are no notes. */
+  placeOf({ notes }: Expected): HeadPlace | undefined {
+    const { rhythm } = this.options;
+    const highest = notes.filter(({ hand }) => rhythm === undefined || hand === rhythm).at(-1);
+    const place = highest === undefined ? undefined : this.sheet?.placeOf(highest);
+    return place && { ...place, y: place.y + this.top };
+  }
+
+  /** Where the paws of the fox are if it stands there. */
+  pointOf(where: Where): Point | undefined {
+    if ("across" in where) return { x: where.across * this.width, y: this.height - GRASS * (this.plan?.ground ?? 0) };
+    // It is asked for in each picture, and to measure costs time.
+    let point = this.points.get(where);
+    if (point === undefined) {
+      const place = this.placeOf(where);
+      if (place === undefined) return undefined;
+      point = onHead(place);
+      this.points.set(where, point);
+    }
+    return point;
+  }
+
+  /** Gives the head of this note a CSS class, or takes it away, e.g., to let it snow on it. */
+  mark(note: Expected, name: string, on = true): void {
+    for (const one of note.notes) this.sheet?.mark(one, name, on);
+  }
+
+  /** Whenever all places have changed: after turning the phone, and when a line of music was exchanged. */
+  listenToPlaces(onPlaced: () => void): void {
+    this.onPlaced.add(onPlaced);
+  }
+
+  /** Shares out the screen anew. Returns whether it can be played on, or the phone has to be turned. */
+  fit(): boolean {
+    const { clientWidth: width, clientHeight: height } = this.scene;
+    if (width === 0 || height === 0) return false;
+    this.width = width;
+    this.height = height;
+    const { song, fingers, rhythm, whole = false } = this.options;
+    const plan = (this.plan = planStage(width, height, { song, phrases: song?.phrases.map((_, i) => i) ?? [], phrase: this.phrase, whole, fingers, rhythm }));
+    this.element.classList.toggle("game-upright", plan.turn);
+    // NOTE: The scene ends above what the device covers at the bottom, but the meadow goes on to the edge.
+    const below = this.element.clientHeight - (this.scene.offsetTop + height);
+    this.meadow.setHeight(plan.ground + below);
+    Object.assign(this.sheetPlace.style, { top: `${plan.bar}px`, height: `${plan.music.height}px` });
+    this.help.style.height = `${plan.help}px`;
+    this.beat.element.style.width = `${plan.beat}px`;
+    if (!plan.turn && this.sheet !== undefined) {
+      this.sheet.fit(plan.device, plan.music.width, plan.music.height, { phrases: plan.shown });
+      this.sheet.goTo(this.phrase, 0);
+    }
+    this.foxHeight = Math.min(LARGEST_FOX, FOX_SHARE * height);
+    if (this.sheet !== undefined && !plan.turn) this.foxHeight = foxHeightFor(this.sheet.seen);
+    this.place();
+    return !plan.turn;
+  }
+
+  begin(part: Part): void {
+    const { song } = this.options;
+    const isOther = part.phrase !== this.phrase;
+    this.part = part;
+    this.phrase = part.phrase;
+    if (song !== undefined) {
+      // On a phone, there is only this phrase.
+      if (isOther && this.plan?.shown.includes(part.phrase) === false) this.fit();
+      else this.sheet?.goTo(part.phrase, part.passage.notes.at(0)?.notes.at(0)?.start ?? 0);
+      // Only some notes of the phrase are to be played: the others step back.
+      const played = new Set(part.passage.notes.flatMap(({ notes }) => notes));
+      for (const note of this.resting) this.sheet?.mark(note, "note-rests", false);
+      this.resting = song.phrases[part.phrase].notes.filter((note) => played.size > 0 && !played.has(note));
+      for (const note of this.resting) this.sheet?.mark(note, "note-rests");
+    }
+    this.place();
+  }
+
+  hear(event: GameEvent): void {
+    const { song } = this.options;
+    if (event.what === "changed") this.part = event.part;
+    if (event.what !== "at") return;
+    const { note } = event;
+    const [first] = note.notes;
+    const phrase = (this.part?.phrase ?? 0) + note.phrase;
+    if (first === undefined || song === undefined) return this.meadow.goTo(note.start, STROLL);
+    this.phrase = phrase;
+    this.sheet?.goTo(phrase, first.start);
+    if (this.seenLines !== this.lines()) this.place();
+    const { beat, secondsPerBeat } = this.options.moment();
+    const isRunning = beat !== undefined && beat >= note.start - 0.5;
+    // Evenly on towards the next note, or a stroll.
+    this.meadow.goTo(song.phrases[phrase].start + first.start + (isRunning ? note.length : 0), isRunning ? note.length * secondsPerBeat : STROLL);
+  }
+
+  draw({ now }: Moment): void {
+    const pulse = this.options.pulse();
+    const picture = pulse === undefined ? undefined : beatPictureAt(pulse, now);
+    this.beat.element.classList.toggle("game-beat-shown", picture !== undefined);
+    // Also without one: its ball would be seen even where it is hidden as a whole.
+    this.beat.show(picture);
+    this.foxView.show(this.actor.pictureAt(now, wantsLessMotion()), this.foxes, this.foxHeight);
+  }
+
+  end(): void {
+    this.element.remove();
+  }
+
+  private get top(): number {
+    return this.plan?.bar ?? 0;
+  }
+
+  /** Which lines were shown when the halos were placed. */
+  private seenLines = "";
+  private lines(): string {
+    return [...this.sheetPlace.children].map((line) => Number(line.classList.contains("sheet-line-shown"))).join("");
+  }
+
+  /** All which stands at a note comes to its place. */
+  private place(): void {
+    this.seenLines = this.lines();
+    this.points.clear();
+    // The notes of another line may be closer together. It does not grow again, or it would seem to change with each line.
+    if (this.sheet !== undefined && this.sheet.seen.length > 0) this.foxHeight = Math.min(this.foxHeight, foxHeightFor(this.sheet.seen));
+    const { part } = this;
+    const halo = (note: Expected, name: string) => {
+      const place = this.placeOf(note);
+      if (place === undefined) return [];
+      const { x, y, lineDistance } = place;
+      const element = layer(name);
+      const size = 2.5 * lineDistance;
+      Object.assign(element.style, { left: `${x - size / 2}px`, top: `${y - size / 2}px`, width: `${size}px`, height: `${size}px` });
+      return [element];
+    };
+    const { glows, unclear = [] } = part ?? {};
+    this.halos.replaceChildren(...(glows === undefined ? [] : halo(glows, "game-glow")), ...unclear.flatMap((note) => halo(note, "game-unclear")));
+    for (const tell of this.onPlaced) tell();
+  }
+}
+
+function layer(name: string): HTMLDivElement {
+  const element = document.createElement("div");
+  element.className = name;
+  return element;
+}

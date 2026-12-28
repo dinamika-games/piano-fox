@@ -77,7 +77,7 @@ The tasks are in `src/recording/plan.ts`, and `node tools/recordings/plan.mjs` p
 It is one file of 28 MB, `public/network/piano.onnx`, and comes with Git LFS. If the page says that the file is missing, install [Git LFS](https://git-lfs.com) and run `git lfs pull`. Without it, all but the recognition of the piano works.
 **The file is not under our MIT license**, see its [notice](public/network/NOTICE.md).
 
-**The fox** is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit "Dinamika Games": the painting and the model in `dev/`, and the pictures made from them in `public/fox/` and `public/icons/`. See its [notice](dev/NOTICE.md).
+**The fox and the meadow** are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit "Dinamika Games": the painting and the model in `dev/`, and the pictures made from them in `public/fox/`, `public/icons/` and `public/meadow/`. See their [notice](dev/NOTICE.md).
 
 You need the following only to make the file anew from the original weights, or to check it. It takes [Python](https://www.python.org) 3.14 with pip and 2 GB of space. On Windows, write `.venv\Scripts\python` instead of `.venv/bin/python`.
 
@@ -185,6 +185,16 @@ node tools/sounds/round.mjs                 # whole rounds: the fox, the count-i
 ### The fox
 
 `fox.html` shows the fox in the sizes of the game. It is a sprite: pictures painted beforehand from `dev/fox.png`, moved as measured in dogs where measurements exist. Nothing is rendered in 3D. How they are made, what is measured and what is made up is in [docs/FOX.md](docs/FOX.md).
+
+### The frame of the games
+
+`games.html` plays a very plain game, to try out what all games have in common: the notes in the landscape with the fox on them, the rules, the beat, the pause. The computer can play by itself, with and without mistakes. [docs/GAMES.md](docs/GAMES.md) tells how to write a game. To check it by numbers, in Chrome:
+
+```
+npm run build
+node tools/game/check.mjs                   # contrast, what the fox covers, the pause, the time for drawing; about three minutes
+python tools/meadow/make.py                 # makes public/meadow/ again from dev/meadow/
+```
 
 ### Without a piano
 

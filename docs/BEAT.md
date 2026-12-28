@@ -63,7 +63,7 @@ So what rings on is not struck again, and the span needs not wait until the damp
 * **So the game listens for its own ticks** (`src/sound/roundtrip.ts`): if at least 4, and three quarters, of the last 8 ticks have an onset after the same delay (within 0.02 s, at most 0.7 s), that is it. A count-in of four beats is enough. On the built page, with its own sound led back to its microphone, it measured 100 to 101 ms for a delay of 100 ms, and 300 to 301 ms for one of 300 ms, while the browser told 32 to 48 ms.
 * **Before the first ticks of a session, a loudspeaker over Bluetooth which the browser does not know may outlast the span:** if it is more than about 0.25 s late, the end of the fox's last tone may be heard on the child's turn. The strikes of that tone themselves lie well before. A game should therefore let the child count in once before the fox plays, or play the ticks of a count-in to the fox as well.
 * **With headphones, nothing is learned**, and nothing is needed.
-* `Timekeeper` believes a constant delay of at most 0.2 s ([TIMING.md](TIMING.md)). Who plays to a loudspeaker which is later than that is told "too late" where the time counts. **Still to do:** let it start from `air.measuredDelay`.
+* `Timekeeper` believes a constant delay of at most 0.2 s ([TIMING.md](TIMING.md)). So it starts from `air.measuredDelay` where that is known (`Timekeeper.setDevice`), and has to learn only the rest.
 
 ### A whole round
 

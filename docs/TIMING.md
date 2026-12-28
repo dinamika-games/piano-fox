@@ -26,7 +26,7 @@ How to use it: [JUDGE.md](JUDGE.md#the-time). Works are cited in full in [REFERE
 * **It is the median** of the last 24 strikes, so single mistakes hardly move it (Hampel, 1974). At first, what we assume counts as four strikes, then less and less.
 * **It changes only between two tries.**
 * **A tempo which runs away is no delay.** If a phrase clearly gets faster or slower (by the median slope of Sen, 1968), only its start counts, as the child begins with the count-in. Within a phrase the delay is fixed, so the child is told that it runs away.
-* **It believes −100 to +200 ms**, and nothing from 0.42 beats on, as that is rather between the beats. From 0.36 beats on, it wants to see it in two phrases running. So a loudspeaker over Bluetooth, which may be later, does not work.
+* **It believes −100 to +200 ms**, and nothing from 0.42 beats on, as that is rather between the beats. From 0.36 beats on, it wants to see it in two phrases running. A loudspeaker over Bluetooth may be later. So where the game has heard its own ticks, it takes out this delay first (`setDevice`, [BEAT.md](BEAT.md)), and these limits hold only for what is left. Without a microphone nobody measures it, and such a loudspeaker does not work.
 * **It learns nothing** from notes closer than 0.39 s to another one, from wrong keys, or from a phrase in which more than a third of the verdicts belong to no strike in its place.
 * **It learns nothing from the first late tone on for which the beat waited** ([JUDGE.md](JUDGE.md#hesitating)): from there, the beat follows the child.
 * **At the start** it assumes 60 ms for the microphone, 50 for the screen and 30 for the keys of the computer. **These are guesses.** Phones took 35 to 140 ms for touch and picture together (Nicosia et al., 2023).

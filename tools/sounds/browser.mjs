@@ -29,7 +29,7 @@ async function connect(url) {
   };
 }
 
-/** `run` takes an expression, waits for its promise, and gives its value; `close` ends the browser. */
+/** `run` takes an expression, waits for its promise, and gives its value; `close` ends the browser. Only Chrome: `send` is its DevTools protocol. */
 export async function openBrowser(name, page) {
   const isFirefox = name === "firefox";
   // NOTE: The Firefox of Ubuntu (a snap) cannot see our /tmp, only this folder of its own.
@@ -89,7 +89,7 @@ export async function openBrowser(name, page) {
       return answer.result.value;
     };
     while (!(await run(`document.readyState === "complete" && location.href !== "about:blank"`))) await new Promise((resolve) => setTimeout(resolve, 50));
-    return { run, close };
+    return { run, close, send };
   } catch (error) {
     await close();
     throw error;

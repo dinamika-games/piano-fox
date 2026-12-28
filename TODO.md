@@ -204,7 +204,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] The game does not listen while it plays; low, soft tick, but above A5 (about 960 Hz, §8), told to `Evidence.addTick`; visible beat
   - Done and tested with recorded and computed sounds: [docs/BEAT.md](docs/BEAT.md). `Air` tells who has the turn, plans the ticks and learns from them how late the game hears itself; `createBeatView` shows the beat. A game has only to use them
   - 👤 Missing: try `beat.html` on the Galaxy A15 next to the piano, five minutes, [step by step](docs/BEAT.md#what-only-a-real-piano-can-tell). Is the tick loud enough, and softer than the piano and the claps?
-  - Later: `Timekeeper` should start from the delay which `Air` measured, for loudspeakers over Bluetooth which are more than 0.2 s late
+  - `Timekeeper` starts from the delay which `Air` measured, for loudspeakers over Bluetooth which are more than 0.2 s late
 
 ### Fox and games
 
@@ -217,7 +217,11 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [x] The movements of the fox: run, jump, stumble, dig, cheer, yawn, and a quiet breathing while it stands
   - They follow motion capture or the literature, for foxes or else dogs, and cite it (§7). The actions in the model are of unknown origin, so do not ship them
   - Eight sprites in `public/fox/`. The run follows measured dogs, the jump and the breathing partly, stumble and yawn a little; digging and cheering are made up, as nothing was measured. The table is in [docs/FOX.md](docs/FOX.md#the-movements), with what a game has to do so that the fox lands on the beat and its paws do not slide
-- [ ] The frame for games: a game gets the notes and the verdicts, and only draws
+- [x] The frame for games: a game gets the notes and the verdicts, and only draws
+  - How to write a game, with an example, and what we measured: [docs/GAMES.md](docs/GAMES.md). `games.html` tries it out with a very plain game and all kinds of rules; the computer can play by itself
+  - The landscape of world 1 is there, 152 kB in five files, made from the painted layers by `tools/meadow/make.py`
+  - Checked in Chrome on the computer, in the sizes of all devices. Not yet seen: the Galaxy A15 itself, a real piano, Firefox and Safari
+  - With two staffs, the fox is small (31 to 39 pixels), so that it covers nothing. To be looked at again for world 3
 - [ ] **Stepping stones**
 - [ ] **Hurdles**
 - [ ] **Hide and seek**

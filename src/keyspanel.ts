@@ -2,7 +2,8 @@
 // fingers. Plain on purpose: the games bring their own pictures.
 
 import type { PageClock } from "./input/clock.ts";
-import { type Focused, focusOf, isInRange, Keys, PLACES } from "./input/keys.ts";
+import { isInRange, Keys, PLACES } from "./input/keys.ts";
+import { attachKeys } from "./input/pagekeys.ts";
 import type { Played } from "./input/played.ts";
 import { fill, KEYS_TEXTS, keyName } from "./texts.ts";
 
@@ -84,26 +85,6 @@ export function createKeysPanel(clock: PageClock, onPlayed: (played: Played) => 
     higher.disabled = !keys.canMove(1);
   }
 
-  // Whether the focus was moved by the keyboard, and not by a tap or a click.
-  let withKeyboard = false;
-  window.addEventListener("pointerdown", () => (withKeyboard = false), true);
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Tab") withKeyboard = true;
-    const focused = event.target instanceof HTMLElement ? (event.target as Focused) : document.body;
-    if (keys.keyDown(event, focusOf(focused, withKeyboard))) event.preventDefault();
-  });
-  window.addEventListener("keyup", (event) => {
-    // NOTE: Firefox presses a focused button only when the space bar goes up.
-    if (keys.keyUp(event.code)) event.preventDefault();
-  });
-  window.addEventListener("blur", () => keys.releaseAll());
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) keys.releaseAll();
-  });
-  // A list keeps the focus after a choice, and would then take all letters for itself.
-  document.addEventListener("change", ({ target }) => {
-    if (!withKeyboard && target instanceof HTMLSelectElement) target.blur();
-  });
-
+  attachKeys(keys);
   return element;
 }

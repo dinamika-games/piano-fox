@@ -490,6 +490,10 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/music/layout.ts`, `sheet.ts` | How large the notes are on each screen, which bars stand where, and how the lines turn over; the first without a browser | Plain TypeScript |
 | `src/sound/` | The piano of the game: plays keys and phrases at exact times, tuned to the child's piano, and tells when all is quiet; recorded tones, or computed ones if the file cannot be had ([docs/SOUNDS.md](docs/SOUNDS.md)) | Web Audio |
 | `src/sound/air.ts` | Who has the turn: when the microphone does not count, the ticks, and how late the game hears itself, which it learns from its own ticks ([docs/BEAT.md](docs/BEAT.md)) | Plain TypeScript |
+| `src/game/frame.ts`, `rules.ts`, `game.ts` | The frame of all games: joins the rules, the judge, the beat, the sound and the hearing, and tells a game what there is to draw; without a browser ([docs/GAMES.md](docs/GAMES.md)) | Plain TypeScript |
+| `src/game/stage.ts`, `stageplan.ts`, `foxactor.ts`, `foxview.ts`, `meadow.ts` | What all games show: the landscape, the staff, the fox; the shares of the screen and the way of the fox without a browser | SVG, a small 2D canvas, layers moved by CSS |
+| `src/game/gamepage.ts`, `sound.ts` | Opens a game: the sound, the microphone, the start, the pause, the questions | The same |
+| `src/gamespage.ts`, `src/games/trial.ts` | The page `games.html`, for developers, with a very plain game | The same |
 | `src/game/beatpicture.ts`, `beatview.ts` | The visible beat: a ball which hops around a ring; the first without a browser | SVG |
 | `src/beat.ts` | The page `beat.html`, for developers, to try out all of this | The same |
 | `src/sounds.ts` | The page `sounds.html`, for developers, to listen to it | The same |
@@ -499,6 +503,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/game/` | Fox, worlds, screens | SVG for the staff, a 2D canvas around it; no WebGL |
 | `src/game/sprite.ts`, `coat.ts`, `foxpictures.ts` | The fox: which picture when, tied to the beat; the colour of its fur; loading and drawing. The first two without a browser ([docs/FOX.md](docs/FOX.md)) | Sprites in WebP, with a JSON file for each movement |
 | `src/fox.ts` | The page `fox.html`, for developers, to look at the fox | The same |
+| `tools/meadow/`, `public/meadow/` | Makes the layers of the landscape from the painted ones | Python |
 | `tools/fox/`, `dev/` | Makes the sprites and the icons from the painting and the movements; for development only, never in the built page | Python; Blender only to try out actions of the 3D model |
 | `src/progress/` | Sessions, stars, the morning round (section 11) | localStorage, as *Learn by Boxing* |
 | `tools/songs/` | `npm run song`: whether a song fits its world, can be played by a child, has its rights, and fits on a phone; also in the tests ([songs/README.md](songs/README.md#what-is-checked)) | Plain TypeScript, Node.js |
@@ -536,7 +541,7 @@ There one can skip a level, set the tolerance of the rhythm, repeat "Hello, pian
 ## 12. Rights
 
 * **Songs:** each file names the composer with the year of death, or an old printed source, and is CC0 for our arrangement. A song is free for us if its authors died over 70 years ago. The old edition must be older than 95 years, as the page can also be opened in the USA. The tests check the years; whether they are true, a person has to check. To be looked at with special care: *Happy Birthday*, *When the Saints*, *We Wish You a Merry Christmas* and *Scarborough Fair*, which have well-known later versions.
-* **Piano sounds, pictures and voices:** our own, or CC0. For the painting and the 3D model of the fox, see [docs/LICENSES.md](docs/LICENSES.md#the-fox).
+* **Piano sounds, pictures and voices:** our own, or CC0. For the painting and the 3D model of the fox, see [docs/LICENSES.md](docs/LICENSES.md#the-fox); [the meadow](docs/LICENSES.md#the-meadow) has the same license.
 * **Code:** MIT, as the repository.
 * **The network:** the weights are not ours, and our MIT license must not seem to cover them. It has its own notice in `public/network/`; what we found is in [docs/LICENSES.md](docs/LICENSES.md).
 

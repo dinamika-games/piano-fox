@@ -5,14 +5,10 @@ import { addTo, setText } from "./dom.ts";
 import { beatPictureAt } from "./game/beatpicture.ts";
 import { createBeatView } from "./game/beatview.ts";
 import { wantsLessMotion } from "./game/foxpictures.ts";
-import { CLAP_DELAY, playedOf } from "./hearing/clapfinder.ts";
+import { type GameSound, openGameSound } from "./game/sound.ts";
 import type { Span } from "./hearing/deaf.ts";
-import { Evidence } from "./hearing/evidence.ts";
-import { type Hearing, startHearing } from "./hearing/hearing.ts";
-import { deviceStorage, loadPiano } from "./hearing/pianostore.ts";
 import { PageClock } from "./input/clock.ts";
-import { type Microphone, openMicrophone } from "./input/microphone.ts";
-import type { Played } from "./input/played.ts";
+import type { Mode, Played } from "./input/played.ts";
 import { InTime } from "./judge/intime.ts";
 import { Judge } from "./judge/judge.ts";
 import { type Expected, type Passage, passageOf } from "./judge/passage.ts";
@@ -20,12 +16,8 @@ import { Timekeeper } from "./judge/timekeeper.ts";
 import type { News } from "./judge/try.ts";
 import { createKeysPanel } from "./keyspanel.ts";
 import { loadSong } from "./music/songs.ts";
-import { Air } from "./sound/air.ts";
-import { GamePiano, type Playing } from "./sound/piano.ts";
-import { loadPianoSound } from "./sound/pianofile.ts";
-import { startWithTap } from "./sound/start.ts";
+import type { Playing } from "./sound/piano.ts";
 import type { Strike } from "./sound/strike.ts";
-import { tickPlayer } from "./sound/tickplayer.ts";
 import { BEAT_TRIAL_TEXTS as TEXTS, fill } from "./texts.ts";
 import "./style.css";
 
@@ -88,15 +80,7 @@ still.addEventListener("change", () => (views = makeViews()));
 const clock = new PageClock();
 const keeper = new Timekeeper();
 
-/** All which belongs to one AudioContext: that of the microphone, or one of its own. */
-interface Setup {
-  context: AudioContext;
-  air: Air;
-  piano: GamePiano;
-  microphone?: { opened: Microphone; hearing: Hearing };
-  endTaps(): void;
-}
-let setup: Setup | undefined;
+let setup: GameSound | undefined;
 let playing: Playing | undefined;
 let heardUntil: number | undefined;
 let spans: readonly Span[] = [];
@@ -111,83 +95,21 @@ const addPlayed = (played: Played) => {
   heard.counted++;
   judge.add(played);
 };
-const evidence = () =>
-  new Evidence({
+const open = (mode: Mode): Promise<GameSound> =>
+  openGameSound(listens.checked ? mode : undefined, {
     onPlayed: addPlayed,
     onUnclear(seconds) {
       heard.unclear++;
       judge.addUnclear(seconds);
     },
-    onComplete: (seconds) => (heardUntil = seconds),
-  });
-
-async function open(mode: "piano" | "clapping"): Promise<Setup> {
-  let microphone: Setup["microphone"];
-  let recognition = evidence();
-  let context: AudioContext;
-  if (listens.checked) {
-    const opened = await openMicrophone();
-    let networkReady: () => void = () => {};
-    let networkFailed: (error: Error) => void = () => {};
-    const ready = new Promise<void>((resolve, reject) => ([networkReady, networkFailed] = [resolve, reject]));
-    ready.catch(() => {});
-    try {
-      const hearing = await startHearing(
-        opened,
-        {
-          onReport({ seconds }) {
-            if (mode === "clapping") heardUntil = seconds - CLAP_DELAY;
-          },
-          onNetwork(network) {
-            if (network.state === "ready") networkReady();
-            else if (network.state !== "loading") networkFailed(new Error(network.state === "broken" ? network.message : network.state));
-          },
-          onHeard: (one) => recognition.add(one),
-          onOnset(onset) {
-            recognition.addOnset(onset);
-            setup?.air.addOnset(onset);
-            // Only for the page: how often the game heard itself.
-            if (onset.range === "keys" && spans.some(({ from, until }) => onset.seconds >= from && onset.seconds < until)) heard.ignored++;
-          },
-          onSound(sound) {
-            const played = playedOf(sound);
-            if (played !== undefined) addPlayed(played);
-          },
-          onMeasured() {},
-          onFailure: (message) => fail(new Error(message)),
-        },
-        loadPiano(deviceStorage()),
-        mode,
-      );
-      microphone = { opened, hearing };
-      context = hearing.context;
-      if (mode === "piano") await ready;
-    } catch (error) {
-      opened.stop();
-      microphone?.hearing.stop();
-      throw error;
-    }
-  } else context = new AudioContext();
-  const endTaps = startWithTap(context);
-  const cents = loadPiano(deviceStorage())?.cents;
-  const air = new Air(context, tickPlayer(context, cents), {
-    onDeaf(told) {
-      spans = told;
-      recognition.setDeaf(told);
-      microphone?.hearing.setDeaf(told);
+    onHeardUntil: (seconds) => (heardUntil = seconds),
+    onOnset({ range, seconds }) {
+      // Only for the page: how often the game heard itself.
+      if (range === "keys" && spans.some(({ from, until }) => seconds >= from && seconds < until)) heard.ignored++;
     },
-    onTick: (tick) => recognition.addTick(tick),
-    onTicking: (hertz) => microphone?.hearing.setTick(hertz),
+    onDeaf: (told) => (spans = told),
+    onFailure: fail,
   });
-  return { context, air, piano: new GamePiano(context, await loadPianoSound(context), cents), microphone, endTaps };
-}
-
-function close({ context, microphone, endTaps }: Setup): void {
-  endTaps();
-  microphone?.hearing.stop();
-  microphone?.opened.stop();
-  if (microphone === undefined) void context.close();
-}
 
 async function musicOf(chosen: What): Promise<{ passage: Passage; strikes: Omit<Strike, "seconds">[] }> {
   if (chosen === "song") {
@@ -227,14 +149,14 @@ function fail(error: unknown): void {
 async function begin(): Promise<void> {
   halt(TEXTS.states.loading);
   const mine = tap;
-  if (setup !== undefined) close(setup);
+  setup?.close();
   setup = undefined;
   heardUntil = undefined;
   Object.assign(heard, { ignored: 0, counted: 0, unclear: 0 });
   const chosen = what.value as What;
   const perMinute = Number(tempo.value);
   const [opened, { passage, strikes }] = await Promise.all([open(chosen === "claps" ? "clapping" : "piano"), musicOf(chosen)]);
-  if (mine !== tap) return close(opened);
+  if (mine !== tap) return opened.close();
   setup = opened;
   const { context, air, piano } = opened;
   air.ticks = ticks.checked;
@@ -266,7 +188,7 @@ ticks.addEventListener("change", () => {
 function draw(): void {
   requestAnimationFrame(draw);
   if (setup === undefined) return;
-  const { air, context, microphone } = setup;
+  const { air, context, listens: isListening } = setup;
   clock.sample();
   air.update();
   if (next !== undefined && !air.isSounding) {
@@ -274,7 +196,7 @@ function draw(): void {
     next = undefined;
     go();
   }
-  judge.setTime(clock.now(), microphone === undefined ? undefined : (heardUntil ?? -Infinity));
+  judge.setTime(clock.now(), !isListening ? undefined : (heardUntil ?? -Infinity));
   const picture = beatPictureAt(air.pulse, air.audible(clock.now()));
   for (const view of views) view.show(picture);
   const measured = air.measuredDelay === undefined ? TEXTS.notMeasured : fill(TEXTS.measured, { delay: Math.round(1000 * air.measuredDelay) });

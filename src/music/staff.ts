@@ -32,6 +32,16 @@ export interface DrawnNote {
   parts: SVGGraphicsElement[];
   /** The whole note or chord, with its stem and fingers. Beams, ties and slurs are apart. */
   group: SVGGraphicsElement;
+  /** Where the digits of its fingers are; with a chord, those of all its notes. */
+  fingers: Box[];
+}
+
+/** From its upper left corner. */
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 export interface DrawnBarLine {
@@ -68,6 +78,8 @@ type Placed = { places: readonly Place[] };
 
 /** Around the music, in the units of abcjs. */
 const PADDING = 6;
+/** Of the box of a letter, so much is empty above and below a digit. */
+const EMPTY = 0.18;
 
 /** How single notes look differently from how they were drawn, by where they are written. */
 export class Looks {
@@ -217,6 +229,12 @@ function draw(parent: HTMLElement, written: WrittenSong, options: StaffOptions, 
     return { x: (x + width / 2) * scale, y: (y + height / 2) * scale, width: width * scale, height: height * scale };
   };
 
+  const digitOf = (element: SVGGraphicsElement): Box => {
+    const { x, y, width, height } = boxOf(element);
+    const tall = height * (1 - 2 * EMPTY);
+    return { x: x - width / 2, y: y - tall / 2, width, height: tall };
+  };
+
   // NOTE: `abselem`, with what was drawn, is missing in the types of abcjs. Its list of what
   // can be selected has the same, but would make each bar line a stop of the Tab key.
   const drawn = tune.lines
@@ -236,18 +254,21 @@ function draw(parent: HTMLElement, written: WrittenSong, options: StaffOptions, 
       continue;
     }
     const children = [...group.children] as SVGGraphicsElement[];
+    const fingers = item.notes.some(({ finger }) => finger !== undefined)
+      ? children.filter(({ tagName, textContent }) => tagName === "text" && /^[1-5]$/.test(textContent ?? "")).map(digitOf)
+      : [];
     const byHeight = (a: { y: number }, b: { y: number }) => b.y - a.y;
     const heads = children.filter((child) => child.classList.contains("abcjs-notehead"));
     const ordered = heads.map((head) => ({ head, ...boxOf(head) })).sort(byHeight);
     if (options.rhythm !== undefined) {
-      for (const note of item.notes) notes.set(note.place.from, { note, hand, line, ...ordered[0], parts: [ordered[0].head], group });
+      for (const note of item.notes) notes.set(note.place.from, { note, hand, line, ...ordered[0], parts: [ordered[0].head], group, fingers });
       continue;
     }
     if (ordered.length !== item.notes.length) throw new Error(`${ordered.length} heads for ${item.notes.length} notes.`);
     [...item.notes]
       .sort((a, b) => heightOf(a) - heightOf(b))
       .forEach((note, n) => {
-        notes.set(note.place.from, { note, hand, line, ...ordered[n], parts: [ordered[n].head], group });
+        notes.set(note.place.from, { note, hand, line, ...ordered[n], parts: [ordered[n].head], group, fingers });
       });
     const own = item.notes.map(({ place }) => notes.get(place.from) as DrawnNote);
     for (const child of children) {

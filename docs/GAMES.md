@@ -1,0 +1,111 @@
+# How to write a game
+
+A game is one small module in `src/games/` which **only draws**. It gets the notes with their places on the screen, what happened, and the beat. It never says what is right or wrong, never opens a microphone, and never counts. All that is the frame, `src/game/`. To try it out: `games.html`.
+
+## An example
+
+The fox stands on the note to be played, stumbles at a mistake, and cheers when a phrase is won. This is a whole game (`src/games/trial.ts` is nearly this one):
+
+```ts
+import type { GameKind } from "../game/game.ts";
+
+export const hop: GameKind = {
+  rules: "song",
+  make: ({ fox }) => ({
+    hear(event) {
+      if (event.what === "ask") fox.jumpTo(event.note, event.due);
+      if (event.what === "verdict" && event.how === "mistake") fox.act("stumble");
+    },
+    over: (change) => (change === "phrase won" ? fox.act("cheer") : 1),
+  }),
+};
+```
+
+And this opens it over the whole page, best at a tap, as the browser then allows the sound:
+
+```ts
+openGame(document.body, {
+  game: hop,
+  rules: { kind: "song", song },
+  fingers: true,
+  listens: true,                    // with the microphone; otherwise only the keys and the screen
+  kept, keep: (state) => { … },     // plain data, so that the child goes on at the same place
+  onClose(isDone) { … },
+});
+```
+
+## The rules
+
+`rules` says which of the four kinds of DESIGN.md, [section 3](../DESIGN.md#3-how-a-level-works), a game has:
+
+| `kind` | What the child does | `due` at "ask" |
+|---|---|---|
+| `song`, `concert` | Plays in time, phrase by phrase or all of it | yes |
+| `clapping` | Claps the rhythm of the song in time | yes |
+| `woodpecker` | The same, after the game has knocked it | yes |
+| `reading` | Plays each note until it is right, without a beat | no |
+| `ear` | Finds the tones which the game played. There are no notes on the screen | no |
+| `free` | Whatever they like; nothing is judged | – |
+
+The same game must work with and without `due`: after some mistakes, the frame also lets a child look for the notes of a `song` without the beat.
+
+## What a game is told
+
+All parts of `Game` (`src/game/game.ts`) are optional.
+
+* **`begin(part)`**: a try begins, also the same one again after a mistake or a pause. `part.passage.notes` are the notes to be played now. Put everything to its place.
+* **`hear(event)`**:
+
+  | `event.what` | |
+  |---|---|
+  | `ask` | This note comes next: here the fox goes. `due`: when it should land. With the microphone it may already be over, as the answer to the last note takes about 0.3 s; `jumpTo` manages that |
+  | `verdict` | `how` is `right`, `mistake` or `unsure`. **At `unsure`, nothing may look like a mistake**: we did not hear it well |
+  | `sounds` | The game itself plays now, and the child listens |
+  | `beat`, `wait` | The beat runs, with a count-in; it stands still, as a note is late |
+  | `at` | The reader has come to this note, by the beat or because it was played |
+  | `played` | Only in `free` |
+  | `changed` | The help has changed during the try, or a phrase of the concert is won |
+
+* **`over(change, ending)`**: the try is over. Return for how many seconds there is something to see (0.5 to 8).
+* **`placed()`**: all places are other ones now, as the phone was turned or another line of music came.
+* **`draw(moment)`**: about 30 times a second, only while it is played. Do nothing if nothing moves.
+* **`end()`**: the game is closed. What is in the stage goes by itself.
+
+All times are those of what one **hears** now; `moment.now` is the same clock as `due`.
+
+## What a game may use
+
+`make` gets the `Stage` (`src/game/stage.ts`). From back to front: the landscape, `behind`, the notes, `before`, `help`, the fox, and the bar with the pause, `message`, the beat, and `heard`.
+
+* `fox.jumpTo`, `jumpAlong`, `runTo`, `act`, `stand`, `hide`. A place is a note, or `{ across: 0…1 }` on the grass. It is said once; the fox then moves by itself, also after the phone was turned. Name movements other than standing, jumping, stumbling and cheering in `movements`, so that they are loaded.
+* `placeOf(note)`: where its head is, in CSS pixels, and how far the lines are apart. `undefined` if its line is not shown. Ask again at `placed`.
+* `behind` and `before`: append your own elements, and move them by `transform` or CSS, which costs least.
+* `mark(note, "class")`: gives a note head a CSS class.
+* `help` (over the meadow) and `heard` (in the upper right corner) are empty: they are kept free for the keyboard, the hands, and the note heard last. On a phone, `help` has no height.
+
+The stage itself lets the missed note glow (with a ring, so not only by colour), puts dots around what we want to hear once more, and makes the notes pale which are not to be played now.
+
+## Pause
+
+The button, Escape, a page in the background, a phone call, and a phone held upright all pause: nothing counts, all sound stops, and the same try begins again with its count-in. Only the turned phone goes on by itself.
+
+## What is where on the screen
+
+`src/game/stageplan.ts` shares it out, and the notes come first:
+
+* The landscape gets 20% of the height, or less, down to 5%, if the notes would get clearly smaller, be fewer, or lose their fingers. When there are less than 72 pixels, only the flowers in front look in from below.
+* On a phone there is one phrase at a time; in the concert, and on larger screens, all of the song.
+* The fox is 3.2 distances of the lines high, or less, down to 2.2, so that it covers neither a finger nor the next note. It stands a little right of the note head, so that the stem comes out between its tail and its head.
+* The landscape moves slowly with the music, the music never. For people who asked for less motion, the landscape stands still, and the fox only changes its place.
+
+## What we measured
+
+On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome without a window, in the sizes of a computer, a tablet both ways, and a Galaxy A15 sideways, with and without the bars of the browser.
+
+* **Contrast:** black on the darkest dot of the landscape behind the notes is at least 16 : 1, usually 19 : 1, with one staff and with two. (WCAG 2.2 asks for 4.5 : 1 for text.) The lines were 12 to 24 pixels apart.
+* **The standing fox hid** no finger and no note to come, in *Hot Cross Buns* and in a made-up song with two staffs. There it is small, 31 to 39 pixels high, instead of 67 to 77.
+* **Drawing:** in the size of the phone, the page computed 8 to 18% of the time while it was played, and 30 to 58% when Chrome made the processor 6 times slower. The laptop was busy with other work (a load of 9 to 12 on 12 threads), hence the range. In a pause it computed nothing (below 1%).
+  * This is one thread. The network has another one, in its worker, so they do not wait for each other as long as the phone has a free core.
+  * So we draw 30 pictures a second and not 90, and the layers of the landscape are moved by the browser itself.
+  * **Not measured: the Galaxy A15**, and what its graphics processor does. Look at *Computing* on the test page there first.
+* **Hearing:** with computed tones in place of a microphone, the real network heard the first notes, and the fox went on to the next ones. No real piano has been tried with a game.

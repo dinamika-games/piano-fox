@@ -1,0 +1,200 @@
+/* The stage of the games, see `stage.ts`. */
+
+.game {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  /* NOTE: "svh" is the height with the bars of the browser, so nothing is drawn anew when one goes away. */
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  color: #111;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Neither the notch nor round corners may cover anything but the landscape. */
+.game-scene {
+  position: absolute;
+  inset: env(safe-area-inset-top) max(0.75rem, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(0.75rem, env(safe-area-inset-left));
+}
+
+.game-halos,
+.game-behind,
+.game-before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.game-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  color: #000;
+}
+
+/* Not to be played in this try. */
+.game-sheet .note-rests {
+  opacity: 0.35;
+}
+
+.game-fox {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.game-fox[hidden] {
+  display: none;
+}
+
+.game-buttons {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.game-buttons button {
+  min-width: 2.75rem;
+  padding: 0.25rem;
+  margin-top: 2px;
+  border-color: #4a3222;
+  color: #4a3222;
+  background: rgb(255 253 246 / 0.85);
+}
+
+/* The note heard last. */
+.game-heard {
+  position: absolute;
+  right: 0;
+  top: 2px;
+  min-width: 2.75rem;
+  height: 2.75rem;
+}
+
+.game-beat {
+  position: absolute;
+  right: 3.25rem;
+  top: 2px;
+  visibility: hidden;
+}
+
+.game-beat-shown {
+  visibility: visible;
+}
+
+.game-message {
+  position: absolute;
+  left: 7rem;
+  right: 12rem;
+  top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.game-message > span {
+  padding: 0.2rem 0.75rem;
+  border-radius: 0.75rem;
+  background: rgb(255 253 246 / 0.85);
+}
+
+.game-help {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* The note which was missed last. It glows, and the ring tells it without colour. */
+.game-glow,
+.game-unclear {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.game-glow {
+  border: 3px solid #a55a00;
+  background: radial-gradient(#ffd34d 30%, #ffe9a6 75%);
+}
+
+/* What we want to hear once more: friendly dots, as it was no mistake. */
+.game-unclear {
+  border: 3px dotted #3b6ea5;
+}
+
+/* What lies over the stage: the start, the pause, a question. */
+.game-card {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+  background: rgb(255 250 236 / 0.6);
+}
+
+.game-card[hidden] {
+  display: none;
+}
+
+.game-card > * {
+  margin: 0;
+}
+
+.game-card h2 {
+  padding: 0.25rem 1rem;
+  border-radius: 0.75rem;
+  background: #fffdf6;
+}
+
+.game-card p {
+  max-width: 34rem;
+  padding: 0.25rem 1rem;
+  border-radius: 0.75rem;
+  background: #fffdf6;
+}
+
+.game-card button {
+  min-width: 14rem;
+  min-height: 3.5rem;
+  border-color: #4a3222;
+  font-size: 1.25rem;
+  background: #fffdf6;
+}
+
+.game-upright .game-sheet,
+.game-upright .game-fox,
+.game-upright .game-halos,
+.game-upright .game-behind,
+.game-upright .game-before,
+.game-upright .game-beat {
+  display: none;
+}
+
+.game-turn {
+  display: none;
+  z-index: 2;
+}
+
+.game-upright > .game-turn {
+  display: grid;
+}
+
+.game-upright > .game-card:not(.game-turn) {
+  display: none;
+}

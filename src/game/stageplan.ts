@@ -1,0 +1,125 @@
+// Shares out the screen for a game: where the music is, how high the meadow, how large the fox and the beat.
+// Legibility goes first (DESIGN.md, section 7): the landscape gets only what the notes do not need, and the fox
+// covers neither the next note nor a finger. Knows no browser.
+
+import { COMFORTABLE, type Device, type Layout, planLayout, planScreen } from "../music/layout.ts";
+import type { SeenNote } from "../music/sheet.ts";
+import type { Box } from "../music/staff.ts";
+import type { Song } from "../music/song.ts";
+import type { Hand } from "../music/abc.ts";
+
+export interface StageOptions {
+  /** Without a song, as in *Hide and seek*, the landscape gets all. */
+  song?: Song;
+  /** What may be played without a stop, as indices of `song.phrases`; and the one which is played now. */
+  phrases: readonly number[];
+  phrase: number;
+  /** All of them are played without a stop, as in the concert: also a phone then shows what comes. */
+  whole: boolean;
+  fingers: boolean;
+  rhythm?: Hand;
+}
+
+export interface StagePlan {
+  device: Device;
+  /** Please turn the phone. Nothing else counts then. */
+  turn: boolean;
+  /** At the top, for the buttons and the note heard last. */
+  bar: number;
+  /** Below the bar. Empty without a song. */
+  music: { width: number; height: number };
+  /** Which phrases are on the sheet: on a phone, only the present one, unless they are played without a stop. */
+  shown: readonly number[];
+  /** From the bottom of the screen up to the highest tree: here are no notes. */
+  ground: number;
+  /** The place for the keyboard and the hands, at the bottom and over the meadow; 0 on a phone. */
+  help: number;
+  /** The width of the visible beat, which hangs down from the top as far as nothing is there. */
+  beat: number;
+}
+
+/** Of the height of the screen: so much meadow we would like, and then less and less. */
+const GROUNDS = [0.2, 0.17, 0.14, 0.11, 0.08, 0.05];
+/** Without music. */
+const ONLY_GROUND = 0.5;
+/** The notes may get so much smaller for the meadow, as long as they are comfortable. */
+const SMALLER = 0.85;
+const LARGEST_BEAT = 132;
+
+/** `width` and `height` are without what the notch covers. */
+export function planStage(width: number, height: number, { song, phrases, phrase, whole, fingers, rhythm }: StageOptions): StagePlan {
+  const { device, turn, bar, music, hands } = planScreen(width, height, rhythm !== undefined || song === undefined);
+  // NOTE: On larger screens the whole song stays there, so that no line changes its place when a phrase is won.
+  const shown = device === "phone" && !whole ? [phrase] : phrases;
+  if (song === undefined) {
+    return { device, turn: false, bar, music: { width, height: 0 }, shown: [], ground: Math.round(ONLY_GROUND * height), help: hands, beat: LARGEST_BEAT };
+  }
+  const layoutWith = (ground: number) => planLayout(song, { phrases: shown, fingers, rhythm, device, width: music.width, height: height - bar - ground });
+  const grounds = GROUNDS.map((share) => Math.round(Math.max(share * height, hands)));
+  const least = layoutWith(grounds[grounds.length - 1]);
+  const isGood = (layout: Layout) =>
+    layout.ahead === least.ahead &&
+    layout.fingers === least.fingers &&
+    layout.tooLarge === least.tooLarge &&
+    layout.lines.length <= least.lines.length &&
+    layout.lineDistance >= Math.min(least.lineDistance, Math.max(COMFORTABLE, SMALLER * least.lineDistance));
+  const found = grounds.find((ground) => isGood(layoutWith(ground))) ?? grounds[grounds.length - 1];
+  const layout = layoutWith(found);
+  const free = Math.max(0, layout.slots[0].y);
+  return {
+    device, bar, shown,
+    // A rhythm with many short notes does not fit upright.
+    turn: turn || (layout.tooLarge && width < height),
+    music: { width: music.width, height: height - bar - found },
+    ground: found,
+    help: hands,
+    beat: Math.round(Math.min(LARGEST_BEAT, bar + free)),
+  };
+}
+
+/** How high the fox stands, in distances of the lines: as we like it, and the least which one can still make out. */
+const FOX_HEIGHT = 3.2;
+const LEAST_FOX = 2.2;
+/**
+ * So far right of the middle of the note head the fox stands, in distances of the lines: then the stem comes out
+ * behind its neck, where the fox is low, and one sees how long the note is.
+ */
+export const FOX_BESIDE = 0.35;
+/** What the standing fox covers, seen from its anchor and in its heights; measured on `public/fox/stand`. */
+const SHAPE: readonly Box[] = [
+  { x: -0.55, y: -0.73, width: 0.42, height: 0.73 },
+  { x: -0.13, y: -0.45, width: 0.2, height: 0.45 },
+  { x: 0.07, y: -1, width: 0.53, height: 0.56 },
+  { x: 0.07, y: -0.45, width: 0.25, height: 0.45 },
+];
+
+/** Where the fox puts its paws on a note head. */
+export function onHead({ x, y, height, lineDistance }: Pick<SeenNote, "x" | "y" | "height" | "lineDistance">): { x: number; y: number } {
+  return { x: x + FOX_BESIDE * lineDistance, y: y - 0.42 * height };
+}
+
+/** In pixels: one height for all notes, so that it does not grow and shrink on its way. */
+export function foxHeightFor(seen: readonly SeenNote[]): number {
+  const [first] = seen;
+  if (first === undefined) return 0;
+  const { lineDistance } = first;
+  const fits = (height: number) =>
+    seen.every((note) => {
+      const at = onHead(note);
+      const shape = SHAPE.map((box) => ({ x: at.x + box.x * height, y: at.y + box.y * height, width: box.width * height, height: box.height * height }));
+      // What was played already may be covered, and what is struck together lies below the fox.
+      const heads = seen.filter(({ x, hand }) => hand === note.hand && x > note.x + note.width).map(({ x, y, width, height: tall }) => ({ x: x - width / 2, y: y - tall / 2, width, height: tall }));
+      const obstacles = [...heads, ...seen.flatMap(({ fingers }) => fingers)];
+      return !shape.some((part) => obstacles.some((box) => isOver(part, box)));
+    });
+  let height = FOX_HEIGHT;
+  while (height > LEAST_FOX && !fits(height * lineDistance)) height -= 0.1;
+  return Math.max(LEAST_FOX, height) * lineDistance;
+}
+
+const isOver = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+/** The painted landscape is so high, in its own pixels: from its lower edge to the top of the hills. */
+export const PAINTED = 190;
+/** So far, in shares of its height, each layer goes by for each beat of the music, the farthest first. */
+export const DRIFTS = { far: 0.012, middle: 0.03, front: 0.07 } as const;

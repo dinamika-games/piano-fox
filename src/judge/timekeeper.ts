@@ -9,7 +9,7 @@
 import { type TimeRule, toleranceOf, type Way, WAYS, WIDE } from "./timing.ts";
 import type { Ending, Strike } from "./try.ts";
 
-/** What is known of one strike: how late it was, in seconds, nothing taken out; and its beat. */
+/** What is known of one strike: how late it was, in seconds, only the delay of the device taken out; and its beat. */
 interface Known {
   late: number;
   beat: number;
@@ -23,6 +23,16 @@ export interface TimekeeperState {
   wider: number;
   /** The last strikes of each way, the oldest first. */
   strikes: Partial<Record<Way, Known[]>>;
+  /** What was taken out of the strikes, as far as it was measured. */
+  device?: Partial<DeviceDelay>;
+}
+
+/** How late the device itself is, in seconds, as `Air` measured it from its own ticks. */
+export interface DeviceDelay {
+  /** From the clock of the game to what the microphone hears of it: `Air.measuredDelay`. */
+  microphone: number;
+  /** From the clock of the game to the ear, for the keys and the screen: `Air.output`. */
+  output: number;
 }
 
 /**
@@ -31,7 +41,7 @@ export interface TimekeeperState {
  * for the touch and the picture together (Nicosia et al., 2023), and children are a little early.
  */
 export const DELAY_AT_START: Readonly<Record<Way, number>> = { claps: 0.06, piano: 0.06, "computer keys": 0.03, screen: 0.05 };
-/** In seconds. No delay beyond this is believed: at 120 beats a minute, half a beat is 0.25 s. */
+/** In seconds. No delay beyond this is believed, apart from what was measured of the device: at 120 beats a minute, half a beat is 0.25 s. */
 export const LEAST_DELAY = -0.1;
 export const MOST_DELAY = 0.2;
 /** Strikes a little beyond it still tell something of a delay just within it. */
@@ -68,6 +78,9 @@ export class Timekeeper {
   private share: number;
   private wider: number;
   private strikes: Partial<Record<Way, Known[]>>;
+  private device: Partial<DeviceDelay>;
+  /** What was measured in an earlier sitting may be of another loudspeaker, so until it is measured again, it is a guess. */
+  private isMeasuredNow = false;
   /** From the last try of each way, if we did not trust it. Not kept: it is soon seen again. */
   private doubted: Partial<Record<Way, Known[]>> = {};
 
@@ -75,10 +88,34 @@ export class Timekeeper {
     this.share = clamp(state.share ?? WIDE, STEADIEST, WIDE);
     this.wider = Math.max(1, state.wider ?? 1);
     this.strikes = structuredClone(state.strikes ?? {});
+    this.device = { ...state.device };
   }
 
   get state(): TimekeeperState {
-    return structuredClone({ share: this.share, wider: this.wider, strikes: this.strikes });
+    return structuredClone({ share: this.share, wider: this.wider, strikes: this.strikes, device: this.device });
+  }
+
+  /**
+   * Between two tries, whenever `Air` knows it. Then we learn only what is left: the keys, and the habit of the child. So also
+   * a loudspeaker over Bluetooth, which is later than what we would believe of a child, is fair from the first try on.
+   */
+  setDevice({ microphone, output }: DeviceDelay): void {
+    for (const way of WAYS) {
+      const isHeard = way === "claps" || way === "piano";
+      const before = isHeard ? this.device.microphone : this.device.output;
+      // NOTE: If another loudspeaker was there before, what we know of the child still holds.
+      if (before !== undefined) continue;
+      const known = this.strikes[way]?.map(({ late, beat }) => ({ late: late - (isHeard ? microphone : output), beat }));
+      if (known !== undefined) this.strikes[way] = known;
+      this.doubted[way] = undefined;
+    }
+    this.device = { microphone, output };
+    this.isMeasuredNow = true;
+  }
+
+  /** What is measured of the device for this way, or `undefined`. */
+  private measuredOf(way: Way): number | undefined {
+    return way === "claps" || way === "piano" ? this.device.microphone : this.device.output;
   }
 
   /** From an adult: 1 is as designed, 1.5 allows for half as much again. */
@@ -90,18 +127,22 @@ export class Timekeeper {
   rule(): TimeRule {
     const { share, wider } = this;
     const delay = Object.fromEntries(WAYS.map((way) => [way, this.delayOf(way)])) as Record<Way, number>;
-    const learning = WAYS.filter((way) => (this.strikes[way]?.length ?? 0) < KNOWN);
+    const isOld = (way: Way) => this.measuredOf(way) !== undefined && !this.isMeasuredNow;
+    const learning = WAYS.filter((way) => (this.strikes[way]?.length ?? 0) < KNOWN || isOld(way));
     return { tolerance: (beat) => toleranceOf(beat, share, wider), delay, learning };
   }
 
   /** In seconds. The median forgives single mistakes (Hampel, 1974); few strikes move it only a little. */
   delayOf(way: Way): number {
     const known = this.strikes[way] ?? [];
-    const assumed = DELAY_AT_START[way];
-    if (known.length === 0 || !isBelievable(known)) return assumed;
+    const device = this.measuredOf(way);
+    // Children are early on average only by some hundredths of a second (Nave et al., 2024), but each differently.
+    const assumed = device === undefined ? DELAY_AT_START[way] : 0;
+    const fixed = device ?? 0;
+    if (known.length === 0 || !isBelievable(known)) return fixed + assumed;
     const weight = ASSUMED * (1 - known.length / LAST);
     const measured = median(known.map(({ late }) => late));
-    return clamp((measured * known.length + assumed * weight) / (known.length + weight), LEAST_DELAY, MOST_DELAY);
+    return fixed + clamp((measured * known.length + assumed * weight) / (known.length + weight), LEAST_DELAY, MOST_DELAY);
   }
 
   /** After each try with a beat; the other kinds teach nothing. */
@@ -111,7 +152,9 @@ export class Timekeeper {
     const verdicts = hesitated < 0 ? all : all.slice(0, hesitated);
     const isBroken = mistakes.length > 0 || hesitated >= 0;
     // The right one at the wrong moment tells as much. A wrong key may have been a search for the right one.
-    const struck = verdicts.flatMap(({ result, strike }) => (strike !== undefined && result !== "wrong" ? [strike] : []));
+    const struck = verdicts.flatMap(({ result, strike }) =>
+      strike !== undefined && result !== "wrong" ? [{ ...strike, late: strike.late - (this.measuredOf(strike.way) ?? 0) }] : [],
+    );
     // Whoever misses a third of the notes, or strikes far too often, plays something else.
     if (struck.length * 3 < verdicts.length * 2) return;
     for (const way of WAYS) {

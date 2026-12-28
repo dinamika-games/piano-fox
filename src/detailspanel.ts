@@ -36,6 +36,7 @@ export function createDetailsPanel(): DetailsPanel {
   addTo(addTo(element, "p"), "a", DETAILS_TEXTS.notes).href = "./notes.html";
   addTo(addTo(element, "p"), "a", DETAILS_TEXTS.sounds).href = "./sounds.html";
   addTo(addTo(element, "p"), "a", DETAILS_TEXTS.beat).href = "./beat.html";
+  addTo(addTo(element, "p"), "a", DETAILS_TEXTS.games).href = "./games.html";
 
   // What the recognition needs from the browser, to check a phone at a glance (see "On a
   // phone" in README.md).

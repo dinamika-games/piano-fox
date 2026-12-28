@@ -1,0 +1,163 @@
+// The fox of the games and the shares of the screen, without a browser.
+
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { FoxActor, type Point, type Where } from "../src/game/foxactor.ts";
+import { readSprite, secondsOf, type Sprite } from "../src/game/sprite.ts";
+import { foxHeightFor, onHead, planStage } from "../src/game/stageplan.ts";
+import { Beat } from "../src/judge/beat.ts";
+import { passageOfKeys } from "../src/judge/passage.ts";
+import { SMALLEST, planLayout } from "../src/music/layout.ts";
+import type { SeenNote } from "../src/music/sheet.ts";
+import { loadSong } from "../src/music/songs.ts";
+import { SONGS, TWO_HANDS } from "./game.ts";
+
+const NAMES = ["stand", "breathe", "jump", "run", "stumble", "cheer"];
+const SPRITES = new Map<string, Sprite>(NAMES.map((name) => [name, readSprite(JSON.parse(readFileSync(new URL(`../public/fox/${name}.json`, import.meta.url), "utf8")))]));
+const { notes } = passageOfKeys(60, 62, 64, 65);
+const HEIGHT = 60;
+/** 100 pixels from note to note, and each 10 higher. */
+const pointOf = (where: Where): Point => ("across" in where ? { x: 1000 * where.across, y: 300 } : { x: 100 * (where.index + 1), y: 200 - 10 * where.index });
+const fox = (at: (where: Where) => Point | undefined = pointOf) => new FoxActor(at, (name) => SPRITES.get(name), () => HEIGHT);
+const spb = 0.75;
+
+describe("the fox", () => {
+  it("is not there before somebody says where", () => {
+    expect(fox().pictureAt(1, false)).toBeUndefined();
+  });
+
+  it("lands on the note when it is due, on its paws, and looks ahead", () => {
+    const actor = fox();
+    actor.stand(notes[0]);
+    actor.jumpTo(notes[1], 1, { landing: 2, secondsPerBeat: spb });
+    expect(actor.pictureAt(1.2, false)).toMatchObject(pointOf(notes[0]));
+    const flying = actor.pictureAt(1.75, false)!;
+    expect(flying.sprite).toBe("jump");
+    expect(flying.x).toBeGreaterThan(100);
+    expect(flying.x).toBeLessThan(200);
+    // Above the straight way. Most of the height is in the pictures themselves.
+    expect(flying.y).toBeLessThan(200 - (flying.x - 100) / 10);
+    expect(actor.pictureAt(2, false)).toMatchObject({ ...pointOf(notes[1]), mirrored: false });
+    expect(actor.pictureAt(3, false)).toMatchObject({ ...pointOf(notes[1]), sprite: "breathe" });
+  });
+
+  it("still flies if the answer of the microphone came late", () => {
+    const actor = fox();
+    actor.stand(notes[0]);
+    actor.jumpTo(notes[1], 1, { landing: 0.9, secondsPerBeat: spb });
+    expect(actor.pictureAt(1.15, false)!.sprite).toBe("jump");
+    expect(actor.pictureAt(1.3, false)).toMatchObject(pointOf(notes[1]));
+  });
+
+  it("never leaps from one picture to the next, whatever it is told in the midst of a jump", () => {
+    const actor = fox();
+    actor.stand(notes[0]);
+    let last = actor.pictureAt(0, false)!;
+    const orders: [number, () => void][] = [
+      [0.5, () => actor.jumpTo(notes[1], 0.5, { landing: 1.2, secondsPerBeat: spb })],
+      [1, () => actor.jumpTo(notes[2], 1, { landing: 1.6, secondsPerBeat: spb })],
+      [1.9, () => actor.jumpTo(notes[3], 1.9, { secondsPerBeat: spb })],
+      [2.2, () => actor.act("stumble", 2.2, { secondsPerBeat: spb })],
+      [3, () => actor.jumpTo(notes[0], 3, { secondsPerBeat: spb })],
+    ];
+    for (let i = 1; i < 600; i++) {
+      const now = i / 100;
+      while (orders.length > 0 && orders[0][0] <= now) orders.shift()![1]();
+      const picture = actor.pictureAt(now, false)!;
+      expect(Math.hypot(picture.x - last.x, picture.y - last.y), `at ${now} s`).toBeLessThan(25);
+      last = picture;
+    }
+    expect(last).toMatchObject(pointOf(notes[0]));
+  });
+
+  it("jumps along with what the game plays, each at its beat", () => {
+    const actor = fox();
+    const passage = passageOfKeys(60, 62, 64, 65);
+    const beat = new Beat(1, 80);
+    actor.jumpAlong(passage, beat, 0);
+    for (const note of passage.notes) expect(actor.pictureAt(beat.secondsAt(note.start) + 0.001, false)).toMatchObject(pointOf(note));
+  });
+
+  it("the same note of another try is no reason to jump", () => {
+    const actor = fox();
+    const song = { ...notes[0], notes: SONGS["Hot Cross Buns"].phrases[0].notes.slice(0, 1) };
+    actor.stand(song);
+    actor.jumpTo({ ...song }, 1, { secondsPerBeat: spb });
+    expect(actor.pictureAt(1.3, false)!.sprite).toBe("breathe");
+  });
+
+  it("stays where it was while its line is not shown", () => {
+    let isShown = true;
+    const actor = fox((where) => (isShown ? pointOf(where) : undefined));
+    actor.stand(notes[2]);
+    actor.pictureAt(0, false);
+    isShown = false;
+    expect(actor.pictureAt(1, false)).toMatchObject(pointOf(notes[2]));
+  });
+
+  it("does something funny once, and tells how long", () => {
+    const actor = fox();
+    actor.stand(notes[0]);
+    const seconds = actor.act("cheer", 1, { secondsPerBeat: spb });
+    expect(seconds).toBeCloseTo(secondsOf(SPRITES.get("cheer")!, spb), 5);
+    expect(actor.pictureAt(1.1, false)!.sprite).toBe("cheer");
+    expect(actor.pictureAt(1.1 + seconds, false)!.sprite).toBe("breathe");
+    expect(actor.act("dig", 9, { secondsPerBeat: spb })).toBe(0);
+  });
+
+  it("runs, and arrives in time", () => {
+    const actor = fox();
+    actor.stand({ across: 0.1 });
+    actor.runTo({ across: 0.9 }, 1, 3, spb);
+    expect(actor.pictureAt(2, false)).toMatchObject({ x: 500, y: 300, sprite: "run", mirrored: false });
+    expect(actor.pictureAt(3.1, false)).toMatchObject({ x: 900, sprite: "breathe" });
+    actor.runTo({ across: 0.1 }, 4, 5, spb);
+    expect(actor.pictureAt(4.5, false)!.mirrored).toBe(true);
+  });
+
+  it("only changes its place for those who asked for less motion", () => {
+    const actor = fox();
+    actor.stand(notes[0]);
+    actor.jumpTo(notes[1], 1, { landing: 2, secondsPerBeat: spb });
+    for (const now of [1.1, 1.5, 1.9, 1.99]) expect(actor.pictureAt(now, true)).toMatchObject({ ...pointOf(notes[0]), frame: 0 });
+    for (const now of [2, 2.1, 4]) expect(actor.pictureAt(now, true)).toMatchObject({ ...pointOf(notes[1]), frame: 0 });
+  });
+});
+
+const DEVICES = { computer: [1280, 800], tablet: [1180, 820], "tablet upright": [820, 1180], phone: [854, 385], "phone with bars": [810, 330] } as const;
+
+describe("the shares of the screen", () => {
+  it.each(Object.entries(DEVICES))("%s: the meadow takes nothing which the notes need", async (_, [width, height]) => {
+    for (const song of [await loadSong(1, 1), SONGS["in 6/8"], TWO_HANDS]) {
+      const all = song.phrases.map((_, i) => i);
+      for (const whole of [false, true]) {
+        const plan = planStage(width, height, { song, phrases: all, phrase: 0, whole, fingers: true });
+        expect(plan.turn).toBe(false);
+        expect(plan.bar + plan.music.height + plan.ground).toBe(height);
+        expect(plan.ground).toBeGreaterThanOrEqual(plan.help);
+        const layout = planLayout(song, { phrases: plan.shown, fingers: true, device: plan.device, ...plan.music });
+        expect(layout.lineDistance).toBeGreaterThanOrEqual(SMALLEST);
+        expect(layout.tooLarge).toBe(false);
+      }
+    }
+  });
+
+  it("an upright phone has to be turned for notes, but not for games without them", () => {
+    const [song] = Object.values(SONGS);
+    expect(planStage(385, 760, { song, phrases: [0], phrase: 0, whole: false, fingers: true }).turn).toBe(true);
+    expect(planStage(385, 760, { phrases: [], phrase: 0, whole: false, fingers: true })).toMatchObject({ turn: false, shown: [] });
+  });
+
+  it("the fox gets smaller rather than cover a finger or the next note", () => {
+    const note = (x: number, y: number, fingerY = y - 90): SeenNote => ({ x, y, width: 24, height: 18, lineDistance: 20, hand: "right", fingers: [{ x: x - 11, y: fingerY, width: 22, height: 30 }] });
+    const far = foxHeightFor([note(100, 100), note(300, 90)]);
+    expect(far).toBeCloseTo(64, 5);
+    // The note after it is near, and higher.
+    const near = foxHeightFor([note(100, 100), note(140, 60)]);
+    expect(near).toBeLessThan(far);
+    expect(near).toBeGreaterThanOrEqual(44);
+    const low = foxHeightFor([note(100, 100, 35), note(300, 90)]);
+    expect(low).toBeLessThan(far);
+    expect(onHead(note(100, 100)).y - low).toBeGreaterThanOrEqual(100 - 8 - 64);
+  });
+});

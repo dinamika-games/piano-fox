@@ -1,0 +1,221 @@
+// One form for all rules of a game, so that the frame can drive any of them: songs and the concert (`repetition.ts`),
+// clapping (`rhythm.ts`), reading and ear games (`rounds.ts`), and playing freely. It decides nothing
+// itself. Knows no browser.
+
+import type { Hand } from "../music/abc.ts";
+import type { Song } from "../music/song.ts";
+import type { Trouble } from "../judge/doubt.ts";
+import { Echo } from "../judge/echo.ts";
+import { Free } from "../judge/free.ts";
+import { type Expected, type Passage, passageOf } from "../judge/passage.ts";
+import { type Change, Repetition } from "../judge/repetition.ts";
+import { type RhythmChange, RhythmRepetition, type RhythmStep } from "../judge/rhythm.ts";
+import { type RoundChange, Rounds } from "../judge/rounds.ts";
+import type { TimeRule } from "../judge/timing.ts";
+import type { News, NoteVerdict, Try } from "../judge/try.ts";
+import { Waiting } from "../judge/waiting.ts";
+
+/** Which rules a game has. All but "ear" and "free" need a song. */
+export type RulesChoice =
+  /** In time, phrase by phrase, or all of the song. */
+  | { kind: "song" | "concert"; song: Song }
+  /** Each note until it is right, without a beat. `phrases`: which ones, as indices of `song.phrases`; without it, all. */
+  | { kind: "reading"; song: Song; phrases?: readonly number[] }
+  /** Clapped in time; "woodpecker": the game sounds it first. */
+  | { kind: "clapping" | "woodpecker"; song: Song; hand?: Hand }
+  /** The game sounds these, and the child finds them, without a beat. `tempo` in beats a minute. */
+  | { kind: "ear"; passages: readonly Passage[]; tempo: number }
+  /** Nothing is judged, for so many seconds, or until somebody stops. */
+  | { kind: "free"; seconds?: number };
+
+/** What the child has to do now. */
+export interface Part {
+  /**
+   * - "play": in time, after a count-in
+   * - "find": without a beat, each note until it is right
+   * - "ready": the game waits for one clap, whenever it comes, as nobody seemed to be there
+   * - "free": whatever one likes
+   */
+  do: "play" | "find" | "ready" | "free";
+  /** Of the first note of the passage, as an index of `song.phrases`; `Expected.phrase` counts on from it. */
+  phrase: number;
+  passage: Passage;
+  /** Beats a minute; also of what the game sounds. `undefined`: there is no beat. */
+  tempo?: number;
+  /** The game sounds it first. */
+  soundsFirst: boolean;
+  /** The help: which keys these are, and to count along. */
+  showKeys: boolean;
+  countAlong: boolean;
+  /** Without a mistake, the phrase is won. */
+  wins: boolean;
+  /** The note which was missed last. */
+  glows?: Expected;
+  /** We want to hear these once more, as they were not clear. It is no mistake, and must not look like one. */
+  unclear: readonly Expected[];
+  /** We were not sure, and this may help. */
+  trouble?: Trouble;
+}
+
+export type Next =
+  | Part
+  /** Ask what to do, and tell it to `answer`. `canPlay`: a short game with these notes is possible. */
+  | { do: "offer"; phrase: number; why: "mistakes" | "not sure"; canPlay: boolean; trouble?: Trouble }
+  | { do: "done" };
+
+export type Answer = "game" | "break" | "again";
+/** What came of a try, or happened in the midst of it. */
+export type AnyChange = Change | RhythmChange | RoundChange;
+
+export interface Rules {
+  /** The kind of `RulesChoice`. */
+  readonly kind: RulesChoice["kind"];
+  readonly next: Next;
+  /** For `Judge.begin`; `undefined` if there is nothing to play. */
+  newTry(time: TimeRule): Try | undefined;
+  /** All news of the try. After its end, `next` is what comes then. */
+  hear(news: News): AnyChange | undefined;
+  /** To be asked at the news of the verdict: it was not right, but nothing must look like a mistake. */
+  isExcused(verdict: NoteVerdict): boolean;
+  answer(answer: Answer): void;
+  /** Only for an adult. */
+  skip(): void;
+  /** The level of the claps was lowered during the try. */
+  setTooSoft(): void;
+  /** Plain data, to be kept after each change; give it to `rulesOf` again. */
+  readonly state: unknown;
+}
+
+const PLAIN = { soundsFirst: false, showKeys: false, countAlong: false, wins: false, unclear: [] } as const;
+
+export function rulesOf(choice: RulesChoice, state?: unknown): Rules {
+  switch (choice.kind) {
+    case "song":
+    case "concert":
+      return songRules(choice.kind, choice.song, state);
+    case "reading": {
+      const { song, phrases = song.phrases.map((_, i) => i) } = choice;
+      return roundRules("reading", phrases.map((phrase) => ({ phrase, passage: passageOf(song, [song.phrases[phrase]]) })), undefined, state);
+    }
+    case "ear":
+      return roundRules("ear", choice.passages.map((passage, phrase) => ({ phrase, passage })), choice.tempo, state);
+    case "clapping":
+    case "woodpecker":
+      return clappingRules(choice.kind, choice.song, choice.hand ?? choice.song.written.hands[0].hand, state);
+    case "free":
+      return freeRules(choice.seconds);
+  }
+}
+
+function songRules(kind: "song" | "concert", song: Song, state: unknown): Rules {
+  const repetition = new Repetition(song, { concert: kind === "concert", state });
+  return {
+    kind,
+    get next(): Next {
+      const { step } = repetition;
+      const { phrase, trouble } = step;
+      if (step.do === "done") return { do: "done" };
+      if (step.do === "offer") return { do: "offer", phrase, why: step.why, canPlay: true, trouble };
+      const { passage, showKeys } = step;
+      if (step.do === "game") return { ...PLAIN, do: "find", phrase, passage, showKeys, trouble };
+      if (step.do === "notes") return { ...PLAIN, do: "find", phrase, passage, showKeys, trouble, glows: step.missed };
+      const { tempo, foxFirst, wins, missed, unclear } = step;
+      return { ...PLAIN, do: "play", phrase, passage, showKeys, trouble, tempo, soundsFirst: foxFirst, wins, glows: missed, unclear };
+    },
+    newTry: (time) => repetition.newTry(time),
+    hear: (news) => repetition.hear(news),
+    isExcused: (verdict) => repetition.isExcused(verdict),
+    answer: (answer) => repetition.choose(answer),
+    skip: () => repetition.skip(),
+    setTooSoft() {},
+    get state() {
+      return repetition.state;
+    },
+  };
+}
+
+function clappingRules(kind: "clapping" | "woodpecker", song: Song, hand: Hand, state: unknown): Rules {
+  const rhythms = song.phrases.map((phrase) => {
+    const own = { ...phrase, notes: phrase.notes.filter((note) => note.hand === hand) };
+    return { passage: passageOf(song, [own], "claps"), tempo: phrase.tempo.slow };
+  });
+  const repetition = new RhythmRepetition(rhythms, { echo: kind === "woodpecker", state });
+  const partOf = (step: Exclude<RhythmStep, { do: "offer" | "done" }>): Part => {
+    const { phrase, passage } = step;
+    if (step.do === "ready") return { ...PLAIN, do: "ready", phrase, passage };
+    const { tempo, shownFirst, countAlong, wins, missed } = step;
+    return { ...PLAIN, do: "play", phrase, passage, tempo, soundsFirst: shownFirst, countAlong, wins, glows: missed };
+  };
+  return {
+    kind,
+    get next(): Next {
+      const { step } = repetition;
+      if (step.do === "done") return { do: "done" };
+      if (step.do === "offer") return { do: "offer", phrase: step.phrase, why: step.why, canPlay: false, trouble: step.trouble };
+      return partOf(step);
+    },
+    newTry: (time) => repetition.newTry(time),
+    hear: (news) => repetition.hear(news),
+    isExcused: (verdict) => repetition.isForgiven(verdict),
+    answer: () => repetition.goOn(),
+    skip: () => repetition.skip(),
+    setTooSoft: () => repetition.setTooSoft(),
+    get state() {
+      return repetition.state;
+    },
+  };
+}
+
+/** With `tempo`, the game sounds each passage first. */
+function roundRules(kind: "reading" | "ear", all: readonly { phrase: number; passage: Passage }[], tempo: number | undefined, state: unknown): Rules {
+  const rounds = new Rounds(all.map(({ passage }) => passage), state);
+  return {
+    kind,
+    get next(): Next {
+      const { step } = rounds;
+      if (step.do === "done") return { do: "done" };
+      const { phrase } = all[step.phrase];
+      if (step.do === "offer") return { do: "offer", phrase, why: "mistakes", canPlay: false };
+      const { passage, showKeys, trouble } = step;
+      return { ...PLAIN, do: "find", phrase, passage, tempo, soundsFirst: tempo !== undefined, showKeys, wins: !showKeys, trouble };
+    },
+    newTry() {
+      const { step } = rounds;
+      if (step.do !== "ask") return undefined;
+      const { passage } = step;
+      return tempo === undefined ? new Waiting(passage) : new Echo({ sounds: passage, answer: passage, tempo, answered: "waiting" });
+    },
+    hear: (news) => rounds.hear(news),
+    isExcused: ({ result }) => result === "not sure",
+    answer: () => rounds.goOn(),
+    skip: () => rounds.skip(),
+    setTooSoft() {},
+    get state() {
+      return rounds.state;
+    },
+  };
+}
+
+function freeRules(seconds = Infinity): Rules {
+  let isDone = false;
+  const passage: Passage = { notes: [], length: 0, beatsPerBar: 4, upbeat: 0 };
+  return {
+    kind: "free",
+    get next(): Next {
+      return isDone ? { do: "done" } : { ...PLAIN, do: "free", phrase: 0, passage };
+    },
+    newTry: () => (isDone ? undefined : new Free(seconds)),
+    hear(news) {
+      if (news.what !== "end") return undefined;
+      isDone = true;
+      return "all won";
+    },
+    isExcused: () => true,
+    answer() {},
+    skip() {
+      isDone = true;
+    },
+    setTooSoft() {},
+    state: undefined,
+  };
+}

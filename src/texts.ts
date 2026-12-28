@@ -254,6 +254,7 @@ export const DETAILS_TEXTS = {
   notes: "How the notes are drawn, and how they fit on this screen",
   sounds: "How the piano of the game sounds",
   beat: "The beat, and who has the turn",
+  games: "The frame of the games: the notes, the meadow and the fox",
   title: "Details for developers",
   needsTitle: "What this browser offers",
   needs: {
@@ -494,6 +495,50 @@ export const TROUBLE_OFFER_TEXTS = {
   /** They earn no stars in reading and songs. */
   keys: "Play on the keys of the computer or on the screen",
   break: "Take a break. We go on right here.",
+} as const;
+
+/** Around every game, in `src/game/gamepage.ts`. */
+export const GAME_TEXTS = {
+  loading: "The fox is coming …",
+  start: "▶ Start",
+  startHint: "The first tap switches on the sound.",
+  pause: "Pause",
+  paused: "A little break",
+  goOn: "▶ Go on",
+  leave: "Leave the game",
+  turn: "Please turn the phone sideways. The notes need the room.",
+  offer: "This one is a tough nut! What shall we do?",
+  choices: { game: "🐾 Look for the notes, without the beat", again: "▶ Once more", break: "☕ Take a break" },
+  done: "All done! Well played.",
+  back: "Back",
+  noMicrophone: "I cannot hear anything: {reason}",
+  withKeys: "Play on the keys of the computer",
+  tryAgain: "Try again",
+  failed: "Something is missing: {reason}",
+  ready: "Clap once, and we go on.",
+  showKeys: "Look at the keys: {keys}",
+} as const;
+
+/** The page `games.html`, for the developers. */
+export const GAMES_PAGE_TEXTS = {
+  title: "🦊 The frame for the games",
+  hint: "A very plain game, only to try out the frame: the fox stands on the note to be played, and jumps on. With the keys of the computer, S is D, D is E and A is C, the space bar is a clap, and Escape is the pause.",
+  rules: {
+    label: "Rules",
+    song: "in time: phrase by phrase",
+    concert: "in time: the concert",
+    reading: "waiting: each note until it is right",
+    clapping: "in time, clapped",
+    woodpecker: "echo, clapped",
+    ear: "echo: find the tones, without notes",
+    free: "free: nothing is judged",
+  },
+  song: "Music",
+  player: { label: "Who plays", you: "you", right: "the computer, all right", mistakes: "the computer, with mistakes" },
+  microphone: "Microphone",
+  fingers: "Fingers",
+  open: "Open the game",
+  back: "← To the test page",
 } as const;
 
 /** The keys of the computer and of the screen, in `src/keyspanel.ts`. `{…}` is filled in by `fill`. */

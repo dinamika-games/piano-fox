@@ -1,0 +1,39 @@
+/* The landscape of world 1, see `meadow.ts`. The pictures are in `public/meadow/`, under CC BY 4.0. */
+
+.meadow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: rgb(254 245 225);
+}
+
+/* NOTE: The addresses are set in the page, as those in a style sheet would be seen from its own folder. */
+.meadow {
+  background-image: var(--sky), var(--paper);
+  background-repeat: no-repeat, repeat;
+  /* The wash may be stretched, the grain of the paper not. */
+  background-size: 100% 36%, 256px;
+}
+
+.meadow > div {
+  position: absolute;
+  left: 0;
+  background-repeat: repeat-x;
+  will-change: transform;
+}
+
+.meadow > div[hidden] {
+  display: none;
+}
+
+.meadow-far {
+  background-image: var(--far);
+}
+
+.meadow-middle {
+  background-image: var(--middle);
+}
+
+.meadow-front {
+  background-image: var(--front);
+}

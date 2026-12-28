@@ -6,7 +6,7 @@ import "./sheet.css";
 import { type Device, type Layout, planLayout, stepAt } from "./layout.ts";
 import type { Hand } from "./abc.ts";
 import type { Note, Song } from "./song.ts";
-import { type DrawnNote, Looks, Staff } from "./staff.ts";
+import { type Box, type DrawnNote, Looks, Staff } from "./staff.ts";
 
 export interface SheetOptions {
   /** What is played without a stop, as indices of `song.phrases`. */
@@ -24,6 +24,13 @@ export interface HeadPlace {
   height: number;
   /** From one line of the staff to the next. */
   lineDistance: number;
+}
+
+/** A note head and its fingers. */
+export interface SeenNote extends HeadPlace {
+  /** The middle of the head, as in `HeadPlace`. */
+  hand: Hand;
+  fingers: readonly Box[];
 }
 
 interface Line {
@@ -54,8 +61,10 @@ export class Sheet {
     parent.classList.add("sheet");
   }
 
-  /** Draws all again for this space, e.g., after the phone was turned. Marks and the place stay. */
-  fit(device: Device, width: number, height: number): Layout {
+  /** Draws all again for this space, e.g., after the phone was turned, or with other `options`, too. Marks and the place stay. */
+  fit(device: Device, width: number, height: number, options: Partial<SheetOptions> = {}): Layout {
+    this.options = { ...this.options, ...options };
+    if (!this.options.phrases.includes(this.at.phrase)) this.at = { phrase: this.options.phrases[0], beat: 0 };
     this.space = { device, width, height };
     this.parent.replaceChildren();
     this.lines.clear();
@@ -66,9 +75,8 @@ export class Sheet {
 
   /** Shows other phrases, or the same ones with or without the fingers. */
   change(options: Partial<SheetOptions>): void {
-    this.options = { ...this.options, ...options };
-    if (!this.options.phrases.includes(this.at.phrase)) this.at = { phrase: this.options.phrases[0], beat: 0 };
-    if (this.space !== undefined) this.fit(this.space.device, this.space.width, this.space.height);
+    if (this.space !== undefined) this.fit(this.space.device, this.space.width, this.space.height, options);
+    else this.options = { ...this.options, ...options };
   }
 
   /**
@@ -104,6 +112,22 @@ export class Sheet {
       return { x: offsetLeft + x, y: offsetTop + y, width, height, lineDistance: this.layout.lineDistance };
     }
     return undefined;
+  }
+
+  /** All notes which are to be seen now, for whoever must not cover them. */
+  get seen(): SeenNote[] {
+    const { layout } = this;
+    if (layout === undefined) return [];
+    return this.visible().flatMap((line) => {
+      const drawn = line === undefined ? undefined : this.lines.get(line);
+      if (drawn?.staff.music === undefined) return [];
+      const { offsetLeft, offsetTop } = drawn.element;
+      return [...drawn.staff.music.notes.values()].map(({ x, y, width, height, hand, fingers }) => ({
+        x: offsetLeft + x, y: offsetTop + y, width, height, hand,
+        lineDistance: layout.lineDistance,
+        fingers: fingers.map((box) => ({ ...box, x: offsetLeft + box.x, y: offsetTop + box.y })),
+      }));
+    });
   }
 
   private step(): number {

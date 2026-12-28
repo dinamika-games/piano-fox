@@ -1,0 +1,67 @@
+// What a game is: a small module which only draws. It gets the notes, what happened, and the beat, and never says what
+// is right or wrong. How to write one, with an example: docs/GAMES.md.
+
+import type { Beat } from "../judge/beat.ts";
+import type { Distance } from "../judge/distance.ts";
+import type { Expected, Passage } from "../judge/passage.ts";
+import type { Ending, NoteVerdict } from "../judge/try.ts";
+import type { Played } from "../input/played.ts";
+import type { AnyChange, Part, RulesChoice } from "./rules.ts";
+import type { Stage } from "./stage.ts";
+
+/** NOTE: All times are in seconds on the clock of what one hears now, as `Moment.now`. */
+export type GameEvent =
+  /** The game sounds this now; the child listens. */
+  | { what: "sounds"; passage: Passage; beat: Beat }
+  /** The beat runs: at first with so many beats of count-in, and again after it had to wait. */
+  | { what: "beat"; beat: Beat; countIn: number }
+  /** The beat stands still at this note, as it is late. */
+  | { what: "wait"; note: Expected }
+  /** This note is to be played next: here the fox goes. With a beat, `due` is when it should be there, perhaps already over. */
+  | { what: "ask"; note: Expected; due?: number }
+  /**
+   * Something was played, or was missing.
+   * - "right": the fox goes on, at the next "ask"
+   * - "mistake": it may stumble, always funny and never hurt
+   * - "unsure": we did not hear it well, or do not know yet how late the device is. Nothing may look like a mistake
+   */
+  | { what: "verdict"; how: "right" | "mistake" | "unsure"; note?: Expected; verdict: NoteVerdict; distance?: Distance }
+  /** The reader has come to this note: by the beat, or as it was played. */
+  | { what: "at"; note: Expected }
+  /** Only when nothing is judged. */
+  | { what: "played"; played: Played }
+  /** The help has changed in the midst of it, e.g., the keys are shown now; or a phrase of the concert is won. */
+  | { what: "changed"; part: Part; change: AnyChange };
+
+export interface Moment {
+  /** In seconds: what one hears now. */
+  now: number;
+  /** In beats from the start of the passage, negative in the count-in; `undefined`: there is no beat. It never goes past a note for which the beat may wait. */
+  beat?: number;
+  isWaiting: boolean;
+  /** Also without a beat, for how quickly things move. */
+  secondsPerBeat: number;
+}
+
+/** All are optional: draw only what your game has more than the fox and the notes. */
+export interface Game {
+  /** A try begins, also the same one again after a pause or a mistake. Put everything to its place. */
+  begin?(part: Part): void;
+  hear?(event: GameEvent): void;
+  /** The try is over. Returns for how many seconds there is something to see before the next one begins. */
+  over?(change: AnyChange | undefined, ending: Ending): number | void;
+  /** Another size, or another line of music: all places are other ones now. */
+  placed?(): void;
+  /** About 30 times a second. Change nothing if nothing moves, as the hearing needs the processor. */
+  draw?(moment: Moment): void;
+  /** The game is closed. */
+  end?(): void;
+}
+
+/** What the list of games knows of each. */
+export interface GameKind {
+  /** The movements of the fox which it shows besides the usual ones, see docs/FOX.md. */
+  movements?: readonly string[];
+  rules: RulesChoice["kind"];
+  make(stage: Stage): Game;
+}

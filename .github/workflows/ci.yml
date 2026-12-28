@@ -56,7 +56,7 @@ jobs:
 
       - name: List the files in Git LFS
         # NOTE: Not the pictures, which no test needs, and not what is only for development.
-        run: git lfs ls-files --long | grep -vE ' (dev|public/fox|public/icons)/' | cut -d ' ' -f 1 | sort > .lfs-files
+        run: git lfs ls-files --long | grep -vE ' (dev|public/fox|public/icons|public/meadow)/' | cut -d ' ' -f 1 | sort > .lfs-files
 
       - uses: actions/cache@v6
         with:
@@ -66,7 +66,7 @@ jobs:
           restore-keys: lfs-
 
       - name: Get what the cache does not have
-        run: git lfs pull --exclude "dev,public/fox,public/icons"
+        run: git lfs pull --exclude "dev,public/fox,public/icons,public/meadow"
 
       - uses: actions/setup-node@v7
         with:

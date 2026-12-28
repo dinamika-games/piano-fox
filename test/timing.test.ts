@@ -202,6 +202,33 @@ describe("the constant delay", () => {
     expect(early.delayOf("claps")).toBe(LEAST_DELAY);
   });
 
+  it("starts from what was measured of the device, also beyond what it believes of a child", () => {
+    for (const device of [0.1, 0.3]) {
+      const keeper = new Timekeeper();
+      keeper.setDevice({ microphone: device, output: device - 0.05 });
+      const played = (late: number, source: Source) => attempt(quarters, () => late, { tempo: 80, source, rule: keeper.rule() });
+      expect(played(device - 0.02, "microphone").won).toBe(true);
+      expect(played(device, "screen").won).toBe(true);
+      // The habit of the child comes on top.
+      learn(keeper, 5, () => device - 0.08, { tempo: 80 });
+      expect(keeper.delayOf("claps")).toBeCloseTo(device - 0.08, 1);
+      expect(keeper.delayOf("piano")).toBeCloseTo(device);
+    }
+  });
+
+  it("keeps what it learned of the child when the device is measured later, or is another one", () => {
+    const keeper = new Timekeeper();
+    learn(keeper, 5, () => 0.14, { tempo: 80 });
+    const before = keeper.delayOf("claps");
+    keeper.setDevice({ microphone: 0.1, output: 0.05 });
+    expect(keeper.delayOf("claps")).toBeCloseTo(before, 1);
+    const again = new Timekeeper(JSON.parse(JSON.stringify(keeper.state)));
+    expect(again.rule().learning).toContain("claps");
+    again.setDevice({ microphone: 0.3, output: 0.2 });
+    expect(again.delayOf("claps")).toBeCloseTo(before + 0.2, 1);
+    expect(again.rule().learning).not.toContain("claps");
+  });
+
   it("does not learn from notes too close together", () => {
     const keeper = new Timekeeper();
     learn(keeper, 5, () => 0.1, {}, passageOf(same(0.5)));
