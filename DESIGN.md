@@ -470,12 +470,12 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/record.ts`, `src/recording/` | The page `record.html`, where an adult records what the page asks for, to measure the goals of section 9 | The same capture, a web worker of its own, the private files of the browser |
 | `tools/evaluate/` | `npm run evaluate`: the goals of section 9 on the recordings, with the recognition of the game ([docs/RECORDINGS.md](docs/RECORDINGS.md#the-evaluation)) | Node.js, the same network |
 | `src/input/` | Microphone, MIDI, keys: the same events | Web Audio, Web MIDI |
-| `src/music/` | Songs, phrases, ranges, tempo | [abcjs](https://github.com/paulrosen/abcjs) (MIT) |
+| `src/music/` | Songs: from the text to phrases with keys, hands, fingers, beats and tempo; testable without a browser | A small, strict parser of our own; for the drawing, [abcjs](https://github.com/paulrosen/abcjs) (MIT) or VexFlow |
 | `src/judge/` | Compares the events with the score; the rules of section 4 as a state machine | Plain TypeScript |
 | `src/games/` | One small module per game: only how it looks and moves. It gets the notes and the verdicts, and never judges by itself | As below |
 | `src/game/` | Fox, worlds, screens | SVG for the staff, a canvas around it |
 | `src/progress/` | Sessions, stars, the morning round (section 11) | localStorage, as *Learn by Boxing* |
-| `songs/` | One text file per song, with phrases, fingers, source and rights | ABC notation |
+| `songs/` | One text file per song, with phrases, fingers, source and rights ([how to write one](songs/README.md)) | ABC notation |
 | `src/texts.ts` | The texts which people read, apart from the code, for the translations | Plain data |
 
 * **The songs are data.** ABC notation is plain text which one can read, compare and correct, so a new song needs no programming.

@@ -8,8 +8,8 @@ What has to be built for the full Piano Fox, in order. The *why* is in [DESIGN.m
 
 | Step | Result | Status |
 |---|---|---|
-| [0. The ears](#step-0-the-ears) | We know that piano and claps are recognized on all devices | Built. 👤 Missing: the speed on the Galaxy A15, and the recordings at the real piano |
-| [1. One real level](#step-1-one-real-level) | *Hot Cross Buns*, complete, with four games | Not started |
+| [0. The ears](#step-0-the-ears) | We know that piano and claps are recognized on all devices | **Waiting for the user** 👤: all is built; missing are the speed on the Galaxy A15 and the recordings at the real piano |
+| [1. One real level](#step-1-one-real-level) | *Hot Cross Buns*, complete, with four games | In progress |
 | [2. World 1](#step-2-world-1-the-meadow) | Ten songs, eight games, sessions, stars, the story | Not started |
 | [3. Worlds 2 and 3](#step-3-worlds-2-and-3-the-burrow-and-the-river) | Left hand, then taking turns; five more games | Not started |
 | [4. Worlds 4 and 5](#step-4-worlds-4-and-5-the-village-and-the-mountain) | Both hands; the last two games | Not started |
@@ -129,7 +129,11 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 ### Music
 
-- [ ] Format of a song: ABC notation plus phrases, fingers, tempos, source and rights
+- [x] Format of a song: ABC notation plus phrases, fingers, tempos, source and rights
+  - How to write one: [songs/README.md](songs/README.md). Each line of music is one phrase; the world, the level and the slow tempo are in lines with `%%piano-fox:`, all else is plain ABC 2.1
+  - `readSong` in `src/music/song.ts` gives what the child plays, with repeats written out and ties joined, and `written` for drawing. Incomplete bars, wrong ties and missing sources are errors with file, line and column. Range, playable fingers and the 70 years are left to the tests for each song
+  - The parser is our own, not that of `abcjs`: it has to refuse what is unclear instead of skipping it, and leaves the choice for the drawing open. Each note knows its characters in the text, and `abcjs` tells the same (`startChar`, `endChar`), so its notes on the staff can be found
+  - On three made-up songs, `abcjs` 6.7.3 read the same keys, times and repeats as we, and warned only of `%%piano-fox:`. Only its playback strikes a key again which is held within a changing chord (`[C-E] [CF]`), so do not take the times from there
 - [ ] Check `abcjs`: correct engraving, single notes can be found and animated. If not, use VexFlow
 - [ ] Staff on the screen in the sizes for computer, tablet and phone (§7)
 - [ ] Piano sound for the game (CC0), tuned to the child's piano (`playbackRateFor` in `src/hearing/tuning.ts`)

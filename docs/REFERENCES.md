@@ -181,6 +181,13 @@ The recordings with which we measured, all got by `tools/claps/fetch.py`; none i
 * **Conneau, A., Ma, M., Khanuja, S., Zhang, Y., Axelrod, V., Dalmia, S., Riesa, J., Rivera, C., and Bapna, A. (2023).** FLEURS: Few-shot learning evaluation of universal representations of speech. *2022 IEEE Spoken Language Technology Workshop (SLT)*, 798–805. [doi:10.1109/SLT54892.2023.10023141](https://doi.org/10.1109/SLT54892.2023.10023141), [arXiv:2205.12446](https://arxiv.org/abs/2205.12446), [data](https://huggingface.co/datasets/google/fleurs), CC BY 4.0.
   Read German, Croatian and English. [abstract, and the description of the data]
 
+## Writing the songs
+
+* **Walshaw, C. (2011).** The abc music standard 2.1. [abcnotation.com](https://abcnotation.com/wiki/abc:standard:v2.1)
+  The notation of the songs: `songs/README.md`, read by `src/music/abc.ts`. We allow only a part of it, and refuse what it leaves open. [read, in parts]
+* **Rosen, P., and Dyke, G. (2009–2026).** abcjs, version 6.7.3. [GitHub](https://github.com/paulrosen/abcjs), MIT.
+  We compared our reading of made-up songs with its own; no code of it is in `src/music/`. [its results and license, not its code]
+
 ## Ideas from other games
 
 * ***Mario Teaches Typing*** (Interplay, 1992). [Wikipedia](https://en.wikipedia.org/wiki/Mario_Teaches_Typing)
