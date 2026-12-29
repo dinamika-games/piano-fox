@@ -223,6 +223,7 @@ export class Frame {
   answer(answer: Answer): void {
     if (this.current.is !== "offer") return;
     this.options.rules.answer(answer);
+    this.options.onChange?.("answered");
     this.become({ is: "between" });
     if (answer === "break") this.pause();
     else this.begin();

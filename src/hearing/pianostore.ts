@@ -29,20 +29,38 @@ export function deviceStorage(): DeviceStorage | undefined {
 
 /** What the browser did not keep, as long as the page is open. */
 const memory = new Map<string, string>();
+/** What is on the device under these names stays there as it is. */
+const untouched = new Set<string>();
+/** Only to try whether anything can be stored. */
+const TRIAL_KEY = "piano-fox-trial";
 
-/**
- * For the game: as `deviceStorage`, but what the browser refuses to store holds at least until the page is closed.
- * `isKept` tells which of the two it was the last time.
- */
-export function gameStorage(device = deviceStorage()): DeviceStorage & { readonly isKept: boolean } {
-  let isKept = device !== undefined;
+export interface GameStorage extends DeviceStorage {
+  /** Whether the browser stores all we gave it, and would store more. */
+  readonly isKept: boolean;
+  /** What is stored there cannot be put aside, so from now on nothing is written over it, and what is new holds until the page is closed. */
+  protect(key: string): void;
+}
+
+/** For the game: as `deviceStorage`, but what the browser refuses to store holds at least until the page is closed. */
+export function gameStorage(device = deviceStorage()): GameStorage {
   return {
     get isKept() {
-      return isKept;
+      if (device === undefined || memory.size > 0 || untouched.size > 0) return false;
+      try {
+        device.setItem(TRIAL_KEY, "1");
+        device.removeItem(TRIAL_KEY);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    protect(key) {
+      untouched.add(key);
     },
     getItem(key) {
       const own = memory.get(key);
       if (own !== undefined) return own;
+      if (untouched.has(key)) return null;
       try {
         return device?.getItem(key) ?? null;
       } catch {
@@ -52,16 +70,15 @@ export function gameStorage(device = deviceStorage()): DeviceStorage & { readonl
     setItem(key, value) {
       memory.delete(key);
       try {
-        if (device === undefined) throw new Error("There is no storage.");
+        if (device === undefined || untouched.has(key)) throw new Error("There is no storage.");
         device.setItem(key, value);
-        isKept = true;
       } catch {
         memory.set(key, value);
-        isKept = false;
       }
     },
     removeItem(key) {
       memory.delete(key);
+      if (untouched.has(key)) return;
       try {
         device?.removeItem(key);
       } catch {

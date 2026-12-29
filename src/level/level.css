@@ -2,7 +2,7 @@
 
 .level .game-scene {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
 }
 
 .level .game-fox {
@@ -323,6 +323,30 @@
 .level-ways [aria-pressed="true"] {
   color: #fffdf6;
   background: #4a3222;
+}
+
+.level-note {
+  justify-self: center;
+  max-width: 60rem;
+  margin: 0 0.5rem 0.3rem;
+  padding: 0.1rem 0.6rem;
+  border-left: 0.3rem solid #2f66b0;
+  color: #4a3222;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  background: rgb(255 253 246 / 0.92);
+}
+
+/* A phone with the bars of the browser: or the pictures get too small. */
+@media (max-height: 360px) {
+  .level-note {
+    margin-bottom: 0;
+    padding-block: 0;
+    font-size: 0.7rem;
+  }
+  .level-words:has(+ .level-note:not([hidden])) {
+    margin: 0.1rem 0;
+  }
 }
 
 .level-adult {

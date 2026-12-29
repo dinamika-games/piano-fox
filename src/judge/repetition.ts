@@ -140,6 +140,8 @@ export interface RepetitionState extends LadderState<Stage> {
   silent?: number;
   /** So many tries in a row were not counted, as nothing was heard at a note. */
   forgiven: number;
+  /** The keys are shown, as the child has looked for this note in vain. */
+  stuck?: true;
 }
 
 export interface RepetitionOptions {
@@ -158,7 +160,7 @@ export class Repetition {
   private at: RepetitionState["at"] = "play";
   private missed: number | undefined;
   private current: Step;
-  /** Wrong tones in a row at one note. Not kept: it is soon seen again. */
+  /** Wrong tones in a row at one note. Only `STUCK` is kept, as it shows the keys. */
   private wrong = 0;
   /** So many times in a row "not sure" at one note without the beat. */
   private doubts = 0;
@@ -189,6 +191,7 @@ export class Repetition {
       const at = (["notes", "offer", "game"] as const).find((one) => one === kept.at) ?? "play";
       const canOffer = this.unsure >= MOST_UNSURE || this.ladder.state.mistakes + this.ladder.state.hesitated > 0;
       this.at = (at === "notes" && this.missed === undefined) || (at === "offer" && !canOffer) ? "play" : at;
+      if (kept.stuck === true && this.isSearch) this.wrong = STUCK;
     }
     this.current = this.makeStep();
   }
@@ -202,7 +205,12 @@ export class Repetition {
   get state(): RepetitionState {
     const { ladder, at, missed, unsure, trouble, silent, forgiven } = this;
     const heard = [...this.heard].sort((a, b) => a - b);
-    return structuredClone({ ...ladder.state, at, missed, heard, unsure, trouble, silent, forgiven });
+    return structuredClone({ ...ladder.state, at, missed, heard, unsure, trouble, silent, forgiven, ...(this.isSearch && this.wrong >= STUCK ? { stuck: true as const } : {}) });
+  }
+
+  /** The child looks for notes, without the beat. */
+  private get isSearch(): boolean {
+    return this.at === "notes" || this.at === "game";
   }
 
   /** The try for this step, for `Judge.begin`; `undefined` if there is nothing to play. `time` is from `Timekeeper.rule()`. */
@@ -226,7 +234,8 @@ export class Repetition {
     if (news.what === "end") {
       change = this.current.do === "play" ? this.onPlayed(news.ending) : this.onFound(news.ending);
       this.time = undefined;
-      this.wrong = 0;
+      // After a pause, the keys are still shown.
+      if (change !== "stopped" || this.wrong < STUCK) this.wrong = 0;
       this.doubts = 0;
       this.current = this.makeStep();
     }

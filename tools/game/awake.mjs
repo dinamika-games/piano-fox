@@ -84,7 +84,7 @@ async function tap(selector, device, meanwhile = "") {
 let watching;
 async function begin(device, locks = "real") {
   if (watching !== undefined) await page.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: watching });
-  ({ identifier: watching } = await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${watch})(${JSON.stringify(locks)}); localStorage.clear();` }));
+  ({ identifier: watching } = await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${watch})(${JSON.stringify(locks)}); localStorage.clear(); indexedDB.deleteDatabase("piano-fox");` }));
   await page.resize(DEVICES[device]);
   await page.send("Emulation.setTouchEmulationEnabled", { enabled: device !== "computer" });
   await page.send("Page.navigate", { url: "about:blank" });

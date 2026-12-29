@@ -195,6 +195,7 @@ To play the whole level by a program, in Chrome, on the keys, with a finger, or 
 ```
 npm run robot                               # the whole level in Chrome, without and with mistakes, about 12 minutes
 node tools/game/level.mjs pause look        # about five minutes
+node tools/game/level.mjs killed saving     # tries to lose what was won, about eight minutes
 node tools/game/level.mjs silent over       # does the game take its own voice for a key or a clap? (needs the recordings, as piano)
 node tools/game/level.mjs keys              # the whole level, about eight minutes; also touch, piano and claps, each with another --port
 ```

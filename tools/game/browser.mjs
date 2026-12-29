@@ -20,7 +20,7 @@ export async function openPage({ port = 4391, chrome = [] } = {}) {
   const server = await preview({ root: fileURLToPath(new URL("../..", import.meta.url)), logLevel: "error", preview: { port, host: "127.0.0.1" } });
   const address = server.resolvedUrls.local[0];
   const browser = await openBrowser("chrome", `${address}games.html`, chrome);
-  const { run, send } = browser;
+  const { run, send, kill } = browser;
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: `window.problems = []; addEventListener("error", (event) => problems.push(event.message)); addEventListener("unhandledrejection", (event) => problems.push(String(event.reason))); document.addEventListener("securitypolicyviolation", (event) => problems.push("refused: " + event.blockedURI));`,
   });
@@ -70,5 +70,5 @@ export async function openPage({ port = 4391, chrome = [] } = {}) {
     await browser.close();
     await server.close();
   }
-  return { address, run, send, open, resize, untilPlaying, picture, close };
+  return { address, run, send, kill, open, resize, untilPlaying, picture, close };
 }

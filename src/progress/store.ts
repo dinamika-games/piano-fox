@@ -5,7 +5,7 @@
 import { type Coat, coatOr, PAINTED } from "../game/coat.ts";
 import type { KeptGame } from "../game/keeping.ts";
 import type { Day, Stars } from "../game/stars.ts";
-import type { DeviceStorage } from "../hearing/pianostore.ts";
+import type { DeviceStorage, GameStorage } from "../hearing/pianostore.ts";
 import type { TimekeeperState } from "../judge/timekeeper.ts";
 import { type GameName, type Reached, type SublevelName, SUBLEVELS } from "./sublevels.ts";
 
@@ -113,6 +113,22 @@ export function readProgress(data: unknown): Progress | undefined {
   return { app: APP, version: VERSION, last: typeof data.last === "string" ? data.last : (sessions.at(0)?.id ?? ""), sessions };
 }
 
+/** Whether it is a progress, though perhaps with damaged parts. */
+export function isReadable(text: string): boolean {
+  try {
+    return readProgress(JSON.parse(text)) !== undefined;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether all which was stored is there after reading it. What reading adds does not matter. */
+function isWhole(stored: unknown, read: unknown): boolean {
+  if (typeof stored !== "object" || stored === null) return stored === read;
+  if (typeof read !== "object" || read === null || Array.isArray(stored) !== Array.isArray(read)) return false;
+  return Object.entries(stored).every(([name, value]) => isWhole(value, (read as Record<string, unknown>)[name]));
+}
+
 /** What one can choose for a child. */
 export type Look = Pick<Session, "name" | "coat">;
 
@@ -121,15 +137,21 @@ export type Look = Pick<Session, "name" | "coat">;
  * another child. And it is read anew each time, so that two open tabs do not wipe out what the other one has reached.
  */
 export class ProgressStore {
-  private readonly storage: DeviceStorage;
+  private readonly storage: DeviceStorage & Partial<GameStorage>;
   private readonly now: () => number;
   /** Who plays. As long as nobody was chosen: who played last. */
   private child: string | undefined;
   /** The `id` of a child which is not kept yet, so that what is kept elsewhere, as its claps, is found again later. */
   private newId: string | undefined;
+  /** What was read last, only to look at: the screen of the level asks for it many times in a row. */
+  private seen: { text: string; progress: Progress } | undefined;
+  /** What we have written last, so it is whole. */
+  private written: string | undefined;
+  /** Something could not be read, and was put aside. */
+  private hasDamage = false;
 
   /** `storage` is `gameStorage()`, so whatever the browser refuses to keep holds until the page is closed. */
-  constructor(storage: DeviceStorage, now: () => number = Date.now) {
+  constructor(storage: DeviceStorage & Partial<GameStorage>, now: () => number = Date.now) {
     this.storage = storage;
     this.now = now;
   }
@@ -142,6 +164,11 @@ export class ProgressStore {
   /** Who plays. On a new device it is a child without a name, which is kept as soon as it has reached something. */
   get session(): Session {
     return this.find(this.load()) ?? this.fresh();
+  }
+
+  /** Since the page was opened, something could not be read. */
+  get wasDamaged(): boolean {
+    return this.hasDamage;
   }
 
   /** Whoever plays was deleted meanwhile, in another tab. */
@@ -157,7 +184,7 @@ export class ProgressStore {
   /** From now on, this child plays. */
   play(id: string): void {
     this.child = id;
-    const progress = this.load();
+    const progress = this.load(true);
     if (progress.last === id || this.find(progress) === undefined) return;
     progress.last = id;
     this.save(progress);
@@ -165,7 +192,7 @@ export class ProgressStore {
 
   /** Another child, which plays from now on. */
   add({ name, coat }: Look): void {
-    const progress = this.load();
+    const progress = this.load(true);
     const session: Session = { ...this.fresh(), ...withoutGaps({ name: readName(name), coat }) };
     progress.sessions.push(session);
     progress.last = this.child = session.id;
@@ -179,7 +206,7 @@ export class ProgressStore {
 
   /** Another name, or other colours: it does not count as playing. */
   dress(id: string, { name, coat }: Look): void {
-    const progress = this.load();
+    const progress = this.load(true);
     const at = progress.sessions.findIndex((one) => one.id === id);
     if (at < 0) return;
     const { name: _name, coat: _coat, ...rest } = progress.sessions[at];
@@ -189,7 +216,7 @@ export class ProgressStore {
 
   /** For good, with all it has reached. */
   remove(id: string): void {
-    const progress = this.load();
+    const progress = this.load(true);
     progress.sessions = progress.sessions.filter((one) => one.id !== id);
     if (progress.last === id) progress.last = "";
     if (this.child === id && progress.sessions.length === 0) this.child = undefined;
@@ -198,7 +225,7 @@ export class ProgressStore {
 
   /** What was reached by playing. */
   change(what: (session: Session) => void): void {
-    const progress = this.load();
+    const progress = this.load(true);
     let session = this.find(progress);
     if (session === undefined) {
       // NOTE: It was deleted meanwhile, so it stays deleted; and it must not get into another child.
@@ -231,23 +258,42 @@ export class ProgressStore {
 
   private save(progress: Progress): void {
     if (progress.sessions.some(({ id }) => id === this.newId)) this.newId = undefined;
-    this.storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    this.written = JSON.stringify(progress);
+    this.storage.setItem(PROGRESS_STORAGE_KEY, this.written);
   }
 
-  private load(): Progress {
+  /** `toChange`: one of its own, not shared with whoever has asked before. */
+  private load(toChange = false): Progress {
     const text = this.storage.getItem(PROGRESS_STORAGE_KEY);
     const empty: Progress = { app: APP, version: VERSION, last: "", sessions: [] };
     if (text === null) return empty;
+    if (!toChange && this.seen?.text === text) return this.seen.progress;
+    let progress: Progress | undefined;
     try {
-      const progress = readProgress(JSON.parse(text));
-      if (progress !== undefined) return progress;
+      const data: unknown = JSON.parse(text);
+      progress = readProgress(data);
+      if (progress !== undefined && (text === this.written || isWhole(data, progress))) {
+        if (!toChange) this.seen = { text, progress };
+        return progress;
+      }
     } catch {
       // It is damaged.
     }
-    // What we cannot read is put aside and not lost: perhaps a later version can.
-    this.storage.setItem(`${PROGRESS_STORAGE_KEY}-unreadable-${this.now()}`, text);
-    this.storage.removeItem(PROGRESS_STORAGE_KEY);
-    return empty;
+    this.putAside(text);
+    // The rest goes on. Kept at once, so that it is put aside only once.
+    this.save(progress ?? empty);
+    return progress ?? empty;
+  }
+
+  /** What we cannot read is not lost: perhaps a later version can. */
+  private putAside(text: string): void {
+    this.hasDamage = true;
+    const aside = `${PROGRESS_STORAGE_KEY}-unreadable-${this.now()}`;
+    this.storage.setItem(aside, text);
+    if (this.storage.isKept !== false) return;
+    // There is no room for it, so it stays where it is.
+    this.storage.removeItem(aside);
+    this.storage.protect?.(PROGRESS_STORAGE_KEY);
   }
 }
 

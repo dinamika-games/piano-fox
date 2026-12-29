@@ -86,6 +86,8 @@ export class Rounds {
       const isStuck = result === "wrong" && this.wrong === STUCK && !step.showKeys;
       const isHard = result === "not sure" && this.doubts === MOST_UNSURE;
       if (isHard) this.trouble = doubt?.why ?? "unclear";
+      // Also after a pause, or when the page is opened anew.
+      if (isStuck) this.now.keys[step.phrase] = true;
       this.current = this.makeRound();
       return isStuck ? "show keys" : isHard ? "hard to hear" : undefined;
     }

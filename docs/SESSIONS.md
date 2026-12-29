@@ -52,6 +52,23 @@ The format is in [LEVEL.md](LEVEL.md#what-is-kept). A session has got three fiel
 * **The `id`** has a part drawn by lot, so that children of two devices can be told apart when their files are merged.
 * **`updated`** tells when anything was changed, `played` when the child played last. Another name or colour is no playing.
 
+## Nothing which was won gets lost
+
+A child saves nothing itself. Everything is kept at each change: a phrase won, more or less help, an offer answered. A phrase which is broken off in the midst counts nothing, and begins again.
+
+* **Where it goes on:** at the same phrase, tempo and help, in all six sublevels. The keys which were shown to who looked for a note in vain are still shown, also after a pause. Whoever closed the page at the offer of a break has had the break: it is not asked first thing.
+* **What the child sees:** the fox stands on the picture where it was, with the ring for how far it is, and says "We are not done here yet."
+* **There are two copies**, in `localStorage` and in the IndexedDB of the browser (`src/progress/mirror.ts`). Chrome alone wrote the first one too late: when we killed it 3 s after a change, the change was lost, and of 12 changes in a minute it had only the first. With the second copy, all was there when it was killed 0.2 s after a phrase was won. When the page opens, it takes the later copy; the time is in `piano-fox-kept-at`.
+* **An old page beside a newer one**, in another tab, or brought back by the button of the browser: in each game, whoever is further is right. The old page may play on, but does not take back what was won in the newer one.
+* **Damaged data** is put aside, also if only a part is damaged, and the game goes on with the rest. If there is no room to put it aside, it stays where it is, and nothing is written over it. A line below the pictures tells an adult.
+* **Nothing can be stored:** the game goes on until the page is closed, and that line says so. If only `localStorage` is full, the other copy is enough. In a private window which stores as usual, but forgets all when it is closed, we cannot know it, and say nothing.
+
+**Only the progress has a second copy.** After the browser was killed, "Hello, piano!", "Hello, hands!" or the choice of the keys may have to come again.
+
+**Tried** on 2026-12-29: `test/saving.test.ts`; the robot, which now compares at each change where the child is with where it would go on; and on the built page in Chrome, `node tools/game/level.mjs killed saving`: killed in each of the six sublevels, the button of the browser, a full and a forbidden storage. Reading, changing and storing the progress took 4 ms with one child, in a Chrome slowed down six times (load 12). With 118 kB, more than nine children will have for a long time, it took 68 ms, at most 113. The hearing is not on this thread. It is short today, but look again when there are many levels.
+
+**Not tried:** a phone, Firefox and Safari, a real empty battery (we ended only Chrome, not the computer), and killing it while the band plays, which only the robot does.
+
 ## What was tried
 
 On 2026-12-29:

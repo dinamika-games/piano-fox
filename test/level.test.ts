@@ -142,13 +142,13 @@ it("tells how much of a game is won, also after it was opened again", () => {
   expect(progressOf(rulesOf(drawn, rules.state), undefined)).toEqual({ won: 1, of: 5 });
 });
 
-it("tells it also while it offers a break, so that nobody begins anew without being asked", () => {
+it("goes on without asking whoever closed the page at the offer of a break, and still knows what is won", () => {
   for (const drawn of [{ kind: "reading", drawn: { tones: [60, 62, 64] } }, { kind: "ear", drawn: { tones: [60, 62, 64] }, tempo: 80 }] as const) {
     const rules = rulesOf(drawn);
     rules.skip();
     const state = rules.state as { rounds: object };
     const offered = rulesOf(drawn, { ...state, rounds: { ...state.rounds, offer: true } });
-    expect(offered.next.do).toBe("offer");
+    expect(offered.next.do).toBe("find");
     expect(progressOf(offered, undefined)?.won).toBe(1);
   }
 });

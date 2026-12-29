@@ -14,10 +14,11 @@ import { shape } from "../game/shape.ts";
 import { dayOf, starCount } from "../game/stars.ts";
 import { createThing } from "../game/things.ts";
 import { watched } from "../game/watched.ts";
-import { gameStorage, loadPiano } from "../hearing/pianostore.ts";
+import { loadPiano } from "../hearing/pianostore.ts";
 import { needsHello, openHello, type Way, type What } from "../hello/hellopage.ts";
 import { loadSong } from "../music/songs.ts";
 import type { Song } from "../music/song.ts";
+import type { SafeStorage } from "../progress/mirror.ts";
 import { nameOfLevel, ProgressStore, reachedOf, shareOf } from "../progress/store.ts";
 import { canPlay, isOpen, nextOf, type SublevelName, SUBLEVELS, waitsForAnotherDay } from "../progress/sublevels.ts";
 import { loadWay, saveWay } from "../progress/way.ts";
@@ -55,9 +56,8 @@ const GROUND = 0.3;
 const PORTRAIT = 52;
 
 /** It stays on the page, and the games open over it. */
-export function openLevel(parent: HTMLElement, { world, level }: { world: number; level: number }): void {
+export function openLevel(parent: HTMLElement, { world, level, storage }: { world: number; level: number; storage: SafeStorage }): void {
   const name = nameOfLevel(world, level);
-  const storage = gameStorage();
   const store = new ProgressStore(storage);
   const now = () => performance.now() / 1000;
   const today = () => dayOf(new Date());
@@ -95,6 +95,7 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
   const words = new Words("div", "level-words", () => speaker.again(words.text));
   words.isCalling = true;
   scene.append(words.element);
+  const note = addTo(scene, "p", "", "level-note");
   const card = addTo(element, "div", "", "game-card level-card");
   card.setAttribute("role", "dialog");
   card.hidden = true;
@@ -142,6 +143,9 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
 
   /** Draws all anew, after a game and when the screen has another size. */
   function show(): void {
+    // First, as it takes room from the pictures.
+    note.textContent = !storage.isSafe ? TEXTS.adult.notKept : store.wasDamaged ? TEXTS.adult.damaged : "";
+    note.hidden = note.textContent === "";
     const progress = store.level(name);
     const reached = reachedOf(progress);
     const way = loadWay(storage);

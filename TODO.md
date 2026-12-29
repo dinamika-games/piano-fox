@@ -294,7 +294,8 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 - [x] Sessions as in `../learn-by-boxing/src/storage.ts`: name, colours of the fox, last played, delete (§11). Then give the child to `src/hearing/clapstore.ts`, as each claps with another loudness
   - 25 foxes, told apart by fur, scarf and a sign; asked only from two children on; what was stored before is the first child's: [docs/SESSIONS.md](docs/SESSIONS.md). Not yet seen with children or on the phone
-- [ ] Save after each phrase; continue at the same phrase
+- [x] Save after each phrase; continue at the same phrase
+  - Also when the browser is killed, or an old tab plays on; an adult is told if nothing can be stored: [docs/SESSIONS.md](docs/SESSIONS.md#nothing-which-was-won-gets-lost). Not yet tried on the phone, in Firefox and Safari
 - [ ] Back up to a file and restore, replacing or merging
 - [ ] Ask the browser to keep the data; explain the home screen on iPhone and iPad
 - [ ] MIDI input for digital pianos, with the same events

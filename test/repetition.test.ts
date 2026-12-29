@@ -645,8 +645,12 @@ describe("the rounds of reading and ear games", () => {
     judge.setTime(9);
     expect(seen).toMatchObject([{ phrase: 0, showKeys: true }]);
     judge.stop();
-    // A pause: nothing counted.
-    expect(rounds.step).toMatchObject({ phrase: 0, showKeys: false, again: false });
+    // A pause, or the page was closed: nothing counted, and the help stays.
+    for (const one of [rounds, new Rounds(passages, rounds.state)]) {
+      expect(one.step).toMatchObject({ phrase: 0, showKeys: true, again: false });
+      // With it, the round is not won yet, and then comes without it.
+      expect(play(one)).toBe("less help");
+    }
   });
 
   it("lead from every state to the end, and let only an adult skip", () => {

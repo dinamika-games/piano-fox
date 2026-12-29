@@ -34,7 +34,7 @@ const judge = new Judge((news) => {
 
 * **After a mistake, begin the next try now**, not at `ending.until`: the child has played on for a moment, and that is no answer to the new question.
 * **`state`** is plain data. Whoever reads it again is at the same step. What is damaged, or does not fit to the song, is left out.
-* **A pause** is `judge.stop()`, or simply closing the page: nothing counts, and the same step comes again.
+* **A pause** is `judge.stop()`, or simply closing the page: nothing counts, and the same step comes again. Keys which were shown stay shown; `rulesOf` takes an offer which was not answered for a break.
 * **`isExcused(verdict)`**: the fox should not stumble at this one: we are not sure, or heard nothing, or do not know the delay yet. Ask it at the news of the verdict.
 
 ## Songs

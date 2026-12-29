@@ -87,8 +87,8 @@ export type Next =
   | { do: "done" };
 
 export type Answer = "game" | "break" | "again";
-/** What came of a try, or happened in the midst of it. "heard": the game has played it to its end, and nothing was judged. */
-export type AnyChange = Change | RhythmChange | RoundChange | "heard";
+/** What came of a try, or happened in the midst of it. "heard": the game has played it to its end, and nothing was judged. "answered": the offer. */
+export type AnyChange = Change | RhythmChange | RoundChange | "heard" | "answered";
 
 export interface Rules {
   /** The kind of `RulesChoice`. */
@@ -119,6 +119,13 @@ export function progressOf({ next, state }: Rules, phrases: number | undefined):
 const PLAIN = { soundsFirst: false, showKeys: false, countAlong: false, wins: false, unclear: [] } as const;
 
 export function rulesOf(choice: RulesChoice, state?: unknown): Rules {
+  const rules = rulesFrom(choice, state);
+  // Whoever closed the page at the offer of a break has had it, and is not asked first thing.
+  if (rules.next.do === "offer") rules.answer("break");
+  return rules;
+}
+
+function rulesFrom(choice: RulesChoice, state: unknown): Rules {
   switch (choice.kind) {
     case "song":
       return songRules(choice.kind, choice.song, state);

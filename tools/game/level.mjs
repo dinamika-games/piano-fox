@@ -9,17 +9,20 @@
 // * silent: nobody plays, and the fox says its words again and again into the open microphone: is any of it taken for a key or a clap?
 // * over: the child answers while the fox speaks, does it count, and is the fox silent at once?
 // * pause: go on, begin again, leave; a page in the background; what was reached must be there afterwards
+// * killed: in each sublevel, Chrome is killed right after a phrase was won, as by an empty battery: does the child go on there?
+// * saving: the page is left, another tab plays on, and the button of the browser leads back; the storage is full, or forbidden; and how
+//   long does it take to save?
 // * look: is anything covered or outside of the screen, in all states and on all devices?
 //
-// Usage: npm run build && node tools/game/level.mjs [keys] [mistakes] [touch] [piano] [claps] [silent] [over] [pause] [look] [--port 4399] [--device computer] [--piano knight]
+// Usage: npm run build && node tools/game/level.mjs [keys] [mistakes] [touch] [piano] [claps] [silent] [over] [pause] [killed] [saving] [look] [--port 4399] [--device computer] [--piano knight]
 //          [--from beat] [--seed 1] [--still] [--mute] [--pictures DIRECTORY]
 //   --seed   which mistakes are made
 //   --mute   for "silent": the fox does not speak either, to compare
 //   --from   the sublevels before it are won already
 // Whole levels take about eight minutes each: start them side by side, each with a port of its own. "piano", "claps", "silent" and "over" need the recordings, see room.mjs.
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import { loadavg } from "node:os";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { loadavg, tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { DEVICES, openPage, wait } from "./browser.mjs";
@@ -41,8 +44,8 @@ const tell = (isGood, text) => {
 };
 const isWanted = (name) => positionals.length === 0 || positionals.includes(name);
 
-async function inPage(what) {
-  const page = await openPage({ port: Number(values.port) });
+async function inPage(what, chrome = []) {
+  const page = await openPage({ port: Number(values.port), chrome });
   await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${watchVoice})()` });
   try {
     await what(page);
@@ -145,8 +148,8 @@ async function touch(page, { x, y }, device) {
 async function begin(page, device, from = values.from, more = {}) {
   await open(page, device);
   const done = Object.fromEntries(NAMES.slice(0, NAMES.indexOf(from)).map((name) => [name, "2026-01-02"]));
-  await page.run(`localStorage.clear(); localStorage.setItem("piano-fox", ${JSON.stringify(JSON.stringify({ app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 0, updated: 0, levels: { "1-01": { stars: {}, done, begun: {}, ...more } } }] }))})`);
-  if (from === "listen" && Object.keys(more).length === 0) await page.run("localStorage.clear()");
+  await page.run(`localStorage.clear(); indexedDB.deleteDatabase("piano-fox"); localStorage.setItem("piano-fox", ${JSON.stringify(JSON.stringify({ app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 0, updated: 0, levels: { "1-01": { stars: {}, done, begun: {}, ...more } } }] }))})`);
+  if (from === "listen" && Object.keys(more).length === 0) await page.run(`localStorage.clear(); indexedDB.deleteDatabase("piano-fox")`);
   await open(page, device);
 }
 
@@ -525,6 +528,182 @@ async function pause(page) {
   await page.send("Page.navigate", { url: "about:blank" });
 }
 
+// ------------------------------------------------------------------ what is won must not be lost
+
+const wonIn = (page, name) => page.run(`JSON.parse(localStorage.getItem("piano-fox") ?? "null")?.sessions[0].levels["1-01"]?.begun[${JSON.stringify(name)}]?.state.progress?.won ?? 0`);
+const childWithKeys = (page) => page.send("Page.addScriptToEvaluateOnNewDocument", { source: `if (location.pathname === "/") (${child})("keys", 0)` });
+/** The helpers of Chrome live a little longer than it, and still write. */
+async function removeProfile(profile) {
+  for (let tries = 1; ; tries++) {
+    try {
+      return rmSync(profile, { recursive: true, force: true });
+    } catch (error) {
+      if (tries === 40) throw error;
+      await wait(0.25);
+    }
+  }
+}
+/** On the keys, with the sublevels before it won. */
+async function enter(page, name, device) {
+  await begin(page, device, name);
+  await chooseWay(page, 3, device);
+  await tap(page, `[data-name=${name}]`, device);
+}
+
+async function killed() {
+  const device = values.device ?? "computer";
+  for (const name of NAMES.slice(NAMES.indexOf(values.from))) {
+    const profile = mkdtempSync(join(tmpdir(), "piano-fox-saving-"));
+    const chrome = [`--user-data-dir=${profile}`];
+    try {
+      const page = await openPage({ port: Number(values.port), chrome });
+      await childWithKeys(page);
+      await enter(page, name, device);
+      const wanted = name === "listen" ? 1 : 2;
+      // In the page itself, as each question from outside takes its time.
+      const last = await page.run(`(async () => {
+        const seen = () => JSON.parse(localStorage.getItem("piano-fox"))?.sessions[0].levels["1-01"]?.begun[${JSON.stringify(name)}]?.state;
+        for (let i = 0; (seen()?.progress?.won ?? 0) < ${wanted}; i++) {
+          if (i > 12000) throw new Error("Nothing is won.");
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+        return seen();
+      })()`);
+      await wait(0.2);
+      page.kill();
+      await page.close();
+      const again = await openPage({ port: Number(values.port), chrome });
+      try {
+        await childWithKeys(again);
+        // What Chrome itself had written.
+        await again.run(`(location.href = "sounds.html", 0)`);
+        await wait(1);
+        const written = await wonIn(again, name);
+        await open(again, device);
+        const { next, ring, words } = await seen(again);
+        const state = (await saved(again))?.begun[name]?.state;
+        tell(next === name && JSON.stringify(state) === JSON.stringify(last), `${name}: killed 0.2 s after ${wanted} were won; ${state?.progress?.won} of ${state?.progress?.of} are there (localStorage alone: ${written}), ring ${ring}, "${words}"`);
+        await keep(again, `saving-${name}-level`);
+        await chooseWay(again, 3, device);
+        await tap(again, `[data-name=${name}]`, device);
+        await must(again, `gameEvents.some(({ event }) => event === "begin")`, 60);
+        await wait(0.6);
+        await keep(again, `saving-${name}-game`);
+        await must(again, `(JSON.parse(localStorage.getItem("piano-fox")).sessions[0].levels["1-01"].begun[${JSON.stringify(name)}]?.state.progress.won ?? 99) > ${wanted}`, 120);
+        tell(true, `${name}: and it goes on from there`);
+      } finally {
+        await again.close();
+      }
+    } finally {
+      await removeProfile(profile);
+    }
+  }
+}
+
+/** The page is left in the midst of a game, another tab plays on, and then the button of the browser leads back. */
+async function goBack(page) {
+  const device = values.device ?? "computer";
+  await childWithKeys(page);
+  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `addEventListener("pageshow", ({ persisted }) => (window.wasFrozen = persisted))` });
+  await enter(page, "eye", device);
+  await must(page, `gameEvents.some(({ how }) => /won$/.test(how))`, 60);
+  await page.send("Page.navigate", { url: `${page.address}test.html` });
+  await wait(1.5);
+  await page.run(`(() => {
+    const all = JSON.parse(localStorage.getItem("piano-fox"));
+    const { state } = all.sessions[0].levels["1-01"].begun.eye;
+    state.rules.rounds.open = state.rules.rounds.open.slice(-1);
+    state.progress.won = 4;
+    localStorage.setItem("piano-fox", JSON.stringify(all));
+  })()`);
+  await page.run("(history.back(), 0)");
+  await wait(2);
+  const wasFrozen = await page.run("window.wasFrozen");
+  if (wasFrozen) {
+    await keep(page, "saving-back");
+    const count = await page.run("gameEvents.length");
+    await page.run(`document.querySelector(".game:not(.level) .game-choices button")?.click()`);
+    await must(page, `gameEvents.slice(${count}).some(({ how }) => /won$/.test(how))`, 60);
+    await page.run(`dispatchEvent(new KeyboardEvent("keydown", { code: "Escape", key: "Escape" }))`);
+    await wait(0.5);
+  }
+  tell((await wonIn(page, "eye")) === 4, `back by the button of the browser (${wasFrozen ? "from its memory, and the old game won another phrase" : "loaded anew"}): ${await wonIn(page, "eye")} of 5 are kept, as the other tab won 4`);
+}
+
+/** `isFull`: only localStorage; otherwise Chrome forbids to store anything. */
+async function refused(page, isFull) {
+  await childWithKeys(page);
+  const device = values.device ?? "computer";
+  if (isFull) await page.run(`(() => { localStorage.clear(); for (let size = 2 ** 22; size >= 1; size /= 2) try { for (let i = 0; ; i++) localStorage.setItem("x" + size + "-" + i, "x".repeat(size)); } catch {} })()`);
+  await open(page, device);
+  const note = () => page.run(`(({ hidden, textContent }) => hidden ? "" : textContent)(document.querySelector(".level-note"))`);
+  const what = isFull ? "full" : "forbidden";
+  await tap(page, "[data-name=listen]", device);
+  await must(page, `gameEvents.some(({ event, how }) => event === "over" && how === "heard")`, 60);
+  await page.run(`dispatchEvent(new KeyboardEvent("keydown", { code: "Escape", key: "Escape" }))`);
+  await wait(0.5);
+  await page.run(`document.querySelector(".game:not(.level) .game-choices button:nth-child(3)").click()`);
+  await must(page, isOnLevel, 5);
+  await wait(1);
+  const { ring } = await seen(page);
+  tell(ring === "33.3 100" && ((await note()) !== "") !== isFull, `${what}: the game goes on where it was, ring ${ring}; to the adult: "${await note()}"`);
+  if (isFull) {
+    await open(page, device);
+    tell((await seen(page)).ring === "33.3 100", "full: opened anew, it is still there, from the copy");
+    return;
+  }
+  for (const one of Object.keys(DEVICES)) {
+    await open(page, one);
+    const found = await page.run(`(${overlaps})()`);
+    tell(found.length === 0, `forbidden, ${one}: ${found.join("; ") || "nothing covered or outside"}`);
+    await keep(page, `saving-forbidden-${one}`);
+  }
+}
+
+/** Chrome is slowed down six times. `children`: 1, with what it has today; more: each with ten levels, all begun. */
+async function savingTime(page, children) {
+  await childWithKeys(page);
+  // From reading the progress until it is stored. Each time, it is read once just before.
+  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `
+    window.savings = [];
+    const { getItem, setItem } = Storage.prototype;
+    let since = 0;
+    Storage.prototype.getItem = function (key) { if (key === "piano-fox") since = performance.now(); return getItem.call(this, key); };
+    Storage.prototype.setItem = function (key, value) { setItem.call(this, key, value); if (key === "piano-fox-kept-at") savings.push(performance.now() - since); };` });
+  await enter(page, "eye", "computer");
+  await must(page, `gameEvents.some(({ how }) => /won$/.test(how))`, 60);
+  const length = await page.run(`(() => {
+    if (${children} === 1) return localStorage.getItem("piano-fox").length;
+    const all = JSON.parse(localStorage.getItem("piano-fox"));
+    const [one] = all.sessions;
+    const [{ state }] = Object.values(one.levels["1-01"].begun);
+    for (const [name, game] of [["ear", "burrows"], ["beat", "hurdles"], ["phrases", "run"], ["concert", "concert"]]) one.levels["1-01"].begun[name] = { game, on: "2026-01-02", state };
+    for (let i = 2; i <= 10; i++) one.levels["1-" + String(i).padStart(2, "0")] = one.levels["1-01"];
+    for (let i = 1; i < ${children}; i++) all.sessions.push({ ...one, id: "child " + i });
+    localStorage.setItem("piano-fox", JSON.stringify(all));
+    return localStorage.getItem("piano-fox").length;
+  })()`);
+  await page.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  await page.run("savings.length = 0");
+  await must(page, `gameEvents.filter(({ how }) => /won$/.test(how)).length >= 4`, 200);
+  const all = (await page.run("savings")).sort((a, b) => a - b);
+  tell(all.length >= 2 && all[all.length >> 1] < 100, `saving took ${all[all.length >> 1].toFixed(1)} ms in the middle, at most ${all.at(-1).toFixed(1)} ms, ${all.length} times, with ${children} children (${(length / 1000).toFixed(1)} kB) and Chrome slowed down six times`);
+}
+
+async function saving() {
+  for (const children of [1, 9]) await inPage((page) => savingTime(page, children));
+  await inPage(goBack);
+  await inPage((page) => refused(page, true));
+  const profile = mkdtempSync(join(tmpdir(), "piano-fox-forbidden-"));
+  try {
+    mkdirSync(join(profile, "Default"));
+    writeFileSync(join(profile, "Default", "Preferences"), JSON.stringify({ profile: { default_content_setting_values: { cookies: 2 } } }));
+    await inPage((page) => refused(page, false), [`--user-data-dir=${profile}`]);
+  } finally {
+    await removeProfile(profile);
+  }
+}
+
 // ------------------------------------------------------------------ the look
 
 async function look(page) {
@@ -583,5 +762,7 @@ for (const by of ["keys", "mistakes", "touch", "piano", "claps"].filter(isWanted
 if (isWanted("silent")) await inPage(silent);
 if (isWanted("over")) await inPage(over);
 if (isWanted("pause")) await inPage(pause);
+if (isWanted("killed")) await killed();
+if (isWanted("saving")) await saving();
 if (isWanted("look")) await inPage(look);
 process.exitCode = failed > 0 ? 1 : 0;

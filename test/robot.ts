@@ -8,7 +8,7 @@
 import { Frame } from "../src/game/frame.ts";
 import type { GameEvent } from "../src/game/game.ts";
 import { keeperOf } from "../src/game/keeping.ts";
-import { type AnyChange, type Answer, type Part, progressOf, type RulesChoice, rulesOf } from "../src/game/rules.ts";
+import { type AnyChange, type Answer, type Part, progressOf, type Rules, type RulesChoice, rulesOf } from "../src/game/rules.ts";
 import { type Day, dayOf, PerformanceWatcher, starCount, type Stars } from "../src/game/stars.ts";
 import type { DeviceStorage } from "../src/hearing/pianostore.ts";
 import type { Way } from "../src/hello/flow.ts";
@@ -512,6 +512,7 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
         const progress = progressOf(rules, song?.phrases.length);
         if (change === "phrase won" && (progress?.won ?? 0) <= wonUntilNow) bad(`a phrase was won, but there are still ${progress?.won}`);
         wonUntilNow = progress?.won ?? wonUntilNow;
+        checkPlace(change);
         const stored = store.level(LEVEL).begun[one]?.state.progress;
         if (progress !== undefined && stored !== undefined && stored.won < progress.won) bad(`${progress.won} are won, but ${stored.won} are kept`);
       },
@@ -572,6 +573,7 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
         answerBy = undefined;
       }
     }
+    if (!sitting.isDone) checkPlace("left");
     if (!sitting.isDone && now() >= 60 * minutes && robot.nonsense === undefined) bad(`stuck for ${minutes} minutes`);
     sitting.seconds = now();
     // The button, or the battery is empty.
@@ -580,6 +582,16 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
     else unfinished.set(one, progressOf(rules, song?.phrases.length)?.won ?? 0);
     if (sitting.isDone) forget(store, LEVEL, one);
     return sitting;
+
+    /** If the page were closed now: would it open at the same place, with the same help? */
+    function checkPlace(when: string): void {
+      const state = store.level(LEVEL).begun[one]?.state;
+      // In the concert, a phrase is won in the midst of a try, and what comes next is known only at its end.
+      if (state === undefined || rules.next.do === "offer" || (choice.kind === "concert" && (when === "phrase won" || when === "left"))) return;
+      const told = ({ next }: Rules) => JSON.stringify("passage" in next ? [next.do, next.phrase, next.passage.notes.map(({ keys, start }) => [keys, start]), next.tempo, next.showKeys, next.countAlong, next.soundsFirst, next.wins, next.glows?.index, next.progress] : next.do);
+      const [here, there] = [told(rules), told(rulesOf(choice, state.rules))];
+      if (here !== there) bad(`at "${when}" the child is at ${here}, but would go on at ${there}`);
+    }
 
     function tell({ what, seconds, heard, isRight, note }: Struck): void {
       if (listens && what !== "clap") frame.addOnset(seconds);

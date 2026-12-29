@@ -29,7 +29,7 @@ async function connect(url) {
   };
 }
 
-/** `run` takes an expression, waits for its promise, and gives its value; `close` ends the browser. Only Chrome: `send` is its DevTools protocol, and `more` are further arguments. */
+/** `run` takes an expression, waits for its promise, and gives its value; `close` ends the browser. Only Chrome: `send` is its DevTools protocol, `more` are further arguments, and `kill` ends it as an empty battery does. */
 export async function openBrowser(name, page, more = []) {
   const isFirefox = name === "firefox";
   // NOTE: The Firefox of Ubuntu (a snap) cannot see our /tmp, only this folder of its own.
@@ -50,7 +50,8 @@ export async function openBrowser(name, page, more = []) {
     browser.on("exit", () => reject(new Error(`${name} did not start:\n${text}`)));
   });
   const close = async () => {
-    const gone = new Promise((resolve) => browser.once("exit", resolve));
+    // Perhaps it is gone already, by `kill`.
+    const gone = browser.exitCode !== null || browser.signalCode !== null ? undefined : new Promise((resolve) => browser.once("exit", resolve));
     browser.kill();
     await gone;
     // NOTE: Its helpers live a little longer, and still write.
@@ -89,7 +90,7 @@ export async function openBrowser(name, page, more = []) {
       return answer.result.value;
     };
     while (!(await run(`document.readyState === "complete" && location.href !== "about:blank"`))) await new Promise((resolve) => setTimeout(resolve, 50));
-    return { run, close, send };
+    return { run, close, send, kill: () => browser.kill("SIGKILL") };
   } catch (error) {
     await close();
     throw error;

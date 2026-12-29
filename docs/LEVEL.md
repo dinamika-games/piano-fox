@@ -113,7 +113,8 @@ In `localStorage`, under `piano-fox`, after each change:
 * **It is a list of sessions**, one for each child. Who they are, what belongs to a child and what to the device: [SESSIONS.md](SESSIONS.md).
 * **It is read anew before each change**, so two open tabs do not wipe out each other.
 * **What cannot be read** is put aside under `piano-fox-unreadable-…`, and not deleted. The same with data of a later version.
-* If the browser stores nothing, it holds until the page is closed.
+* If the browser stores nothing, it holds until the page is closed, and an adult is told.
+* **How nothing gets lost**, with a second copy: [SESSIONS.md](SESSIONS.md#nothing-which-was-won-gets-lost).
 
 ## For the next tasks
 

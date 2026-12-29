@@ -685,6 +685,9 @@ export const LEVEL_TEXTS = {
     piano: "Listen to the piano again",
     hands: "Listen to the claps again",
     test: "Test page",
+    /** Below the pictures, as long as it is so. */
+    notKept: "For an adult: this browser stores nothing, so all is lost when the page is closed. A private window, or no room?",
+    damaged: "For an adult: some stored data is damaged. It was put aside, not deleted, and the game goes on with the rest.",
   },
   failed: "For an adult: the song could not be loaded. Is there a connection? ({reason})",
   tryAgain: "↻ Try again",

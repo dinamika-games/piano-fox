@@ -38,7 +38,7 @@ async function open(stored) {
   await send("Page.navigate", { url: `${page.address}?watch` });
   await wait(0.4);
   if (stored !== undefined) {
-    await run(`localStorage.clear(); for (const [key, value] of Object.entries(${JSON.stringify(stored)})) localStorage.setItem(key, JSON.stringify(value))`);
+    await run(`localStorage.clear(); indexedDB.deleteDatabase("piano-fox"); for (const [key, value] of Object.entries(${JSON.stringify(stored)})) localStorage.setItem(key, JSON.stringify(value))`);
     return await open();
   }
   await must(`document.querySelector(".game .words:not([hidden])") !== null`);
