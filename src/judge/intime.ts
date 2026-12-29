@@ -61,6 +61,7 @@ export class InTime implements Try {
   private beat = new Beat(0, 60);
   private index = 0;
   private since = 0;
+  private begun = 0;
   /** At this note, the key of the one before was heard once more. */
   private ringing: number | undefined;
   private held: Held | undefined;
@@ -88,11 +89,27 @@ export class InTime implements Try {
     this.tell = tell;
     this.beat = new Beat(seconds + (this.countIn * 60) / this.tempo, this.tempo);
     // Whoever claps along with the count-in does nothing wrong.
-    const first = this.passage.notes.at(0);
-    this.since = first === undefined ? seconds : Math.max(seconds, this.nearFrom(first));
+    this.begun = seconds;
+    this.since = this.sinceFirst();
     this.answers.begin(this.since);
     this.tellBeat(-this.countIn, this.countIn);
     if (!this.ended) this.ask();
+  }
+
+  /**
+   * `time.delay` was still a guess when the try began, and the ticks of the count-in have told the true one. What was struck before is looked at
+   * anew: with a late loudspeaker, a clap along with the last tick of the count-in seemed to be the one for the first note.
+   */
+  retime(): void {
+    if (this.ended || this.verdicts.length > 0 || this.isWaiting) return;
+    this.held = undefined;
+    this.since = this.sinceFirst();
+    this.answers.ask(this.note?.keys ?? "clap", this.since);
+  }
+
+  private sinceFirst(): number {
+    const first = this.passage.notes.at(0);
+    return first === undefined ? this.begun : Math.max(this.begun, this.nearFrom(first));
   }
 
   add(played: Played): void {

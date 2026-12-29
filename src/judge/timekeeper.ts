@@ -44,6 +44,11 @@ export const DELAY_AT_START: Readonly<Record<Way, number>> = { claps: 0.06, pian
 /** In seconds. No delay beyond this is believed, apart from what was measured of the device: at 120 beats a minute, half a beat is 0.25 s. */
 export const LEAST_DELAY = -0.1;
 export const MOST_DELAY = 0.2;
+/**
+ * The same as long as nobody has measured the device: then it is in it. With headphones over Bluetooth, the microphone never hears the ticks, and
+ * device and child together are 0.25 to 0.35 s late: with less, their right claps were too late for ever.
+ */
+export const MOST_UNMEASURED = 0.35;
 /** Strikes a little beyond it still tell something of a delay just within it. */
 const MARGIN = 0.05;
 /** In beats: from about here on, somebody rather plays between the beats, which is no delay. */
@@ -148,10 +153,16 @@ export class Timekeeper {
     // Children are early on average only by some hundredths of a second (Nave et al., 2024), but each differently.
     const assumed = device === undefined ? DELAY_AT_START[way] : 0;
     const fixed = device ?? 0;
-    if (known.length === 0 || !isBelievable(known)) return fixed + assumed;
+    const most = this.mostOf(way);
+    if (known.length === 0 || !isBelievable(known, most)) return fixed + assumed;
     const weight = ASSUMED * (1 - known.length / LAST);
     const measured = median(known.map(({ late }) => late));
-    return fixed + clamp((measured * known.length + assumed * weight) / (known.length + weight), LEAST_DELAY, MOST_DELAY);
+    return fixed + clamp((measured * known.length + assumed * weight) / (known.length + weight), LEAST_DELAY, most);
+  }
+
+  /** No delay beyond this is believed, apart from what was measured. */
+  private mostOf(way: Way): number {
+    return this.measuredOf(way) === undefined ? MOST_UNMEASURED : MOST_DELAY;
   }
 
   /** After each try with a beat; the other kinds teach nothing. */
@@ -182,7 +193,7 @@ export class Timekeeper {
     if (known.length >= ENOUGH) {
       const doubted = this.doubted[way];
       this.doubted[way] = undefined;
-      if (!isBelievable(plain) || !isBelievable(known) || spreadOf(inBeats(known)) > LOST) return;
+      if (!isBelievable(plain, this.mostOf(way)) || !isBelievable(known, this.mostOf(way)) || spreadOf(inBeats(known)) > LOST) return;
       if (Math.abs(median(inBeats(known))) > DOUBTFUL) {
         if (doubted === undefined) {
           this.doubted[way] = known;
@@ -204,9 +215,9 @@ export class Timekeeper {
 const inBeats = (known: readonly Known[]) => known.map(({ late, beat }) => late / beat);
 
 /** Otherwise it is another beat, or between the beats, and no delay of a device or a habit. */
-function isBelievable(known: readonly Known[]): boolean {
+function isBelievable(known: readonly Known[], most: number): boolean {
   const middle = median(known.map(({ late }) => late));
-  if (middle < LEAST_DELAY - MARGIN || middle > MOST_DELAY + MARGIN) return false;
+  if (middle < LEAST_DELAY - MARGIN || middle > most + MARGIN) return false;
   return Math.abs(median(inBeats(known))) <= BETWEEN;
 }
 

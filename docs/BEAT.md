@@ -63,7 +63,8 @@ So what rings on is not struck again, and the span needs not wait until the damp
 * **So the game listens for its own ticks** (`src/sound/roundtrip.ts`): if at least 4, and three quarters, of the last 8 ticks have an onset after the same delay (within 0.02 s, at most 0.7 s), that is it. A count-in of four beats is enough. On the built page, with its own sound led back to its microphone, it measured 100 to 101 ms for a delay of 100 ms, and 300 to 301 ms for one of 300 ms, while the browser told 32 to 48 ms.
 * **What it must not take for them:** with headphones, or the sound turned off, the microphone does not hear the ticks. A child who then strikes on each beat, but 0.03 to 0.12 s early, also has a constant delay: almost a beat after the last tick. The game believed that until 2026-12-29 (e.g., 0.63 s at 80 beats a minute), and then took later right strikes for far too early, or did not count them at all, so that the next tone was called wrong. Now no delay counts which ends within 0.15 s before the next tick (`test/roundtrip.test.ts`).
 * **Before the first ticks of a session, a loudspeaker over Bluetooth which the browser does not know may outlast the span:** if it is more than about 0.25 s late, the end of the fox's last tone may be heard on the child's turn. The strikes of that tone themselves lie well before. A game should therefore let the child count in once before the fox plays, or play the ticks of a count-in to the fox as well.
-* **With headphones, nothing is learned**, and nothing is needed.
+* **With headphones, nothing is learned here.** With a cable, nothing is needed. Over Bluetooth, the delay has to be learned from the child, which works up to about 0.3 s ([TIMING.md](TIMING.md)).
+* **In a clapping game or a song, the delay already holds for the try whose count-in tells it.** If the loudspeaker is about 0.45 s late, it is known only just before the first note, and a clap along with the last tick may still be taken for one too many.
 * `Timekeeper` believes a constant delay of at most 0.2 s ([TIMING.md](TIMING.md)). So it starts from `air.measuredDelay` where that is known (`Timekeeper.setDevice`), and has to learn only the rest.
 
 ### A whole round
@@ -89,7 +90,7 @@ They cannot hear the game, so no span concerns them. But a child who presses a k
 
 **The ticks do not close the ear.** Otherwise the last tick of the count-in would hide the first note of a child who comes in with the beat, or a little early. They are told to the recognition instead, see below.
 
-**A voice which counts does close it**, as it can be taken for keys and claps. So the last spoken word has to end at least the delay + 0.15 s before the first beat. At 80 beats a minute, a beat has 0.75 s: "four" has to be over 0.4 s after its own beat, on a phone with its own loudspeaker. Over Bluetooth, better only tick on the last beat.
+**A voice which counts does close it**, as it can be taken for keys and claps. A strike counts from half a beat before the first note on, so the last spoken word has to end at least half a beat + the delay + 0.1 s before the first beat; what does not fit is only shown (`Frame.speaksUntil`). At first it had to be over only 0.05 s before the first beat, and a first clap which came a little early was lost. At 80 beats a minute, a beat has 0.75 s, so "four" cannot be spoken: better only tick on the last beat.
 
 ## The tick
 

@@ -77,6 +77,11 @@ export class Judge {
     this.lost = this.lost.filter(([, to]) => to > this.complete - KEPT);
   }
 
+  /** The delay in the `TimeRule` of the try has become known in the count-in. Only before its first verdict. */
+  retime(): void {
+    this.current?.retime?.();
+  }
+
   /** Gives up the current try, which still tells its end. */
   stop(): void {
     this.current?.stop();

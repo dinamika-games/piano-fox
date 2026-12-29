@@ -363,7 +363,7 @@ describe("the frame with a voice", () => {
     const run = (until: number) => {
       for (; clock.currentTime < until; clock.currentTime += 1 / 60) frame.update();
     };
-    return { frame, events, said, sounds, statuses, clock, run, show: (now: string) => void (shown = now), get isSpeaking() { return voice.isBusy; } };
+    return { frame, air, events, said, sounds, statuses, clock, run, show: (now: string) => void (shown = now), get isSpeaking() { return voice.isBusy; } };
   }
   const SONG: RulesChoice = { kind: "song", song: SONGS["Hot Cross Buns"] };
   const EAR: RulesChoice = { kind: "ear", passages: [passageOfKeys(64)], tempo: 90 };
@@ -395,6 +395,24 @@ describe("the frame with a voice", () => {
     const [beat] = one.events.filter((event) => event.what === "beat");
     expect(one.said).toHaveLength(1);
     expect(one.said[0].at + 0.6).toBeLessThan(beat.beat.start - 0.2);
+  });
+
+  it.each(["song", "clapping"] as const)("%s: is over when the first strike begins to count, half a beat before the first note", (kind) => {
+    const spoken: number[] = [];
+    for (let shownAt = 0.3; shownAt < 3.2; shownAt += 0.1) {
+      const one = play({ kind, song: SONGS["Hot Cross Buns"] }, { seconds: 0.6 });
+      one.frame.start();
+      one.run(shownAt);
+      one.show("clap along");
+      one.run(5);
+      const [{ beat }] = one.events.filter((event) => event.what === "beat");
+      const { spans } = one.air;
+      expect(spans.filter(({ until }) => until > beat.secondsAt(-0.5))).toEqual([]);
+      spoken.push(one.said.length);
+    }
+    // Early in the count-in it is said, and late it is only shown.
+    expect(spoken[0]).toBe(1);
+    expect(spoken.at(-1)).toBe(0);
   });
 
   it("is not cut when the child plays, and the count-in still waits for it", () => {

@@ -195,8 +195,13 @@ describe("the constant delay", () => {
 
   it("stays within sensible limits", () => {
     const late = new Timekeeper();
+    late.setDevice({ microphone: 0, output: 0 });
     learn(late, 10, () => 0.24, { tempo: 80 });
     expect(late.delayOf("claps")).toBe(MOST_DELAY);
+    // Nobody hears the ticks, as with headphones over Bluetooth.
+    const unmeasured = new Timekeeper();
+    learn(unmeasured, 10, () => 0.3, { tempo: 80 });
+    expect(unmeasured.delayOf("claps")).toBeCloseTo(0.3, 1);
     const early = new Timekeeper();
     learn(early, 10, () => -0.13, { tempo: 80 });
     expect(early.delayOf("claps")).toBe(LEAST_DELAY);

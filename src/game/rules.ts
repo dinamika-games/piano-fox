@@ -14,7 +14,7 @@ import { type Expected, type Passage, passageOf } from "../judge/passage.ts";
 import { type Change, Repetition } from "../judge/repetition.ts";
 import { type RhythmChange, RhythmRepetition, type RhythmStep } from "../judge/rhythm.ts";
 import { type RoundChange, Rounds } from "../judge/rounds.ts";
-import type { TimeRule } from "../judge/timing.ts";
+import { type TimeRule, toleranceOf, WIDE } from "../judge/timing.ts";
 import type { News, NoteVerdict, Try } from "../judge/try.ts";
 import { Waiting } from "../judge/waiting.ts";
 import { Listening } from "./listening.ts";
@@ -247,12 +247,21 @@ function withEncore(rules: Rules, song: Song, state: unknown): Rules {
   };
 }
 
+/** In the first level, a clap may be so many times further off the beat than usual: whoever claps for the first time has to learn what to do at all. */
+const EASY = 1.5;
+
+/** Also for a child who plays steadily, whose tolerance has shrunk. */
+function easy(time: TimeRule): TimeRule {
+  return { ...time, tolerance: (beat) => Math.max(time.tolerance(beat), toleranceOf(beat, WIDE, EASY)) };
+}
+
 function clappingRules(kind: "clapping" | "woodpecker", song: Song, hand: Hand, state: unknown): Rules {
   const rhythms = song.phrases.map((phrase) => {
     const own = { ...phrase, notes: phrase.notes.filter((note) => note.hand === hand) };
     return { passage: passageOf(song, [own], "claps"), tempo: phrase.tempo.slow };
   });
   const repetition = new RhythmRepetition(rhythms, { echo: kind === "woodpecker", state });
+  const isFirstLevel = song.written.world === 1 && song.written.level === 1;
   const partOf = (step: Exclude<RhythmStep, { do: "offer" | "done" }>): Part => {
     const { phrase, passage } = step;
     if (step.do === "ready") return { ...PLAIN, do: "ready", phrase, passage };
@@ -267,7 +276,7 @@ function clappingRules(kind: "clapping" | "woodpecker", song: Song, hand: Hand, 
       if (step.do === "offer") return { do: "offer", phrase: step.phrase, why: step.why, canPlay: false, trouble: step.trouble };
       return partOf(step);
     },
-    newTry: (time) => repetition.newTry(time),
+    newTry: (time) => repetition.newTry(isFirstLevel ? easy(time) : time),
     hear: (news) => repetition.hear(news),
     isExcused: (verdict) => repetition.isForgiven(verdict),
     answer: () => repetition.goOn(),

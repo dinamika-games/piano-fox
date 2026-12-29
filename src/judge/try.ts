@@ -102,6 +102,8 @@ export interface Try {
   addLost(from: number, to: number): void;
   /** The game has been silent since this moment. Only the echo waits for it. */
   setQuiet(seconds: number): void;
+  /** The delay of its `TimeRule` was a guess, and is known now. Only before the first verdict. */
+  retime?(): void;
   /** All which was struck until this moment is known. */
   advance(complete: number): void;
   /** Gives up, and tells the end. */

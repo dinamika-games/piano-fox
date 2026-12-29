@@ -8,6 +8,7 @@ import { distanceOf } from "../judge/distance.ts";
 import { Judge } from "../judge/judge.ts";
 import { type Expected, type Passage, passageOfKeys } from "../judge/passage.ts";
 import type { Timekeeper } from "../judge/timekeeper.ts";
+import type { Way } from "../judge/timing.ts";
 import type { News, NoteVerdict, Try } from "../judge/try.ts";
 import { Waiting } from "../judge/waiting.ts";
 import type { WrittenSong } from "../music/abc.ts";
@@ -45,10 +46,12 @@ const MOST_REMINDERS = 3;
 const NOT_OURS = 0.15;
 /** How long a key of the computer or the screen sounds. */
 const TOUCHED = 0.5;
-/** In seconds, more than `RINGS`: what is said during a count-in is over so long before the first beat (docs/BEAT.md). */
-const BEFORE_THE_BEAT = 0.05;
+/** In beats: from so long before the first note on, a strike counts (`InTime`). What is said during a count-in is over by then, or an early first clap would get lost under it (docs/BEAT.md). */
+const COUNTS_FROM = 0.5;
 /** In seconds: when the game plays the song, some of its silence before the first tone (`listening.ts`) may be filled by the voice. */
 const SPOKEN_LEAD = 1.5;
+/** In seconds: a delay which is measured anew wavers by less. */
+const SAME_DELAY = 0.01;
 /** Beats are not exact. */
 const NEAR = 1e-6;
 
@@ -130,6 +133,8 @@ export class Frame {
   private touched: { stop(): void } | undefined;
   /** The try waits until the voice has finished. `since`: it could have begun then. */
   private held: { one: Try; part: Part; since: number } | undefined;
+  /** What the try goes by, as long as nothing was judged yet: until then, the ticks of the count-in may still tell the delay. */
+  private open: { delay: Record<Way, number>; measured: number | undefined } | undefined;
   /** We stop the try by ourselves. */
   private isHalting = false;
 
@@ -274,6 +279,7 @@ export class Frame {
       this.awaitsQuiet = false;
       judge.setQuiet(air.quietAt ?? now());
     }
+    this.learnDelay();
     judge.setTime(now(), this.heardUntil);
     if (this.current.is === "between" && now() >= this.nextAt && !air.isSounding && !this.isSpeaking) this.begin();
     this.soundAgain();
@@ -295,7 +301,7 @@ export class Frame {
     if (this.current.is !== "playing" || this.held !== undefined) return Infinity;
     if (this.awaitsQuiet || (this.sounding !== undefined && now() < this.sounding.end)) return -Infinity;
     if (this.beat === undefined || this.current.part.do === "find") return Infinity;
-    return this.beat.secondsAt(0) - air.latest - RINGS - BEFORE_THE_BEAT;
+    return this.beat.secondsAt(-COUNTS_FROM) - air.latest - RINGS;
   }
 
   /** Only the picture, e.g., after the phone was turned in a pause. */
@@ -345,7 +351,10 @@ export class Frame {
     if (this.behind > LATE && next.do !== "hear") return this.current.is === "late" ? undefined : this.become({ is: "late" });
     const { measuredDelay } = air;
     if (measuredDelay !== undefined) keeper.setDevice({ microphone: measuredDelay, output: air.output });
-    const one = rules.newTry(keeper.rule());
+    const rule = keeper.rule();
+    const delay = { ...rule.delay };
+    this.open = next.do === "play" ? { delay, measured: measuredDelay } : undefined;
+    const one = rules.newTry({ ...rule, delay });
     if (one === undefined) throw new Error(`Nothing to play at "${next.do}"`);
     // The child may not have noticed that we begin again, and simply plays on; or it began while the game was still loading.
     if ((this.current.is === "late" || this.at === undefined) && one instanceof Waiting) one.mayBeAnywhere();
@@ -376,6 +385,20 @@ export class Frame {
     const now = this.options.now();
     // NOTE: What was struck before does not count: after a mistake, the child may still go on for a while.
     this.judge.begin(one, part.do === "hear" ? Math.max(since, now - SPOKEN_LEAD) + SOON : now + (part.tempo === undefined ? 0 : SOON));
+  }
+
+  /**
+   * NOTE: Before the first count-in of a sitting, the delay is only a guess, or that of another loudspeaker. Over Bluetooth it may be off by 0.3 s:
+   * then the first claps were missing or too late, although they were right. So what the count-in tells already holds for its own try.
+   */
+  private learnDelay(): void {
+    const { open, judge, options: { air, keeper } } = this;
+    const { measuredDelay: measured } = air;
+    if (open === undefined || this.beat === undefined || measured === undefined || Math.abs(measured - (open.measured ?? Infinity)) < SAME_DELAY) return;
+    open.measured = measured;
+    keeper.setDevice({ microphone: measured, output: air.output });
+    Object.assign(open.delay, keeper.rule().delay);
+    judge.retime();
   }
 
   /** Ends the try and all which sounds, but for the voice: it finishes its phrase. */
@@ -491,6 +514,7 @@ export class Frame {
 
   private onNews(news: News): void {
     const { rules, air, keeper, written, sound, games, onChange } = this.options;
+    if (news.what === "verdict" || news.what === "wait" || news.what === "end") this.open = undefined;
     air.hear(news);
     // NOTE: Before the rules hear of it, as they then know it already.
     if (news.what === "play") {

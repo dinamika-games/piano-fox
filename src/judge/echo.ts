@@ -103,6 +103,10 @@ export class Echo implements Try {
     return { from: this.beat.secondsAt(first), countIn: start - first };
   }
 
+  retime(): void {
+    if (this.answer instanceof InTime) this.answer.retime();
+  }
+
   advance(complete: number): void {
     this.answer?.advance(complete);
   }

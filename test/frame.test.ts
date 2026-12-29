@@ -103,6 +103,61 @@ describe("the frame", () => {
     expect(one.kept.length).toBeGreaterThan(0);
   });
 
+  it("lets claps be further off the beat in the first level, but not half a beat", () => {
+    const later = { ...SONG, written: { ...SONG.written, level: 2 } };
+    const howFar = (song: typeof SONG, off: number) => {
+      // The first ones in time, as the delay is not known yet; then early and late in turn, so that no delay is learned.
+      const one = open({ kind: "clapping", song }, { plays: (_, count) => [{ what: "clap", late: count < 6 ? 0.03 : 0.03 + (count % 2 === 0 ? off : -off) }] });
+      one.frame.start();
+      one.run(60, () => one.of("verdict").length >= 14);
+      return new Set(one.of("verdict").slice(6).map(({ verdict }) => verdict.result));
+    };
+    expect(howFar(SONG, 0.24)).toEqual(new Set(["right"]));
+    expect(howFar(later, 0.24)).not.toContain("right");
+    expect(howFar(SONG, 0.32)).not.toContain("right");
+  });
+
+  it.each([0.08, 0.3, 0.45])("takes the first claps as right although the device is %f s late, as the count-in tells it, and whoever claps along with it does no harm", (late) => {
+    // NOTE: At 0.45 s, the delay is known only after the clap on the last tick was already judged.
+    for (const alongWithCountIn of late < 0.4 ? [false, true] : [false]) {
+      const clock = { currentTime: 0, state: "running" as AudioContextState, outputLatency: 0.03 };
+      const verdicts: string[] = [];
+      let onsets: number[] = [];
+      let claps: number[] = [];
+      let part: Part;
+      const air = new Air(clock, (seconds) => {
+        onsets.push(seconds + late);
+        return () => void (onsets = onsets.filter((one) => one !== seconds + late));
+      }, { onDeaf() {}, onTick() {}, onTicking() {} });
+      const frame = new Frame({
+        rules: rulesOf(CHOICES.clapping), air, keeper: new Timekeeper(), now: () => clock.currentTime,
+        sound: () => { throw new Error("The game shows how it goes"); },
+        games: [{
+          begin: (next) => void (part = next),
+          hear(event) {
+            if (event.what === "verdict") verdicts.push(event.verdict.result);
+            if (event.what !== "beat") return;
+            const beats = [...(alongWithCountIn ? [-4, -3, -2, -1] : []), ...part.passage.notes.map(({ start }) => start)];
+            claps = beats.map((beat) => event.beat.secondsAt(beat) + late - 0.02);
+          },
+        }],
+      });
+      frame.setHeardUntil(0);
+      frame.start();
+      while (verdicts.length < 3) {
+        clock.currentTime += 1 / 60;
+        const heardUntil = clock.currentTime - 0.15;
+        for (const seconds of onsets.filter((one) => one <= heardUntil)) air.addOnset({ range: "keys", seconds });
+        for (const seconds of claps.filter((one) => one <= heardUntil)) frame.add({ what: "clap", seconds, certainty: 1, source: "microphone" });
+        onsets = onsets.filter((one) => one > heardUntil);
+        claps = claps.filter((one) => one > heardUntil);
+        frame.setHeardUntil(heardUntil);
+        frame.update();
+      }
+      expect(verdicts).toEqual(["right", "right", "right"]);
+    }
+  });
+
   it("tells when a note is due before it is, and only with a beat", () => {
     const one = open(CHOICES.song);
     one.frame.start();

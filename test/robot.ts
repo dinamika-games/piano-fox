@@ -389,6 +389,12 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
       }
     }
 
+    /** How far off the beat is still in time, in seconds. Claps have more in the first level, which is the one played here (docs/TIMING.md). */
+    function allowed(): number {
+      const usual = rule.tolerance(beat()!);
+      return choice.kind === "clapping" ? Math.max(usual, 0.375 * beat()!) : usual;
+    }
+
     function judge({ how, note, verdict }: GameEvent & { what: "verdict" }): void {
       const { result, played } = verdict;
       if ([...skipped].some((due) => due < now())) hasErred = true;
@@ -397,7 +403,7 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
         if (open?.note === note) open = undefined;
         if (note !== undefined && !heard.some(({ what, heard: clearly }) => clearly === "clearly" && (note.keys === "clap" || note.keys.includes(what as number)))) bad(`${note.keys} was called right, but nobody has struck it`);
         if (note !== undefined && result === "right" && part?.do === "play") {
-          if (heard.some(({ seconds, late }) => Math.abs(late) <= rule.tolerance(beat()!) + LEARNT || Math.abs(seconds - planned.get(note)! - loop) <= rule.tolerance(beat()!) + LEARNT)) clean.add(written(note));
+          if (heard.some(({ seconds, late }) => Math.abs(late) <= allowed() + LEARNT || Math.abs(seconds - planned.get(note)! - loop) <= allowed() + LEARNT)) clean.add(written(note));
           else bad(`${note.keys} was called in time, but it was ${heard.map(({ late }) => late.toFixed(2))} s late`);
         }
         return;
