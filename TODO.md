@@ -306,6 +306,10 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] Three stars, the third only on another day (§5)
 - [ ] The morning round: choose old phrases by age and shakiness
 - [ ] End of a session after about ten minutes: the fox yawns
+- [ ] Shorten the wait for a game with the piano: load and start the network while the child is still on the screen of the level
+  - Measured in Chrome on the computer (one thread, load about 11 to 17, `tools/game/waiting.mjs`), from the tap to the game: 5.4 s with nothing in the cache at 10 MB/s, 0.9 s from the cache, 0.7 s for a second game. Not measured on the phone
+  - Tried, but not finished: start the worker beforehand on the screen of the level, without the microphone, only if the next game needs the piano and one was measured before; `startHearing` then takes it, and it is ended for claps and in the background. After 4 s on that screen, a game began in 0.2 s instead of 0.7 s
+  - Open: with an empty cache, 8 s on that screen saved only 0.8 s, for an unknown reason (the program of 15 MB was still loading). Not tried: a lost connection meanwhile, hearing a real piano so, and the memory of the phone
 
 ### Games
 

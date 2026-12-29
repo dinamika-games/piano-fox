@@ -64,7 +64,10 @@ const browser = await openBrowser("chrome", `${address}test.html`, ["--use-fake-
 });
 const { run, send } = browser;
 // NOTE: Or Chrome goes on, if this is stopped.
-process.on("SIGTERM", () => browser.kill());
+process.on("SIGTERM", () => {
+  browser.kill();
+  process.exit(1);
+});
 
 /** Runs in the page before all else: writes down what is shown, and how long the page hangs. */
 function watch() {
