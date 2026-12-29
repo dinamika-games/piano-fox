@@ -17,7 +17,7 @@ import type { BandNote } from "../music/band.ts";
 import { keepScreenOnWhileUsed } from "../screen.ts";
 import { startSound } from "../sound/start.ts";
 import type { Strike } from "../sound/strike.ts";
-import { fill, GAME_TEXTS as TEXTS, HELP_TEXTS, TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS, VOICE_TEXTS } from "../texts.ts";
+import { fill, GAME_TEXTS as TEXTS, HELP_TEXTS, HIDE_TEXTS, TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS, VOICE_TEXTS } from "../texts.ts";
 import type { Coat } from "./coat.ts";
 import { loadFox } from "./foxpictures.ts";
 import { gameStorage } from "../hearing/pianostore.ts";
@@ -119,7 +119,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   const asked = isClapped || isListened ? [] : "drawn" in choice ? choice.drawn.tones : (song?.phrases.flatMap(({ notes }) => notes.map(({ key }) => key)) ?? []);
   const helps = helpFor(choice.kind, song, fingers);
 
-  const speaker = createSpeaker(() => sound?.context, { rests: VOICE_RESTS, waits: VOICE_WAITS, onSpeak: (spoken) => sound?.air.addVoice(spoken) });
+  const speaker = createSpeaker(() => sound?.context, { rests: VOICE_RESTS, always: [HIDE_TEXTS.empty], waits: VOICE_WAITS, onSpeak: (spoken) => sound?.air.addVoice(spoken) });
   loadVoice(filesForGame(choice.kind), true);
 
   const stage = new Stage(parent, {

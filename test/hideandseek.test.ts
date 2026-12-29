@@ -212,6 +212,9 @@ describe("the call and the answer", () => {
     const [first, again] = one.calls();
     expect(one.calls()).toHaveLength(2);
     expect(again.passage).toEqual(first.passage);
+    // Not so soon that the two sound like an interval.
+    const [wrong] = one.events.flatMap(({ event }) => (event.what === "verdict" ? [event.verdict.seconds] : []));
+    expect(again.beat.start - wrong).toBeGreaterThan(1.9);
     expect(one.hows()).toEqual(["mistake", "right"]);
     const [mistake] = one.events.flatMap(({ event }) => (event.what === "verdict" ? [event] : []));
     expect(mistake.distance?.heard).toBe(key ?? wrongOf(callIn(one.parts[0])));
@@ -325,7 +328,7 @@ describe("everybody reaches the end", () => {
       expect(one.status).toBe("done");
       const found = one.hows().filter((how) => how === "right").length;
       expect(one.hows().filter((how) => how === "mistake")).toHaveLength((8 - found) * MOST_WRONG);
-      expect(one.clock.currentTime).toBeLessThan(220);
+      expect(one.clock.currentTime).toBeLessThan(260);
     }
   });
 
@@ -359,8 +362,8 @@ describe("everybody reaches the end", () => {
     };
     const told = Object.entries(children).map(([name, all]) => `${name}: ${[0, 49, 94, 99].map((i) => all[i].toFixed(0)).join(", ")} s`);
     expect(children.knows.at(-1)).toBeLessThan(35);
-    expect(children["guesses, and looks where the animals are missing"].at(-1), told.join("; ")).toBeLessThan(110);
-    expect(children["guesses blindly"][49], told.join("; ")).toBeLessThan(150);
+    expect(children["guesses, and looks where the animals are missing"].at(-1), told.join("; ")).toBeLessThan(140);
+    expect(children["guesses blindly"][49], told.join("; ")).toBeLessThan(185);
   });
 });
 

@@ -119,6 +119,17 @@ describe("the speaker", () => {
     expect(world.said).toHaveLength(2);
   });
 
+  it("says some each time they are shown anew, as that a tone was wrong", () => {
+    const { world, options } = open();
+    const speaker = new Speaker({ ...options, always: [FOUND] });
+    for (const now of [0, 3, 6]) {
+      world.now = now;
+      for (const text of [FOUND, FOUND, "", NOW, ""]) speaker.follow(text);
+    }
+    expect(world.said.filter((name) => name === "found")).toHaveLength(3);
+    expect(world.said.filter((name) => name === "turn").length).toBeLessThan(2);
+  });
+
   it("finishes a phrase whose words have gone, and also if others came; these wait for a breath", () => {
     const { world, speaker } = open();
     speaker.follow(FOUND);

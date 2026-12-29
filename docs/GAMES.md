@@ -403,7 +403,7 @@ The first version, with more and more burrows, help and long sentences, was too 
 * If the key an octave below the right one was heard as well, the lower one was struck, as partials are only above a key.
 * What is not clear remains "not sure", and never looks like a mistake.
 
-**The fox says four things,** each once in a game at most: "Who's calling?" at the start, "Not here!" at the first empty burrow, "Found it!" at the first animal, and "All found!". After that, the picture tells it. The words stand there for 2 s.
+**The fox says four things:** "Wrong tone!" at each wrong key, and each once in a game at most "Who's calling?" at the start, "Found it!" at the first animal, and "All found!". The tone comes again only 2 s after a wrong key, after the words: sooner, the wrong key and the tone sounded like an interval, and a child wanted to play both. After that, the picture tells it. The words stand there for 2 s.
 
 **To hear it again:** the round button with the note, or the space bar, as often as one likes. If nobody answers for 7 s, the tone comes again by itself, at most three times.
 
@@ -442,7 +442,7 @@ On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome with
   * **Drawing:** in the size of the phone, the page computed 25% of the time, and 87% when Chrome made the processor 6 times slower, at a load of about 17 (*Stepping stones* at the same time: 16% and 86%; the plain game slowed down: 51%). This is more than on the quieter computer above, so do not compare them. The fox runs all the time, so there is always something to draw, but the network does not run in clapping games.
   * **Not tried:** children, a real microphone in a room, the Galaxy A15, Firefox and Safari.
 * **Hide and seek** (2026-12-29, `node tools/game/hideandseek.mjs`, on the built page in Chrome; load 6 to 29):
-  * **From the beginning to the end,** with the keys of the computer, 1 s after each tone: 29 s for who knows, 123 s for who guesses without remembering where the fox has just looked (37 keys), 192 s for who always strikes middle C. Each phrase was said once at most.
+  * **From the beginning to the end,** with the keys of the computer, 1 s after each tone: 29 s for who knows, 123 s for who guesses without remembering where the fox has just looked (37 keys), 192 s for who always strikes middle C. Since then, the tone waits 0.8 s longer after each wrong key, so who guesses needs up to about half a minute more.
   * **A recorded piano** through a microphone which also hears the game, played by who guesses: 96 s (Steinway) and 95 s (Kawai), 27 strikes each, of which 3 and 2 were "not sure".
   * **A finger** on the key, on the burrow and on the button did what it should. On six sizes of screens, with and without less motion, all eight burrows and keys were on the screen, each burrow over its key, nothing was covered, and nothing told the answer.
   * **The two Cs** (`node tools/game/octave.mjs`: four recorded pianos, all loudnesses, a quiet and a noisy room, 104 strikes of each C). A right C was never called wrong, 200 of 208 were right, and the rest was not clear. With the other C, 154 of 208 were empty, 51 "not sure", 3 not heard, and none was taken for the right one. Before the rule for the lower octave, 16 were, nearly all on the Kawai: middle C was heard as both.

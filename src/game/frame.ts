@@ -32,10 +32,10 @@ const LATE = 1;
 const LATE_FOR = 0.25;
 const CAUGHT_UP = 0.6;
 /**
- * Only in ear games, in seconds: so long after a wrong key, the same sounds again. Until then, one sees that it was not this one, and whoever strikes
+ * Only in ear games, in seconds: so long after a wrong key, the same sounds again. Sooner, the two would sound like an interval. Until then, one sees that it was not this one, and whoever strikes
  * the next key at once is still heard, as the microphone does not count while the game sounds.
  */
-const AGAIN_AFTER_WRONG = 1.2;
+const AGAIN_AFTER_WRONG = 2;
 /** The same after "not sure". */
 const REPEATS_AFTER = 1;
 /** Without an answer for so long, the call comes again by itself, and at most so many times: perhaps the child struck a key while we did not listen. */

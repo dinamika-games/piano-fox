@@ -121,6 +121,6 @@ export const isOn = (): boolean => isVoiceOn(storage);
 export const setOn = (value: boolean): void => setVoiceOn(storage, value);
 
 /** For one screen; each has its own AudioContext. */
-export function createSpeaker(getContext: () => AudioContext | undefined, options: Pick<SpeakerOptions, "rests" | "waits" | "onSpeak">): Speaker {
+export function createSpeaker(getContext: () => AudioContext | undefined, options: Pick<SpeakerOptions, "rests" | "always" | "waits" | "onSpeak">): Speaker {
   return new Speaker({ mouth: mouthOf(getContext), memory, isOn, ...options });
 }

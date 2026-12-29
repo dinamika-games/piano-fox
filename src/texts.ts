@@ -33,7 +33,7 @@ export const SAYS = {
   bravo: "Bravo!",
   // "Hide and seek".
   who: "Who's calling?",
-  empty: "Not here!",
+  empty: "Wrong tone!",
   found: "Found it!",
   all: "All found!",
   // The level, and who is playing.

@@ -31,6 +31,8 @@ const SEES = 1.2;
 const SEES_ALL = 2.5;
 /** So long the words stand there. */
 const READS = 2;
+/** Shorter, as it is said anew at each wrong key. */
+const READS_WRONG = 1.2;
 
 export const hideAndSeek: GameKind = {
   rules: "ear",
@@ -84,6 +86,15 @@ function make(stage: Stage): Game {
     said.add(text);
     stage.say(text);
     silentAt = now + READS;
+  }
+
+  /**
+   * At once and each time, before the tone sounds again: without words in between, the wrong key and the tone after it sound like an interval, and
+   * a child took it for what it has to play.
+   */
+  function sayWrong(): void {
+    stage.say(TEXTS.empty);
+    silentAt = now + READS_WRONG;
   }
 
   /** Returns in how many seconds it is there. */
@@ -176,15 +187,13 @@ function make(stage: Stage): Game {
       if (event.what !== "verdict" || event.how !== "mistake") return;
       const heard = struckOf(event.verdict.played, call);
       arrow.hidden = true;
+      sayWrong();
       if (heard === undefined) return;
       if (placeOf(plan, heard) === undefined) return showArrow(heard < OCTAVE[0]);
       later = [];
       element.classList.remove("hide-sounds");
       const there = run(heard);
-      after(there, () => {
-        fox.act("detective", true);
-        say(TEXTS.empty);
-      });
+      after(there, () => fox.act("detective", true));
       after(there + LOOKS, goBack);
     },
     over(change) {

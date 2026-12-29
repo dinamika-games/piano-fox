@@ -70,6 +70,8 @@ export interface SpeakerOptions {
   isOn(): boolean;
   /** The same phrase is not said again for so long, in seconds. Whoever wants to hear it again can tap. */
   rests: number;
+  /** These do not rest: they are said each time they are shown anew. */
+  always?: readonly string[];
   /** For so long after it was shown and could have been said, a phrase may still begin, in seconds: its file may only just come, or the browser waits for a tap. */
   waits: number;
   /** It begins to sound: for `Air.addVoice`. */
@@ -109,7 +111,7 @@ export class Speaker {
    * `until`, on the clock of the sound: it has to be over by then, or it is not said at all. -Infinity: be silent.
    */
   follow(text: string, until = Infinity): void {
-    const { memory, rests } = this.options;
+    const { memory, rests, always = [] } = this.options;
     if (text !== this.shown) {
       this.shown = text;
       const file = fileOf(text);
@@ -117,7 +119,7 @@ export class Speaker {
       if (this.next?.isAsked !== true || file !== undefined) this.next = undefined;
       if (file !== undefined) {
         this.last = text;
-        if (memory.since(text) >= rests) this.next = { text, file, isAsked: false };
+        if (always.includes(text) || memory.since(text) >= rests) this.next = { text, file, isAsked: false };
       }
     }
     this.sayNext(until);
