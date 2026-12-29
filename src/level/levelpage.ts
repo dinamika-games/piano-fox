@@ -10,14 +10,14 @@ import { openGame } from "../game/gamepage.ts";
 import { ICONS } from "../game/icons.ts";
 import { createMeadow } from "../game/meadow.ts";
 import { shape } from "../game/shape.ts";
-import { dayOf, starCount, starsAfter } from "../game/stars.ts";
+import { dayOf, starCount } from "../game/stars.ts";
 import { createThing } from "../game/things.ts";
 import { watched } from "../game/watched.ts";
 import { gameStorage, loadPiano } from "../hearing/pianostore.ts";
 import { needsHello, openHello, type Way, type What } from "../hello/hellopage.ts";
 import { loadSong } from "../music/songs.ts";
 import type { Song } from "../music/song.ts";
-import { goesOnAt, nameOfLevel, ProgressStore, reachedOf, shareOf } from "../progress/store.ts";
+import { nameOfLevel, ProgressStore, reachedOf, shareOf } from "../progress/store.ts";
 import { canPlay, isOpen, nextOf, type SublevelName, SUBLEVELS, waitsForAnotherDay } from "../progress/sublevels.ts";
 import { loadWay, saveWay } from "../progress/way.ts";
 import { keepScreenOnWhileUsed } from "../screen.ts";
@@ -27,6 +27,7 @@ import { filesFor, filesForGame } from "../voice/sentences.ts";
 import { createSpeaker, loadVoice } from "../voice/voice.ts";
 import { createVoiceSwitch, Words } from "../voice/words.ts";
 import { gameOf } from "./games.ts";
+import { forget, keepingOf } from "./keeping.ts";
 import { type LevelPlan, planLevel } from "./levelplan.ts";
 import { lineOf, type Return } from "./lines.ts";
 import { createPicture } from "./pictures.ts";
@@ -281,51 +282,28 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
     const way = loadWay(storage);
     saveWay(storage, way);
     const before = store.level(name).stars;
-    const { time } = store.session;
+    const { kept, keep, onWon, onReached } = keepingOf(store, name, one, game, today);
     const { game: kind, rules } = gameOf(game, song);
     openGame(document.body, {
       game: watched(kind),
       rules,
       fingers: true,
       listens: way !== "keys",
-      kept: { ...goesOnAt(store.level(name), one, game, today()), time },
+      kept,
       closes: true,
-      keep({ time: learned, ...state }) {
-        store.changeLevel(name, (level, session) => {
-          session.time = learned;
-          level.begun[one] = { ...(level.begun[one]?.isWon ? { isWon: true } : {}), game, on: today(), state };
-        });
-      },
-      onWon(performance) {
-        store.changeLevel(name, (level) => {
-          level.stars = starsAfter(level.stars, performance, today());
-        });
-      },
-      onReached() {
-        store.changeLevel(name, (level) => {
-          level.done[one] ??= today();
-          // Only the band still has to play, and it does so the next time.
-          const { concert } = level.begun;
-          if (one === "concert" && concert !== undefined) concert.isWon = true;
-          else delete level.begun[one];
-        });
-      },
+      keep,
+      onWon,
+      onReached,
       onAgain() {
-        forget(one);
+        forget(store, name, one);
         play(one);
       },
       onWay: (by) => changeWay(by, sublevel.with === "hands"),
       onClose(isDone) {
-        if (isDone) forget(one);
+        if (isDone) forget(store, name, one);
         back = { from: one, isDone, before };
         uncover();
       },
-    });
-  }
-
-  function forget(one: SublevelName): void {
-    store.changeLevel(name, ({ begun }) => {
-      delete begun[one];
     });
   }
 

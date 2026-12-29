@@ -5,6 +5,7 @@ import { progressOf, rulesOf } from "../src/game/rules.ts";
 import { starsAfter } from "../src/game/stars.ts";
 import type { DeviceStorage } from "../src/hearing/pianostore.ts";
 import { SITTING } from "../src/hearing/clapstore.ts";
+import { keepingOf } from "../src/level/keeping.ts";
 import { planLevel } from "../src/level/levelplan.ts";
 import { lineOf } from "../src/level/lines.ts";
 import { goesOnAt, nameOfLevel, PROGRESS_STORAGE_KEY, ProgressStore, readProgress, shareOf } from "../src/progress/store.ts";
@@ -92,6 +93,25 @@ describe("what is kept", () => {
     expect(shareOf(own.level(level), "concert")).toBeUndefined();
   });
 
+  it("goes on in the concert of another day, though that of the first day still waited for its band", () => {
+    const own = new ProgressStore(storage());
+    let today = EARLIER;
+    const open = () => keepingOf(own, level, "concert", "concert", () => today);
+    const first = open();
+    first.keep({ rules: { finished: [1, 2, 3, 4] }, progress: { won: 4, of: 4 } });
+    first.onReached();
+    // The child leaves before the band plays, and that evening it could still hear it.
+    first.keep({ rules: { finished: [1, 2, 3, 4] }, progress: { won: 4, of: 4 } });
+    expect(open().kept.progress).toEqual({ won: 4, of: 4 });
+    today = TODAY;
+    const second = open();
+    expect(second.kept.rules).toBeUndefined();
+    second.keep({ rules: { finished: [1] }, progress: { won: 1, of: 4 } });
+    expect(shareOf(own.level(level), "concert")).toBe(0.25);
+    today = "2026-12-30";
+    expect(open().kept).toMatchObject({ rules: { finished: [1] }, progress: { won: 1, of: 4 } });
+  });
+
   it("puts aside what it cannot read, and leaves out what makes no sense", () => {
     for (const text of ["{", "[]", '{"app":"piano-fox","version":2,"sessions":[]}']) {
       const own = storage({ [PROGRESS_STORAGE_KEY]: text });
@@ -120,6 +140,17 @@ it("tells how much of a game is won, also after it was opened again", () => {
   expect(progressOf(rules, undefined)).toEqual({ won: 0, of: 5 });
   rules.skip();
   expect(progressOf(rulesOf(drawn, rules.state), undefined)).toEqual({ won: 1, of: 5 });
+});
+
+it("tells it also while it offers a break, so that nobody begins anew without being asked", () => {
+  for (const drawn of [{ kind: "reading", drawn: { tones: [60, 62, 64] } }, { kind: "ear", drawn: { tones: [60, 62, 64] }, tempo: 80 }] as const) {
+    const rules = rulesOf(drawn);
+    rules.skip();
+    const state = rules.state as { rounds: object };
+    const offered = rulesOf(drawn, { ...state, rounds: { ...state.rounds, offer: true } });
+    expect(offered.next.do).toBe("offer");
+    expect(progressOf(offered, undefined)?.won).toBe(1);
+  }
 });
 
 describe("where all stands", () => {

@@ -9,7 +9,7 @@ What has to be built for the full Piano Fox, in order. The *why* is in [DESIGN.m
 | Step | Result | Status |
 |---|---|---|
 | [0. The ears](#step-0-the-ears) | We know that piano and claps are recognized on all devices | **Waiting for the user** 👤: all is built; missing are the speed on the Galaxy A15 and the recordings at the real piano |
-| [1. One real level](#step-1-one-real-level) | *Hot Cross Buns*, complete, with four games | In progress |
+| [1. One real level](#step-1-one-real-level) | *Hot Cross Buns*, complete, with four games | **Waiting for the user** 👤: all is built; missing are children, a real piano and the Galaxy A15 |
 | [2. World 1](#step-2-world-1-the-meadow) | Ten songs, eight games, sessions, stars, the story | Not started |
 | [3. Worlds 2 and 3](#step-3-worlds-2-and-3-the-burrow-and-the-river) | Left hand, then taking turns; five more games | Not started |
 | [4. Worlds 4 and 5](#step-4-worlds-4-and-5-the-village-and-the-mountain) | Both hands; the last two games | Not started |
@@ -231,7 +231,6 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Heard from three of four recorded pianos through the real network (`tools/game/listen.mjs`); the loud E4 of the fourth is hardly recognized, which is due to that recording: [docs/GAMES.md](docs/GAMES.md#what-we-measured)
   - Right tones were told as wrong after a missed tone and when the computer was busy. Now rather a mistake is told late than a right tone called wrong; the price is in [docs/REPETITION.md](docs/REPETITION.md#a-tone-which-we-missed). 👤 Watch with the children: do they leave out notes, or repeat the last key, without noticing it?
   - 👤 Missing before the box is ticked: a real piano, the Galaxy A15, children
-  - For the screen of the level: level 1 has only C D E in its song. Give the game the tones of the song (`drawn: { tones }`); `games.html` has both, C D E and all five of world 1
   - The stone and the splash are the painted ones now
   - 👤 The river and the water lily are still painted by a program. Decide their license: all other pictures are under CC BY 4.0, for these two nothing is decided, so the MIT license of the repository holds
 - [ ] **Hurdles**
@@ -279,7 +278,9 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Whoever plays, claps or taps silences the fox; the same sentence rests for a while; it can be heard again and switched off. In the browser, the game took none of its own voice for a key or a clap of a silent child, and heard 7 of 12 keys which were struck while the fox spoke; none was called wrong
   - The user listened to a sample of 19 texts and finds the voice ok (2026-12-29). The rest of the 178 files, only programs have heard
   - 👤 Missing before the box is ticked: children, a real loudspeaker and microphone in a room, and the Galaxy A15. Watch whether a child who cannot read finds the first tap, whether the fox is as loud as the piano, and whether it speaks too often
-- [ ] Robot which plays the level, with and without mistakes, as a test
+- [x] Robot which plays the level, with and without mistakes, as a test
+  - `test/robot.test.ts` plays the whole level as eleven kinds of children and seven kinds of nonsense, with the real rules and what is stored, in `npm test`; `npm run robot` plays it in Chrome, by hand. What it promises, what it found, and why CI does not run Chrome: [docs/LEVEL.md](docs/LEVEL.md#the-robot)
+  - For the next levels: `SONG` and `LEVEL` in `test/robot.ts` are those of level 1. After a change of the rules, let it play with more seeds: `ROBOT_SEEDS=40`
 
 ### Gate 1
 

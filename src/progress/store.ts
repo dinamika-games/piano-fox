@@ -2,7 +2,7 @@
 // midst of one. All under one key, as a list of sessions, one for each child (DESIGN.md, section 11). So far there is only one session
 // without a name; choosing, naming and backing up come in step 2 of TODO.md.
 
-import type { KeptGame } from "../game/gamepage.ts";
+import type { KeptGame } from "../game/keeping.ts";
 import type { Day, Stars } from "../game/stars.ts";
 import type { DeviceStorage } from "../hearing/pianostore.ts";
 import type { TimekeeperState } from "../judge/timekeeper.ts";

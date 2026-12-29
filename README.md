@@ -193,7 +193,7 @@ node tools/sounds/round.mjs                 # whole rounds: the fox, the count-i
 To play the whole level by a program, in Chrome, on the keys, with a finger, or with a recorded piano, and to check the pause and what covers what ([docs/LEVEL.md](docs/LEVEL.md)):
 
 ```
-npm run build
+npm run robot                               # the whole level in Chrome, without and with mistakes, about 12 minutes
 node tools/game/level.mjs pause look        # about five minutes
 node tools/game/level.mjs silent over       # does the game take its own voice for a key or a clap? (needs the recordings, as piano)
 node tools/game/level.mjs keys              # the whole level, about eight minutes; also touch, piano and claps, each with another --port

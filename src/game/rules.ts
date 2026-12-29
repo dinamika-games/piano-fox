@@ -83,7 +83,7 @@ export interface Part {
 export type Next =
   | Part
   /** Ask what to do, and tell it to `answer`. `canPlay`: a short game with these notes is possible. */
-  | { do: "offer"; phrase: number; why: "mistakes" | "not sure"; canPlay: boolean; trouble?: Trouble }
+  | { do: "offer"; phrase: number; why: "mistakes" | "not sure"; canPlay: boolean; trouble?: Trouble; progress?: Part["progress"] }
   | { do: "done" };
 
 export type Answer = "game" | "break" | "again";
@@ -312,7 +312,7 @@ function drawnRules(options: DrawnNotesOptions, state: unknown): Rules {
     get next(): Next {
       const { step, song, progress } = notes;
       if (step.do === "done") return { do: "done" };
-      if (step.do === "offer") return { do: "offer", phrase: 0, why: "mistakes", canPlay: false };
+      if (step.do === "offer") return { do: "offer", phrase: 0, why: "mistakes", canPlay: false, progress };
       const { passage, showKeys, trouble } = step;
       return { ...PLAIN, do: "find", phrase: 0, passage, song, progress, showKeys, wins: !showKeys, trouble };
     },
@@ -336,7 +336,7 @@ function calledRules(options: DrawnCallsOptions, tempo: number, state: unknown):
     get next(): Next {
       const { step, tones, allTones, reveals, progress } = calls;
       if (step.do === "done") return { do: "done" };
-      if (step.do === "offer") return { do: "offer", phrase: 0, why: "mistakes", canPlay: false };
+      if (step.do === "offer") return { do: "offer", phrase: 0, why: "mistakes", canPlay: false, progress };
       const { passage, showKeys, trouble } = step;
       return { ...PLAIN, do: "find", phrase: 0, passage, tempo, soundsFirst: true, tones: { now: tones, all: allTones }, reveals, progress, showKeys, wins: !showKeys, trouble };
     },

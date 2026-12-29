@@ -9,8 +9,7 @@ import { attachKeys } from "../input/pagekeys.ts";
 import type { Mode, Played } from "../input/played.ts";
 import type { Beat } from "../judge/beat.ts";
 import type { Passage } from "../judge/passage.ts";
-import type { RepetitionState } from "../judge/repetition.ts";
-import { Timekeeper, type TimekeeperState } from "../judge/timekeeper.ts";
+import { Timekeeper } from "../judge/timekeeper.ts";
 import type { Hand } from "../music/abc.ts";
 import type { BandNote } from "../music/band.ts";
 import { keepScreenOnWhileUsed } from "../screen.ts";
@@ -28,26 +27,17 @@ import { helpFor } from "./helpsteps.ts";
 import { type Part, progressOf, type RulesChoice, rulesOf } from "./rules.ts";
 import { openHello, type Way } from "../hello/hellopage.ts";
 import { type IconName, ICONS } from "./icons.ts";
+import { type Keeping, keeperOf, type KeptGame } from "./keeping.ts";
 import { type GameSound, openGameSound } from "./sound.ts";
 import { createScreenKeys } from "./screenkeys.ts";
 import { filesForGame } from "../voice/sentences.ts";
 import { createSpeaker, loadVoice } from "../voice/voice.ts";
 import { createVoiceSwitch } from "../voice/words.ts";
 import { watchPlayed } from "./watched.ts";
-import { type Performance, PerformanceWatcher } from "./stars.ts";
+import { PerformanceWatcher } from "./stars.ts";
 import { Stage } from "./stage.ts";
 
-/** Plain data, to be kept with the session of the child. */
-export interface KeptGame {
-  rules?: unknown;
-  time?: Partial<TimekeeperState>;
-  /** For the stars. */
-  watched?: unknown;
-  /** Only to look at: how many phrases are won, and of how many. */
-  progress?: { won: number; of: number };
-}
-
-export interface GameOptions {
+export interface GameOptions extends Keeping {
   game: GameKind;
   rules: RulesChoice;
   fingers: boolean;
@@ -56,12 +46,6 @@ export interface GameOptions {
   coat?: Coat;
   /** From an earlier `keep`. */
   kept?: KeptGame;
-  /** After each change, so that the child goes on at the same place whenever the page is closed. */
-  keep?(state: KeptGame): void;
-  /** A song or the concert is won. It comes before the band plays, so nothing is lost if the child leaves then. For `starsAfter`. */
-  onWon?(performance: Performance): void;
-  /** The same for each game: all is won, or heard. Whoever leaves now, or closes the page, has reached it. */
-  onReached?(): void;
   /** In the pause, the child may also begin the whole game anew: it is closed, and has to be opened again without `kept`. */
   onAgain?(): void;
   /** The child now plays in another way than it was opened for, as it chose on the way. */
@@ -88,7 +72,7 @@ const VOICE_WAITS = 1;
 
 /** `element` is that of the stage, on the page until `close`. */
 export function openGame(parent: HTMLElement, options: GameOptions): { element: HTMLElement; close(): void } {
-  const { game: kind, rules: choice, fingers, coat, kept = {}, keep, onWon, onReached, onAgain, onWay, closes = false, onClose } = options;
+  const { game: kind, rules: choice, fingers, coat, kept = {}, onAgain, onWay, closes = false, onClose } = options;
   const isClapped = choice.kind === "clapping" || choice.kind === "woodpecker";
   /** Nobody is judged, so the microphone stays off. */
   const isListened = choice.kind === "listen";
@@ -97,9 +81,9 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   const song = own ?? ("song" in rules.next ? rules.next.song : undefined);
   const rhythm: Hand | undefined = isClapped && song !== undefined ? ((choice as { hand?: Hand }).hand ?? song.written.hands[0].hand) : undefined;
   const watcher = choice.kind === "song" || choice.kind === "concert" ? new PerformanceWatcher(choice.kind, choice.song, kept.watched) : undefined;
-  let { progress } = kept;
   const clock = new PageClock();
   const keeper = new Timekeeper(kept.time);
+  const onKept = keeperOf({ rules, time: keeper, watcher, phrases: song?.phrases.length, progress: kept.progress }, options);
   let sound: GameSound | undefined;
   let frame: Frame | undefined;
   /** The phone is held upright, but the notes need its long side. */
@@ -419,11 +403,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       onStatus,
       onChange(change) {
         opened.keepDelay();
-        progress = progressOf(rules, song?.phrases.length) ?? progress;
-        keep?.({ rules: rules.state, time: keeper.state, watched: watcher?.state, progress });
-        if (change !== "all won") return;
-        if (watcher !== undefined) onWon?.(watcher.resultOf((rules.state as RepetitionState).finished));
-        onReached?.();
+        onKept(change);
       },
     });
     // Until the first report, the microphone has told nothing.

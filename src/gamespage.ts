@@ -2,7 +2,8 @@
 
 import { addTo } from "./dom.ts";
 import type { GameKind } from "./game/game.ts";
-import { type KeptGame, openGame } from "./game/gamepage.ts";
+import { openGame } from "./game/gamepage.ts";
+import type { KeptGame } from "./game/keeping.ts";
 import type { RulesChoice } from "./game/rules.ts";
 import { randomNumbers } from "./games/seed.ts";
 import { hideAndSeek } from "./games/hideandseek.ts";

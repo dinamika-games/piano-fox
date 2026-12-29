@@ -4,7 +4,7 @@
 A little fox runs, jumps over hurdles, sneaks past a sleeping bear, digs, climbs, rafts and dances. It does so because the child reads a note and plays it on the piano at home, or claps a rhythm; the computer, tablet or phone listens through its microphone. Everything runs in the browser.
 There are five worlds with ten levels each, and every level is a different old, famous song. The right hand starts, then the left, then the two take turns, and finally they play together.
 
-**Status:** step 1 (section 13) has begun, and the first level can be played from beginning to end ([docs/LEVEL.md](docs/LEVEL.md)). It has the first four games, *Stepping stones*, *Hurdles*, *Hide and seek* and *The run*, and the first and the last sublevel, *Listen* and *The concert* (2026-12-29). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md); the works we build on are listed in [docs/REFERENCES.md](docs/REFERENCES.md). The decisions we need from you are in section 14.
+**Status:** step 1 (section 13) is built, but no child has played it yet. The first level can be played from beginning to end ([docs/LEVEL.md](docs/LEVEL.md)), and a robot does so in the tests. It has the first four games, *Stepping stones*, *Hurdles*, *Hide and seek* and *The run*, and the first and the last sublevel, *Listen* and *The concert* (2026-12-29). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md); the works we build on are listed in [docs/REFERENCES.md](docs/REFERENCES.md). The decisions we need from you are in section 14.
 
 # Game design
 
@@ -535,7 +535,7 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 * The recognition against recordings: `npm run evaluate` prints the table of section 9. In the tests, made-up recordings, and the published ones, which must not get worse than noted.
 * The rules of repetition with made-up events: "a missed tone never moves on" is a test.
 * Each song in `songs/`, by merely being there: what its world allows, complete bars, playable fingers, a source and a right, two bars at once on a phone.
-* A robot which plays all fifty levels from the scores, in every game, with and without mistakes.
+* A robot which plays all fifty levels from the scores, in every game, with and without mistakes. So far, it plays the first one as many kinds of children, without a browser at each push, and by hand in Chrome ([docs/LEVEL.md](docs/LEVEL.md#the-robot)).
 
 ## 11. Sessions, and the page for the parents
 

@@ -501,4 +501,5 @@ The states with unclear and unheard tones are reached by chance: whatever is won
 `test/notsure.test.ts` has the rules for tones which were not clear or not heard, for songs, the concert, and reading and ear games.
 `test/hesitation.test.ts` lets made-up children hesitate: 20 who need up to 4 s for some notes, and a fifth less at each step, win all phrases; one who never gets quicker gets more help and the offer, but never wins; one who leaves a tone out never gets past it.
 `test/rhythm.test.ts` does the same for clapping with states reached by chance, and lets a child clap into the rest each time.
+`test/robot.test.ts` plays the whole level as many kinds of children, one sublevel after the other ([LEVEL.md](LEVEL.md#the-robot)).
 `test/promises.test.ts`, `test/chance.test.ts` and `test/events.test.ts` check [what holds for any input](#what-holds-for-any-input), in all games, on five songs and two rhythms. `test/game.ts` tells by itself, only from the events and the beat, what was really played, so a fault of the rules cannot hide itself. All chance has fixed seeds.

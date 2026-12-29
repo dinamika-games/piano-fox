@@ -14,6 +14,7 @@ The way to the test page from the game: the button in the upper right corner, th
 |---|---|---|
 | `src/main.ts` | Opens level 1 | yes |
 | `src/level/levelpage.ts`, `level.css` | The screen, and opening the games | yes |
+| `src/level/keeping.ts`, `src/game/keeping.ts` | What is kept of a game, and when: used by the page and by the robot | no |
 | `src/level/levelplan.ts` | Where the pictures stand | no |
 | `src/level/lines.ts` | What the fox says | no |
 | `src/level/games.ts` | Which game with which rules belongs to a sublevel | no |
@@ -114,7 +115,79 @@ In `localStorage`, under `piano-fox`, after each change:
 ## For the next tasks
 
 * **Spoken words:** [VOICE.md](VOICE.md). A new text in `LEVEL_TEXTS.says` needs `npm run voice`, or a test fails.
-* **The robot:** with `?watch` in the address, all a game is told is written into `gameEvents` of the window, as on `games.html`. `tools/game/level.mjs` plays with it.
+* **To watch a game from outside:** with `?watch` in the address, all a game is told is written into `gameEvents` of the window, as on `games.html`. `tools/game/level.mjs` plays with it.
+
+## The robot
+
+It plays the whole level as a child does, once without a browser and once in Chrome.
+
+### Without a browser, in `npm test`
+
+`test/robot.test.ts`; the child, its microphone and its clock are in `test/robot.ts`, who the children are in `test/robots.ts`. **Real are** the song, the order in which the sublevels open, the rules, the frame of the games, the beat, how the delay is learnt, the stars, what the fox says and all which is stored. **Made up are** the child, the microphone and the clock.
+
+| Who | Where it has to come to |
+|---|---|
+| Without mistakes; hesitates; strikes wrong keys; leaves notes out; never quite exact; too fast; too slow; gives up and comes back another day; plays right, but is not heard at 7 of 100 strikes and unclearly at 3 | All six sublevels, ★★, and ★★★ on another day |
+| Without mistakes, on the keys of the computer | All six, without a star |
+| Only claps | *Listen* and *Hurdles*, then it needs a piano |
+| Nonsense: silence, always C, always E, any keys, up and down the keys, claps on and on, claps now and then | *Listen*, and nothing in any later game within four minutes each |
+
+**What it watches on the way**, with its own notes of what was really struck:
+
+* As long as the child itself has made no mistake in a try, nothing it plays is called one, and nothing is right which was not played.
+* A phrase is won only by whoever played each of its notes in time, without help. A wrong key does not move on, and in a song the music stops.
+* The help comes and goes as in the table of DESIGN.md, section 4, and so does the offer of a break.
+* Whatever was won, begun or earned is there when the page is opened again, whether the child left by the button or the battery was empty.
+* Nobody gets stuck, and at most 70 tries go into one phrase and 50 minutes into the way to the end of the concert.
+* A right key which was heard is answered within a second. Just the next sublevel is open, and none after it.
+
+A failure names the child, the seed, the sublevel, the day, the second and the phrase. It takes about half a minute by itself (25 s at load 10). All chance has fixed seeds, two for each child; after a change of the rules, try more: `ROBOT_SEEDS=40 npx vitest run test/robot.test.ts`.
+
+**What it found:**
+
+* **The place in the concert was lost.** Whoever won the concert but left before the band had played, and came back another day for the third star, began at the first phrase again on each further day. Mended in `src/level/keeping.ts`.
+* **"From the beginning" did not ask once more** if the page had been in the background while *Stepping stones* or *Hide and seek* offered a break, though something was won. Mended in `src/game/rules.ts`.
+
+**How long it takes**, with 40 seeds each on 2026-12-29; the middle one, and from the least to the most:
+
+| Who | Minutes of playing until the concert is won | Most tries for one phrase | Breaks offered |
+|---|---|---|---|
+| Without mistakes | 5 (5–5) | 1 (1–1) | 0 (0–0) |
+| Never quite exact, by up to 90 ms | 5 (5–5) | 1 (1–2) | 0 (0–0) |
+| Not heard at 7 of 100, unclearly at 3 | 7 (6–13) | 4 (2–31) | 0 (0–3) |
+| Gets too fast | 9 (9–9) | 7 (7–10) | 0 (0–0) |
+| Gets too slow | 12 (12–12) | 14 (14–14) | 0 (0–0) |
+| Leaves notes out | 17 (9–28) | 25 (8–53) | 6 (1–12) |
+| Strikes wrong keys | 19 (11–30) | 27 (11–46) | 5 (0–9) |
+| Hesitates | 20 (12–43) | 21 (9–52) | 5 (1–12) |
+| Gives up and comes back | 24 (16–32) | 9 (5–17) | 5 (0–13) |
+
+These children never lose heart, and always say "once more" to a break or come back. A real one would not try a phrase 50 times. **What to watch with children:** a child who plays all right, but is badly heard, needed up to 31 tries for one phrase, since from the most help on, six right tries are needed to win it.
+
+**Does it notice faults?** On 2026-12-29 we put 39 faults into copies of the game, one at a time, in the rules, the help, the beat, the stars, the order and what is stored. **It noticed 35.** At first it had noticed fewer; we then taught it to look for more, so this number says how it does with faults it was improved on, and not how it would do with new ones. The four others:
+
+* A right tone after one which was not heard is called wrong, and two changes which make the tolerance narrower, but not below the 90 ms by which its unsteady child is off. Tests of the single rules notice these three.
+* One changed nothing which can be seen, as another line does the same.
+
+**What it cannot see:** pictures, sound, the voice, the real microphone and its network, "Hello, piano!" and "Hello, hands!"; for these there is Chrome. Without a beat, its children look at the fox and play the asked note; who plays on without looking is in `test/promises.test.ts`. It counts as an own mistake of the child also what the microphone makes of the notes after it. How often its children err and how fast they learn is our choice, and no measurement.
+
+### In Chrome
+
+```sh
+npm run robot                  # builds the page, and plays the level twice, side by side
+npm run robot -- --seed 2      # with other mistakes
+```
+
+It plays once without mistakes and once with wrong keys, notes left out and notes too late, on the keys of the computer. It leaves each game in the midst of it and comes back, answers the offers, and tells of each right strike which was called a mistake. On that first run there was none. With a recorded piano: `node tools/game/level.mjs piano`.
+
+**CI does not run it**, not even a short version:
+
+* **The pictures are missing there.** No game opens without the fox, and the pictures are in Git LFS, which CI does not fetch, to spare the quota.
+* **It lasts too long.** Music has its own time: on the first run it took 6.9 minutes without mistakes and 11.7 with 41 of them (load 7 to 29 on 12 cores). Even one sublevel, with starting Chrome, would be a minute or more.
+* **It would fail without a reason.** On a machine which is busy, the page hangs, a strike comes too late, and the game rightly says so. A test which now and then fails for nothing is soon ignored.
+* The rules, in which nearly all can go wrong which a child would notice, are tested without it at each push.
+
+So run it by hand after a change of the pages, and before publishing.
 
 ## What was tried
 
