@@ -5,6 +5,8 @@ import { RATE } from "./pianofile.mjs";
 
 /** The five keys which "Hello, piano!" asks for. */
 export const KEYS = [60, 62, 64, 65, 67];
+/** The last burrow of "Hide and seek"; the others are among the keys above, or up to four higher. */
+const HIGH_C = 72;
 
 /** Gives a function: the options of a piano, and then its tones by their keys, for `room`. */
 export async function pianoSamples() {
@@ -12,7 +14,7 @@ export async function pianoSamples() {
   return ({ piano: name, cents, level, off = 0 }) => {
     if (level === -Infinity) return {};
     const piano = new Piano(name);
-    const all = Array.from({ length: 29 }, (_, i) => 48 + i).filter((key) => KEYS.some((asked) => [asked, asked + off, asked + 2, asked + 4].includes(key))).map((key) => {
+    const all = Array.from({ length: 29 }, (_, i) => 48 + i).filter((key) => key === HIGH_C || KEYS.some((asked) => [asked, asked + off, asked + 2, asked + 4].includes(key))).map((key) => {
       const sound = new Float32Array(1.5 * RATE);
       piano.play(sound, RATE, { seconds: 0.005, key, layer: 2, held: 1, cents });
       return [key, sound];
