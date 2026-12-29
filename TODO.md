@@ -100,7 +100,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 ### Test page and recordings
 
 - [x] Page which shows live: the tones heard, their certainty, claps, the level, the delay, the load of the processor
-  - One page, `src/main.ts` with `src/live/`: the live view first, then the preparations, trying out, the measurement of the speed, and the details for developers folded away. It also notices a microphone which sends only zeros
+  - One page, `src/testpage.ts` with `src/live/`: the live view first, then the preparations, trying out, the measurement of the speed, and the details for developers folded away. It also notices a microphone which sends only zeros
   - No browser tells the load of the processor. The page shows the computing time for each 32 ms, the share of steps over 20 ms, and the sound which waits or was lost
   - Checked in Chrome on the computer, in the sizes of the Galaxy A15 (upright and sideways), a tablet and a computer, with recorded piano tones and computed claps as the microphone. Drawing the page made a step at most about 1 ms longer in the last runs, within the noise of a busy computer. Not yet seen: the page on the real phone, at a real piano
 - [x] Recording tool: gives a task ("play C D E", "play a wrong tone", "clap and count aloud"), and saves the sound with what was asked. Only when an adult starts it
@@ -266,6 +266,10 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Both are there, to be tried on `games.html` with *Hello, piano!* and *Hello, hands!*. What they show, how the screen of the level opens them, and what we measured: [docs/GAMES.md](docs/GAMES.md#hello-piano-and-hello-hands)
   - 👤 Missing before the box is ticked: children, a real piano and a real microphone, and the Galaxy A15. Watch whether they find the key without reading, whether they wait until the fox has played, and whether they clap when the hands clap. Try it in Firefox and Safari as well, also with the microphone refused
 - [ ] Screen of the level with its six sublevels, each repeatable; pause
+  - It is what opens at `index.html`; the test page is now at `test.html`. What opens what, how the child plays, what is kept, and where the next two tasks begin: [docs/LEVEL.md](docs/LEVEL.md)
+  - Played in Chrome from the first screen to the end of the concert, by `tools/game/level.mjs`: [what was tried](docs/LEVEL.md#what-was-tried)
+  - 👤 Missing before the box is ticked: children, a real piano, and the Galaxy A15. Watch whether they find the next step without reading, whether they find the way back after a pause, and whether the button in the corner tempts them to press it. Try a real call in the middle of a game
+  - Our choices, for you to look at: the sublevels open one after the other, and playing on keys or the screen earns no star
 - [ ] Keep the screen on; first tap to start the sound
 - [ ] Spoken instructions in one language, provisional voice
 - [ ] Robot which plays the level, with and without mistakes, as a test

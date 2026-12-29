@@ -1,0 +1,96 @@
+# The screen of the level
+
+What a child sees first, at `index.html`: the six sublevels of a level ([DESIGN.md](../DESIGN.md#3-how-a-level-works), section 3) as round pictures along a path in the meadow. The fox stands on the next one. A tap opens its game; when that is over, the fox jumps on. So far there is only level 1, *Hot Cross Buns*.
+
+| Address | What it is |
+|---|---|
+| `index.html`, thus `./` | The game, for the children |
+| `test.html` | The test page of step 0, which was at `index.html` before: what is heard, the speed, the tuning, and links to all pages for developers |
+| `games.html` | Each game by itself, for developers |
+
+The way to the test page from the game: the button in the upper right corner, then *For an adult*, *Test page*.
+
+| File | What it does | Browser? |
+|---|---|---|
+| `src/main.ts` | Opens level 1 | yes |
+| `src/level/levelpage.ts`, `level.css` | The screen, and opening the games | yes |
+| `src/level/levelplan.ts` | Where the pictures stand | no |
+| `src/level/lines.ts` | What the fox says | no |
+| `src/level/games.ts` | Which game with which rules belongs to a sublevel | no |
+| `src/level/pictures.ts` | The six pictures, put together from the painted things | yes |
+| `src/progress/sublevels.ts` | What is open, and what comes next | no |
+| `src/progress/store.ts` | What is kept | no |
+| `src/progress/way.ts` | How the child plays now | no |
+
+## Without reading
+
+* **The next step** is the largest picture, has a glowing edge and the sign ▶, and the fox stands on it. There is never more than one.
+* **Each picture shows what comes** in its game, and a small sign what one needs for it: an ear, keys, or hands.
+* **Won** is a paw print. **In the midst of it** is an orange ring, as far closed as the game is won. **Not open yet** is pale, with a broken edge. So nothing depends on colour alone.
+* A tap on a picture which is not open costs nothing: the fox wobbles on the right one, and says so.
+* The names below the pictures are for whoever reads. What the fox says stands at the bottom.
+* The pictures are at least 86 pixels wide, on all devices we look at. In a row on a computer and a phone lying; to and fro on a tablet held upright; in two rows of three on a phone held upright.
+
+## What is open, and what comes next
+
+DESIGN.md says that each sublevel can be repeated at any time, and that they are six in this order. The rest are our choices:
+
+* **They open one after the other**, as soon as the one before is won, no matter by which way to play. What was won stays open for ever.
+* **Who only claps** has *Listen* and *Hurdles*. The others are stepped over, not won. When both are won, the next step is the button in the corner: we need a piano. Back at the piano, the others come in their order.
+* **On the keys of the computer or the screen**, all six work, and open the next ones. They earn no star, and the fox says so kindly after *The run* and *The concert*.
+* **When all six are won**, the next step is the concert, as long as it brings a star today: the first two at the piano, or the third on another day. On the same day, a little moon stands at the third star, as it sleeps until tomorrow. After that, the child plays what it likes.
+* **The choice between two games** in sublevels 2 to 4 begins when a child knows two (step 2 of [TODO.md](../TODO.md)). `Sublevel.games` is a list already, and what was begun is kept with the name of its game.
+
+## How the child plays
+
+The button in the upper right corner shows it, and changes it: at the piano, only by clapping, or without the microphone.
+
+* **At first, it is the piano.** *Listen* needs no microphone, so the first question for it comes at the second sublevel, by "Hello, piano!". "Hello, hands!" comes at *Hurdles*. Each opens by itself only if it is needed (`needsHello`), and can be repeated in the same place, under *For an adult*.
+* **What the child chooses there**, or in the midst of a game, holds from then on, for one sitting of two hours, as the loudness of its claps. The next day it may be back at the piano.
+* **What was learnt goes on:** the tuning, the loudness and the delay of the device are in the browser ([GAMES.md](GAMES.md#hello-piano-and-hello-hands)), and `time`, how late this child is, is kept here and given to each game. So the concert knows it from the run.
+
+## Pause
+
+As in all games ([GAMES.md](GAMES.md#pause)), with three pictures: go on, from the beginning, out of the game. *From the beginning* asks once more if something is won already, as that is lost then. A game which was left goes on at the same phrase, whether it was left by the button, by closing the page, or as the battery was empty. If the page is in the background when a game has finished loading, it waits in the pause.
+
+A game closes by itself at its end. Whoever leaves while the game still cheers, or while the band plays, has won it all the same. The band then plays at the next tap on the concert, on the same day.
+
+## What is kept
+
+In `localStorage`, under `piano-fox`, after each change:
+
+```ts
+{ app: "piano-fox", version: 1, last: "…", sessions: [{
+  id, created, updated,
+  time,                                    // Timekeeper.state
+  levels: { "1-01": {
+    stars: { notes?, beat?, heart? },      // the days
+    done: { listen?: "2026-12-29", … },    // when each sublevel was won first
+    begun: { eye?: { game: "stones", on, state, isWon? } },   // state: KeptGame of openGame, without time
+  } },
+}] }
+```
+
+* **It is a list of sessions**, so that several children can come later. For now there is one, without a name, and nobody is asked. For the task about sessions: name and coat belong into `Session`, `last` tells who played last; and give the `id` as `child` to `openHello`, `needsHello` and `src/game/sound.ts`, which take no child yet.
+* **It is read anew before each change**, so two open tabs do not wipe out each other.
+* **What cannot be read** is put aside under `piano-fox-unreadable-…`, and not deleted. The same with data of a later version.
+* If the browser stores nothing, it holds until the page is closed.
+
+## For the next tasks
+
+* **Spoken words:** all the fox says here is in `LEVEL_TEXTS.says`, whole sentences without gaps, and goes through `say` in `levelpage.ts`. The browser allows sound only after the first tap, so the very first sentence cannot be spoken by itself.
+* **The first tap, and keeping the screen on:** `tap` in `levelpage.ts` is where each game begins, always by a tap. The games and the two Hellos keep the screen on by themselves (`keepScreenOn`); this screen does not yet.
+* **The robot:** with `?watch` in the address, all a game is told is written into `gameEvents` of the window, as on `games.html`. `tools/game/level.mjs` plays with it.
+
+## What was tried
+
+With `tools/game/level.mjs`, on the built page in Chrome 2026-12-29, on a computer which was busy with other work. A program was the child, and knew what to play from `gameEvents`; so this tells that the parts fit together, not that a child finds its way.
+
+* **The whole level, from the first screen to the end of the concert:** on the keys of the computer (6.5 minutes); with a finger on the screen of a phone lying (7.1); on the keys with reduced motion on a tablet held upright (8.0). In each sublevel but the first, the page was loaded anew in the midst, and the game went on at the same phrase.
+* **With a recorded piano** the same, in one go (7.5 minutes): 15 cents flat, by a made-up microphone which also hears the game. "Hello, piano!" came before the second sublevel, "Hello, hands!" before the fourth, and neither came again after the page was loaded anew. ★ after the run, ★★ after the concert; no right note was called wrong, two were *not sure*. The third star, on another day, is only in the unit tests.
+* **On an overloaded computer** (load 34 on 12 cores), the game told in the run and the concert that it hears too late, and stopped, as it should.
+* **By clapping only,** with recorded claps, chosen in "Hello, piano!": *Listen* and *Hurdles*, and then the way to the piano is shown.
+* **Pause:** nothing goes on in it; going on, leaving and coming back, and beginning anew do what they say; when the page was in the background, the game waits for a tap.
+* **What covers what:** in six states of the level, on six sizes of screens, no picture, name, button or line lies over another one, or outside.
+
+**Not tried:** children, a real piano and microphone, the Galaxy A15, Firefox and Safari, a real call.

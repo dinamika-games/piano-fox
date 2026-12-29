@@ -109,6 +109,13 @@ export interface Rules {
   readonly state: unknown;
 }
 
+/** How many phrases are won, and of how many, so that one sees it without opening the game; `undefined` where nothing is counted. */
+export function progressOf({ next, state }: Rules, phrases: number | undefined): { won: number; of: number } | undefined {
+  if ("progress" in next && next.progress !== undefined) return next.progress;
+  const { finished } = (state ?? {}) as { finished?: unknown };
+  return Array.isArray(finished) && phrases !== undefined ? { won: finished.length, of: phrases } : undefined;
+}
+
 const PLAIN = { soundsFirst: false, showKeys: false, countAlong: false, wins: false, unclear: [] } as const;
 
 export function rulesOf(choice: RulesChoice, state?: unknown): Rules {

@@ -12,6 +12,7 @@ import { listen } from "./games/listen.ts";
 import { steppingStones } from "./games/steppingstones.ts";
 import { theRun } from "./games/therun.ts";
 import { trial } from "./games/trial.ts";
+import { watched, watchGames } from "./game/watched.ts";
 import { openHello } from "./hello/hellopage.ts";
 import { tonesToCall } from "./judge/drawncalls.ts";
 import { passageOfKeys } from "./judge/passage.ts";
@@ -72,8 +73,7 @@ const seed = new URLSearchParams(location.search).get("seed");
 /** The same for the beats a minute of all games with the music of a song. */
 const tempo = Number(new URLSearchParams(location.search).get("tempo") ?? 0);
 const atTempo = (music: Song): Song => (tempo > 0 ? { ...music, phrases: music.phrases.map((phrase) => ({ ...phrase, tempo: { slow: tempo, song: tempo } })) } : music);
-const events: object[] = [];
-Object.assign(window, { gameEvents: events });
+const events = watchGames();
 
 /** As a session will do it later: whoever leaves the game goes on at the same place. */
 const kept = new Map<string, KeptGame>();
@@ -142,34 +142,6 @@ function playedByItself(kind: GameKind, withMistakes: boolean): GameKind {
   };
 }
 
-/** Writes down for the tools what the game is told. */
-function watched(kind: GameKind): GameKind {
-  return {
-    ...kind,
-    make(stage) {
-      const game = kind.make(stage);
-      const note = (event: string, more = {}) => events.push({ at: stage.now, event, ...more });
-      return {
-        ...game,
-        begin(part) {
-          note("begin", { keys: part.passage.notes.map(({ keys }) => keys) });
-          game.begin?.(part);
-        },
-        hear(event) {
-          if (event.what === "sounds") note("sounds", { keys: event.passage.notes.map(({ keys }) => keys), why: event.why, end: Math.max(...event.passage.notes.map(({ start, length }) => event.beat.secondsAt(start + length))) });
-          if (event.what === "ask") note("ask", { keys: event.note.keys, due: event.due });
-          if (event.what === "verdict") note("verdict", { keys: event.note?.keys, how: event.how, result: event.verdict.result, time: event.time, why: event.verdict.doubt?.why, heard: event.verdict.played.map(({ what, seconds, certainty }) => `${what} at ${seconds.toFixed(2)} (${certainty.toFixed(2)})`) });
-          game.hear?.(event);
-        },
-        over(change, ending) {
-          note("over", { how: change });
-          return game.over?.(change, ending);
-        },
-      };
-    },
-  };
-}
-
 open.addEventListener("click", async () => {
   open.disabled = true;
   const rules = await rulesOf();
@@ -190,4 +162,4 @@ open.addEventListener("click", async () => {
     },
   });
 });
-addTo(addTo(app, "p"), "a", TEXTS.back).href = "./";
+addTo(addTo(app, "p"), "a", TEXTS.back).href = "./test.html";

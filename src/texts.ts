@@ -166,7 +166,7 @@ export const PROBLEM_TEXTS: Readonly<Record<Problem, ProblemText>> = {
 
 export const DETAILS_LABEL = "Details for a bug report:";
 
-/** The parts of the page, from the top to the bottom, in `src/main.ts`. */
+/** The parts of the page, from the top to the bottom, in `src/testpage.ts`. */
 export const PAGE_TEXTS = {
   title: "🦊 Piano Fox",
   introduction: "No game yet: try out how well it hears you.",
@@ -174,7 +174,7 @@ export const PAGE_TEXTS = {
   tryOut: "Try it out",
 } as const;
 
-/** Turning the microphone on and off, in `src/main.ts`. */
+/** Turning the microphone on and off, in `src/testpage.ts`. */
 export const MICROPHONE_TEXTS = {
   turnOn: "🎤 Turn on the microphone",
   turnOff: "Turn off the microphone",
@@ -621,6 +621,10 @@ export const GAME_TEXTS = {
   paused: "A little break",
   goOn: "▶ Go on",
   leave: "Leave the game",
+  /** In the pause, below the pictures. */
+  pauses: { goOn: "Go on", again: "From the beginning", leave: "Out of the game", yesAgain: "Yes, all anew" },
+  /** Something is won already. */
+  asksAgain: "Really play all of it anew?",
   turn: "Please turn the phone sideways. The notes need the room.",
   late: "One moment, my ears are catching up …",
   lateHint: "You did nothing wrong. For an adult: this device is too busy, so I hear the piano too late. Please close other programs and tabs. Then we go on by ourselves, and this phrase starts again.",
@@ -633,6 +637,54 @@ export const GAME_TEXTS = {
   tryAgain: "Try again",
   failed: "Something is missing: {reason}",
   ready: "Clap once, and we go on.",
+} as const;
+
+/** The screen of the level, `src/level/`. What the fox says there stands in `says`, whole sentences without gaps, to be spoken later. */
+export const LEVEL_TEXTS = {
+  says: {
+    /** The next step, when it comes for the first time. */
+    next: {
+      listen: "Hello! Tap the rabbit, and we listen to the song.",
+      ear: "Who calls there? Tap the burrow, and we look!",
+      eye: "Now over the river! Tap the stones.",
+      beat: "Now we clap and jump! Tap the hurdle.",
+      phrases: "Now you play the song, bit by bit. Tap the running fox!",
+      concert: "All my friends are waiting for your concert. Tap them!",
+    },
+    goOn: "We are not done here yet. Tap the big picture, and we go on!",
+    closed: "First comes the big picture. I am standing on it!",
+    notes: "Your first star! You can play the notes.",
+    beat: "Two stars! You played the whole song.",
+    heart: "Three stars! Now you know this song by heart.",
+    byFinger: "Well played! At a real piano, you can win stars, too.",
+    forTheStar: "Now play the concert at the piano, and win the stars!",
+    anotherDay: "A new day! Play the concert once more, all by yourself, and win the third star.",
+    tomorrow: "The third star is still asleep. Come back another day! Or tap what you like best.",
+    allDone: "You can do all of it! Tap what you like best.",
+    needsPiano: "Everything for clapping is done. For the others, we need a piano: tap up there!",
+    noSong: "I cannot find the song!",
+  },
+  /** Below the pictures, for whoever can read. */
+  names: { listen: "Listen", ear: "Hide and seek", eye: "Stepping stones", beat: "Hurdles", phrases: "The run", concert: "The concert" },
+  /** For whoever cannot see the pictures. */
+  states: { done: "done", next: "comes next", open: "open", closed: "not open yet" },
+  stars: "{count} of 3 stars",
+  way: {
+    title: "How do we play?",
+    piano: "At the piano",
+    claps: "Only clapping",
+    keys: "Without the microphone",
+    now: "How we play now: {way}. Change it",
+    close: "Close",
+  },
+  adult: {
+    title: "For an adult",
+    piano: "Listen to the piano again",
+    hands: "Listen to the claps again",
+    test: "Test page",
+  },
+  failed: "For an adult: the song could not be loaded. Is there a connection? ({reason})",
+  tryAgain: "↻ Try again",
 } as const;
 
 /** The help in all games, `src/game/help.ts`. */

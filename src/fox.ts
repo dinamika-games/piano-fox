@@ -115,6 +115,6 @@ function draw(now: number): void {
 
 sprite.addEventListener("change", () => void load());
 coat.addEventListener("change", () => void load());
-addTo(addTo(app, "p"), "a", TEXTS.back).href = "./";
+addTo(addTo(app, "p"), "a", TEXTS.back).href = "./test.html";
 void load();
 requestAnimationFrame(draw);

@@ -24,8 +24,9 @@ import type { GameKind } from "./game.ts";
 import { HeardCorner } from "./heardcorner.ts";
 import { Help } from "./help.ts";
 import { helpFor } from "./helpsteps.ts";
-import { type Part, type RulesChoice, rulesOf } from "./rules.ts";
-import { openHello } from "../hello/hellopage.ts";
+import { type Part, progressOf, type RulesChoice, rulesOf } from "./rules.ts";
+import { openHello, type Way } from "../hello/hellopage.ts";
+import { type IconName, ICONS } from "./icons.ts";
 import { type GameSound, openGameSound } from "./sound.ts";
 import { createScreenKeys } from "./screenkeys.ts";
 import { type Performance, PerformanceWatcher } from "./stars.ts";
@@ -37,6 +38,8 @@ export interface KeptGame {
   time?: Partial<TimekeeperState>;
   /** For the stars. */
   watched?: unknown;
+  /** Only to look at: how many phrases are won, and of how many. */
+  progress?: { won: number; of: number };
 }
 
 export interface GameOptions {
@@ -52,6 +55,14 @@ export interface GameOptions {
   keep?(state: KeptGame): void;
   /** A song or the concert is won. It comes before the band plays, so nothing is lost if the child leaves then. For `starsAfter`. */
   onWon?(performance: Performance): void;
+  /** The same for each game: all is won, or heard. Whoever leaves now, or closes the page, has reached it. */
+  onReached?(): void;
+  /** In the pause, the child may also begin the whole game anew: it is closed, and has to be opened again without `kept`. */
+  onAgain?(): void;
+  /** The child now plays in another way than it was opened for, as it chose on the way. */
+  onWay?(by: Way): void;
+  /** At its end, it closes by itself, as the screen behind it goes on. Otherwise it asks for a tap. */
+  closes?: boolean;
   /** `isDone`: it was played to its end. */
   onClose(isDone: boolean): void;
 }
@@ -68,7 +79,7 @@ const REST = 25;
 
 /** `element` is that of the stage, on the page until `close`. */
 export function openGame(parent: HTMLElement, options: GameOptions): { element: HTMLElement; close(): void } {
-  const { game: kind, rules: choice, fingers, coat, kept = {}, keep, onWon, onClose } = options;
+  const { game: kind, rules: choice, fingers, coat, kept = {}, keep, onWon, onReached, onAgain, onWay, closes = false, onClose } = options;
   const isClapped = choice.kind === "clapping" || choice.kind === "woodpecker";
   /** Nobody is judged, so the microphone stays off. */
   const isListened = choice.kind === "listen";
@@ -77,6 +88,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   const song = own ?? ("song" in rules.next ? rules.next.song : undefined);
   const rhythm: Hand | undefined = isClapped && song !== undefined ? ((choice as { hand?: Hand }).hand ?? song.written.hands[0].hand) : undefined;
   const watcher = choice.kind === "song" || choice.kind === "concert" ? new PerformanceWatcher(choice.kind, choice.song, kept.watched) : undefined;
+  let { progress } = kept;
   const clock = new PageClock();
   const keeper = new Timekeeper(kept.time);
   let sound: GameSound | undefined;
@@ -157,6 +169,40 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     card.querySelector("button")?.focus();
   }
 
+  /** For whoever cannot read: large pictures side by side, the usual one first. */
+  function showChoices(title: string, all: readonly { icon: IconName; text: string; onTap(): void }[]): void {
+    show(title);
+    const row = addTo(card, "div", "", "game-choices");
+    for (const { icon, text, onTap } of all) {
+      const button = addTo(row, "button");
+      button.innerHTML = ICONS[icon];
+      addTo(button, "span", text);
+      button.addEventListener("click", onTap);
+    }
+    row.querySelector("button")?.focus();
+  }
+
+  function showPause(): void {
+    showChoices(TEXTS.paused, [
+      { icon: "goOn", text: TEXTS.pauses.goOn, onTap: goOn },
+      ...(onAgain === undefined ? [] : [{ icon: "again", text: TEXTS.pauses.again, onTap: askAgain } as const]),
+      { icon: "level", text: TEXTS.pauses.leave, onTap: () => leave(false) },
+    ]);
+  }
+
+  /** What was won in this game is lost then, so nobody should do it by a slip. */
+  function askAgain(): void {
+    if ((progressOf(rules, song?.phrases.length)?.won ?? 0) === 0) return beginAgain();
+    showChoices(TEXTS.asksAgain, [
+      { icon: "goOn", text: TEXTS.pauses.goOn, onTap: goOn },
+      { icon: "again", text: TEXTS.pauses.yesAgain, onTap: beginAgain },
+    ]);
+  }
+  function beginAgain(): void {
+    close();
+    onAgain?.();
+  }
+
   function hear(played: Played): void {
     corner?.add(played);
     frame?.add(played);
@@ -231,7 +277,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     }
     if (status.is === "paused") {
       if (looksAtHelp) show(HELP_TEXTS.title, "", [[TEXTS.goOn, goOn]], help.card());
-      else show(TEXTS.paused, "", [[TEXTS.goOn, goOn], [TEXTS.leave, () => leave(false)]]);
+      else showPause();
       looksAtHelp = false;
     }
     if (status.is === "offer") {
@@ -247,8 +293,11 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       ]);
     }
     // It goes on by itself as soon as it can.
-    if (status.is === "late") show(TEXTS.late, TEXTS.lateHint, [[TEXTS.withKeys, () => reload(false)], [TEXTS.leave, () => leave(false)]]);
-    if (status.is === "done") show(TEXTS.done, "", [[TEXTS.back, () => leave(true)]]);
+    if (status.is === "late") show(TEXTS.late, TEXTS.lateHint, [[TEXTS.withKeys, playByKeys], [TEXTS.leave, () => leave(false)]]);
+    if (status.is === "done") {
+      if (closes) return leave(true);
+      show(TEXTS.done, "", [[TEXTS.back, () => leave(true)]]);
+    }
     if (!isDrawing && isDrawn()) plan(0);
   }
 
@@ -328,8 +377,11 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       onStatus,
       onChange(change) {
         opened.keepDelay();
-        keep?.({ rules: rules.state, time: keeper.state, watched: watcher?.state });
-        if (change === "all won" && watcher !== undefined) onWon?.(watcher.resultOf((rules.state as RepetitionState).finished));
+        progress = progressOf(rules, song?.phrases.length) ?? progress;
+        keep?.({ rules: rules.state, time: keeper.state, watched: watcher?.state, progress });
+        if (change !== "all won") return;
+        if (watcher !== undefined) onWon?.(watcher.resultOf((rules.state as RepetitionState).finished));
+        onReached?.();
       },
     });
     // Until the first report, the microphone has told nothing.
@@ -347,6 +399,8 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     if (isClosed) return;
     card.hidden = true;
     frame?.start();
+    // The child has gone elsewhere while it was loading.
+    if (document.hidden) frame?.pause();
   }
 
   function endSound(): void {
@@ -365,16 +419,20 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       coat,
       onClose(by) {
         hello = undefined;
+        if (by !== undefined) onWay?.(by);
+        // The screen behind it knows what can be played without a piano.
+        if (by === "claps" && !isClapped && onWay !== undefined) return leave(false);
         // Only by clapping, nobody can play this one.
         void load(by === undefined || by === (isClapped ? "claps" : "piano"));
       },
     });
   }
 
-  /** The place is kept in `rules`, so the same goes on with another way to play. */
-  function reload(listens: boolean): void {
+  /** The place is kept in `rules`, so the same goes on. */
+  function playByKeys(): void {
     endSound();
-    void load(listens);
+    onWay?.("keys");
+    void load(false);
   }
 
   function fail(error: Error, listened: boolean): void {
@@ -383,7 +441,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     const again = (listens: boolean) => () => void load(listens);
     show(fill(listened ? TEXTS.noMicrophone : TEXTS.failed, { reason: error.message }), "", [
       [TEXTS.tryAgain, again(listened)],
-      ...(listened ? [[TEXTS.withKeys, again(false)] as const] : []),
+      ...(listened ? [[TEXTS.withKeys, playByKeys] as const] : []),
       [TEXTS.leave, () => leave(false)],
     ]);
   }

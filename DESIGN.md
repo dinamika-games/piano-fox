@@ -4,7 +4,7 @@
 A little fox runs, jumps over hurdles, sneaks past a sleeping bear, digs, climbs, rafts and dances. It does so because the child reads a note and plays it on the piano at home, or claps a rhythm; the computer, tablet or phone listens through its microphone. Everything runs in the browser.
 There are five worlds with ten levels each, and every level is a different old, famous song. The right hand starts, then the left, then the two take turns, and finally they play together.
 
-**Status:** step 1 (section 13) has begun, and the first four games can be tried out: *Stepping stones*, *Hurdles*, *Hide and seek* and *The run*, and with them the first and the last sublevel, *Listen* and *The concert* (2026-12-29). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md); the works we build on are listed in [docs/REFERENCES.md](docs/REFERENCES.md). The decisions we need from you are in section 14.
+**Status:** step 1 (section 13) has begun, and the first level can be played from beginning to end ([docs/LEVEL.md](docs/LEVEL.md)). It has the first four games, *Stepping stones*, *Hurdles*, *Hide and seek* and *The run*, and the first and the last sublevel, *Listen* and *The concert* (2026-12-29). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md); the works we build on are listed in [docs/REFERENCES.md](docs/REFERENCES.md). The decisions we need from you are in section 14.
 
 # Game design
 
@@ -31,7 +31,7 @@ It does not replace a teacher: it cannot see the posture, the hands or the finge
 ## 3. How a level works
 
 A level is one song, cut into **phrases** of two to four bars.
-It has six **sublevels**, each about two to four minutes long. Each can be repeated at any time, also after it was won.
+It has six **sublevels**, each about two to four minutes long. Each can be repeated at any time, also after it was won. The first time, they open one after the other; who only claps or has no microphone gets what works so ([docs/LEVEL.md](docs/LEVEL.md#what-is-open-and-what-comes-next)).
 
 | | Sublevel | Trains | Played with | Games to choose from |
 |---|---|---|---|---|
@@ -480,7 +480,8 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 | Part | Contents | Built with |
 |---|---|---|
 | `src/hearing/` | The network, onsets, claps, tuning, decision; the decision is testable without a browser | AudioWorklet, ONNX Runtime Web in a web worker |
-| `src/main.ts` | The test page of step 0: connects the microphone and the recognition with the parts of the page | |
+| `src/main.ts`, `src/level/` | What a child opens: the screen of the level with its six sublevels ([docs/LEVEL.md](docs/LEVEL.md)) | The pictures of the games |
+| `src/testpage.ts` | The page `test.html`, the test page of step 0: connects the microphone and the recognition with the parts of the page | |
 | `src/live/` | What is heard right now, how loud, how late, and whether the device keeps up; readable from the music stand | Plain TypeScript, drawn with the pictures of the screen |
 | `src/detailspanel.ts` | All numbers of the recognition, folded away, for developers | |
 | `src/decisionpanel.ts` | Tries out the decision: choose the expected keys, and see the verdict | The same recognition |
@@ -518,7 +519,7 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 | `tools/meadow/`, `public/meadow/` | Makes the layers of the landscape from the painted ones | Python |
 | `src/game/things.ts`, `tools/things/`, `public/things/` | The things and animals: how large they are beside the fox, where they stand, loading; made from the paintings in `dev/pictures/` ([docs/PICTURES.md](docs/PICTURES.md)) | Plain TypeScript; Python |
 | `tools/fox/`, `dev/` | Makes the sprites and the icons from the painting and the movements; for development only, never in the built page | Python; Blender only to try out actions of the 3D model |
-| `src/progress/` | Sessions, stars, the morning round (section 11) | localStorage, as *Learn by Boxing* |
+| `src/progress/` | What is won, what is open and what comes next; later sessions and the morning round (section 11) | localStorage, as *Learn by Boxing* |
 | `tools/songs/` | `npm run song`: whether a song fits its world, can be played by a child, has its rights, and fits on a phone; also in the tests ([songs/README.md](songs/README.md#what-is-checked)) | Plain TypeScript, Node.js |
 | `songs/` | One text file per song, with phrases, fingers, source and rights ([how to write one](songs/README.md)) | ABC notation |
 | `src/texts.ts` | The texts which people read, apart from the code, for the translations | Plain data |

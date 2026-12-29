@@ -207,4 +207,4 @@ function draw(): void {
 requestAnimationFrame(draw);
 
 app.append(createKeysPanel(clock, addPlayed));
-addTo(addTo(app, "p"), "a", TEXTS.back).href = "./";
+addTo(addTo(app, "p"), "a", TEXTS.back).href = "./test.html";

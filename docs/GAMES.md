@@ -34,6 +34,8 @@ openGame(document.body, {
 });
 ```
 
+The screen of the level opens all games so ([LEVEL.md](LEVEL.md)). Three more options are for it: `onReached` when all is won, before the cheering, so that nothing is lost if the child leaves then; `onAgain`, which adds *From the beginning* to the pause; and `onWay`, if the child chose another way to play on the way. With `closes`, the game closes by itself at its end.
+
 ## The rules
 
 `rules` says which of the four kinds of DESIGN.md, [section 3](../DESIGN.md#3-how-a-level-works), a game has:
@@ -98,7 +100,7 @@ The stage itself lets the missed note glow (with a ring, so not only by colour),
 
 ## Pause
 
-The button, Escape, a page in the background, a phone call, and a phone held upright (if the game does not say `upright`, or the notes do not fit) all pause: nothing counts, all sound stops, and the same try begins again with its count-in. Only the turned phone goes on by itself.
+The button, Escape, a page in the background, a phone call, and a phone held upright (if the game does not say `upright`, or the notes do not fit) all pause: nothing counts, all sound stops, and the same try begins again with its count-in. Only the turned phone goes on by itself. The card shows large pictures: go on, from the beginning (with `onAgain`), and out of the game.
 
 ## What is where on the screen
 
@@ -293,7 +295,7 @@ if (needsHello("piano")) {                    // or "hands"; false once it is kn
 * **`by` tells how the child can play now.** Open the games with `listens: by !== "keys"`. After "claps", there is a microphone but no piano, so only the clapping games make sense with it.
 * **Nothing has to be passed on.** What was learnt is in the browser, and `openGame` finds it.
 * **To repeat it**, just call `openHello` again. A game with a beat also offers it by itself when it was not sure three times in a row, and goes on at the same place afterwards.
-* Best opened by a tap, as `openGame`. As soon as there are sessions, give it the `child` and the `coat`.
+* Best opened by a tap, as `openGame`. The screen of the level opens it so ([LEVEL.md](LEVEL.md#how-the-child-plays)). As soon as there are sessions, give it the `child` and the `coat`.
 
 **What happens**
 
@@ -359,7 +361,7 @@ How we read the rules, where they leave something open:
 * **None** if a tone which counted came from the keys of the computer or the screen, or if an adult skipped a phrase.
 * What was won stays, with the day on which it was won first.
 
-The game itself shows no stars, as it does not know those won before: that is for the screen of the level.
+The game itself shows no stars, as it does not know those won before: that does the screen of the level ([LEVEL.md](LEVEL.md)).
 
 ## Hide and seek
 

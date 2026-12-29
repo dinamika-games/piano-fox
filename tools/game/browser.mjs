@@ -70,5 +70,5 @@ export async function openPage({ port = 4391, chrome = [] } = {}) {
     await browser.close();
     await server.close();
   }
-  return { run, send, open, resize, untilPlaying, picture, close };
+  return { address, run, send, open, resize, untilPlaying, picture, close };
 }

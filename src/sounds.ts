@@ -143,4 +143,4 @@ computed.type = "checkbox";
 computedLabel.append(` ${TEXTS.setting.computed}`);
 computed.addEventListener("change", () => (sound = undefined));
 
-addTo(addTo(app, "p"), "a", TEXTS.back).href = "./";
+addTo(addTo(app, "p"), "a", TEXTS.back).href = "./test.html";

@@ -2,7 +2,7 @@
 
 Small fox games for children who start to play the piano: the child reads the notes and plays them on the real piano, or claps the rhythm, and the browser listens through the microphone.
 
-**Status:** just started, there is nothing to play yet, only a page which tries out how well the piano and claps are heard.
+**Status:** the first level can be played from beginning to end, *Hot Cross Buns* with its six parts ([docs/LEVEL.md](docs/LEVEL.md)). No child has tried it yet.
 [DESIGN.md](DESIGN.md) describes the game, [TODO.md](TODO.md) the steps to it, [docs/SURVEY.md](docs/SURVEY.md) what others did, and [docs/REFERENCES.md](docs/REFERENCES.md) the papers and ideas we build on.
 
 ## Running
@@ -13,6 +13,8 @@ You need [Node.js](https://nodejs.org) 22.12 or newer, and [Git LFS](https://git
 npm install
 npm run dev        # http://localhost:5173
 ```
+
+The game is at `/`; the page which tries out how well the piano and claps are heard is at `/test.html`, with links to all other pages for developers. From the game, the button in the upper right corner leads there, too, under *For an adult*.
 
 `npm run build` puts the page in `dist/`; `npm run preview` serves it.
 
@@ -27,7 +29,7 @@ npm run phone:dev  # the development server instead: changes show at once
 
 1. Type the address after `Network:` into Chrome on the phone, with `https://`, e.g., `https://192.168.1.23:4173/`.
 2. Chrome warns that the connection is not private, as the certificate is made by your computer and not by a known authority. Tap *Advanced*, then *Proceed to … (unsafe)*. Do this only for your own computer at home. *Not secure* stays in the address bar; that is fine.
-3. Open *Details for developers*, at the bottom of the page. All four lines under *What this browser offers* should have a ✅.
+3. This is the game. For the test page, add `test.html` to the address. There, open *Details for developers*, at the bottom of the page. All four lines under *What this browser offers* should have a ✅.
 4. When you are done, stop the server with Ctrl+C.
 
 * If the page does not load, a firewall on the computer may block the port (4173, or 5173 for `phone:dev`), or the Wi-Fi keeps its devices apart, as guest networks often do.
@@ -40,7 +42,7 @@ npm run phone:dev  # the development server instead: changes show at once
 The network has to handle each 32 ms of sound in less than 20 ms, also when the phone is warm. The page measures it, without a microphone or a piano. It takes about eleven minutes:
 
 1. Take the phone off the charger, turn off its power saving, and close the other apps.
-2. Run `npm run phone` and open the page as above. Scroll down to *Is this device fast enough?*
+2. Run `npm run phone` and open the test page as above. Scroll down to *Is this device fast enough?*
 3. Tap *Measure with 1 thread (this one decides)*. Leave the phone alone until it says *Measured to the end*. The page keeps the screen on; if it cannot, it says so, and you have to touch the screen now and then. If you switch to another app or the screen turns off, the measurement ends and is not valid.
 4. Tap *Copy the result*, and paste it into a message or a note. The page itself sends nothing.
 
@@ -48,7 +50,7 @@ To see first whether all works, tick *Only 1 minute, to try it out*. If you like
 
 **The verdict uses the 95th percentile of the slowest full minute**: in each minute, 95 of 100 steps have to take less than 20 ms. It says separately if so much sound waited that some would have been lost live (more than 2.7 s).
 
-### What the page shows
+### What the test page shows
 
 Turn on the microphone, and choose the piano or clapping. The top of the page is made to be read from the music stand:
 
@@ -61,7 +63,7 @@ Below it are the preparations (*Is the piano in tune?* and *Hello, hands!*), par
 
 ### Recording at the real piano
 
-*Record at your piano* on the page leads to `record.html`. It asks an adult to play and clap, one short task after the other, and saves the sound with what was asked, on this device only. No notes have to be read: the keys light up. Parts 1 to 6 take about 21 minutes, on as many days as you like.
+*Record at your piano* on the test page leads to `record.html`. It asks an adult to play and clap, one short task after the other, and saves the sound with what was asked, on this device only. No notes have to be read: the keys light up. Parts 1 to 6 take about 21 minutes, on as many days as you like.
 [docs/RECORDINGS.md](docs/RECORDINGS.md) tells how to do it, what it can show, and how the files look. 
 After recording:
 
@@ -106,7 +108,7 @@ node tools/onsets/measure.mjs               # takes some minutes; --network also
 
 ### What tells a clap
 
-Choose *Clapping* on the page, and it tells for each sudden, bright sound whether it was a clap, with the numbers behind it in *Details for developers*. This needs no network. [docs/CLAPS.md](docs/CLAPS.md) tells what the numbers mean, and how well claps are told from other sounds. To measure that and train the classifier again, with Python 3 and no further packages:
+Choose *Clapping* on the test page, and it tells for each sudden, bright sound whether it was a clap, with the numbers behind it in *Details for developers*. This needs no network. [docs/CLAPS.md](docs/CLAPS.md) tells what the numbers mean, and how well claps are told from other sounds. To measure that and train the classifier again, with Python 3 and no further packages:
 
 ```
 python3 tools/claps/fetch.py                # recorded claps, voices and other sounds (about 400 MB)
@@ -117,7 +119,7 @@ node tools/claps/scenes.mjs                 # claps with somebody counting aloud
 node tools/claps/train.mjs                  # writes src/hearing/clapweights.ts, and tells how well it works
 ```
 
-*Hello, hands!* on the page asks for four claps, so that softer sounds, such as talking, count less. It is kept for two hours, or until you press *Forget it*. To measure what that is worth, after the above:
+*Hello, hands!* on the test page asks for four claps, so that softer sounds, such as talking, count less. It is kept for two hours, or until you press *Forget it*. To measure what that is worth, after the above:
 
 ```
 node tools/claps/scenes.mjs --hands         # four claps and then a phrase, as uneven as people clap (20 minutes)
@@ -126,7 +128,7 @@ node tools/claps/hands.mjs                  # the tables
 
 ### The tuning of the piano
 
-*Is the piano in tune?* on the page asks for five keys, tells how far the piano is off, and corrects the sound for the network. It keeps the result on the device, until you press *Forget it*. [docs/TUNING.md](docs/TUNING.md) tells how it works, and how exact it is. To measure that again, install the tools for Python as above, then:
+*Is the piano in tune?* on the test page asks for five keys, tells how far the piano is off, and corrects the sound for the network. It keeps the result on the device, until you press *Forget it*. [docs/TUNING.md](docs/TUNING.md) tells how it works, and how exact it is. To measure that again, install the tools for Python as above, then:
 
 ```
 .venv/bin/python tools/onsets/fetch.py      # recorded piano tones, and more (about 190 MB)
@@ -140,7 +142,7 @@ The last two run the network for many minutes; they take part of the work as an 
 
 ### Right, wrong or not sure
 
-*Right, wrong or not sure?* on the page lets you choose one or several expected keys, and gives the verdict on what you play. [docs/DECISION.md](docs/DECISION.md) tells how it decides, and how often it errs. To measure that again, you need [FFmpeg](https://ffmpeg.org), then:
+*Right, wrong or not sure?* on the test page lets you choose one or several expected keys, and gives the verdict on what you play. [docs/DECISION.md](docs/DECISION.md) tells how it decides, and how often it errs. To measure that again, you need [FFmpeg](https://ffmpeg.org), then:
 
 ```
 node tools/decision/fetch.mjs --speech      # recorded tones of four pianos, and speech (about 380 MB)
@@ -185,6 +187,16 @@ node tools/sounds/round.mjs                 # whole rounds: the fox, the count-i
 ### The fox
 
 `fox.html` shows the fox in the sizes of the game. It is a sprite: pictures painted beforehand from `dev/fox.png` and the poses in `dev/pictures/`, moved as measured in dogs where measurements exist. Nothing is rendered in 3D. How they are made, what is measured and what is made up is in [docs/FOX.md](docs/FOX.md).
+
+### The level
+
+To play the whole level by a program, in Chrome, on the keys, with a finger, or with a recorded piano, and to check the pause and what covers what ([docs/LEVEL.md](docs/LEVEL.md)):
+
+```
+npm run build
+node tools/game/level.mjs pause look        # about five minutes
+node tools/game/level.mjs keys              # the whole level, about eight minutes; also touch, piano and claps, each with another --port
+```
 
 ### The games
 

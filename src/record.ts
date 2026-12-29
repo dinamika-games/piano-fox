@@ -176,7 +176,7 @@ function showConsent(): void {
 }
 
 function addBack(): void {
-  addTo(addTo(screen, "p"), "a", TEXTS.back).href = "./";
+  addTo(addTo(screen, "p"), "a", TEXTS.back).href = "./test.html";
 }
 
 /** Returns whether the microphone is on. */

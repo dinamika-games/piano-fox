@@ -64,10 +64,10 @@ export default defineConfig({
   server: { headers: isolation },
   preview: { headers: isolation },
   worker: { format: "es" },
-  // The second page is for recordings, see docs/RECORDINGS.md; the third shows how notes are
-  // drawn, see docs/ENGRAVING.md; the fourth plays the piano of the game, see docs/SOUNDS.md;
-  // the fifth shows the fox, see docs/FOX.md; the sixth tries out the beat, see docs/BEAT.md; the seventh the frame of the games, see docs/GAMES.md.
-  build: { target: "es2022", rolldownOptions: { input: ["index.html", "record.html", "notes.html", "sounds.html", "fox.html", "beat.html", "games.html"] } },
+  // The first page is the game; the second is the test page of step 0; the third is for recordings, see docs/RECORDINGS.md; the fourth shows how notes are
+  // drawn, see docs/ENGRAVING.md; the fifth plays the piano of the game, see docs/SOUNDS.md;
+  // the sixth shows the fox, see docs/FOX.md; the seventh tries out the beat, see docs/BEAT.md; the eighth the frame of the games, see docs/GAMES.md.
+  build: { target: "es2022", rolldownOptions: { input: ["index.html", "test.html", "record.html", "notes.html", "sounds.html", "fox.html", "beat.html", "games.html"] } },
   define: { __APP__: JSON.stringify(app) },
   // Its files are loaded by their address, see `src/hearing/runtime.ts`.
   optimizeDeps: { exclude: ["onnxruntime-web"] },
