@@ -41,7 +41,7 @@ staff.move(note, 0, -1);                          // up by one line distance
 * **`tooWide`** says that the music needed more than the width. abcjs then makes it wider, it never breaks a line by itself. Choose fewer bars or a smaller size.
 * A phrase which is played twice is drawn once: both have the same places.
 * **`meter: false`** leaves out the meter, for a line which is not the first of the song.
-* **`rhythm: "right"`** draws only the rhythm of that hand, for the clapping games: one line, all stems up, a chord as one head, no fingers, signs or dynamics. Rests, dots, ties, beams, repeats and the meter are there. `mark`, `move` and the places work as with pitch.
+* **`rhythm: "right"`** draws only the rhythm of that hand, for the clapping games: one line, all stems up, a chord as one head, no fingers, signs or dynamics. Rests, dots, ties, beams, repeats and the meter are there. `mark`, `move` and the places work as with pitch. `Sheet` draws its line, the bar lines and the stems thicker than engraved (`sheet.css`), as a single thin line is easily lost beside the bold notes.
 
 The games do not use `Staff` by themselves, but a `Sheet` (`src/music/sheet.ts`), which arranges it on the screen.
 

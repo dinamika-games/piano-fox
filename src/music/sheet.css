@@ -20,6 +20,26 @@
   visibility: visible;
 }
 
+/*
+ * The one line of a rhythm is easily lost beside its bold notes, so it, the bar lines and the stems are thicker than engraved.
+ * In the units of abcjs, 7.75 from line to line of a staff. A stroke moves nothing, and changes no size which we measure.
+ */
+.sheet-rhythm :is(.abcjs-staff > path, .abcjs-bar > path, .abcjs-stem) {
+  stroke: currentColor;
+}
+
+.sheet-rhythm .abcjs-staff > path {
+  stroke-width: 0.9;
+}
+
+.sheet-rhythm .abcjs-bar > path {
+  stroke-width: 1;
+}
+
+.sheet-rhythm .abcjs-stem {
+  stroke-width: 0.5;
+}
+
 /* It comes softly, where one has just finished reading. Nothing moves. */
 .sheet-line-turned {
   animation: sheet-line-turned 0.4s;

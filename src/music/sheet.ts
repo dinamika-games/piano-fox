@@ -87,6 +87,7 @@ export class Sheet {
     this.options = { ...this.options, ...options };
     if (!this.options.phrases.includes(this.at.phrase)) this.at = { phrase: this.options.phrases[0], beat: 0 };
     this.space = { device, width, height };
+    this.parent.classList.toggle("sheet-rhythm", this.options.rhythm !== undefined);
     this.parent.replaceChildren();
     this.lines.clear();
     this.layout = planLayout(this.song, { ...this.options, device, width, height });
