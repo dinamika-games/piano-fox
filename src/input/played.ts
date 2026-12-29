@@ -32,4 +32,6 @@ export interface Played {
    */
   certainty: number;
   source: Source;
+  /** The microphone heard it while the fox spoke, and it was clear enough not to be the voice. */
+  isOverVoice?: true;
 }

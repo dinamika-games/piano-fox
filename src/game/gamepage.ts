@@ -16,7 +16,7 @@ import type { BandNote } from "../music/band.ts";
 import { keepScreenOnWhileUsed } from "../screen.ts";
 import { startSound } from "../sound/start.ts";
 import type { Strike } from "../sound/strike.ts";
-import { fill, GAME_TEXTS as TEXTS, HELP_TEXTS, TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS } from "../texts.ts";
+import { fill, GAME_TEXTS as TEXTS, HELP_TEXTS, TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS, VOICE_TEXTS } from "../texts.ts";
 import type { Coat } from "./coat.ts";
 import { loadFox } from "./foxpictures.ts";
 import { loadThings } from "./things.ts";
@@ -30,6 +30,10 @@ import { openHello, type Way } from "../hello/hellopage.ts";
 import { type IconName, ICONS } from "./icons.ts";
 import { type GameSound, openGameSound } from "./sound.ts";
 import { createScreenKeys } from "./screenkeys.ts";
+import { filesForGame } from "../voice/sentences.ts";
+import { createSpeaker, loadVoice } from "../voice/voice.ts";
+import { createVoiceSwitch } from "../voice/words.ts";
+import { watchPlayed } from "./watched.ts";
 import { type Performance, PerformanceWatcher } from "./stars.ts";
 import { Stage } from "./stage.ts";
 
@@ -77,6 +81,10 @@ const KNOCK_KEY = 67;
  * processor for them, and that belongs to the hearing (docs/GAMES.md). The fox has only 15 to 24 pictures a second anyway.
  */
 const REST = 25;
+/** In seconds: the same words again at every try would only be a noise, see docs/VOICE.md. */
+const VOICE_RESTS = 60;
+/** In seconds: what comes later than this is not said, as the child has gone on. */
+const VOICE_WAITS = 1;
 
 /** `element` is that of the stage, on the page until `close`. */
 export function openGame(parent: HTMLElement, options: GameOptions): { element: HTMLElement; close(): void } {
@@ -109,6 +117,9 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   const asked = isClapped || isListened ? [] : "drawn" in choice ? choice.drawn.tones : (song?.phrases.flatMap(({ notes }) => notes.map(({ key }) => key)) ?? []);
   const helps = helpFor(choice.kind, song, fingers);
 
+  const speaker = createSpeaker(() => sound?.context, { rests: VOICE_RESTS, waits: VOICE_WAITS, onSpeak: (spoken) => sound?.air.addVoice(spoken) });
+  loadVoice(filesForGame(choice.kind), true);
+
   const stage = new Stage(parent, {
     song, fingers, rhythm,
     help: { ...helps, keys: asked },
@@ -120,6 +131,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     pulse: () => sound?.air.pulse,
     foxHeight: kind.foxHeight,
     again: () => frame?.again(),
+    sayAgain: () => frame?.sayAgain(),
     press(key, { pointerId, timeStamp }) {
       if (!isPlaying()) return;
       keys.fingerDown(pointerId, key, timeStamp);
@@ -166,6 +178,8 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     if (text !== "") addTo(card, "p", text);
     if (picture !== undefined) card.append(picture);
     for (const [name, onTap] of buttons) addTo(card, "button", name).addEventListener("click", onTap);
+    // Only what the fox says itself has a file; the rest is for an adult.
+    speaker.follow([title, text].filter((one) => one !== "").join(" "));
     card.hidden = false;
     card.querySelector("button")?.focus();
   }
@@ -184,11 +198,21 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   }
 
   function showPause(): void {
+    /** Before the pause itself has words. */
+    const canRepeat = speaker.canRepeat;
     showChoices(TEXTS.paused, [
       { icon: "goOn", text: TEXTS.pauses.goOn, onTap: goOn },
       ...(onAgain === undefined ? [] : [{ icon: "again", text: TEXTS.pauses.again, onTap: askAgain } as const]),
       { icon: "level", text: TEXTS.pauses.leave, onTap: () => leave(false) },
     ]);
+    const row = addTo(card, "div", "", "voice-row");
+    if (canRepeat) {
+      const again = addTo(row, "button");
+      again.innerHTML = ICONS.says;
+      addTo(again, "span", VOICE_TEXTS.again);
+      again.addEventListener("click", () => speaker.again());
+    }
+    row.append(createVoiceSwitch(() => speaker.stop()));
   }
 
   /** What was won in this game is lost then, so nobody should do it by a slip. */
@@ -206,7 +230,9 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
 
   function hear(played: Played): void {
     screen.used();
-    corner?.add(played);
+    watchPlayed(clock.now(), played);
+    // Over the voice, it may be the voice: then it is better not shown.
+    if (!played.isOverVoice) corner?.add(played);
     frame?.add(played);
   }
   const keys = new Keys((timeStamp) => clock.secondsAt(timeStamp), { onPlayed: hear, onChange() {} });
@@ -222,8 +248,10 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     if (isPlaying()) frame?.pause();
     else if (frame?.status.is === "paused" && !isTurned) goOn();
   }, { signal });
-  // For clapping, the whole screen is the place to tap.
+  // For clapping, the whole screen is the place to tap; only not its words, which are said again.
   stage.element.addEventListener("pointerdown", (event) => {
+    if ((event.target as Element).closest(".words") !== null) return;
+    if (isPlaying()) frame?.hush();
     if (!isClapped || !isPlaying() || (event.target as Element).closest("button") !== null) return;
     keys.fingerDown(event.pointerId, "clap", event.timeStamp);
     keys.fingerUp(event.pointerId);
@@ -244,6 +272,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       isTurned = true;
       isPausedByTurn = isPlaying();
       frame?.pause();
+      speaker.follow(TEXTS.turn);
     } else if (fits && isTurned) {
       isTurned = false;
       if (frame?.status.is === "waiting") offerStart();
@@ -378,6 +407,14 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       games: [stage, help, game, corner, ...(watcher === undefined ? [] : [watcher])],
       now: () => clock.now(),
       sound: play,
+      voice: {
+        get isSpeaking() {
+          return speaker.isSpeaking;
+        },
+        speak: (until) => speaker.follow(stage.shownText, until),
+        again: (until) => speaker.again(stage.shownText, until),
+        stop: () => speaker.stop(),
+      },
       written: song?.written,
       onStatus,
       onChange(change) {
@@ -392,6 +429,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     // Until the first report, the microphone has told nothing.
     if (opened.listens) frame.setHeardUntil(-Infinity);
     if (!isTurned) offerStart();
+    else speaker.follow(TEXTS.turn);
   }
 
   function offerStart(): void {
@@ -410,6 +448,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
 
   function endSound(): void {
     frame?.pause();
+    speaker.stop();
     sound?.close();
     sound = undefined;
     frame = undefined;
@@ -458,6 +497,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     cancelAnimationFrame(nextPicture);
     observer.disconnect();
     hello?.close();
+    speaker.stop();
     ended.abort();
     endKeys();
     screen.stop();

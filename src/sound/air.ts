@@ -25,6 +25,9 @@ export interface Sounding {
   readonly end: number;
 }
 
+/** What sounds, and whether it is the voice. */
+type Told = { readonly sounding: Sounding; readonly isVoice: boolean };
+
 /** What we need of an AudioContext. */
 export type SoundClock = Pick<AudioContext, "currentTime" | "state"> & Partial<Pick<AudioContext, "outputLatency" | "baseLatency">>;
 
@@ -59,7 +62,7 @@ export class Air {
   private readonly handlers: AirHandlers;
   private readonly ticker: Ticker;
   private readonly roundTrip = new RoundTrip();
-  private soundings: Sounding[] = [];
+  private soundings: Told[] = [];
   private told: readonly Span[] = [];
   private isPaused = false;
   private hertz: number | undefined;
@@ -68,7 +71,7 @@ export class Air {
     this.clock = clock;
     this.handlers = handlers;
     this.ticker = new Ticker(playTick, (seconds) => {
-      this.roundTrip.addTick(seconds);
+      if (!this.isSpoken(seconds)) this.roundTrip.addTick(seconds);
       handlers.onTick({ seconds: seconds + this.delay, key: TICK_KEY });
     });
   }
@@ -78,8 +81,14 @@ export class Air {
    * learned from them.
    */
   add(sounding: Sounding, strikes: readonly number[] = []): void {
-    this.soundings.push(sounding);
+    this.soundings.push({ sounding, isVoice: false });
     for (const seconds of strikes) this.roundTrip.addTick(seconds);
+    this.update();
+  }
+
+  /** The same for the voice: also over it, a clear strike of the child is heard, and the game then stops it. To be told as soon as it begins. */
+  addVoice(sounding: Sounding): void {
+    this.soundings.push({ sounding, isVoice: true });
     this.update();
   }
 
@@ -92,7 +101,8 @@ export class Air {
 
   /** All onsets of the microphone: from our own ticks, we learn the delay. */
   addOnset({ range, seconds }: Pick<Onset, "range" | "seconds">): void {
-    if (range === "keys") this.roundTrip.addOnset(seconds);
+    // A syllable near a tick is not the tick.
+    if (range === "keys" && !this.isSpoken(seconds)) this.roundTrip.addOnset(seconds);
   }
 
   /** Takes back all ticks, and plans none until `resume`. What else sounds has to be stopped where it was started. */
@@ -115,7 +125,7 @@ export class Air {
     const hertz = this.ticks ? TICK_HZ : undefined;
     if (hertz !== this.hertz) this.handlers.onTicking((this.hertz = hertz));
     this.roundTrip.update(now);
-    this.soundings = this.soundings.filter(({ end }) => end > now - KEPT);
+    this.soundings = this.soundings.filter(({ sounding: { end } }) => end > now - KEPT);
     const spans = this.spans;
     if (isSame(spans, this.told)) return;
     this.told = spans;
@@ -125,12 +135,16 @@ export class Air {
   /** When the microphone hears the game itself, so that nothing of it counts. */
   get spans(): readonly Span[] {
     const { latest } = this;
-    return this.soundings.filter(({ start, end }) => end > start).map(({ start, end }) => ({ from: start - EARLY, until: end + latest + RINGS }));
+    return this.soundings.filter(({ sounding: { start, end } }) => end > start).map(({ sounding: { start, end }, isVoice }) => ({ from: start - EARLY, until: end + latest + RINGS, ...(isVoice ? { isVoice } : {}) }));
   }
 
   /** At most so much later than the clock of the sound the microphone hears the game, in seconds. */
   get latest(): number {
     return this.roundTrip.seconds ?? this.output + UNKNOWN;
+  }
+
+  private isSpoken(seconds: number): boolean {
+    return this.soundings.some(({ sounding: { start, end }, isVoice }) => isVoice && seconds >= start - EARLY && seconds <= end + this.latest);
   }
 
   /** The game sounds, or will: the child has to wait. */
@@ -144,7 +158,7 @@ export class Air {
    * and the screen count; the microphone a little later, which `spans` takes care of.
    */
   get quietAt(): number | undefined {
-    const last = this.soundings.reduce((latest, { end }) => Math.max(latest, end), -Infinity);
+    const last = this.soundings.reduce((latest, { sounding: { end } }) => Math.max(latest, end), -Infinity);
     return last === -Infinity ? undefined : last + this.output;
   }
 
@@ -176,5 +190,5 @@ export class Air {
 
 /** Within a millisecond, as the measured delay wavers a little. */
 function isSame(some: readonly Span[], others: readonly Span[]): boolean {
-  return some.length === others.length && some.every(({ from, until }, i) => Math.abs(from - others[i].from) < 1e-3 && Math.abs(until - others[i].until) < 1e-3);
+  return some.length === others.length && some.every(({ from, until, isVoice }, i) => isVoice === others[i].isVoice && Math.abs(from - others[i].from) < 1e-3 && Math.abs(until - others[i].until) < 1e-3);
 }

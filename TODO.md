@@ -274,6 +274,9 @@ A bare test page, no game (§9). It answers the biggest risk.
   - `src/screen.ts` and `src/sound/start.ts`. When the screen may turn off, what counts as a tap in which browser, and what was tried in Chrome by `tools/game/awake.mjs`: [docs/LEVEL.md](docs/LEVEL.md#the-screen-and-the-sound)
   - 👤 Missing before the box is ticked: the Galaxy A15, a real call in the midst of a game, Safari on an iPhone or iPad, and Firefox. Watch whether the screen stays on, whether the first tap is enough for the sound, and whether a tap brings the sound back after the call
 - [ ] Spoken instructions in one language, provisional voice
+  - In English, by a program on our own computer, whose voice is in the public domain. 178 files, 2.4 MB. `npm run voice` makes them from the texts, and a test tells when they no longer fit: [docs/VOICE.md](docs/VOICE.md)
+  - Whoever plays, claps or taps silences the fox; the same sentence rests for a while; it can be heard again and switched off. In the browser, the game took none of its own voice for a key or a clap of a silent child, and heard 7 of 12 keys which were struck while the fox spoke; none was called wrong
+  - 👤 Missing before the box is ticked: **somebody has to listen to it**, as so far only programs have; then children, a real loudspeaker and microphone in a room, and the Galaxy A15. Watch whether a child who cannot read finds the first tap, whether the fox is as loud as the piano, and whether it speaks too often
 - [ ] Robot which plays the level, with and without mistakes, as a test
 
 ### Gate 1

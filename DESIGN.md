@@ -22,7 +22,7 @@ There are five worlds with ten levels each, and every level is a different old, 
 
 We assume children of about **five to ten** without previous knowledge, with an adult near for the first set-up.
 
-* All instructions are spoken and shown, so that a child who does not read yet can play.
+* All instructions are spoken and shown, so that a child who does not read yet can play ([docs/VOICE.md](docs/VOICE.md)).
 * A session is three or four sublevels, about ten minutes. Then the fox yawns and suggests a break.
 * Several children can play on one device, each in a session of their own (section 11).
 
@@ -316,7 +316,7 @@ The list was written from memory: before a song goes in, its melody is compared 
 
 What the loudspeaker plays, the microphone hears. Therefore:
 
-* **The game and the child take turns.** While the fox plays, the computer does not listen. What counts is when something was struck, not when we recognize it, so a child who begins right afterwards is heard ([docs/BEAT.md](docs/BEAT.md)). In ear games, a key of the computer or the screen counts already while the last tone sounds, as it cannot be mistaken for the game; and if the microphone has noticed a strike during the call, the call soon comes again.
+* **The game and the child take turns.** While the fox plays, the computer does not listen. What counts is when something was struck, not when we recognize it, so a child who begins right afterwards is heard ([docs/BEAT.md](docs/BEAT.md)). In ear games, a key of the computer or the screen counts already while the last tone sounds, as it cannot be mistaken for the game; and if the microphone has noticed a strike during the call, the call soon comes again. **The voice is the exception:** whoever plays, claps or taps while the fox speaks silences it. The microphone needs a very clear strike for that, and only the right key counts then; another one is no mistake, as it may have been the voice ([docs/VOICE.md](docs/VOICE.md)).
 * While the child plays, there is **no accompaniment**, only a visible beat and a soft tick. Neither does the band answer in the rests of the concert: a piano is heard surely only about 0.6 s after the end of a tone of the game, and the rests of the first song last 1.1 s. It plays when the song is over.
 * A tick and a clap are both short. The tick is therefore a soft, low tone (below 1 kHz), but above A5, the highest key of the songs, as the network takes it for a key (about 960 Hz; [docs/DECISION.md](docs/DECISION.md)). And claps are looked for well above it (from 2 kHz).
 * With **headphones or a MIDI cable**, the band accompanies the child. This is an option for the set-up.

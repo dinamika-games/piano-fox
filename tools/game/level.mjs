@@ -3,13 +3,16 @@
 // * keys: on the keys of the computer; touch: with a finger on a phone; piano: a recorded piano and recorded claps in a virtual room,
 //   with "Hello, piano!" and "Hello, hands!"; claps: only clapping, so only two sublevels
 //   In between the page is closed and opened again: is the child at the same place?
+// * silent: nobody plays, and the fox says its words again and again into the open microphone: is any of it taken for a key or a clap?
+// * over: the child answers while the fox speaks, does it count, and is the fox silent at once?
 // * pause: go on, begin again, leave; a page in the background; what was reached must be there afterwards
 // * look: is anything covered or outside of the screen, in all states and on all devices?
 //
-// Usage: npm run build && node tools/game/level.mjs [keys] [touch] [piano] [claps] [pause] [look] [--port 4399] [--device computer] [--piano knight]
-//          [--from beat] [--still] [--pictures DIRECTORY]
+// Usage: npm run build && node tools/game/level.mjs [keys] [touch] [piano] [claps] [silent] [over] [pause] [look] [--port 4399] [--device computer] [--piano knight]
+//          [--from beat] [--still] [--mute] [--pictures DIRECTORY]
+//   --mute   for "silent": the fox does not speak either, to compare
 //   --from   the sublevels before it are won already
-// Whole levels take about eight minutes each: start them side by side, each with a port of its own. "piano" and "claps" need the recordings, see room.mjs.
+// Whole levels take about eight minutes each: start them side by side, each with a port of its own. "piano", "claps", "silent" and "over" need the recordings, see room.mjs.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { loadavg } from "node:os";
@@ -20,7 +23,7 @@ import { clapSamples, KEYS, pianoSamples, room } from "./room.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { port: { type: "string", default: "4399" }, device: { type: "string" }, piano: { type: "string", default: "knight" }, from: { type: "string", default: "listen" }, still: { type: "boolean", default: false }, pictures: { type: "string" } },
+  options: { port: { type: "string", default: "4399" }, device: { type: "string" }, piano: { type: "string", default: "knight" }, from: { type: "string", default: "listen" }, still: { type: "boolean", default: false }, mute: { type: "boolean", default: false }, pictures: { type: "string" } },
 });
 const NAMES = ["listen", "ear", "eye", "beat", "phrases", "concert"];
 /** In these, the page is closed when so many tries went well. */
@@ -34,6 +37,7 @@ const isWanted = (name) => positionals.length === 0 || positionals.includes(name
 
 async function inPage(what) {
   const page = await openPage({ port: Number(values.port) });
+  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${watchVoice})()` });
   try {
     await what(page);
     const problems = await page.run("problems");
@@ -42,6 +46,29 @@ async function inPage(what) {
     await page.close();
   }
 }
+
+/** Runs in the page before all else: writes in `spoken` when the fox speaks. */
+function watchVoice() {
+  window.spoken = [];
+  const { start, stop } = AudioBufferSourceNode.prototype;
+  const all = new WeakMap();
+  AudioBufferSourceNode.prototype.start = function (at, ...more) {
+    // Only its files have this rate.
+    if (this.buffer?.sampleRate === 22050) {
+      const one = { from: performance.now() / 1000 + at - this.context.currentTime, clock: at, length: this.buffer.duration };
+      all.set(this, one);
+      spoken.push(one);
+    }
+    return start.call(this, at, ...more);
+  };
+  AudioBufferSourceNode.prototype.stop = function (at = 0, ...more) {
+    const one = all.get(this);
+    if (one !== undefined) one.length = Math.max(0, Math.min(one.length, at - one.clock));
+    return stop.call(this, at, ...more);
+  };
+}
+/** So many pieces, and how long they were to be heard. */
+const spokenIn = (page) => page.run(`({ pieces: spoken.filter(({ length }) => length > 0.05).length, seconds: spoken.reduce((sum, { length }) => sum + length, 0) })`);
 
 // ------------------------------------------------------------------ the page
 
@@ -229,17 +256,93 @@ async function answerHello(page, device, way = "listen") {
   return true;
 }
 
+/** The page gets a microphone, which hears the game, the piano and the claps. */
+async function openRoom(page) {
+  const tones = (await pianoSamples())({ piano: values.piano, cents: -15, level: -8 });
+  // There are only a few of one person, so they come again.
+  const own = Object.values((await clapSamples())({ level: -8 }));
+  const claps = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`clap ${i}`, own[i % own.length]]));
+  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `if (location.protocol !== "about:") (${room})(${JSON.stringify({ sounds: { ...tones, ...claps }, noise: 0.0005, delay: DELAY })})` });
+}
+
+/** Opens one sublevel, with the microphone. */
+async function openGame(page, name, device) {
+  await begin(page, device, name);
+  await tap(page, `[data-name=${name}]`, device);
+  await answerHello(page, device);
+  await must(page, `document.querySelector(".game:not(.level):not(.hello)") !== null`, 20);
+  // A busy computer has to catch up first.
+  await must(page, `gameEvents.some(({ event }) => event === "ask")`, 200);
+}
+const heardIn = (page) => page.run(`gameEvents.filter(({ event }) => event === "played")`);
+
+async function silent(page) {
+  const device = values.device ?? "computer";
+  await openRoom(page);
+  if (values.mute) await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `if (location.protocol !== "about:") localStorage.setItem("piano-fox-voice", "off")` });
+  for (const name of ["eye", "ear", "beat", "phrases"].slice(["eye", "ear", "beat", "phrases"].indexOf(values.from === "listen" ? "eye" : values.from))) {
+    await openGame(page, name, device);
+    await page.run("spoken.length = 0; gameEvents.length = 0");
+    // NOTE: A click by the page itself, as the words may be gone just then.
+    for (let i = 0; i < 40; i++) {
+      if (!values.mute) await page.run(`document.querySelector(".game:not(.level) .words:not([hidden])")?.click()`);
+      await wait(1.5);
+    }
+    const { pieces, seconds } = await spokenIn(page);
+    const heard = await heardIn(page);
+    const verdicts = await page.run(`gameEvents.filter(({ event, how }) => event === "verdict" && how === "right").length`);
+    // NOTE: B♭5 and B5 are the tick of the count-in, which lies between them and which the network now and then takes for a key, also with "--mute": docs/BEAT.md.
+    const others = heard.filter(({ what, isOverVoice }) => what < 82 || isOverVoice);
+    tell((values.mute ? seconds === 0 : seconds > 5) && verdicts === 0 && others.length === 0, `silent, ${name}: ${pieces} pieces, ${seconds.toFixed(0)} s of voice in a minute; ${heard.length} false keys or claps${heard.map(({ what, certainty, isOverVoice }) => ` (${what}, ${certainty.toFixed(2)}${isOverVoice ? ", over the voice" : ""})`).join("")}, ${verdicts} of them counted as right`);
+  }
+}
+
+async function over(page) {
+  const device = values.device ?? "computer";
+  await openRoom(page);
+  await openGame(page, "eye", device);
+  const [counted, silenced] = [[], []];
+  for (let i = 0; i < 12; i++) {
+    await must(page, `gameEvents.findLast(({ event }) => event !== "played")?.event === "ask" && document.querySelector(".game:not(.level) .words:not([hidden])") !== null`, 30);
+    const { isRight, cut } = await page.run(`(async () => {
+      const seconds = (some) => new Promise((resolve) => setTimeout(resolve, 1000 * some));
+      await seconds(1);
+      const { length } = gameEvents;
+      const [key] = gameEvents.findLast(({ event }) => event === "ask").keys;
+      const before = spoken.length;
+      const text = document.querySelector(".game:not(.level) .words:not([hidden])")?.textContent;
+      document.querySelector(".game:not(.level) .words:not([hidden])").click();
+      await seconds(0.5);
+      const struck = performance.now() / 1000;
+      playNow(key);
+      await seconds(1.5);
+      const isRight = gameEvents.slice(length).some(({ event, how }) => event === "verdict" && how === "right");
+      const last = spoken[before];
+      // Otherwise the child tries again when the fox has finished.
+      if (!isRight) {
+        await seconds(3);
+        playNow(key);
+        await seconds(1);
+      }
+      window.lately = { text, waited: before, spoken: spoken.slice(before), struck, played: gameEvents.slice(length).map(({ event, how, what, certainty, isOverVoice, at }) => [event, how ?? what, certainty, isOverVoice, at]), key };
+      return { isRight, cut: last === undefined ? undefined : last.from + last.length - struck };
+    })()`);
+    if (values.pictures !== undefined) console.log(JSON.stringify(await page.run("lately")));
+    if (cut === undefined) continue;
+    counted.push(isRight);
+    if (isRight) silenced.push(cut);
+  }
+  silenced.sort((a, b) => a - b);
+  const right = counted.filter((one) => one).length;
+  // NOTE: Not all, as the network is less certain over a voice, and what is not certain does not count: docs/VOICE.md. The first run gave 7 of 12.
+  tell(right >= 0.5 * counted.length && counted.length >= 6, `over, at the piano: ${right} of ${counted.length} keys struck half a second after the fox began counted at once; then it was silent after ${silenced[silenced.length >> 1]?.toFixed(2)} s, at most ${silenced.at(-1)?.toFixed(2)} s`);
+}
+
 async function play(page, by) {
   const device = values.device ?? (by === "touch" ? "phone" : "computer");
   const began = performance.now();
   const listens = by === "piano" || by === "claps";
-  if (listens) {
-    const tones = (await pianoSamples())({ piano: values.piano, cents: -15, level: -8 });
-    // There are only a few of one person, so they come again.
-    const own = Object.values((await clapSamples())({ level: -8 }));
-    const claps = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`clap ${i}`, own[i % own.length]]));
-    await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `if (location.protocol !== "about:") (${room})(${JSON.stringify({ sounds: { ...tones, ...claps }, noise: 0.0005, delay: DELAY })})` });
-  }
+  if (listens) await openRoom(page);
   await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${child})(${JSON.stringify(listens ? "piano" : by)}, ${listens ? DELAY : 0})` });
   await begin(page, device);
   const end = by === "touch" ? fingers(page, device) : undefined;
@@ -282,8 +385,9 @@ async function play(page, by) {
       const after = await seen(page);
       await keep(page, `${by}-after-${name}`);
       const { done, begun, stars } = await saved(page);
+      const { pieces, seconds } = await spokenIn(page);
       const mistakes = events.filter(({ event, how }) => event === "verdict" && how === "mistake");
-      tell(done[name] !== undefined && begun[name] === undefined, `${by}: ${said}${name} won in ${((performance.now() - start) / 1000).toFixed(0)} s; ${counts("right")} right, ${counts("unsure")} not sure, ${mistakes.length} mistakes${mistakes.map(({ keys, result, time, heard }) => ` (${keys}: ${result}, ${time}, ${heard})`).join("")}; ${after.stars} ${JSON.stringify(stars)}; "${after.words}"`);
+      tell(done[name] !== undefined && begun[name] === undefined, `${by}: ${said}${name} won in ${((performance.now() - start) / 1000).toFixed(0)} s; ${counts("right")} right, ${counts("unsure")} not sure, ${mistakes.length} mistakes${mistakes.map(({ keys, result, time, heard }) => ` (${keys}: ${result}, ${time}, ${heard})`).join("")}; the fox spoke ${pieces} pieces, ${seconds.toFixed(0)} s since the page was opened; ${after.stars} ${JSON.stringify(stars)}; "${after.words}"`);
       // Only the clear next step has to change; there is time for the fox to get there.
       await wait(1.5);
     }
@@ -414,6 +518,8 @@ function overlaps() {
 }
 
 for (const by of ["keys", "touch", "piano", "claps"].filter(isWanted)) await inPage((page) => play(page, by));
+if (isWanted("silent")) await inPage(silent);
+if (isWanted("over")) await inPage(over);
 if (isWanted("pause")) await inPage(pause);
 if (isWanted("look")) await inPage(look);
 process.exitCode = failed > 0 ? 1 : 0;

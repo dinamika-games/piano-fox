@@ -265,10 +265,6 @@
   background: rgb(255 253 246 / 0.92);
 }
 
-.level-words:empty {
-  visibility: hidden;
-}
-
 /* What was just won. */
 .level-new {
   animation: level-new 0.9s ease-out;

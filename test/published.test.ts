@@ -66,7 +66,7 @@ describe.skipIf(!existsSync(`${ROOT}.git`))("this repository", () => {
       }
     };
     expect(ignored(dropped)).toEqual(dropped);
-    expect(ignored([`test/recordings/${ID}.wav`, `test/recordings/${ID}.json`, "public/sounds/piano.flac"])).toEqual([]);
+    expect(ignored([`test/recordings/${ID}.wav`, `test/recordings/${ID}.json`, "public/sounds/piano.flac", "public/voice/en/hide.won.mp3"])).toEqual([]);
   });
 });
 
@@ -86,6 +86,17 @@ describe("the check of the recordings", () => {
     expect(problemsOf([file(game, pointer())])).toHaveLength(1);
     expect(problemsOf([file(game, "fLaC")])).toHaveLength(1);
     expect(problemsOf([file(game, writeLabel(LABEL))])).toHaveLength(1);
+  });
+
+  it("accepts the voice of the fox only as the program made it", () => {
+    const [path, list] = ["public/voice/en/a.b.mp3", "public/voice/en/index.json"];
+    const index = (more = {}) => file(list, JSON.stringify({ voice: rules.COMPUTED_VOICES[0], sentences: { "a.b": { sha256: SHA } }, ...more }));
+    expect(problemsOf([file(path, pointer()), index()])).toEqual([]);
+    expect(problemsOf([file(path, pointer("f".repeat(64))), index()])).toHaveLength(1);
+    expect(problemsOf([file(path, "ID3")])).toHaveLength(1);
+    expect(problemsOf([file(path, pointer())])).toHaveLength(1);
+    expect(problemsOf([file(path, pointer()), index({ voice: "Mira" })])).toHaveLength(1);
+    expect(problemsOf([file("public/voice/en/20261228-152210-buns.mp3", pointer()), index()])).toHaveLength(1);
   });
 
   it.each([

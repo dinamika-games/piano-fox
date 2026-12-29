@@ -10,7 +10,7 @@ import { openMicrophone } from "../input/microphone.ts";
 import { problemOf, watchMicrophone, type Problem } from "../input/problems.ts";
 import type { DeviceDelay } from "../judge/timekeeper.ts";
 import { type SoundState, SoundWatch } from "../live/sound.ts";
-import { Air } from "../sound/air.ts";
+import { Air, type Sounding } from "../sound/air.ts";
 import { GamePiano, type Playing } from "../sound/piano.ts";
 import { loadPianoSound } from "../sound/pianofile.ts";
 import { startWithTap } from "../sound/start.ts";
@@ -42,6 +42,10 @@ export interface Ears {
   readonly isSounding: boolean;
   /** How late the device is, if it was learnt. */
   readonly delay: DeviceDelay | undefined;
+  /** For the voice of the fox. */
+  readonly context: AudioContext;
+  /** The voice begins, so the microphone does not count until it is over. */
+  addVoice(spoken: Sounding): void;
   measureKey(key: number | undefined): void;
   play(strikes: readonly Strike[]): Playing;
   /** Some times a second. */
@@ -120,6 +124,8 @@ export async function openEars(what: What, handlers: EarsHandlers, onAllowed: ()
         const { measuredDelay } = itsAir;
         return measuredDelay === undefined ? undefined : { microphone: measuredDelay, output: itsAir.output };
       },
+      context,
+      addVoice: (spoken) => itsAir.addVoice(spoken),
       measureKey: (key) => hearing?.measureKey(key),
       play(strikes) {
         const playing = piano.play(strikes, context.currentTime + 0.25);

@@ -1,0 +1,4 @@
+# GPL-3.0-or-later: a tool of development only. Nothing of it is in this repository or in the game, see docs/LICENSES.md.
+piper-tts==1.9.3
+numpy==2.6.0
+scipy==1.18.1

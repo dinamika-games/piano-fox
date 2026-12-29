@@ -2,7 +2,6 @@
 // games which the frame tells everything, and does what all have in common; the game itself then adds its own
 // pictures. How a game uses it: docs/GAMES.md.
 
-import { setText } from "../dom.ts";
 import type { Beat } from "../judge/beat.ts";
 import type { Expected, Passage } from "../judge/passage.ts";
 import type { Hand } from "../music/abc.ts";
@@ -22,6 +21,7 @@ import { groupsAround, layKeys } from "./pianokeys.ts";
 import { tappedRange } from "./screenkeys.ts";
 import { foxHeightFor, onHead, planStage, type StagePlan, type Track } from "./stageplan.ts";
 import type { Pulse } from "../judge/pulse.ts";
+import { Words } from "../voice/words.ts";
 import "./stage.css";
 
 export interface StageOptions {
@@ -48,6 +48,8 @@ export interface StageOptions {
   /** What `Stage.again` and `Stage.press` do. */
   again?(): void;
   press?(key: number, event: PointerEvent): void;
+  /** A tap on the words: the fox says them again. */
+  sayAgain?(): void;
 }
 
 /** Without notes, the fox is so high, as a part of the screen, and at most so many pixels. */
@@ -136,9 +138,7 @@ export class Stage implements Game {
     this.element.className = "game";
     this.beat.element.classList.add("game-beat");
     this.scene.append(this.halos, this.behind, this.sheetPlace, this.before, this.keys, this.help, this.foxView.element, this.beat.element, this.buttons, this.message, this.heard);
-    this.text.setAttribute("role", "status");
-    this.text.hidden = true;
-    this.message.append(this.text);
+    this.message.append(this.words.element);
     this.element.append(this.meadow.element, this.scene);
     parent.append(this.element);
     this.meadow.element.prepend(this.backdrop);
@@ -277,11 +277,13 @@ export class Stage implements Game {
   }
 
   private readonly texts = { game: "", page: "" };
-  private readonly text = document.createElement("span");
+  /** Of the game or of the page, whatever is shown: the voice says it. */
+  private readonly words = new Words("span", "", () => this.options.sayAgain?.());
+  get shownText(): string {
+    return this.words.text;
+  }
   private showText(): void {
-    const text = this.texts.game || this.texts.page;
-    this.text.hidden = text === "";
-    setText(this.text, text);
+    this.words.text = this.texts.game || this.texts.page;
   }
 
   /** Whenever all places have changed: after turning the phone, and when a line of music was exchanged. */

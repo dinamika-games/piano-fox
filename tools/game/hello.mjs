@@ -391,6 +391,8 @@ async function look() {
       await see("10-hands-shows");
       await scene("claps");
       await see("11-claps");
+      // The fox still speaks, and over its voice only clear claps count: docs/VOICE.md.
+      await wait(2.5);
       for (let i = 0; i < 2; i++) {
         await page.run(`playNow(${i})`);
         await wait(0.5);

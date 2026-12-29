@@ -1,0 +1,85 @@
+/* The words of the fox with their loudspeaker, see `words.ts`. Each screen gives them their place and size. */
+
+.words {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.words[hidden] {
+  display: none;
+}
+
+.words-again {
+  flex: none;
+  min-width: 0;
+  padding: 0.15rem;
+  border: none;
+  border-radius: 50%;
+  color: #4a3222;
+  background: none;
+}
+
+.words-again .icon {
+  width: 1.5em;
+  height: 1.5em;
+}
+
+/* Before the first tap. The ring needs some room. */
+.words-call {
+  gap: 1.1rem;
+}
+
+.words-call .words-again {
+  padding: 0.55rem;
+  color: #fffdf6;
+  background: #4a3222;
+  animation: words-call 1.6s ease-in-out infinite;
+}
+
+.words-call .words-again .icon {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+@keyframes words-call {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgb(255 211 77 / 0.9);
+  }
+
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 0.7rem rgb(255 211 77 / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .words-call .words-again {
+    animation: none;
+    box-shadow: 0 0 0 0.5rem rgb(255 211 77 / 0.7);
+  }
+}
+
+/* In the pause, below the large pictures. */
+.voice-row {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.voice-row button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #4a3222;
+  background: #fffdf6;
+}
+
+.voice-row .icon {
+  width: 2rem;
+  height: 2rem;
+}

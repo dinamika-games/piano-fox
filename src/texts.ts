@@ -1,6 +1,9 @@
 // All texts of the page, in English. They are only
-// data and nothing is put together from pieces, so that they can be translated
-// in step 5 of TODO.md.
+// data and nothing is put together from pieces, but for `WRONG_TONE_TEXTS`, so that they can be
+// translated in step 5 of TODO.md.
+//
+// NOTE: What the fox says is also spoken, from files made beforehand: after a change of such a text, run
+// `npm run voice` (docs/VOICE.md). A test tells which files are missing or old.
 //
 // NOTE: The reader is a parent, not a developer. Each text says first what is
 // wrong, then what to do next. The names of the menus are those of Chrome, see
@@ -723,7 +726,7 @@ export const STONES_TEXTS = {
 export const HURDLES_TEXTS = {
   begin: "Read and clap each note!",
   watch: "Listen, and look at the notes. This is how it goes.",
-  countAlong: "Now you! Count along: one, two, three, four.",
+  countAlong: "Now you! Count along!",
   /** The first mistake of a try, then `again`. */
   mistakes: {
     "too early": "Oops, that clap was a little too early.",
@@ -802,16 +805,33 @@ export const HIDE_TEXTS = {
   again: "Hear the call again",
 } as const;
 
-/** What was heard instead of the right tone: `wrongToneText` in `src/games/wrongtone.ts` chooses. A step goes from a line to the next space. */
+/**
+ * What was heard instead of the right tone: `wrongToneText` in `src/games/wrongtone.ts` chooses. A step goes from a line to the next space.
+ *
+ * NOTE: `|` divides it into pieces which are spoken one after the other, each from a file of its own (`src/voice/sentences.ts`). So put it
+ * where a speaker would pause, with at most one `{…}` in each piece. The order is free, and other languages may need another one.
+ */
 export const WRONG_TONE_TEXTS = {
-  oneUp: "That was {heard}. We need {wanted}, one step up.",
-  oneDown: "That was {heard}. We need {wanted}, one step down.",
-  up: "That was {heard}. We need {wanted}, {count} steps up.",
-  down: "That was {heard}. We need {wanted}, {count} steps down.",
-  nextUp: "That was {heard}. We need {wanted}, the very next key up.",
-  nextDown: "That was {heard}. We need {wanted}, the very next key down.",
-  octaveUp: "That was another {heard}. We need the higher one.",
-  octaveDown: "That was another {heard}. We need the lower one.",
+  oneUp: "That was {heard}. | We need {wanted}, | one step up.",
+  oneDown: "That was {heard}. | We need {wanted}, | one step down.",
+  up: "That was {heard}. | We need {wanted}, | {count} steps up.",
+  down: "That was {heard}. | We need {wanted}, | {count} steps down.",
+  /** More than an octave. */
+  farUp: "That was {heard}. | We need {wanted}, | much further up.",
+  farDown: "That was {heard}. | We need {wanted}, | much further down.",
+  nextUp: "That was {heard}. | We need {wanted}, | the very next key up.",
+  nextDown: "That was {heard}. | We need {wanted}, | the very next key down.",
+  octaveUp: "That was another {heard}. | We need the higher one.",
+  octaveDown: "That was another {heard}. | We need the lower one.",
+} as const;
+
+/** What belongs to the voice, `src/voice/`. */
+export const VOICE_TEXTS = {
+  again: "Say it again",
+  /** The very first tap: before it, the browser lets nothing sound. */
+  first: "Tap here, and I tell you what to do",
+  on: "The fox speaks",
+  off: "The fox is silent",
 } as const;
 
 /** The page `games.html`, for the developers. */
@@ -1180,8 +1200,8 @@ export const NETWORK_NOTICE =
   "The piano is recognized by online_amt of Dasaem Jeong, trained on the recordings of MAESTRO. For non-commercial use only; not under the license of Piano Fox.";
 
 // NOTE: Provisional. How the notes are called becomes a setting, see section 10
-// of DESIGN.md.
-const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+// of DESIGN.md. They are also spoken: `src/voice/sentences.ts`.
+export const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 
 /** The name of a key from its MIDI number: 60 is C4, the middle C. */
 export function keyName(key: number): string {

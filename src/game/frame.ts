@@ -8,11 +8,11 @@ import { distanceOf } from "../judge/distance.ts";
 import { Judge } from "../judge/judge.ts";
 import { type Expected, type Passage, passageOfKeys } from "../judge/passage.ts";
 import type { Timekeeper } from "../judge/timekeeper.ts";
-import type { News, NoteVerdict } from "../judge/try.ts";
+import type { News, NoteVerdict, Try } from "../judge/try.ts";
 import { Waiting } from "../judge/waiting.ts";
 import type { WrittenSong } from "../music/abc.ts";
 import type { BandNote } from "../music/band.ts";
-import type { Air, Sounding } from "../sound/air.ts";
+import { type Air, RINGS, type Sounding } from "../sound/air.ts";
 import type { Game, GameEvent, HeardTime, Moment } from "./game.ts";
 import type { AnyChange, Answer, Next, Part, Rules } from "./rules.ts";
 
@@ -45,6 +45,10 @@ const MOST_REMINDERS = 3;
 const NOT_OURS = 0.15;
 /** How long a key of the computer or the screen sounds. */
 const TOUCHED = 0.5;
+/** In seconds, more than `RINGS`: what is said during a count-in is over so long before the first beat (docs/BEAT.md). */
+const BEFORE_THE_BEAT = 0.05;
+/** In seconds: when the game plays the song, some of its silence before the first tone (`listening.ts`) may be filled by the voice. */
+const SPOKEN_LEAD = 1.5;
 /** Beats are not exact. */
 const NEAR = 1e-6;
 
@@ -62,6 +66,16 @@ export type Status =
   | { is: "done" }
   | { is: "stopped" };
 
+/** The voice of the fox. What it says is what stands on the screen, so the frame only tells it when it may speak. */
+export interface Voice {
+  readonly isSpeaking: boolean;
+  /** Now, and with each picture. `until`: what is not over by then is not said. */
+  speak(until: number): void;
+  /** The child asks for the same words once more. */
+  again(until: number): void;
+  stop(): void;
+}
+
 export interface FrameOptions {
   rules: Rules;
   /** Each gets all, in this order: the stage first, then the game. */
@@ -73,6 +87,8 @@ export interface FrameOptions {
   now(): number;
   /** Sounds the passage from `beat.secondsAt(0)` on: tones, or knocks for claps, and with them the band, if there is one. */
   sound(passage: Passage, beat: Beat, band?: readonly BandNote[]): Sounding & { stop(): void };
+  /** Without it, all is only shown. */
+  voice?: Voice;
   /** For the distance of a wrong tone. */
   written?: WrittenSong;
   onStatus?(status: Status): void;
@@ -95,6 +111,8 @@ export class Frame {
   private lateSince: number | undefined;
   private beat: Beat | undefined;
   private at: Expected | undefined;
+  /** What is to be played next. */
+  private asked: Expected | undefined;
   /** Only in ear games: what comes once more, from this moment on. */
   private repeat: { at: number; why: "again" | "compare"; passage: Passage } | undefined;
   /** What sounds is such a repetition. */
@@ -108,6 +126,8 @@ export class Frame {
   private overlap: "none" | "struck" | "asked" = "none";
   /** The key of the computer or the screen. */
   private touched: { stop(): void } | undefined;
+  /** The try waits until the voice has finished, or until the child plays or taps. `since`: it could have begun then. */
+  private held: { one: Try; part: Part; since: number } | undefined;
   /** We stop the try by ourselves. */
   private isHalting = false;
 
@@ -125,8 +145,29 @@ export class Frame {
   }
 
   add(played: Played): void {
+    // Whoever plays knows already what to do. NOTE: The microphone also tells now of what was struck before the voice began.
+    if (played.source !== "microphone" || played.isOverVoice) this.hush();
+    if (played.isOverVoice && !this.answersOverVoice(played)) return;
     if (this.options.rules.kind === "ear" && !this.hearTouch(played)) return;
     this.judge.add(played);
+  }
+
+  /** The voice stops at once, and what waited for it begins. Also for a tap anywhere. */
+  hush(): void {
+    this.options.voice?.stop();
+  }
+
+  /** After a tap on the words. Not while the child plays in time, or the game sounds. */
+  sayAgain(): void {
+    if (this.current.is === "playing" || this.current.is === "between") this.options.voice?.again(this.speaksUntil);
+  }
+
+  /**
+   * NOTE: What the microphone hears while the fox speaks may be the voice itself. So the right key counts, but never as a mistake: whoever
+   * struck another one has only silenced the fox.
+   */
+  private answersOverVoice({ what }: Played): boolean {
+    return this.held === undefined && this.asked !== undefined && (what === "clap" ? this.asked.keys === "clap" : this.asked.keys !== "clap" && this.asked.keys.includes(what));
   }
 
   /** Only in ear games: the child wants to hear the same once more. It costs nothing, and answers count meanwhile, as far as we can hear them. */
@@ -228,6 +269,7 @@ export class Frame {
       this.become({ is: "late" });
       return this.draw();
     }
+    this.letBegin();
     if (this.awaitsQuiet && !air.isSounding) {
       this.awaitsQuiet = false;
       judge.setQuiet(air.quietAt ?? now());
@@ -238,6 +280,18 @@ export class Frame {
     const { beat } = this.moment();
     if (beat !== undefined) this.follow(beat);
     this.draw();
+    // Last, as the game may have changed its words.
+    const { is: after } = this.current;
+    if (after === "playing" || after === "between") options.voice?.speak(this.speaksUntil);
+  }
+
+  /** By then, the voice has to be silent; -Infinity: the child plays in time, or listens to the game. */
+  private get speaksUntil(): number {
+    const { air, now } = this.options;
+    if (this.current.is !== "playing" || this.held !== undefined) return Infinity;
+    if (this.awaitsQuiet || (this.sounding !== undefined && now() < this.sounding.end)) return -Infinity;
+    if (this.beat === undefined || this.current.part.do === "find") return Infinity;
+    return this.beat.secondsAt(0) - air.latest - RINGS - BEFORE_THE_BEAT;
   }
 
   /** Only the picture, e.g., after the phone was turned in a pause. */
@@ -293,6 +347,7 @@ export class Frame {
     if ((this.current.is === "late" || this.at === undefined) && one instanceof Waiting) one.mayBeAnywhere();
     this.beat = undefined;
     this.at = undefined;
+    this.asked = undefined;
     this.repeat = undefined;
     this.isRepeating = false;
     this.reminders = 0;
@@ -302,8 +357,21 @@ export class Frame {
     for (const game of games) game.begin?.(next);
     const [first] = next.passage.notes;
     if (first !== undefined) this.arrive(first);
+    this.held = { one, part: next, since: now() };
+    this.options.voice?.speak(Infinity);
+    this.letBegin();
+  }
+
+  /** The try begins, as soon as the voice is silent. Where the child has all the time it likes, it begins at once. */
+  private letBegin(): void {
+    const { held } = this;
+    if (held === undefined) return;
+    const { one, part, since } = held;
+    if (part.tempo !== undefined && this.options.voice?.isSpeaking === true) return;
+    this.held = undefined;
+    const now = this.options.now();
     // NOTE: What was struck before does not count: after a mistake, the child may still go on for a while.
-    this.judge.begin(one, now() + (next.tempo === undefined ? 0 : SOON));
+    this.judge.begin(one, part.do === "hear" ? Math.max(since, now - SPOKEN_LEAD) + SOON : now + (part.tempo === undefined ? 0 : SOON));
   }
 
   /** Ends the try and all which sounds. */
@@ -313,6 +381,8 @@ export class Frame {
     this.sounding = undefined;
     this.touched?.stop();
     this.repeat = undefined;
+    this.held = undefined;
+    this.hush();
     this.awaitsQuiet = false;
     this.judge.stop();
     this.isHalting = false;
@@ -442,6 +512,7 @@ export class Frame {
     }
     if (news.what === "wait") this.tell({ what: "wait", note: news.note });
     if (news.what === "ask") {
+      this.asked = news.note;
       // After the game has sounded without a beat for the answer, the first one is asked for whenever the child likes.
       const isInTime = this.current.is === "playing" && this.current.part.do === "play";
       this.tell({ what: "ask", note: news.note, due: isInTime ? this.beat?.secondsAt(news.note.start) : undefined });

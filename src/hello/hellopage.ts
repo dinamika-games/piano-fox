@@ -2,6 +2,10 @@
 // pictures what to do. When which scene comes is in `flow.ts`, where things stand in `helloplan.ts`. How to open them: docs/GAMES.md.
 
 import { addTo, setText } from "../dom.ts";
+import { startWithTap } from "../sound/start.ts";
+import { filesFor } from "../voice/sentences.ts";
+import { createSpeaker, loadVoice } from "../voice/voice.ts";
+import { Words } from "../voice/words.ts";
 import type { Coat } from "../game/coat.ts";
 import { FoxActor, type Found } from "../game/foxactor.ts";
 import { type FoxPictures, loadFox, wantsLessMotion } from "../game/foxpictures.ts";
@@ -63,6 +67,9 @@ const DONE_FOR = 7;
 /** In seconds, without a tap, before we ask for one. */
 const HELD_FOR = 0.7;
 const MEGABYTE = 1e6;
+/** In seconds: the same words are not said again so soon. And what comes later than this is not said. */
+const VOICE_RESTS = 30;
+const VOICE_WAITS = 3;
 /** Less than this is not worth a word, in cents. */
 const IN_TUNE = 5;
 
@@ -84,8 +91,15 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   const meadow = createMeadow(wantsLessMotion);
   element.append(meadow.element);
   const scene = addTo(element, "div", "", "game-scene");
-  const words = addTo(scene, "h2", "", "hello-words");
-  words.setAttribute("role", "status");
+  // NOTE: This was opened by a tap. Once the microphone is on, its own AudioContext speaks, so that we know when not to listen.
+  const own = new AudioContext();
+  const endTaps = startWithTap(own);
+  const speaker = createSpeaker(() => ears?.context ?? own, { rests: VOICE_RESTS, waits: VOICE_WAITS, onSpeak: (spoken) => ears?.addVoice(spoken) });
+  loadVoice(filesFor("hello"), true);
+  const words = new Words("h2", "hello-words", () => {
+    if (!isShowing()) speaker.again(words.text);
+  });
+  scene.append(words.element);
   const middle = addTo(scene, "div", "", "hello-middle");
   const place = addTo(scene, "div", "", "hello-fox");
   const foot = addTo(scene, "div", "", "hello-foot");
@@ -96,7 +110,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   leaveButton.addEventListener("click", () => leave(undefined));
 
   /** What the fox says. For the spoken words: `line` is always one of `HELLO_TEXTS.says`. */
-  const say = (line: string) => setText(words, line);
+  const say = (line: string) => (words.text = line);
 
   // The fox.
   let foxes: ReadonlyMap<string, FoxPictures> = new Map();
@@ -410,6 +424,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         onMeasured: heard((measured) => own.addMeasured(measured)),
         onSound: heard((sound) => {
           screen.used();
+          if (sound.isOverVoice) speaker.stop();
           own.addSound(sound);
         }),
         onStrike: heard((seconds) => {
@@ -417,7 +432,10 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
           own.addStrike(seconds);
           if (own.scene.is === "loading") hop();
         }),
-        onHeardUntil: heard((seconds) => own.setHeardUntil(seconds)),
+        // Nobody has to answer before the fox has finished.
+        onHeardUntil: heard((seconds) => {
+          if (!speaker.isSpeaking) own.setHeardUntil(seconds);
+        }),
         onNetwork(network) {
           if (network.state === "loading" && isMine()) screen.used();
           if (network.state === "broken") details = network.message;
@@ -449,8 +467,17 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
     flow.fail(problem);
   }
 
+  /** The game plays or claps itself, or is just going to. */
+  const isShowing = () => flow.scene.is === "shows" && toShow === undefined;
+  /** Waits until the voice has said what comes now. */
+  let toShow: (() => void) | undefined;
+
   /** The game shows it first. That also tells how late the device hears itself. */
   function show(): void {
+    toShow = play;
+    flow.shows();
+  }
+  function play(): void {
     if (ears === undefined) return;
     const isPiano = flow.what === "piano";
     const strikes = isPiano
@@ -458,7 +485,6 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
       : Array.from({ length: CLAPS }, (_, i) => ({ key: KNOCK_KEY, seconds: i * CLAP_EVERY, length: 0.15 }));
     const { start } = ears.play(strikes);
     shown = { times: strikes.map(({ seconds }) => start + seconds), next: 0 };
-    flow.shows();
   }
 
   /** The hands clap four times without a sound, as often as nobody else does. */
@@ -473,7 +499,8 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
 
   function endEars(): void {
     turn++;
-    shown = undefined;
+    speaker.stop();
+    shown = toShow = undefined;
     keepDelay();
     ears?.stop();
     ears = undefined;
@@ -484,6 +511,12 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   /** With each picture. */
   function update(): void {
     ears?.update();
+    if (!isShowing()) speaker.follow(words.text);
+    if (toShow !== undefined && !speaker.isSpeaking) {
+      const then = toShow;
+      toShow = undefined;
+      then();
+    }
     const isHeld = ears?.isHeld ?? false;
     heldSince = isHeld ? (heldSince ?? now()) : undefined;
     const asksForTap = heldSince !== undefined && now() - heldSince > HELD_FOR;
@@ -569,6 +602,9 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
     cancelAnimationFrame(nextPicture);
     endEars();
     observer.disconnect();
+    speaker.stop();
+    endTaps();
+    void own.close();
     ended.abort();
     screen.stop();
     element.remove();

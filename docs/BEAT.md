@@ -26,7 +26,7 @@ if (!air.isSounding) { … }                // the child's turn may begin
 beat.show(beatPictureAt(air.pulse, air.audible(clock.now())));
 ```
 
-* A voice, the woodpecker or an effect is told as `{ start, end }`, in seconds of `context.currentTime`. Whoever stops it early makes `end` earlier.
+* A voice, the woodpecker or an effect is told as `{ start, end }`, in seconds of `context.currentTime`. Whoever stops it early makes `end` earlier. The voice of the fox goes through `air.addVoice` instead: over it, what is very clear is still heard ([VOICE.md](VOICE.md)).
 * `air.pause()` takes back all ticks, `air.resume()` allows them again. After `Judge.stop()`, call `air.update()`: without a beat there are no ticks.
 * Give `Judge.setQuiet` the time `air.quietAt` when it has come.
 

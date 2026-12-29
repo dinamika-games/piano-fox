@@ -1,5 +1,6 @@
 // For the tools which play the games in a real browser (`tools/game/`): writes down what a game is told, in `gameEvents` of the window.
 
+import type { Played } from "../input/played.ts";
 import type { GameKind } from "./game.ts";
 
 type Watching = Window & { gameEvents?: object[] };
@@ -7,6 +8,11 @@ type Watching = Window & { gameEvents?: object[] };
 /** From now on. `games.html` always does it, and the screen of the level only with `?watch` in its address. */
 export function watchGames(): object[] {
   return ((window as Watching).gameEvents ??= []);
+}
+
+/** Each key and clap which the game hears, also what it does not count. */
+export function watchPlayed(at: number, { what, seconds, certainty, source, isOverVoice }: Played): void {
+  (window as Watching).gameEvents?.push({ at, event: "played", what, seconds, certainty, source, isOverVoice });
 }
 
 /** As it is, if nobody watches. */

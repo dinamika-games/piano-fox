@@ -113,8 +113,7 @@ In `localStorage`, under `piano-fox`, after each change:
 
 ## For the next tasks
 
-* **Spoken words:** all the fox says here is in `LEVEL_TEXTS.says`, whole sentences without gaps, and goes through `say` in `levelpage.ts`. The browser allows sound only after the first tap, so the very first sentence cannot be spoken by itself.
-* **The first tap:** `tap` in `levelpage.ts` is where each game begins, always by a tap. Make the AudioContext for the voice in it, before anything is awaited, and give it to `startWithTap`.
+* **Spoken words:** [VOICE.md](VOICE.md). A new text in `LEVEL_TEXTS.says` needs `npm run voice`, or a test fails.
 * **The robot:** with `?watch` in the address, all a game is told is written into `gameEvents` of the window, as on `games.html`. `tools/game/level.mjs` plays with it.
 
 ## What was tried

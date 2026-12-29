@@ -3,7 +3,7 @@
 May we publish [online_amt](https://github.com/jdasam/online_amt), its weights and code from the port [piano-listener](https://github.com/claudeberg/piano-listener) in a free game under MIT, on GitHub Pages?
 Checked on 2026-12-27, in the repositories themselves. We are not lawyers: *Facts* can be checked by the links, *Our reading* is only our opinion.
 
-The painting and the model of the fox are [at the end](#the-fox), and so are [the things and animals](#the-things-the-animals-and-the-poses), [the stones](#the-stones), [the meadow](#the-meadow), and [the hands and the keys](#the-hands-and-the-keys).
+The painting and the model of the fox are [at the end](#the-fox), and so are [the things and animals](#the-things-the-animals-and-the-poses), [the stones](#the-stones), [the meadow](#the-meadow), [the hands and the keys](#the-hands-and-the-keys), and [the voice](#the-voice).
 
 ## In short
 
@@ -121,3 +121,18 @@ Added on 2026-12-28.
 ## The hands and the keys
 
 Added on 2026-12-29. The two hands and the picture of the piano in the help are drawn by our own code (`src/game/hands.ts`, `pianopicture.ts`), from no other picture. They are part of the code, so under MIT.
+
+## The voice
+
+Checked on 2026-12-29. The fox speaks with the voice `en_GB-cori-high` of [Piper](https://github.com/OHF-Voice/piper1-gpl): [VOICE.md](VOICE.md). Only the finished sound files are in the repository, neither the program nor its voice.
+
+| Part | License found | Fits? |
+|---|---|---|
+| The program, `piper-tts` 1.9.3 | GPL-3.0-or-later | **Only as a tool on the computer of the developer.** Nothing of it may get into the game, nor become a dependency of it |
+| The voice, `en_GB-cori-high` | "public domain", in its [MODEL_CARD](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/high/MODEL_CARD) and on the [page of its maker](https://brycebeattie.com/files/tts/), Bryce Beattie: "Feel free to use these for any legal and ethical purpose" | **Yes** |
+| What it was trained on | Recordings of [LibriVox](https://librivox.org/pages/public-domain/), given to the public domain by the volunteers who read: "you may do whatever you like with our recordings". By its card, it was trained from scratch, so not on top of another voice | **Yes** |
+
+* **Our reading:** nobody's permission is needed for the files. LibriVox says that its recordings are in the public domain in the USA, but not necessarily in other countries, as old books may still be protected there. That concerns the texts of the books, of which nothing is in our sentences.
+* **It resembles a real person**, the volunteer who read these books. They gave their recordings to the public domain, for any use, before such programs were common, and nobody has asked them about this one. It is a provisional voice. We do not name them in the game, nor say that they speak.
+* **Not every voice of Piper fits.** Many were trained on top of `lessac`, whose recordings have a restrictive license of their own; so were some whose own recordings are CC0, such as the German `thorsten`. `en_GB-cori-medium` has another card and other terms than `high`. For each further language (step 5), read the card, and that of the voice from which it was trained. In English, `ljspeech` and `kristin` are in the public domain, too.
+* **Our files** are [CC0](../public/voice/NOTICE.md).

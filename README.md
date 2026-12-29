@@ -77,7 +77,7 @@ The tasks are in `src/recording/plan.ts`, and `node tools/recordings/plan.mjs` p
 ### The network which hears the piano
 
 It is one file of 28 MB, `public/network/piano.onnx`, and comes with Git LFS. If the page says that the file is missing, install [Git LFS](https://git-lfs.com) and run `git lfs pull`. Without it, all but the recognition of the piano works.
-**The file is not under our MIT license**, see its [notice](public/network/NOTICE.md).
+**The file is not under our MIT license**, see its [notice](public/network/NOTICE.md). The voice in `public/voice/` is [CC0](public/voice/NOTICE.md).
 
 **The fox, the meadow, the things and the animals** are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit "Dinamika Games": the paintings and the model in `dev/`, and the pictures made from them in `public/fox/`, `public/icons/`, `public/meadow/` and `public/things/`. See their [notice](dev/NOTICE.md).
 
@@ -195,8 +195,13 @@ To play the whole level by a program, in Chrome, on the keys, with a finger, or 
 ```
 npm run build
 node tools/game/level.mjs pause look        # about five minutes
+node tools/game/level.mjs silent over       # does the game take its own voice for a key or a clap? (needs the recordings, as piano)
 node tools/game/level.mjs keys              # the whole level, about eight minutes; also touch, piano and claps, each with another --port
 ```
+
+### The voice
+
+Everything the fox says is spoken beforehand by a program on this computer; nothing is sent anywhere. After changing a text which it says, run `npm run voice`, or `npm test` fails. What has to be installed for it, when the fox speaks, and what the microphone makes of it: [docs/VOICE.md](docs/VOICE.md).
 
 ### The games
 

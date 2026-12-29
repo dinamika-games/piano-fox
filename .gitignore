@@ -41,3 +41,5 @@ no-voices/
 !/test/recordings/*-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].wav
 # The piano of the game, made by tools/sounds/make.mjs. The check knows this very file.
 !/public/sounds/piano.flac
+# The voice of the fox, made by tools/voice/make.py. The check compares each with the list beside them.
+!/public/voice/*/*.mp3

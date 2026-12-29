@@ -5,7 +5,7 @@
 // expected needs less than one which is not (DESIGN.md, section 9).
 
 import type { Played } from "../input/played.ts";
-import { isWithin, type Span } from "./deaf.ts";
+import { isOnlyVoice, isWithin, type Span } from "./deaf.ts";
 import { KEY_COUNT, LOWEST_KEY } from "./keys.ts";
 import type { KeysHeard } from "./listener.ts";
 import { MATCH_TOLERANCE, matchStrikes } from "./matching.ts";
@@ -48,6 +48,12 @@ const GLIDING_KEYS = 2;
  * to 0.8 in our measurement. When it ticks, only what is above this counts for that key.
  */
 const TICK_CERTAINTY = 0.8;
+
+/**
+ * While the fox speaks, a strike has to be at least so certain. In the 2.7 minutes of its voice which we measured, it was taken once for one of
+ * the five keys of world 1 with that; a key as loud as the voice was mostly above it (docs/VOICE.md).
+ */
+export const OVER_VOICE = 0.7;
 
 /**
  * So long after a gap, in seconds, what rings on looks like a new strike to the
@@ -117,7 +123,7 @@ export class Evidence {
   }
 
   /**
-   * When the game itself sounds, from `Air` (`src/sound/air.ts`): nothing which was struck then is told.
+   * When the game itself sounds, from `Air` (`src/sound/air.ts`): nothing which was struck then is told; if it is only the voice, what is clear, as `isOverVoice`.
    *
    * NOTE: The network goes on listening. If it started anew afterwards, it would take all that still rings for struck.
    */
@@ -172,8 +178,9 @@ export class Evidence {
     ready.forEach(({ strike, sounding }, i) => {
       const seconds = exact[i]?.seconds ?? strike.seconds;
       const strength = exact[i]?.strength ?? 0;
-      if (isWithin(this.deaf, seconds)) return;
-      if (strike.seconds < this.deafUntil && strength < CLEAR_ONSET) {
+      const isDeaf = isWithin(this.deaf, seconds);
+      if (isDeaf && !isOnlyVoice(this.deaf, seconds)) return;
+      if (!isDeaf && strike.seconds < this.deafUntil && strength < CLEAR_ONSET) {
         // Right after the gap, the network hears many keys at once.
         if (!this.told.includes(seconds)) this.handlers.onUnclear(seconds);
         this.told.push(seconds);
@@ -185,9 +192,9 @@ export class Evidence {
       if (this.ticks.some((tick) => Math.abs(tick.seconds - seconds) <= MATCH_TOLERANCE && Math.abs(tick.key - strike.key) <= 1)) {
         certainty = Math.max(0, certainty - TICK_CERTAINTY) / (1 - TICK_CERTAINTY);
       }
-      if (certainty < LEAST_CERTAINTY) return;
+      if (certainty < (isDeaf ? OVER_VOICE : LEAST_CERTAINTY)) return;
       this.told.push(seconds);
-      this.handlers.onPlayed({ what: strike.key, seconds, certainty, source: "microphone" });
+      this.handlers.onPlayed({ what: strike.key, seconds, certainty, source: "microphone", ...(isDeaf ? { isOverVoice: true } : {}) });
     });
   }
 

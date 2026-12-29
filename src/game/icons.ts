@@ -13,6 +13,10 @@ export const ICONS = {
   /** Some sound, but which? */
   sound: icon('<path d="M3 17C5 9 7 9 9 17S13 25 15 17S19 9 21 17S25 25 28 15"/>'),
   speaker: icon('<path class="icon-full" d="M5 12.500H9.500L16 7V25L9.500 19.500H5Z"/><path d="M20 12Q23 16 20 20M23.500 8.500Q29 16 23.500 23.500"/>'),
+  /** The same, silent. */
+  silent: icon('<path class="icon-full" d="M5 12.500H9.500L16 7V25L9.500 19.500H5Z"/><path d="M20.500 12.500L27.500 19.500M27.500 12.500L20.500 19.500"/>'),
+  /** Somebody says something. */
+  says: icon('<path d="M4.500 6H27.500V20.500H15L9 26.500V20.500H4.500Z"/><path d="M10 13.300V13.300M16 13.300V13.300M22 13.300V13.300"/>'),
   /** A piano as it stands in the room, seen from the front. */
   piano: icon('<path d="M4.500 5H27.500V15.500H4.500ZM3 15.500H29V20.500H3ZM5.500 20.500V28M26.500 20.500V28M9 15.500V20.500M13 15.500V20.500M17 15.500V20.500M21 15.500V20.500M25 15.500V20.500M12 9H20"/>'),
   /** The keys on the screen, and a finger which taps them. */

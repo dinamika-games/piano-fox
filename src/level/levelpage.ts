@@ -2,7 +2,7 @@
 // game; when that is over, the fox jumps on. What is open and what comes next is decided in `../progress/sublevels.ts`, what is kept in
 // `../progress/store.ts`, where all stands in `levelplan.ts`, and what the fox says in `lines.ts`. See docs/LEVEL.md.
 
-import { addTo, setText } from "../dom.ts";
+import { addTo } from "../dom.ts";
 import { FoxActor, type Found } from "../game/foxactor.ts";
 import { type FoxPictures, loadFox, wantsLessMotion } from "../game/foxpictures.ts";
 import { FoxView } from "../game/foxview.ts";
@@ -21,7 +21,11 @@ import { goesOnAt, nameOfLevel, ProgressStore, reachedOf, shareOf } from "../pro
 import { canPlay, isOpen, nextOf, type SublevelName, SUBLEVELS, waitsForAnotherDay } from "../progress/sublevels.ts";
 import { loadWay, saveWay } from "../progress/way.ts";
 import { keepScreenOnWhileUsed } from "../screen.ts";
+import { startWithTap, TAPS } from "../sound/start.ts";
 import { fill, LEVEL_TEXTS as TEXTS } from "../texts.ts";
+import { filesFor, filesForGame } from "../voice/sentences.ts";
+import { createSpeaker, loadVoice } from "../voice/voice.ts";
+import { createVoiceSwitch, Words } from "../voice/words.ts";
 import { gameOf } from "./games.ts";
 import { type LevelPlan, planLevel } from "./levelplan.ts";
 import { lineOf, type Return } from "./lines.ts";
@@ -37,6 +41,8 @@ const NEEDS = { nothing: "ear", piano: "keys", hands: "clap" } as const;
 /** As in the games. */
 const REST = 25;
 const SECONDS_PER_BEAT = 0.6;
+/** In seconds: the same words are not said again so soon, unless somebody taps on them. */
+const VOICE_RESTS = 20;
 /** Of the height of the screen. */
 const GROUND = 0.3;
 
@@ -67,14 +73,33 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
   const place = addTo(scene, "div", "", "level-place");
   const path = shape("svg", { class: "level-path", "aria-hidden": "true" });
   place.append(path);
-  const words = addTo(scene, "p", "", "level-words");
-  words.setAttribute("role", "status");
+  // NOTE: The browser allows no sound before the first tap, and it comes from the child itself. So until then, the loudspeaker beside the words
+  // calls for it. A tap anywhere says them; only a tap on a picture goes on to its game at once.
+  let context: AudioContext | undefined;
+  let endTaps: (() => void) | undefined;
+  const speaker = createSpeaker(() => context, { rests: VOICE_RESTS, waits: Infinity });
+  const words = new Words("div", "level-words", () => speaker.again(words.text));
+  words.isCalling = true;
+  scene.append(words.element);
   const card = addTo(element, "div", "", "game-card level-card");
   card.setAttribute("role", "dialog");
   card.hidden = true;
 
   /** What the fox says. For the spoken words: `line` is always one of `LEVEL_TEXTS.says`. */
-  const say = (line: string) => setText(words, line);
+  const say = (line: string) => (words.text = line);
+
+  // NOTE: Within the tap and before anything is awaited, or some browsers keep it silent. The games have their own ones.
+  const firstTap = () => {
+    for (const one of TAPS) window.removeEventListener(one, firstTap, { capture: true });
+    context = new AudioContext();
+    words.isCalling = false;
+    listenToTaps();
+  };
+  for (const one of TAPS) window.addEventListener(one, firstTap, { capture: true });
+  /** Also after a call. */
+  function listenToTaps(): void {
+    if (context !== undefined && !isCovered) endTaps ??= startWithTap(context);
+  }
 
   const buttons = SUBLEVELS.map((sublevel) => {
     const button = addTo(place, "button", "", "level-stop");
@@ -192,6 +217,7 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
     if (!isOpen(reachedOf(store.level(name)), one, way)) {
       back = undefined;
       say(TEXTS.says.closed);
+      speaker.again(TEXTS.says.closed);
       actor.act("wobble", now(), { secondsPerBeat: SECONDS_PER_BEAT });
       return;
     }
@@ -206,12 +232,18 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
   function cover(): void {
     isCovered = true;
     element.hidden = true;
+    speaker.stop();
+    endTaps?.();
+    endTaps = undefined;
+    // It would only cost something.
+    void context?.suspend();
   }
 
   /** The game over it is closed. */
   function uncover(): void {
     isCovered = false;
     element.hidden = false;
+    listenToTaps();
     isFresh = true;
     show();
     isFresh = false;
@@ -325,6 +357,7 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
         sayHello(what, uncover);
       });
     }
+    addTo(card, "div", "", "voice-row").append(createVoiceSwitch(() => speaker.stop()));
     addTo(adult, "a", TEXTS.adult.test).href = "./test.html";
     const close = addTo(card, "button", "", "level-close");
     close.innerHTML = ICONS.close;
@@ -354,6 +387,7 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
     window.setTimeout(() => requestAnimationFrame(() => {
       isPlanned = false;
       if (isCovered) return;
+      if (card.hidden) speaker.follow(words.text);
       view.show(actor.pictureAt(now(), wantsLessMotion()), foxes, plan?.fox ?? 1);
       planPicture();
     }), REST);
@@ -375,6 +409,10 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
     loadSong(world, level).then(
       (loaded) => {
         song = loaded;
+        // What comes next, too, so that it is there at the tap.
+        const next = nextOf(reachedOf(store.level(name)), loadWay(storage), today());
+        const [game] = next === undefined ? [] : SUBLEVELS[indexOf(next)].games;
+        loadVoice([...filesFor("level"), ...(game === undefined ? [] : filesForGame(gameOf(game, loaded).rules.kind))]);
         title.textContent = loaded.written.titles[0] ?? "";
         show();
       },

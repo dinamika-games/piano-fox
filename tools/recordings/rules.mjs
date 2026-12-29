@@ -19,6 +19,14 @@ export const FORMAT_VERSION = 1;
  */
 export const GAME_SOUNDS = new Map([["public/sounds/piano.flac", "8b003082e4d8dfe3576d495ae97584583d648e267c59671edd1b3d03350eeef6"]]);
 
+/**
+ * The voice of the fox, `public/voice/<language>/<name>.mp3`, made by tools/voice/make.py: too many files to name each here. So the list
+ * beside them tells the SHA-256 of each, and it has to name one of these computed voices. Whoever puts in the voice of a person has to
+ * come here on purpose: it needs their consent, and may never be that of a child.
+ */
+export const COMPUTED_VOICES = ["Piper, en_GB-cori-high"];
+const VOICE_FILE = /^public\/voice\/([a-z-]+)\/([a-z0-9.-]+)\.mp3$/;
+
 /** Also films, archives and the projects of Audacity, which contain the sound. */
 const SOUND_OR_ARCHIVE =
   /\.(wav|wave|mp3|ogg|oga|opus|flac|m4a|aac|aiff?|caf|wma|amr|weba|webm|mp4|m4v|mov|mkv|3gp|aup|au|aup3|zip|7z|rar|tar|t?gz)$/i;
@@ -118,7 +126,9 @@ export function problemsOf(files) {
       ? problemOfPublished(file, all)
       : GAME_SOUNDS.has(file.path)
         ? problemOfGameSound(file)
-        : problemElsewhere(file);
+        : VOICE_FILE.test(file.path)
+          ? problemOfVoice(file, all)
+          : problemElsewhere(file);
     return problem === undefined ? [] : [`${file.path}: ${problem}`];
   });
 }
@@ -127,6 +137,20 @@ function problemOfGameSound({ path, bytes }) {
   const sha256 = pointerIn(bytes);
   if (sha256 === undefined) return "is not in Git LFS";
   return sha256 === GAME_SOUNDS.get(path) ? undefined : "is not the sound of the game which tools/recordings/rules.mjs knows";
+}
+
+function problemOfVoice({ path, bytes }, all) {
+  const [, language, name] = VOICE_FILE.exec(path);
+  const sha256 = pointerIn(bytes);
+  if (sha256 === undefined) return "is not in Git LFS";
+  let list;
+  try {
+    list = JSON.parse(all.get(`public/voice/${language}/index.json`).bytes.toString("utf8"));
+  } catch {
+    return "has no index.json beside it which could be read";
+  }
+  if (!COMPUTED_VOICES.includes(list.voice)) return "is of a voice which tools/recordings/rules.mjs does not know";
+  return Object.hasOwn(list.sentences ?? {}, name) && list.sentences[name].sha256 === sha256 ? undefined : "is not the file which tools/voice/make.py made";
 }
 
 function problemElsewhere({ path, bytes, beginning }) {

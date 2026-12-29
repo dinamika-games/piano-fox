@@ -88,7 +88,7 @@ All times are those of what one **hears** now; `moment.now` is the same clock as
 * `lineOf(note)`: the same for its line: its ends, the clef, and the free room below. `room` (`GameKind`) asks for more of it.
 * `behind` and `before`: append your own elements, and move them by `transform` or CSS, which costs least.
 * `backdrop`: between the sky and the meadow, for what belongs to the landscape, as the river of *Stepping stones*. It is as wide as the screen; `edge` tells where the coordinates of `placeOf` begin.
-* `say(text)`: a short text at the top. It goes before what the page tells there, so take it away with `say("")`.
+* `say(text)`: a short text at the top. It goes before what the page tells there, so take it away with `say("")`. The voice says it, too, as soon as nobody has to be heard: [VOICE.md](VOICE.md). So use only whole texts from `src/texts.ts`, and run `npm run voice` after changing them.
 * `again()`: only in ear games, sounds the call once more. `press(key, event)`: a finger touched something which stands for this key.
 * `growFox(height)`: only when nothing is to be read any more. The notes disappear, and the fox is so high until the next try. Name in `large` (`GameKind`) which movements and things are shown larger, so that they are sharp.
 * `mark(note, "class")`: gives a note head a CSS class.
@@ -347,7 +347,7 @@ If the browser stores nothing, all this holds until the page is closed (`gameSto
 * **Tried again after this change** (load 4 to 8): in tune, 50 dB softer and 20 cents flat, and in a noisy room, 8 of 8 were right, each. 30 dB softer, it was 8 of 8 in seven trials, but **7 of 8 in the first one: one right tone was called wrong.** The tool did not tell which, nor whether sound was lost, so we do not know why, and it did not come again. From now on it tells what was heard instead. The other pianos of the table were not tried again.
 * **Not tried:** a child, a real piano, a real loudspeaker with a real microphone, any browser but Chrome, a phone (only its size).
 
-**For the spoken words:** all which the fox says is in `HELLO_TEXTS.says`, whole sentences without gaps, and goes through `say` in `hellopage.ts`. While it speaks, the microphone must not count (`Air.add`), and the first key should be asked for only afterwards.
+**The spoken words:** all which the fox says is in `HELLO_TEXTS.says`, whole sentences without gaps, and goes through `say` in `hellopage.ts`. What the game shows comes only after its words, and nobody has to answer before the fox has finished: [VOICE.md](VOICE.md#hello).
 
 ## The stars
 

@@ -5,11 +5,13 @@
 import type { Played } from "../input/played.ts";
 import { certaintyOf, classify, type ClapWeights } from "./clapclassifier.ts";
 import type { ClapFeatures } from "./clapfeatures.ts";
-import { isWithin, type Span } from "./deaf.ts";
+import { isOnlyVoice, isWithin, type Span } from "./deaf.ts";
 import type { Onset } from "./onsets.ts";
 
 /** From this certainty on, it is a clap. The training sets the offset of the formula so. */
 export const CLAP_CERTAINTY = 0.5;
+/** While the fox speaks, a clap has to be at least so certain: no syllable of its voice was, and nine of ten claps louder than it were (docs/VOICE.md). */
+export const CLAP_OVER_VOICE = 0.9;
 /** Seconds after a clap in which nothing is accepted. Sixteenths at 120 beats a minute leave 0.125. */
 export const PAUSE = 0.09;
 /** All claps are told at most so many seconds after they happened, if the worker keeps up. */
@@ -43,6 +45,8 @@ export interface SoundHeard {
   certainty: number;
   /** Only the level of the child speaks against a clap; see `ClapLevelFollower`. */
   tooSoft: boolean;
+  /** The fox spoke then, but the clap was clear. */
+  isOverVoice?: true;
   features: ClapFeatures;
 }
 
@@ -74,19 +78,22 @@ export class ClapFinder {
 
   /** Takes the onsets of the range "claps", in the order of time. */
   add(features: ClapFeatures, { strength, seconds }: Pick<Onset, "strength" | "seconds">): void {
-    if (seconds - this.last < PAUSE || isWithin(this.deaf, seconds)) return;
+    const isDeaf = isWithin(this.deaf, seconds);
+    if (seconds - this.last < PAUSE || (isDeaf && !isOnlyVoice(this.deaf, seconds))) return;
     const { clapEvidence, otherwise } = classify({ ...features, strength }, this.weights);
     const missing = this.level === undefined ? 0 : Math.max(0, this.level.level - SOFTER - features.level);
     const certainty = certaintyOf(clapEvidence - PER_DECIBEL * missing);
+    // What else sounded then is the voice, and nobody needs to know.
+    if (isDeaf && certainty < CLAP_OVER_VOICE) return;
     const isClap = certainty >= CLAP_CERTAINTY;
     if (isClap) this.last = seconds;
     const tooSoft = !isClap && certaintyOf(clapEvidence) >= CLAP_CERTAINTY;
-    this.onSound({ what: isClap ? "clap" : otherwise, seconds, certainty, tooSoft, features });
+    this.onSound({ what: isClap ? "clap" : otherwise, seconds, certainty, tooSoft, features, ...(isDeaf ? { isOverVoice: true } : {}) });
   }
 }
 
 /** For the game: also what is probably no clap, but not what surely is none. */
-export function playedOf({ seconds, certainty }: SoundHeard): Played | undefined {
+export function playedOf({ seconds, certainty, isOverVoice }: SoundHeard): Played | undefined {
   if (certainty < LEAST_CERTAINTY) return undefined;
-  return { what: "clap", seconds, certainty, source: "microphone" };
+  return { what: "clap", seconds, certainty, source: "microphone", ...(isOverVoice ? { isOverVoice } : {}) };
 }
