@@ -5,6 +5,7 @@
 import type { Hand } from "../music/abc.ts";
 import type { Song } from "../music/song.ts";
 import type { Trouble } from "../judge/doubt.ts";
+import { DrawnCalls, type DrawnCallsOptions } from "../judge/drawncalls.ts";
 import { DrawnNotes, type DrawnNotesOptions } from "../judge/drawnnotes.ts";
 import { Echo } from "../judge/echo.ts";
 import { Free } from "../judge/free.ts";
@@ -28,6 +29,8 @@ export type RulesChoice =
   | { kind: "clapping" | "woodpecker"; song: Song; hand?: Hand }
   /** The game sounds these, and the child finds them, without a beat. `tempo` in beats a minute. */
   | { kind: "ear"; passages: readonly Passage[]; tempo: number }
+  /** The same, with one tone at a time, which the game draws by lot from more and more of these. */
+  | { kind: "ear"; drawn: DrawnCallsOptions; tempo: number }
   /** Nothing is judged, for so many seconds, or until somebody stops. */
   | { kind: "free"; seconds?: number };
 
@@ -51,6 +54,10 @@ export interface Part {
   tempo?: number;
   /** The game sounds it first. */
   soundsFirst: boolean;
+  /** If single tones were drawn by lot: which ones may come now, and which in the end, from low to high. */
+  tones?: { now: readonly number[]; all: readonly number[] };
+  /** Only for the ear: the child has tried so often that the right key is to be shown. */
+  reveals?: boolean;
   /** The help: which keys these are, and to count along. */
   showKeys: boolean;
   countAlong: boolean;
@@ -106,6 +113,7 @@ export function rulesOf(choice: RulesChoice, state?: unknown): Rules {
       return roundRules("reading", phrases.map((phrase) => ({ phrase, passage: passageOf(song, [song.phrases[phrase]]) })), undefined, state);
     }
     case "ear":
+      if ("drawn" in choice) return calledRules(choice.drawn, choice.tempo, state);
       return roundRules("ear", choice.passages.map((passage, phrase) => ({ phrase, passage })), choice.tempo, state);
     case "clapping":
     case "woodpecker":
@@ -191,7 +199,7 @@ function roundRules(kind: "reading" | "ear", all: readonly { phrase: number; pas
       const { step } = rounds;
       if (step.do !== "ask") return undefined;
       const { passage } = step;
-      return tempo === undefined ? new Waiting(passage) : new Echo({ sounds: passage, answer: passage, tempo, answered: "waiting" });
+      return tempo === undefined ? new Waiting(passage) : new Echo({ sounds: passage, answer: passage, tempo, answered: "waiting", early: true });
     },
     hear: (news) => rounds.hear(news),
     isExcused: ({ result }) => result === "not sure",
@@ -224,6 +232,30 @@ function drawnRules(options: DrawnNotesOptions, state: unknown): Rules {
     setTooSoft() {},
     get state() {
       return notes.state;
+    },
+  };
+}
+
+/** One tone after the other for the ear, drawn by lot. */
+function calledRules(options: DrawnCallsOptions, tempo: number, state: unknown): Rules {
+  const calls = new DrawnCalls(options, state);
+  return {
+    kind: "ear",
+    get next(): Next {
+      const { step, tones, allTones, reveals, progress } = calls;
+      if (step.do === "done") return { do: "done" };
+      if (step.do === "offer") return { do: "offer", phrase: 0, why: "mistakes", canPlay: false };
+      const { passage, showKeys, trouble } = step;
+      return { ...PLAIN, do: "find", phrase: 0, passage, tempo, soundsFirst: true, tones: { now: tones, all: allTones }, reveals, progress, showKeys, wins: !showKeys, trouble };
+    },
+    newTry: () => (calls.step.do === "ask" ? new Echo({ sounds: calls.sounds, answer: calls.step.passage, tempo, answered: "waiting", early: true }) : undefined),
+    hear: (news) => calls.hear(news),
+    isExcused: ({ result }) => result === "not sure",
+    answer: () => calls.goOn(),
+    skip: () => calls.skip(),
+    setTooSoft() {},
+    get state() {
+      return calls.state;
     },
   };
 }

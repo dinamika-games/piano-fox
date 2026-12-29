@@ -240,6 +240,9 @@ A bare test page, no game (§9). It answers the biggest risk.
   - The song of level 1 has no eighths. For the small hurdles, choose *World 3* as the music
   - 👤 Missing before the box is ticked: children who clap in a room, and the Galaxy A15
 - [ ] **Hide and seek**
+  - `src/games/hideandseek.ts`, to be tried on `games.html`, also on a phone held upright. How it works and what we measured: [docs/GAMES.md](docs/GAMES.md#hide-and-seek); which tones call, and what we assumed for a level with three tones: [docs/REPETITION.md](docs/REPETITION.md#calls-drawn-by-lot)
+  - The picture shows only the keys from the lowest to the highest tone. Where they are on the real piano, the help with the picture of the keyboard has to show, see below
+  - 👤 Missing before the box is ticked: children, a real piano with a real loudspeaker and microphone, and the Galaxy A15. Watch whether they understand without reading that a burrow belongs to a key, whether a tone of 0.5 s is long enough, and whether they often play during the call
 - [ ] **The run**
 - [ ] Listen, and the concert
 - [ ] The help: keyboard picture, hands with fingers, the tone heard last

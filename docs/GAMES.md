@@ -44,7 +44,7 @@ openGame(document.body, {
 | `clapping` | Claps the rhythm of the song in time | yes |
 | `woodpecker` | The same, after the game has knocked it | yes |
 | `reading` | Plays each note until it is right, without a beat. With `drawn` instead of `song`, the notes are drawn by lot, and each phrase is a song of its own (`part.song`) | no |
-| `ear` | Finds the tones which the game played. There are no notes on the screen | no |
+| `ear` | Finds the tones which the game played. There are no notes on the screen. With `drawn` instead of `passages`, single tones are drawn by lot, and `part.tones` tells which ones may come | no |
 | `free` | Whatever they like; nothing is judged | – |
 
 The same game must work with and without `due`: after some mistakes, the frame also lets a child look for the notes of a `song` without the beat.
@@ -60,7 +60,7 @@ All parts of `Game` (`src/game/game.ts`) are optional.
   |---|---|
   | `ask` | This note comes next: here the fox goes. `due`: when it should land. With the microphone it may already be over, as the answer to the last note takes about 0.3 s; `jumpTo` manages that |
   | `verdict` | `how` is `right`, `mistake` or `unsure`. **At `unsure`, nothing may look like a mistake**: we did not hear it well |
-  | `sounds` | The game itself plays now, and the child listens |
+  | `sounds` | The game itself plays now, and the child listens. In ear games also once more: `why` is `again`, or `compare` after a wrong tone, with that tone and the right one |
   | `beat`, `wait` | The beat runs, with a count-in; it stands still, as a note is late |
   | `at` | The reader has come to this note, by the beat or because it was played |
   | `played` | Only in `free` |
@@ -83,10 +83,11 @@ All times are those of what one **hears** now; `moment.now` is the same clock as
 * `behind` and `before`: append your own elements, and move them by `transform` or CSS, which costs least.
 * `backdrop`: between the sky and the meadow, for what belongs to the landscape, as the river of *Stepping stones*. It is as wide as the screen; `edge` tells where the coordinates of `placeOf` begin.
 * `say(text)`: a short text at the top. It goes before what the page tells there, so take it away with `say("")`.
+* `again()`: only in ear games, sounds the call once more. `press(key, event)`: a finger touched something which stands for this key.
 * `mark(note, "class")`: gives a note head a CSS class.
 * `help` (over the meadow) and `heard` (in the upper right corner) are empty: they are kept free for the keyboard, the hands, and the note heard last. On a phone, `help` has no height.
 
-Whoever plays without the microphone gets a few keys at the bottom of the screen (`src/game/screenkeys.ts`), without names.
+Whoever plays without the microphone gets a few keys at the bottom of the screen (`src/game/screenkeys.ts`), without names. In ear games they are always there, as nothing else shows which key is meant, and a touched key sounds. A game without notes may tell with `foxHeight` how high the fox is.
 
 The stage itself lets the missed note glow (with a ring, so not only by colour), puts dots around what we want to hear once more, and makes the notes pale which are not to be played now.
 
@@ -158,6 +159,33 @@ There is one leap for each clap, also at a whole note. We did not put stones int
 
 A game along a rhythm asks for its room with `track` (`GameKind`), and `fox.follow` takes a whole way of runs and leaps at once. `fox.trip` lets the fox slide on it.
 
+## Hide and seek
+
+`src/games/hideandseek.ts`; where all stands is in `burrows.ts`, without a browser. Which tones call, and what comes after a mistake: [REPETITION.md](REPETITION.md#calls-drawn-by-lot).
+
+**Which burrow belongs to which key.** Each stands straight above its key on the picture of the keys, with a dotted trail between them. The higher the tone, the further right it is, and the further up the slope. When burrows are new, the animal looks out of each in turn while its tone sounds and its key goes down. Keys without a burrow are grey.
+
+**Nothing tells the answer:** while it calls, the same waves come from all burrows. No text names a key.
+
+**One call:**
+
+| | What happens |
+|---|---|
+| The call | One tone of 0.5 s. The fox sits and listens, the round button is pale |
+| The child's turn | The button is dark. A key, a finger on the picture of the key or on the burrow itself, and the real piano count alike |
+| Right | The fox jumps there and digs, the animal comes out, and sits down in the row at the top |
+| Wrong | The fox looks into that burrow, and nobody is there. After 0.6 s, the played tone and the call sound one after the other, and an arrow goes from the played key up to the right, or down to the left. It is always equally long, so with more than two burrows it does not tell which one it is |
+| Three times wrong | The animal looks out, and its key is marked |
+| Not sure | A kind word, the fox goes on listening, and the call comes again |
+
+**To hear it again:** the round button with the note, or the space bar, as often as one likes. If nobody answers for 7 s, the call comes again by itself, at most three times. None of this is a mistake.
+
+**Why no words are needed:** many six-year-olds can play which tone is higher, but cannot say it (Hair, 1977), and four- and five-year-olds answer best by playing (Webster and Schlentrich, 1982). There, a third did not get beyond chance in any way, so there has to be help. "High" and "low" also mean places and loudness, and children label tones better by words with only one meaning (Costa-Giomi and Descombes, 1996). So the text says "further to the right", too, and the arrow and the slope show it. See [REFERENCES.md](REFERENCES.md#training-the-ear).
+
+**During the call** the microphone does not count, so the call is never taken for an answer. What was struck meanwhile is lost, but the game notices it and soon calls again. After a wrong tone, it waits 0.6 s before it sounds, so that who corrects itself at once is heard. Keys and the screen count already during the call: [BEAT.md](BEAT.md#keys-the-screen-and-midi).
+
+**Less motion:** nothing pops up or flies, the fox only changes its place.
+
 ## What we measured
 
 On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome without a window, in the sizes of a computer, a tablet both ways, and a Galaxy A15 sideways, with and without the bars of the browser.
@@ -177,6 +205,22 @@ On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome with
   * **Sizes:** the fox is 51 to 59 pixels high with the song of level 1, on a phone held upright 45. With many eighths, it is only 34 there. Black on the darkest dot behind the notes is at least 17.9 : 1.
   * **Drawing:** in the size of the phone, the page computed 25% of the time, and 87% when Chrome made the processor 6 times slower, at a load of about 17 (*Stepping stones* at the same time: 16% and 86%; the plain game slowed down: 51%). This is more than on the quieter computer above, so do not compare them. The fox runs all the time, so there is always something to draw, but the network does not run in clapping games.
   * **Not tried:** children, a real microphone in a room, the Galaxy A15, Firefox and Safari.
+* **Hide and seek** (2026-12-29, `node tools/game/hideandseek.mjs`, on the built page in Chrome, load 9 to 21):
+  * **The computer played** the 14 calls with C, D and E on its keys: without mistakes in 79 s, and with some in 106 s, to the end.
+  * **A finger** (made by Chrome's tools) on the key, on the burrow and on the button did what it should. On six sizes of screens, with three and with five tones, with and without less motion, all keys and burrows were on the screen, no key and no button was covered, and nothing told the answer.
+  * **The game hears itself:** its sound was led back into its microphone, a little louder than the piano, and 0.05 to 0.2 s later than our own way back already takes. Recorded pianos answered, and the real network listened: 12 calls each with the Steinway, the Kawai and the Knight, and 9 with the Yamaha, 45 in all. **The call was never taken for an answer, and no answer was called wrong.** 4.5 s of silence after a call gave no verdict and no needless second call (Steinway, Kawai, Knight).
+  * **How soon the child may play,** counted from the moment when the key of the call is let go:
+
+    | Answer after | Heard at once |
+    |---|---|
+    | 1.2 s | 7 of 7 |
+    | 0.6 s | 7 of 7 |
+    | 0.3 s | 5 of 8: not with the sound 0.2 s late, and once not on the overloaded computer |
+    | 0.15 s, 0.02 s, or 0.15 s before | 0 of 23 |
+
+    Each lost answer was heard after the call had come again, mostly 2 to 3 s later.
+  * The Yamaha did not come to its end: other programs had raised the load to 21, the hearing fell behind, and the game waited and began the call again.
+  * **Not tried:** children, a real loudspeaker and microphone in a room, the Galaxy A15, Firefox and Safari; and how much the page computes in this game.
 * **From the sound to the picture** (`node tools/game/listen.mjs --times 3`): recorded pianos play phrases with one wrong tone from a file as the microphone, with the loudness which "Hello, piano!" would have stored. The child plays on without looking, which is the worst case, as a tone which we miss shifts all the others. It counts how many right strikes were called wrong; "before" is the version of commit 060a92c:
 
   | Right strikes called wrong | Knight | Steinway | Kawai | Yamaha | All |

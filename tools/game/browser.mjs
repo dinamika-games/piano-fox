@@ -29,7 +29,7 @@ export async function openPage({ port = 4391, chrome = [] } = {}) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: dots, mobile: dots > 1 });
   }
 
-  /** Opens a game, "trial", "stones" or "hurdles": `player` is "you", "right" or "mistakes"; `song` as in the list; `tempo` only for "hurdles". */
+  /** Opens a game, "trial", "stones", "hurdles" or "burrows": `player` is "you", "right" or "mistakes"; `song` as in the list; `tempo` only for "hurdles". */
   async function open(device, { game = "trial", kind = "song", tones = "five", seed = 1, player = "right", song, still = false, microphone = false, tempo } = {}) {
     await resize(DEVICES[device]);
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: still ? "reduce" : "no-preference" }] });

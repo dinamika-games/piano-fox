@@ -34,6 +34,11 @@ export interface StageOptions {
   moment(): Moment;
   /** The beat, once there is a sound: `Air.pulse`. */
   pulse(): Pulse | undefined;
+  /** As in `GameKind`. */
+  foxHeight?(size: { width: number; height: number }): number;
+  /** What `Stage.again` and `Stage.press` do. */
+  again?(): void;
+  press?(key: number, event: PointerEvent): void;
 }
 
 /** Without notes, the fox is so high, as a part of the screen, and at most so many pixels. */
@@ -210,6 +215,16 @@ export class Stage implements Game {
     this.keys.replaceChildren(...(keys === undefined ? [] : [keys]));
   }
 
+  /** Only in ear games: the child wants to hear it once more. That costs nothing. */
+  again(): void {
+    this.options.again?.();
+  }
+
+  /** The child has touched something which stands for this key, e.g., the burrow above it. */
+  press(key: number, event: PointerEvent): void {
+    this.options.press?.(key, event);
+  }
+
   /** A short text at the top, about what just happened. It goes before what the page tells there. "": none. */
   say(text: string): void {
     this.texts.game = text;
@@ -256,7 +271,7 @@ export class Stage implements Game {
       this.sheet.fit(plan.device, plan.music.width, plan.music.height, { phrases: plan.shown });
       this.sheet.goTo(this.phrase, 0);
     }
-    this.foxHeight = Math.min(LARGEST_FOX, FOX_SHARE * height);
+    this.foxHeight = this.options.foxHeight?.({ width, height }) ?? Math.min(LARGEST_FOX, FOX_SHARE * height);
     if (this.sheet !== undefined && !plan.turn) this.foxHeight = this.fittingFox(this.sheet.seen);
     this.place();
     return !plan.turn;

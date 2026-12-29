@@ -3,10 +3,10 @@
 // (`gamepage.ts`) opens the microphone and calls `update` with each picture. See docs/GAMES.md.
 
 import type { Played } from "../input/played.ts";
-import type { Beat } from "../judge/beat.ts";
+import { Beat } from "../judge/beat.ts";
 import { distanceOf } from "../judge/distance.ts";
 import { Judge } from "../judge/judge.ts";
-import type { Expected, Passage } from "../judge/passage.ts";
+import { type Expected, type Passage, passageOfKeys } from "../judge/passage.ts";
 import type { Timekeeper } from "../judge/timekeeper.ts";
 import type { News } from "../judge/try.ts";
 import { Waiting } from "../judge/waiting.ts";
@@ -30,6 +30,20 @@ const QUIET_TEMPO = 80;
 const LATE = 1;
 const LATE_FOR = 0.25;
 const CAUGHT_UP = 0.6;
+/**
+ * Only in ear games, in seconds. After a wrong tone, the game waits so long before it sounds that tone and the right one: whoever notices it at once and
+ * strikes the right key is still heard, as the microphone does not count while the game sounds.
+ */
+const COMPARES_AFTER = 0.6;
+/** The same after "not sure", before the call comes again. */
+const REPEATS_AFTER = 1;
+/** Without an answer for so long, the call comes again by itself, and at most so many times: perhaps the child struck a key while we did not listen. */
+const REMINDS_AFTER = 7;
+const MOST_REMINDERS = 3;
+/** So long after the microphone has heard a tone of the game begin, in seconds, another onset is not this tone any more. */
+const NOT_OURS = 0.15;
+/** How long a key of the computer or the screen sounds. */
+const TOUCHED = 0.5;
 /** Beats are not exact. */
 const NEAR = 1e-6;
 
@@ -80,6 +94,19 @@ export class Frame {
   private lateSince: number | undefined;
   private beat: Beat | undefined;
   private at: Expected | undefined;
+  /** Only in ear games: what comes once more, from this moment on. */
+  private repeat: { at: number; why: "again" | "compare"; passage: Passage } | undefined;
+  /** What sounds is such a repetition. */
+  private isRepeating = false;
+  /** When something happened last, and how often the game has called again by itself since then. */
+  private busyAt = 0;
+  private reminders = 0;
+  /** The tones of the game: when each begins, and when the microphone counts again. */
+  private strikes: readonly number[] = [];
+  /** Something was struck while the game sounded its last tone, so we could not hear what. "asked": the call came again for it. */
+  private overlap: "none" | "struck" | "asked" = "none";
+  /** The key of the computer or the screen. */
+  private touched: { stop(): void } | undefined;
   /** We stop the try by ourselves. */
   private isHalting = false;
 
@@ -97,7 +124,15 @@ export class Frame {
   }
 
   add(played: Played): void {
+    if (this.options.rules.kind === "ear" && !this.hearTouch(played)) return;
     this.judge.add(played);
+  }
+
+  /** Only in ear games: the child wants to hear the same once more. It costs nothing, and answers count meanwhile, as far as we can hear them. */
+  again(): void {
+    if (!this.isAnswering || this.options.air.isSounding) return;
+    this.reminders = 0;
+    this.planAgain(0);
   }
 
   addUnclear(seconds: number): void {
@@ -107,6 +142,17 @@ export class Frame {
   /** From `Evidence.onLost`: the device was too slow. */
   addLost(from: number, to: number): void {
     this.judge.addLost(from, to);
+  }
+
+  /**
+   * All what the microphone took for a strike, also while the game sounds. Only ear games need it: a child who answers while the call still sounds
+   * cannot be heard, but the call then comes again soon.
+   */
+  addOnset(seconds: number): void {
+    if (this.options.rules.kind !== "ear" || this.current.is !== "playing" || this.overlap !== "none") return;
+    const last = this.strikes.at(-1);
+    const isDeaf = this.options.air.spans.some(({ from, until }) => seconds >= from && seconds <= until);
+    if (last !== undefined && isDeaf && seconds > last + this.options.air.latest + NOT_OURS) this.overlap = "struck";
   }
 
   /** As in `Judge.setTime`; `undefined`: there is no microphone. */
@@ -187,6 +233,7 @@ export class Frame {
     }
     judge.setTime(now(), this.heardUntil);
     if (this.current.is === "between" && now() >= this.nextAt && !air.isSounding) this.begin();
+    this.soundAgain();
     const { beat } = this.moment();
     if (beat !== undefined) this.follow(beat);
     this.draw();
@@ -240,6 +287,11 @@ export class Frame {
     if ((this.current.is === "late" || this.at === undefined) && one instanceof Waiting) one.mayBeAnywhere();
     this.beat = undefined;
     this.at = undefined;
+    this.repeat = undefined;
+    this.isRepeating = false;
+    this.reminders = 0;
+    this.strikes = [];
+    this.overlap = "none";
     this.become({ is: "playing", part: next });
     for (const game of games) game.begin?.(next);
     const [first] = next.passage.notes;
@@ -253,10 +305,85 @@ export class Frame {
     this.isHalting = true;
     this.sounding?.stop();
     this.sounding = undefined;
+    this.touched?.stop();
+    this.repeat = undefined;
     this.awaitsQuiet = false;
     this.judge.stop();
     this.isHalting = false;
     this.options.air.update();
+  }
+
+  /** An ear game has sounded, and the child looks for the answer. */
+  private get isAnswering(): boolean {
+    return this.options.rules.kind === "ear" && this.current.is === "playing" && this.current.part.do === "find" && !this.awaitsQuiet;
+  }
+
+  /** Whoever plays without a piano has to hear the tone, too. Returns whether it is an answer. */
+  private hearTouch({ what, source }: Played): boolean {
+    if (source === "microphone") return true;
+    // No tone, but the largest key of the computer.
+    if (what === "clap") {
+      this.again();
+      return false;
+    }
+    const { sound, now, air } = this.options;
+    const { is } = this.current;
+    if (is !== "playing" && is !== "between") return true;
+    this.touched?.stop();
+    const touched = sound(passageOfKeys(what), new Beat(now(), 60 / TOUCHED));
+    this.touched = touched;
+    air.add(touched);
+    return true;
+  }
+
+  private planAgain(after: number): void {
+    if (this.current.is === "playing") this.repeat = { at: this.options.now() + after, why: "again", passage: this.current.part.passage };
+  }
+
+  /** Sounds what is planned, and calls again if nobody answers. The try goes on, and its mistakes stay. */
+  private soundAgain(): void {
+    const { current, options } = this;
+    const { air, now, sound } = options;
+    if (!this.isAnswering || current.is !== "playing" || air.isSounding) {
+      this.busyAt = now();
+      return;
+    }
+    if (this.repeat === undefined && this.overlap === "struck") {
+      this.overlap = "asked";
+      this.planAgain(REPEATS_AFTER);
+    }
+    if (this.repeat === undefined && now() - this.busyAt >= REMINDS_AFTER && this.reminders < MOST_REMINDERS) {
+      this.reminders++;
+      this.planAgain(0);
+    }
+    const { repeat } = this;
+    if (repeat === undefined || now() < repeat.at) return;
+    this.repeat = undefined;
+    const beat = new Beat(now() + SOON, current.part.tempo ?? QUIET_TEMPO);
+    this.sounding = sound(repeat.passage, beat);
+    this.strikes = strikesOf(repeat.passage, beat);
+    this.isRepeating = true;
+    air.add(this.sounding, this.strikes);
+    this.tell({ what: "sounds", passage: repeat.passage, beat, why: repeat.why });
+  }
+
+  /** What an ear game sounds after a verdict. */
+  private answerForEar(how: "right" | "mistake" | "unsure", note: Expected | undefined, heard: number | undefined): void {
+    this.busyAt = this.options.now();
+    this.repeat = undefined;
+    this.overlap = "asked";
+    if (this.isRepeating && how !== "unsure") this.sounding?.stop();
+    if (how === "right" || note === undefined || this.current.is !== "playing") return;
+    if (how === "unsure") {
+      // Whoever talks must not make it call on and on.
+      if (this.reminders < MOST_REMINDERS) this.planAgain(REPEATS_AFTER);
+      this.reminders++;
+      return;
+    }
+    this.reminders = 0;
+    const { passage } = this.current.part;
+    const compared = heard === undefined ? [note] : [{ ...note, keys: [heard] }, note];
+    this.repeat = { at: this.options.now() + COMPARES_AFTER, why: "compare", passage: { ...passage, notes: compared.map((one, index) => ({ ...one, index, start: index })), length: compared.length } };
   }
 
   private tell(event: GameEvent): void {
@@ -283,8 +410,9 @@ export class Frame {
     // NOTE: Before the rules hear of it, as they then know it already.
     if (news.what === "play") {
       this.beat = news.beat;
+      this.strikes = strikesOf(news.passage, news.beat);
       this.sounding = sound(news.passage, news.beat);
-      air.add(this.sounding);
+      air.add(this.sounding, rules.kind === "ear" ? this.strikes : []);
       this.awaitsQuiet = true;
       this.tell({ what: "sounds", passage: news.passage, beat: news.beat });
     }
@@ -309,7 +437,9 @@ export class Frame {
       const { result, note } = verdict;
       const isRight = result === "right" || result === "hesitated";
       const how = isRight ? "right" : rules.isExcused(verdict) ? "unsure" : "mistake";
-      this.tell({ what: "verdict", how, note, verdict, distance: distanceOf(verdict, this.current.is === "playing" ? (this.current.part.song?.written ?? written) : written) });
+      const distance = distanceOf(verdict, this.current.is === "playing" ? (this.current.part.song?.written ?? written) : written);
+      if (rules.kind === "ear") this.answerForEar(how, note, distance?.heard);
+      this.tell({ what: "verdict", how, note, verdict, distance });
       if (isRight && note !== undefined && this.current.is === "playing" && this.current.part.do === "find") this.arrive(note);
     }
     if (news.what === "end") {
@@ -321,8 +451,8 @@ export class Frame {
         this.become({ is: "between" });
       }
     } else if (change !== undefined && this.current.is === "playing" && rules.next.do !== "offer" && rules.next.do !== "done") {
-      const { showKeys, trouble } = rules.next;
-      const part = { ...this.current.part, showKeys, trouble };
+      const { showKeys, trouble, reveals } = rules.next;
+      const part = { ...this.current.part, showKeys, trouble, reveals };
       // The page has to tell of the help, too.
       this.become({ is: "playing", part });
       this.tell({ what: "changed", part, change });
@@ -330,3 +460,5 @@ export class Frame {
     if (change !== undefined) onChange?.(change);
   }
 }
+
+const strikesOf = ({ notes }: Passage, beat: Beat) => notes.map(({ start }) => beat.secondsAt(start));

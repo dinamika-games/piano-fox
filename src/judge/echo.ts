@@ -10,6 +10,7 @@ import { Count } from "./count.ts";
 import { InTime, type InTimeOptions } from "./intime.ts";
 import type { Passage } from "./passage.ts";
 import { endingOf, type Tell, type Try } from "./try.ts";
+import { wayOf } from "./timing.ts";
 import { Waiting } from "./waiting.ts";
 
 export interface EchoOptions {
@@ -20,7 +21,15 @@ export interface EchoOptions {
   answered: "waiting" | "in time";
   time?: InTimeOptions["time"];
   stopsAt?: InTimeOptions["stopsAt"];
+  /**
+   * Without a beat: keys and the screen count as soon as one can have recognized the last tone, although it still sounds. They
+   * cannot be mistaken for the game, and who knows the answer at once has not done anything wrong.
+   */
+  early?: boolean;
 }
+
+/** In seconds after the last tone began: whoever strikes before did not answer it. */
+const RECOGNIZED = 0.15;
 
 export class Echo implements Try {
   readonly kind = "echo";
@@ -49,6 +58,11 @@ export class Echo implements Try {
   add(played: Played): void {
     if (this.answer === undefined) this.played.push(played);
     else this.answer.add(played);
+    const { sounds, early } = this.options;
+    const last = sounds.notes.at(-1);
+    if (this.answer !== undefined || !early || last === undefined || wayOf(played) === "piano") return;
+    const from = this.beat.secondsAt(last.start) + RECOGNIZED;
+    if (played.seconds >= from) this.setQuiet(from);
   }
 
   addUnclear(seconds: number): void {

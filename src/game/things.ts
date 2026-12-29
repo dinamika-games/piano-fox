@@ -39,12 +39,13 @@ const addressOf = (name: ThingName, foxHeight: number) => new URL(fileOf(name, f
 /**
  * A picture for `Stage.behind`, `before` or `backdrop`. `foxHeight` is `Stage.foxSize`, or larger or smaller to change the thing.
  * It is held at its anchor: `transform` turns and stretches it from there.
+ * `loadedFor`: if it is smaller or larger than the fox, still take the file which was loaded before the game, for this height.
  */
-export function createThing(name: ThingName, at: Point, foxHeight: number, className = ""): HTMLImageElement {
+export function createThing(name: ThingName, at: Point, foxHeight: number, className = "", loadedFor = foxHeight): HTMLImageElement {
   const element = document.createElement("img");
   element.className = className;
   element.alt = "";
-  element.src = addressOf(name, foxHeight);
+  element.src = addressOf(name, loadedFor);
   placeThing(element, name, at, foxHeight);
   return element;
 }

@@ -5,9 +5,11 @@ import type { GameKind } from "./game/game.ts";
 import { type KeptGame, openGame } from "./game/gamepage.ts";
 import type { RulesChoice } from "./game/rules.ts";
 import { randomNumbers } from "./games/seed.ts";
+import { hideAndSeek } from "./games/hideandseek.ts";
 import { hurdles } from "./games/hurdles.ts";
 import { steppingStones } from "./games/steppingstones.ts";
 import { trial } from "./games/trial.ts";
+import { tonesToCall } from "./judge/drawncalls.ts";
 import { passageOfKeys } from "./judge/passage.ts";
 import { CLAP_CODE, PLACES } from "./input/keys.ts";
 import type { Song } from "./music/song.ts";
@@ -55,10 +57,16 @@ Object.assign(window, { gameEvents: events });
 /** As a session will do it later: whoever leaves the game goes on at the same place. */
 const kept = new Map<string, KeptGame>();
 
+const chosenTones = () => tonesToCall(tones.value === "three" ? [60, 62, 64] : [60, 62, 64, 65, 67]);
+
 async function rulesOf(): Promise<RulesChoice> {
   if (game.value === "stones") {
     const random = seed === null ? undefined : randomNumbers(Number(seed));
-    return { kind: "reading", drawn: { tones: tones.value === "three" ? [60, 62, 64] : [60, 62, 64, 65, 67], random } };
+    return { kind: "reading", drawn: { tones: chosenTones(), random } };
+  }
+  if (game.value === "burrows") {
+    const random = seed === null ? undefined : randomNumbers(Number(seed));
+    return { kind: "ear", drawn: { tones: chosenTones(), random }, tempo: 80 };
   }
   if (game.value === "hurdles") return { kind: "clapping", song: atTempo(await openMusic(song.value)) };
   const chosen = kind.value as RulesChoice["kind"];
@@ -119,6 +127,7 @@ function watched(kind: GameKind): GameKind {
           game.begin?.(part);
         },
         hear(event) {
+          if (event.what === "sounds") note("sounds", { keys: event.passage.notes.map(({ keys }) => keys), why: event.why, end: Math.max(...event.passage.notes.map(({ start, length }) => event.beat.secondsAt(start + length))) });
           if (event.what === "ask") note("ask", { keys: event.note.keys, due: event.due });
           if (event.what === "verdict") note("verdict", { keys: event.note?.keys, how: event.how, result: event.verdict.result, why: event.verdict.doubt?.why, heard: event.verdict.played.map(({ what, seconds, certainty }) => `${what} at ${seconds.toFixed(2)} (${certainty.toFixed(2)})`) });
           game.hear?.(event);
@@ -135,8 +144,8 @@ function watched(kind: GameKind): GameKind {
 open.addEventListener("click", async () => {
   open.disabled = true;
   const rules = await rulesOf();
-  const name = game.value === "stones" ? `stones ${tones.value}` : game.value === "hurdles" ? `hurdles ${song.value}` : `${kind.value} ${song.value}`;
-  const chosen = watched(game.value === "stones" ? steppingStones : game.value === "hurdles" ? hurdles : trial(rules.kind));
+  const name = game.value === "stones" || game.value === "burrows" ? `${game.value} ${tones.value}` : game.value === "hurdles" ? `hurdles ${song.value}` : `${kind.value} ${song.value}`;
+  const chosen = watched(game.value === "stones" ? steppingStones : game.value === "hurdles" ? hurdles : game.value === "burrows" ? hideAndSeek(chosenTones()) : trial(rules.kind));
   openGame(document.body, {
     game: player.value === "you" ? chosen : playedByItself(chosen, player.value === "mistakes"),
     rules,

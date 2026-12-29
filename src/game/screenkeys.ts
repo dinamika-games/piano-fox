@@ -28,6 +28,7 @@ export function createScreenKeys(wanted: readonly number[], keys: Keys): HTMLEle
   for (const key of range) {
     const one = addTo(element, "div", "", isBlack(key) ? "screen-key-black" : "screen-key-white");
     one.style.setProperty("--whites", String(whites));
+    one.dataset.key = String(key);
     if (!isBlack(key)) whites++;
     one.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;

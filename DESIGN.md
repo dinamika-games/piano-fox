@@ -4,7 +4,7 @@
 A little fox runs, jumps over hurdles, sneaks past a sleeping bear, digs, climbs, rafts and dances. It does so because the child reads a note and plays it on the piano at home, or claps a rhythm; the computer, tablet or phone listens through its microphone. Everything runs in the browser.
 There are five worlds with ten levels each, and every level is a different old, famous song. The right hand starts, then the left, then the two take turns, and finally they play together.
 
-**Status:** step 1 (section 13) has begun, and the first two games can be tried out: *Stepping stones* and *Hurdles* (2026-12-29). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md); the works we build on are listed in [docs/REFERENCES.md](docs/REFERENCES.md). The decisions we need from you are in section 14.
+**Status:** step 1 (section 13) has begun, and the first three games can be tried out: *Stepping stones*, *Hurdles* and *Hide and seek* (2026-12-29). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md); the works we build on are listed in [docs/REFERENCES.md](docs/REFERENCES.md). The decisions we need from you are in section 14.
 
 # Game design
 
@@ -75,7 +75,7 @@ What happens after a mistake is always the same (section 4). The fox may stumble
 
 | Game | What happens | What it teaches |
 |---|---|---|
-| **Hide and seek** (echo) | A small animal calls from one of the burrows, each belonging to a key. The child finds the tone, and the fox digs there. At first two burrows, "higher or lower?", later five | Recognizing tones |
+| **Hide and seek** (echo) | A small animal calls from one of the burrows, each belonging to a key. The child finds the tone, and the fox digs there. At first two burrows, "higher or lower?", then three, later five. They are the tones of the song: the lowest and the highest first, then those between, so there are three in level 1. Where they are, and how one hears the call again: [docs/GAMES.md](docs/GAMES.md#hide-and-seek) | Recognizing tones |
 | **Echo valley** (echo) | The fox calls two to five tones of the song over the valley, and the child is the echo. The staff appears when the answer is right | Remembering a motif; from the ear to the staff |
 
 **Ear and eye together: piano, or clapping**
@@ -140,7 +140,7 @@ A wrong suspicion costs nothing: the fox shakes its head, and the witness repeat
 
 This is the heart of the game. It follows what the best pianists did in the study of Duke, Simmons and Cash (2009): find the exact place, slow down, and repeat until the mistake is gone.
 
-**In reading and ear games (no beat):** the fox waits. A wrong tone makes it wobble, and the game says what it heard, by showing that note on the staff next to the right one: "That was E. We need D, one step down." The child tries again until it is right. The phrase then counts as *helped*, and comes again later in the same sublevel. It is won when it is played without a mistake.
+**In reading and ear games (no beat):** the fox waits. A wrong tone makes it wobble, and the game says what it heard, by showing that note on the staff next to the right one: "That was E. We need D, one step down." In ear games there is no staff: the tone which was played and the one which was called sound one after the other, and an arrow shows whether it was higher or lower. The child tries again until it is right. The phrase then counts as *helped*, and comes again later in the same sublevel. It is won when it is played without a mistake.
 
 **In rhythm games (clapping):** a missing clap, one too many or one far off the beat makes the fox stumble. The game shows whether it was too early or too late, counts in, and repeats the same two to four bars. After two failures the woodpecker shows the rhythm first, and the child counts along: "1, 2-and, 3, 4".
 **One wrong clap in a phrase of eight must be forgiven.** Now and then, the microphone misses a clap or takes a "t" for one: even within the goals of section 9, that happens in about one phrase of five. So a single clap missing or too many does not make the fox stumble: the phrase is asked for again kindly, without counting a mistake. If the same clap is wrong again, as in a rest, it is a mistake. A phrase with a flaw is never won: computed, three of four children who always clap in the rest would pass otherwise ([docs/REPETITION.md](docs/REPETITION.md#forgiving-one-clap)).
@@ -311,7 +311,7 @@ The list was written from memory: before a song goes in, its melody is compared 
 
 What the loudspeaker plays, the microphone hears. Therefore:
 
-* **The game and the child take turns.** While the fox plays, the computer does not listen. What counts is when something was struck, not when we recognize it, so a child who begins right afterwards is heard ([docs/BEAT.md](docs/BEAT.md)).
+* **The game and the child take turns.** While the fox plays, the computer does not listen. What counts is when something was struck, not when we recognize it, so a child who begins right afterwards is heard ([docs/BEAT.md](docs/BEAT.md)). In ear games, a key of the computer or the screen counts already while the last tone sounds, as it cannot be mistaken for the game; and if the microphone has noticed a strike during the call, the call soon comes again.
 * While the child plays, there is **no accompaniment**, only a visible beat and a soft tick.
 * A tick and a clap are both short. The tick is therefore a soft, low tone (below 1 kHz), but above A5, the highest key of the songs, as the network takes it for a key (about 960 Hz; [docs/DECISION.md](docs/DECISION.md)). And claps are looked for well above it (from 2 kHz).
 * With **headphones or a MIDI cable**, the band accompanies the child. This is an option for the set-up.

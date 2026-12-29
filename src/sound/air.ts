@@ -73,9 +73,13 @@ export class Air {
     });
   }
 
-  /** The game sounds this, now or soon. To be told before it starts. */
-  add(sounding: Sounding): void {
+  /**
+   * The game sounds this, now or soon. To be told before it starts. `strikes`: when its tones begin. In a game without ticks, the delay is
+   * learned from them.
+   */
+  add(sounding: Sounding, strikes: readonly number[] = []): void {
     this.soundings.push(sounding);
+    for (const seconds of strikes) this.roundTrip.addTick(seconds);
     this.update();
   }
 
@@ -120,8 +124,13 @@ export class Air {
 
   /** When the microphone hears the game itself, so that nothing of it counts. */
   get spans(): readonly Span[] {
-    const latest = this.roundTrip.seconds ?? this.output + UNKNOWN;
+    const { latest } = this;
     return this.soundings.filter(({ start, end }) => end > start).map(({ start, end }) => ({ from: start - EARLY, until: end + latest + RINGS }));
+  }
+
+  /** At most so much later than the clock of the sound the microphone hears the game, in seconds. */
+  get latest(): number {
+    return this.roundTrip.seconds ?? this.output + UNKNOWN;
   }
 
   /** The game sounds, or will: the child has to wait. */

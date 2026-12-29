@@ -558,6 +558,24 @@ export const HURDLES_TEXTS = {
   allWon: "All hurdles taken! What a rhythm!",
 } as const;
 
+/** The game "Hide and seek", `src/games/hideandseek.ts`. No text names a key, as the child shall find it by ear. */
+export const HIDE_TEXTS = {
+  listen: "Listen! Who is calling?",
+  more: "Now there are more burrows. Listen to each!",
+  find: "Where is it? Play the same tone.",
+  higher: "Nobody here. The call is higher: further to the right. Listen!",
+  lower: "Nobody here. The call is lower: further to the left. Listen!",
+  /** Never any blame: it was our ears. */
+  unsure: "My ears were not quick enough. Once more, please!",
+  reveals: "There, it peeps out! Play its key.",
+  won: "Found!",
+  helped: "Found! It will hide once more later.",
+  lessHelp: "Found! Later once more, only with the call.",
+  allWon: "All found! What good ears you have!",
+  /** For the button. */
+  again: "Hear the call again",
+} as const;
+
 /** What was heard instead of the right tone: `wrongToneText` in `src/games/wrongtone.ts` chooses. A step goes from a line to the next space. */
 export const WRONG_TONE_TEXTS = {
   oneUp: "That was {heard}. We need {wanted}, one step up.",
@@ -574,10 +592,10 @@ export const WRONG_TONE_TEXTS = {
 export const GAMES_PAGE_TEXTS = {
   title: "🦊 The games",
   game: "Game",
-  games: { stones: "Stepping stones", hurdles: "Hurdles", trial: "only the frame, very plain" },
+  games: { stones: "Stepping stones", hurdles: "Hurdles", burrows: "Hide and seek", trial: "only the frame, very plain" },
   tones: { label: "Notes", five: "C D E F G, all of world 1", three: "C D E, as in Hot Cross Buns" },
   frame: "For the plain game, and the music of Hurdles",
-  hint: "Stepping stones: play the note on the next stone, and the fox jumps there. Hurdles: clap each note when it is due; the space bar, any other key of the piano, or a tap anywhere on the screen does it, too. The plain game only tries out the frame: the fox stands on the note to be played, and jumps on. On the keys of the computer, A S D F G are C D E F G, the space bar is a clap, and Escape is the pause.",
+  hint: "Stepping stones: play the note on the next stone, and the fox jumps there. Hurdles: clap each note when it is due; the space bar, any other key of the piano, or a tap anywhere on the screen does it, too. Hide and seek: play the tone which calls, and the fox digs there; the round button, or the space bar, lets it call again. The plain game only tries out the frame: the fox stands on the note to be played, and jumps on. On the keys of the computer, A S D F G are C D E F G, in the other games the space bar is a clap, and Escape is the pause.",
   rules: {
     label: "Rules",
     song: "in time: phrase by phrase",

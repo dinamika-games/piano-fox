@@ -83,6 +83,13 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     whole: choice.kind === "concert",
     moment: () => frame?.moment() ?? { now: clock.now(), isWaiting: false, secondsPerBeat: 0.75 },
     pulse: () => sound?.air.pulse,
+    foxHeight: kind.foxHeight,
+    again: () => frame?.again(),
+    press(key, { pointerId, timeStamp }) {
+      if (!isPlaying()) return;
+      keys.fingerDown(pointerId, key, timeStamp);
+      keys.fingerUp(pointerId);
+    },
   });
   stage.fit();
   const game = kind.make(stage);
@@ -109,7 +116,8 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   }
 
   const keys = new Keys((timeStamp) => clock.secondsAt(timeStamp), { onPlayed: (played) => frame?.add(played), onChange() {} });
-  // Only without the microphone: who sits at a piano needs them not.
+  const isEar = choice.kind === "ear";
+  // Only without the microphone: who sits at a piano needs them not. For the ear, they show which key it is, as no note does.
   const asked = "drawn" in choice ? choice.drawn.tones : (song?.phrases.flatMap(({ notes }) => notes.map(({ key }) => key)) ?? []);
   const screenKeys = isClapped || asked.length === 0 ? undefined : createScreenKeys(asked, keys);
   const isPlaying = () => frame?.status.is === "playing" || frame?.status.is === "between";
@@ -193,12 +201,12 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     if (!isDrawing && isDrawn()) plan(0);
   }
 
-  /** NOTE: Provisional: the keyboard picture is a later task, and shall come into `stage.help`. */
+  /** For the ear, the names of the keys would be the answer. NOTE: Provisional: the keyboard picture is a later task, and shall come into `stage.help`. */
   function tellHelp(part: Part): void {
     const names = part.passage.notes.flatMap(({ keys }) => (keys === "clap" ? [] : keys)).map(noteName);
     // These texts are about the microphone.
     const trouble = sound?.listens === true ? part.trouble : undefined;
-    stage.sayBehind(part.do === "ready" ? TEXTS.ready : trouble !== undefined ? TROUBLE_TEXTS[trouble] : part.showKeys ? fill(TEXTS.showKeys, { keys: [...new Set(names)].join(" ") }) : "");
+    stage.sayBehind(part.do === "ready" ? TEXTS.ready : trouble !== undefined ? TROUBLE_TEXTS[trouble] : part.showKeys && !isEar ? fill(TEXTS.showKeys, { keys: [...new Set(names)].join(" ") }) : "");
   }
 
   /** NOTE: Only while it is played. In a pause, and while the child reads a question, the processor rests. */
@@ -231,6 +239,9 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
           onLost: (from, to) => frame?.addLost(from, to),
           onHeardUntil: (seconds) => frame?.setHeardUntil(seconds),
           onTooSoft: () => rules.setTooSoft(),
+          onOnset: ({ range, seconds }) => {
+            if (range === "keys") frame?.addOnset(seconds);
+          },
           onFailure: (error) => fail(error, listens),
         }),
         loadThings(kind.things ?? [], stage.foxSize),
@@ -243,7 +254,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     }
     if (isClosed) return opened.close();
     sound = opened;
-    stage.showKeys(opened.listens ? undefined : screenKeys);
+    stage.showKeys(opened.listens && !isEar ? undefined : screenKeys);
     clock.follow(opened.context);
     frame = new Frame({
       rules, keeper,

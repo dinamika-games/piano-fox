@@ -460,6 +460,18 @@ In *Stepping stones*, `DrawnNotes` in `src/judge/drawnnotes.ts` draws the notes 
 * A note which is wrong several times in a row is missed once. "Not sure" never counts.
 * There are no fingers over the notes: with the hand in one place, the finger would tell the key, and nobody had to read.
 
+### Calls drawn by lot
+
+In *Hide and seek*, `DrawnCalls` in `src/judge/drawncalls.ts` draws one tone at a time. The design says "at first two burrows, later five"; the rest are our choices:
+
+* **Which tones:** only those of the song, at most five; if it has more, the most frequent ones. Level 1 has C, D and E, so there are never more than three burrows. We add no other tone, as the ear shall learn the song.
+* **How they grow:** first the lowest and the highest one, then three, then all. The further apart two tones are, the easier children tell which is higher (Stalinski et al., 2008). So level 1 has C and E, then C, D and E; a song with C to G has C and G, then E as well, then all five.
+* **How many:** 6 calls with two burrows, 8 with three, 10 with more. More burrows come only when all calls before are won. Level 1 thus has 14; the computer, which answers after 0.8 s, needs 80 s for them.
+* **A new burrow tells its tone.** At the first call with new burrows, all sound once from low to high, and then comes the call. Without that, nobody without absolute pitch could know the first one. They do so again after a break.
+* **A call with a mistake comes again**, as a phrase does above, but another tone may be drawn, or one would remember the answer. A missed tone counts three times as much in the lot. The same tone comes at most twice in a row, with two burrows three times.
+* **The help** is another one than for reading, as to show the key would be the answer: after two calls with a mistake in the same place, the burrows tell their tones before the call. Only a call without this help wins. After three wrong tones in a row, the animal looks out and its key is marked.
+* **Who only guesses** between two burrows is right every second time, so guessing leads through in the end, but takes about twice as long. We do not try to stop that.
+
 ## What holds for any input
 
 The promises to the child, checked with made-up events over the whole way: what was struck, the decision, the judge, the repetition, and what comes next.

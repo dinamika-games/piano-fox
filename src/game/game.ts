@@ -13,8 +13,12 @@ import type { Track } from "./stageplan.ts";
 
 /** NOTE: All times are in seconds on the clock of what one hears now, as `Moment.now`. */
 export type GameEvent =
-  /** The game sounds this now; the child listens. */
-  | { what: "sounds"; passage: Passage; beat: Beat }
+  /**
+   * The game sounds this now; the child listens. Only in ear games, also while it is the child's turn:
+   * - "again": the same once more, as the child asked for it, or has not answered for a while
+   * - "compare": what the child played, and then what was called
+   */
+  | { what: "sounds"; passage: Passage; beat: Beat; why?: "again" | "compare" }
   /** The beat runs: at first with so many beats of count-in, and again after it had to wait. */
   | { what: "beat"; beat: Beat; countIn: number }
   /** The beat stands still at this note, as it is late. */
@@ -67,6 +71,8 @@ export interface GameKind {
   /** The things and animals which it shows, see docs/PICTURES.md. They are loaded before it begins. */
   things?: readonly ThingName[];
   rules: RulesChoice["kind"];
+  /** Without notes on the screen: how high the fox is, in CSS pixels, if it shall not have its usual size. */
+  foxHeight?(size: { width: number; height: number }): number;
   /** Only for a rhythm on one line: the fox runs on a way of its own above the notes. */
   track?: Track;
   make(stage: Stage): Game;
