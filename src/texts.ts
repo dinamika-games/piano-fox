@@ -684,6 +684,7 @@ export const LEVEL_TEXTS = {
     title: "For an adult",
     piano: "Listen to the piano again",
     hands: "Listen to the claps again",
+    backup: "Back up & restore …",
     test: "Test page",
     /** Below the pictures, as long as it is so. */
     notKept: "For an adult: this browser stores nothing, so all is lost when the page is closed. A private window, or no room?",
@@ -717,7 +718,7 @@ export const WHO_TEXTS = {
   scarfWithSign: "{scarf}, with {sign}",
   taken: "{what} (another child has this fox)",
   name: "Name, if you like",
-  nameHint: "It stays on this device.",
+  nameHint: "It stays on this device, and in your backups.",
   go: "Play with this fox",
   done: "Done",
   back: "Back, and change nothing",
@@ -730,6 +731,87 @@ export const WHO_TEXTS = {
     keep: "Do not delete",
     delete: "Delete for good",
   },
+} as const;
+
+/** Backing up and restoring, `src/backup/`. For adults, so it is not spoken. */
+export const BACKUP_TEXTS = {
+  title: "Back up & restore",
+  close: "Close",
+  /** Before all else, so that no child gets there by accident. */
+  gate: {
+    title: "This is for an adult",
+    sum: "To go on, an adult solves this: {one} × {other} =",
+    goOn: "Go on",
+    back: "Back to the game",
+  },
+  save: {
+    title: "Back up",
+    what: "One file with all foxes of this device: their names and colours, their stars, and how far each of them is.",
+    names: "The file holds the names of the children, so keep it where only you can open it.",
+    nothingSent: "Nothing is sent anywhere. To move to another device, bring the file there yourself.",
+    device: "The tuning of the piano is not in it: each device finds that out itself.",
+    nobody: "Nobody has played on this device yet, so there is nothing to back up.",
+    button: "Save the file",
+    /** On an iPhone or iPad, from the home screen. */
+    share: "Save the file …",
+    shareHint: "Then choose “Save to Files”.",
+    saved: "{name} was given to the browser. It is usually in the folder “Downloads”.",
+    shared: "{name} was handed over.",
+    failed: "The file could not be saved. ({reason})",
+  },
+  restore: {
+    title: "Restore",
+    what: "Choose the file of a backup, such as piano-fox-2026-12-29.json. You first see what is in it, and nothing changes before you say so.",
+    button: "Choose a file …",
+  },
+  problems: {
+    foreign: "This is not a backup of Piano Fox. Its name usually begins with “piano-fox”.",
+    newer: "This backup comes from a newer version of Piano Fox. Load this page anew while you are online, and try again.",
+    damaged: "This backup is damaged: perhaps it was not copied to its end. Copy it once more from the other device, or take an older one.",
+    empty: "There is no fox in this backup.",
+    huge: "This file is far too large for a backup of Piano Fox.",
+    unreadable: "This file cannot be opened. Is it still there? If it is kept in the cloud, load it onto this device first.",
+    noRoom: "This browser has no room for it.",
+    nothingChanged: "Nothing was changed.",
+  },
+  look: {
+    title: "What is in the file",
+    saved: "Saved on {day}",
+    unknownDay: "We do not know when it was saved.",
+    notWhole: "Some of this file cannot be read, and is left out. All the rest is shown here.",
+    here: "On this device",
+    there: "In the file",
+    both: "Here and in the file",
+    after: "Together",
+    onlyHere: "Only on this device: stays as it is.",
+    onlyThere: "Not on this device: will be added, also if it was deleted here.",
+    added: "Will be added.",
+    same: "Stays as it is.",
+    merged: "Both are put together: whatever was won here or there stays won.",
+    sameName: "Another child is called {name}, too. Both stay.",
+    otherFox: "Another child has the same fox. So that both find their own, this one becomes: {fox}.",
+    twice: "Did the same child begin on both devices, each time with a new fox? Then it has two now. The one which is not needed can be deleted behind its pencil.",
+    nothingNew: "All of this is on this device already.",
+    add: "Add to this device",
+    replace: "Or replace all here …",
+    cancel: "Change nothing",
+    done: "Done",
+  },
+  replace: {
+    title: "Replace all on this device?",
+    what: "Then only what is in the file is here. What was won on this device since then is lost, and nobody can bring it back.",
+    lost: "Will be deleted from this device",
+    back: "Will be as in the file",
+    comes: "Will be added",
+    keep: "Do not replace",
+    save: "First save what is here",
+    really: "Replace for good",
+  },
+  done: { title: "Done!", all: "These foxes are on this device now:", play: "To the game" },
+  /** What a child has reached. */
+  reached: { stars: "Stars: {count}", won: "Games won: {count}", phrases: "More phrases won: {count}", nothing: "Nothing won yet", played: "Played: {when}" },
+  /** Written into the file, for whoever opens it. */
+  inFile: "A backup of the game Piano Fox. To restore it, open the game, tap the button in the upper right corner, and then Back up & restore.",
 } as const;
 
 /** The help in all games, `src/game/help.ts`. */

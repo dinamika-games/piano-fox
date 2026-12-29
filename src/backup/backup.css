@@ -1,0 +1,277 @@
+/* Back up & restore, for an adult: more to read than elsewhere, so it scrolls. */
+
+.backup {
+  z-index: 3;
+  color: #1c1c1c;
+  background: #faf0dc;
+}
+
+.backup-place {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: calc(0.75rem + env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+.backup-place > * {
+  width: min(100%, 58rem);
+}
+
+.backup :is(h3, p, ul, dl, dd) {
+  margin: 0;
+}
+
+.backup-place > h2 {
+  /* It stays beside the button in the corner, and what is scrolled goes below both. */
+  position: sticky;
+  z-index: 1;
+  top: calc(-0.75rem - env(safe-area-inset-top));
+  display: grid;
+  align-content: center;
+  width: 100%;
+  min-height: 3.75rem;
+  margin-top: -0.75rem;
+  padding: calc(0.2rem + env(safe-area-inset-top)) 3.75rem 0.2rem;
+  text-align: center;
+  color: #4a3222;
+  font-size: 1.4rem;
+  line-height: 1.15;
+  background: #faf0dc;
+  outline: none;
+}
+
+.backup h3 {
+  color: #4a3222;
+  font-size: 1.1rem;
+}
+
+.backup ul {
+  padding: 0;
+  list-style: none;
+}
+
+.backup-box {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  border: 2px solid #4a3222;
+  border-radius: 1.1rem;
+  background: #fffdf6;
+}
+
+.backup-place > .backup-box {
+  width: min(100%, 38rem);
+}
+
+.backup-both {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0.75rem;
+}
+
+.backup-line {
+  text-align: center;
+}
+
+.backup-mind {
+  font-weight: 600;
+}
+
+.backup-trouble {
+  padding: 0.5rem 0.75rem;
+  border-left: 0.35rem solid #b3261e;
+  border-radius: 0.4rem;
+  background: #fbe9e4;
+}
+
+.backup-trouble[hidden] {
+  display: none;
+}
+
+.backup-told:empty {
+  display: none;
+}
+
+.backup-told {
+  overflow-wrap: anywhere;
+}
+
+/* The buttons. */
+
+.backup button {
+  min-height: 3rem;
+  padding: 0.4rem 1.25rem;
+  border: 2px solid #4a3222;
+  border-radius: 0.9rem;
+  color: #4a3222;
+  font-size: 1.05rem;
+  background: #fffdf6;
+}
+
+.backup button.backup-main {
+  color: #fffdf6;
+  background: #4a3222;
+}
+
+.backup button.backup-danger {
+  border-color: #b3261e;
+  color: #b3261e;
+}
+
+.backup button:disabled {
+  border-color: #999;
+  color: #666;
+}
+
+.backup button.backup-close {
+  position: absolute;
+  z-index: 2;
+  right: max(0.75rem, env(safe-area-inset-right));
+  top: calc(0.4rem + env(safe-area-inset-top));
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  padding: 0;
+}
+
+.backup-close .icon {
+  width: 1.75rem;
+}
+
+.backup-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* Always to be seen, however many children there are. */
+.backup-last {
+  position: sticky;
+  bottom: calc(-1rem - env(safe-area-inset-bottom));
+  padding: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom));
+  background: #faf0dc;
+}
+
+/* The sum. */
+
+.backup-gate label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.backup-gate input {
+  width: 5rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid #4a3222;
+  border-radius: 0.75rem;
+  color: #1c1c1c;
+  /* NOTE: From 16 pixels on, Safari does not zoom in. */
+  font: 600 1.15rem / 1.2 system-ui, sans-serif;
+  background: #fffdf6;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* The children. */
+
+.backup-head {
+  position: relative;
+  flex: none;
+  align-self: start;
+  display: inline-block;
+  line-height: 0;
+}
+
+.backup-head > canvas {
+  border: 2px solid #4a3222;
+  border-radius: 50%;
+}
+
+.backup-head > .who-sign {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 45%;
+  height: 45%;
+}
+
+.backup-heads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.backup-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.backup-child {
+  grid-template-columns: auto 1fr;
+  gap: 0.9rem;
+}
+
+.backup-child > div {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.backup-child dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 0.9rem;
+}
+
+.backup-child dt {
+  color: #5b5b5b;
+}
+
+@media (max-width: 480px) {
+  .backup-child dl {
+    display: block;
+  }
+
+  .backup-child dt {
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+  }
+
+  /* So both stand side by side. */
+  .backup-last {
+    gap: 0.5rem;
+  }
+
+  .backup-last > button {
+    padding-inline: 0.75rem;
+    font-size: 1rem;
+  }
+}
+
+.backup-names {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.backup-names li > .backup-head {
+  align-self: center;
+}
+
+.backup-names li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  overflow-wrap: anywhere;
+}

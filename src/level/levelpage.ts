@@ -2,6 +2,7 @@
 // game; when that is over, the fox jumps on. What is open and what comes next is decided in `../progress/sublevels.ts`, what is kept in
 // `../progress/store.ts`, where all stands in `levelplan.ts`, and what the fox says in `lines.ts`. See docs/LEVEL.md.
 
+import { openBackup } from "../backup/backuppage.ts";
 import { addTo } from "../dom.ts";
 import { PAINTED } from "../game/coat.ts";
 import { FoxActor, type Found } from "../game/foxactor.ts";
@@ -367,6 +368,25 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
     });
   }
 
+  // ---------------------------------------------------------------- for an adult
+
+  function backUp(): void {
+    card.hidden = true;
+    cover();
+    openBackup(document.body, {
+      store, storage,
+      onClose(isChanged) {
+        if (!isChanged) return uncover();
+        back = undefined;
+        forgetSaid();
+        // There are other children now, or their foxes have changed.
+        if (store.children.length > 1) return askWho(false);
+        loadFoxes();
+        uncover(true);
+      },
+    });
+  }
+
   // ---------------------------------------------------------------- how the child plays
 
   function hideCard(): void {
@@ -395,6 +415,7 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
         sayHello(what, () => uncover());
       });
     }
+    addTo(adult, "button", TEXTS.adult.backup).addEventListener("click", backUp);
     addTo(card, "div", "", "voice-row").append(createVoiceSwitch(() => speaker.stop()));
     addTo(adult, "a", TEXTS.adult.test).href = "./test.html";
     const close = addTo(card, "button", "", "level-close");

@@ -100,7 +100,7 @@ In `localStorage`, under `piano-fox`, after each change:
 ```ts
 { app: "piano-fox", version: 1, last: "…", sessions: [{
   id, created, updated,
-  name?, coat?: { fur, scarf }, played?,   // who it is, and when it played last
+  name?, coat?: { fur, scarf }, dressed?, played?,   // who it is, when that was chosen, and when it played last
   time,                                    // Timekeeper.state
   levels: { "1-01": {
     stars: { notes?, beat?, heart? },      // the days
@@ -114,6 +114,7 @@ In `localStorage`, under `piano-fox`, after each change:
 * **It is read anew before each change**, so two open tabs do not wipe out each other.
 * **What cannot be read** is put aside under `piano-fox-unreadable-…`, and not deleted. The same with data of a later version.
 * If the browser stores nothing, it holds until the page is closed, and an adult is told.
+* **To another device**, through a file: [BACKUP.md](BACKUP.md).
 * **How nothing gets lost**, with a second copy: [SESSIONS.md](SESSIONS.md#nothing-which-was-won-gets-lost).
 
 ## For the next tasks

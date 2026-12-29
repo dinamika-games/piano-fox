@@ -296,7 +296,8 @@ A bare test page, no game (§9). It answers the biggest risk.
   - 25 foxes, told apart by fur, scarf and a sign; asked only from two children on; what was stored before is the first child's: [docs/SESSIONS.md](docs/SESSIONS.md). Not yet seen with children or on the phone
 - [x] Save after each phrase; continue at the same phrase
   - Also when the browser is killed, or an old tab plays on; an adult is told if nothing can be stored: [docs/SESSIONS.md](docs/SESSIONS.md#nothing-which-was-won-gets-lost). Not yet tried on the phone, in Firefox and Safari
-- [ ] Back up to a file and restore, replacing or merging
+- [x] Back up to a file and restore, replacing or merging
+  - Behind *For an adult* and a sum; merging loses nothing of either side, in whatever order: [docs/BACKUP.md](docs/BACKUP.md). Not yet tried on the phone, in Firefox and Safari
 - [ ] Ask the browser to keep the data; explain the home screen on iPhone and iPad
 - [ ] MIDI input for digital pianos, with the same events
 - [ ] Version number of the saved data, and reading of older versions
@@ -328,6 +329,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 - [ ] The robot plays the whole world in every game
 - [ ] A session moves from a tablet to a computer through a file, without loss
+  - It does in Chrome, between two browsers of which one has the size of a tablet (`node tools/game/backup.mjs move`). 👤 Missing: a real tablet or phone
 - [ ] 👤 A child gets through the world **without the help of an adult**
 
 ## Step 3: Worlds 2 and 3, the burrow and the river

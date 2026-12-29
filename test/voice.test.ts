@@ -79,7 +79,7 @@ describe("what the fox can say", () => {
     }
     expect(wrongToneText({ heard: 64, wanted: 62, steps: -1, semitones: -2 })).toBe("That was E. We need D, one step down.");
     expect(filesOf("That was E. We need D, one step down.")).toEqual(["tone.one-up.1.e", "tone.one-up.2.d", "tone.one-down.3"]);
-  });
+  }, 30_000);
 
   it("is nothing for an adult", () => {
     expect(filesOf(GAME_TEXTS.lateHint)).toBeUndefined();

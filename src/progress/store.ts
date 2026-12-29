@@ -1,12 +1,13 @@
 // What a child has reached, kept in the browser of this device: the stars, which sublevels were won, and where it was in the
 // midst of one. All under one key, as a list of sessions, one for each child (DESIGN.md, section 11). What belongs to a child and what to
-// the device: docs/SESSIONS.md. Backing up comes in step 2 of TODO.md.
+// the device: docs/SESSIONS.md. Backing up: `../backup/`.
 
 import { type Coat, coatOr, PAINTED } from "../game/coat.ts";
 import type { KeptGame } from "../game/keeping.ts";
 import type { Day, Stars } from "../game/stars.ts";
 import type { DeviceStorage, GameStorage } from "../hearing/pianostore.ts";
 import type { TimekeeperState } from "../judge/timekeeper.ts";
+import { mergeChildren, portable, withDevice } from "./merge.ts";
 import { type GameName, type Reached, type SublevelName, SUBLEVELS } from "./sublevels.ts";
 
 export const PROGRESS_STORAGE_KEY = "piano-fox";
@@ -44,6 +45,8 @@ export interface Session {
   name?: string;
   /** Of its fox; missing: as it is painted. */
   coat?: Coat;
+  /** When name or colours were changed last; missing if never, or before 30 December 2026. So a merged backup takes the later look, whoever has played since. */
+  dressed?: number;
   /** How late this child is on this device, for each way to play. */
   time?: Partial<TimekeeperState>;
   /** By `nameOfLevel`. */
@@ -72,8 +75,8 @@ export function readName(value: unknown): string | undefined {
 /** E.g., "1-01", as the files of the songs begin. */
 export const nameOfLevel = (world: number, level: number): string => `${world}-${String(level).padStart(2, "0")}`;
 
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
-const isDay = (value: unknown): value is Day => typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value);
+export const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+export const isDay = (value: unknown): value is Day => typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value);
 const numberOr = (value: unknown, other: number): number => (typeof value === "number" && Number.isFinite(value) ? value : other);
 
 function readLevel(data: unknown): LevelProgress {
@@ -91,18 +94,20 @@ function readLevel(data: unknown): LevelProgress {
   return level;
 }
 
-function readSession(data: unknown): Session[] {
+export function readSession(data: unknown): Session[] {
   if (!isObject(data) || typeof data.id !== "string") return [];
   const levels = isObject(data.levels) ? Object.entries(data.levels).map(([name, level]) => [name, readLevel(level)] as const) : [];
   const updated = numberOr(data.updated, 0);
   // Before there were several children, only playing changed anything.
   const played = numberOr(data.played, levels.length > 0 ? updated : 0);
   const name = readName(data.name);
+  const dressed = numberOr(data.dressed, 0);
   return [{
     id: data.id, created: numberOr(data.created, 0), updated,
     ...(played > 0 ? { played } : {}),
     ...(name === undefined ? {} : { name }),
     ...(isObject(data.coat) ? { coat: coatOr(data.coat, PAINTED) } : {}),
+    ...(dressed > 0 ? { dressed } : {}),
     ...(isObject(data.time) ? { time: data.time } : {}),
     levels: Object.fromEntries(levels),
   }];
@@ -125,7 +130,7 @@ export function isReadable(text: string): boolean {
 }
 
 /** Whether all which was stored is there after reading it. What reading adds does not matter. */
-function isWhole(stored: unknown, read: unknown): boolean {
+export function isWhole(stored: unknown, read: unknown): boolean {
   if (typeof stored !== "object" || stored === null) return stored === read;
   if (typeof read !== "object" || read === null || Array.isArray(stored) !== Array.isArray(read)) return false;
   return Object.entries(stored).every(([name, value]) => isWhole(value, (read as Record<string, unknown>)[name]));
@@ -212,7 +217,7 @@ export class ProgressStore {
     const at = progress.sessions.findIndex((one) => one.id === id);
     if (at < 0) return;
     const { name: _name, coat: _coat, ...rest } = progress.sessions[at];
-    progress.sessions[at] = { ...rest, ...withoutGaps({ name: readName(name), coat }), updated: this.now() };
+    progress.sessions[at] = { ...rest, ...withoutGaps({ name: readName(name), coat }), updated: this.now(), dressed: this.now() };
     this.save(progress);
   }
 
@@ -225,6 +230,30 @@ export class ProgressStore {
     if (this.child === id && progress.sessions.length === 0) this.child = undefined;
     this.save(progress);
     for (const child of gone) forgetAside(this.storage, child);
+  }
+
+  /**
+   * From a backup, as `readBackup` gives it. "add": nothing which was won here or there is lost. "replace": only the children of the backup are
+   * left. Returns whether it worked: if the browser has no room for it, all stays as it was.
+   */
+  restore(children: readonly Session[], how: "add" | "replace"): boolean {
+    const progress = this.load(true);
+    const before = this.storage.getItem(PROGRESS_STORAGE_KEY);
+    const isRefused = () => this.storage.isKept === false;
+    const wasRefused = isRefused();
+    const mine = progress.sessions;
+    const sessions = (how === "add" ? mergeChildren(mine.map(portable), children) : children).map((one) => withDevice(one, mine.find(({ id }) => id === one.id)));
+    const isThere = (id: string) => sessions.some((one) => one.id === id);
+    this.save({ ...progress, last: isThere(progress.last) ? progress.last : (sessions.at(0)?.id ?? ""), sessions });
+    if (!wasRefused && isRefused()) {
+      this.written = before ?? undefined;
+      if (before === null) this.storage.removeItem(PROGRESS_STORAGE_KEY);
+      else this.storage.setItem(PROGRESS_STORAGE_KEY, before);
+      return false;
+    }
+    for (const child of mine) if (!isThere(child.id)) forgetAside(this.storage, child);
+    if (this.child !== undefined && !isThere(this.child)) this.child = undefined;
+    return true;
   }
 
   /** What was reached by playing. */

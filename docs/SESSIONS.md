@@ -20,7 +20,7 @@ Each child has a session of its own, and finds it by its fox ([DESIGN.md](../DES
 
 ### Deleting
 
-Behind the pencil, in the box *For an adult*. It asks once more, with the picture of this fox, what will be lost, and a sum such as 7 × 8. The button works only when the sum is right, and after a wrong answer there is another one. The large button is *Do not delete*, and the fox says: "Stop! Please fetch a grown-up." Deleted is deleted.
+Behind the pencil, in the box *For an adult*. It asks once more, with the picture of this fox, what will be lost, and a sum such as 7 × 8. The button works only when the sum is right, and after a wrong answer there is another one. The large button is *Do not delete*, and the fox says: "Stop! Please fetch a grown-up." Deleted is deleted; only an earlier [backup](BACKUP.md) can bring the child back.
 
 **Nothing of the child stays**, neither its name nor what it had won: not in the second copy ([below](#nothing-which-was-won-gets-lost)), and not in what was damaged and put aside. If that is too damaged to take one child out of it, it is deleted as a whole. Tried on 2026-12-29 in Chrome with `node tools/game/sessions.mjs gone`: opened anew, killed 0.1 s after the deletion, and with only `localStorage` cleared. When killed, `localStorage` still had the child, and what was put aside came back at first; now it is cleaned again when the page opens. How long the browser keeps old bytes in its own files on the disk is up to it.
 
@@ -47,11 +47,11 @@ Songs of its own, the names of the notes and how quickly each note is read will 
 
 ## How it is kept
 
-The format is in [LEVEL.md](LEVEL.md#what-is-kept). A session has got three fields more, all of which may be missing: `name`, `coat` and `played`.
+The format is in [LEVEL.md](LEVEL.md#what-is-kept). A session has got four fields more, all of which may be missing: `name`, `coat`, `played`, and `dressed`, when name or colours were changed last.
 
 * **What was stored before** (until 2026-12-29) is a list with one session. It is read as it is: it is the first child, without a name, with the painted fox, and with all it had reached. Nothing has to be converted, so the version is still 1. Only the loudness of the claps, which holds for two hours, is measured once more.
 * **A `ProgressStore` belongs to one child** from the moment it was chosen, and not to who played last on the device. So two children in two tabs do not get mixed up. If a child is deleted in one tab, the other tab stores nothing more for it, and asks who is playing.
-* **The `id`** has a part drawn by lot, so that children of two devices can be told apart when their files are merged.
+* **The `id`** has a part drawn by lot, so that children of two devices can be told apart when their files are merged ([BACKUP.md](BACKUP.md)).
 * **`updated`** tells when anything was changed, `played` when the child played last. Another name or colour is no playing.
 
 ## Nothing which was won gets lost
