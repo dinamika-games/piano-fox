@@ -256,7 +256,7 @@ A bare test page, no game (§9). It answers the biggest risk.
   - 👤 Missing before the box is ticked: children at a real piano, and the Galaxy A15. Watch whether they find middle C on the piano by the picture, whether they understand the finger on the hand, and whether the corner distracts them
   - Missing, on a quiet computer: the corner and the picture of the keys with the real network. Only a stand-in which hears nothing was tried
   - Open: the fox was said to cover the finger number of the next line's first note while it waits. With *Hot Cross Buns*, on four sizes of screens, it did so only in passing, never while it stood. If you see it, note the song and the device
-  - 👤 Look at the hands: are they friendly, and do they fit the fox? They are drawn in code, `src/game/hands.ts`; a painted picture could replace them
+  - The hands are drawn in code, `src/game/hands.ts`. **Decided** on 2026-12-29: they stay as they are
 
 ### Around it
 
