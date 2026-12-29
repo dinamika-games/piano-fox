@@ -96,7 +96,7 @@ All sizes and arrangements are tried, and `worthOf` gives points for them. What 
 | Computer, tablet sideways | Up to 2 lines | 1 line, or 2 next to each other |
 | Tablet upright | Up to 4 lines | Up to 3 lines |
 | Phone sideways | A phrase, and the next one below it if there is room; or 2 lines next to each other | 1 line, or 2 next to each other |
-| Phone upright | Please turn it. A rhythm: up to 4 lines | Please turn it |
+| Phone upright | Please turn it. A rhythm: up to 4 lines. *The run* (`GameKind.upright`): a phrase over several lines | Please turn it |
 
 * A bar of 48 pixels at the top is for the buttons and the tone heard last. The hands get a sixth of the height at the bottom, on a phone nothing.
 * Above each staff there are four distances of lines for the fox, or more if fingers or high notes need it.

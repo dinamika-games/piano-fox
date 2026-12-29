@@ -1,0 +1,33 @@
+/* The note which was heard, see `heardnote.ts`. */
+
+/* What was heard: an outline, so that it differs from the black notes also without colour. */
+.heard-note {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.heard-head {
+  fill: rgb(255 253 246 / 0.9);
+  stroke: #7a3b12;
+  stroke-width: 0.17;
+  stroke-dasharray: 0.34 0.2;
+}
+
+.heard-ledger {
+  stroke: #7a3b12;
+  stroke-width: 0.1;
+}
+
+.heard-sharp {
+  fill: #7a3b12;
+}
+
+.heard-arrow {
+  fill: none;
+  stroke: #7a3b12;
+  stroke-width: 0.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

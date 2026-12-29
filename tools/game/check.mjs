@@ -12,7 +12,7 @@ import { loadavg } from "node:os";
 import { DEVICES, openPage, wait } from "./browser.mjs";
 
 /** The plain game with the song which is there, and with two staffs; then the real games. */
-const SCENES = [{ name: "one staff" }, { name: "two staffs", song: "World 3" }, { name: "Stepping stones", game: "stones" }, { name: "Hurdles", game: "hurdles" }];
+const SCENES = [{ name: "one staff" }, { name: "two staffs", song: "World 3" }, { name: "Stepping stones", game: "stones" }, { name: "Hurdles", game: "hurdles" }, { name: "The run", game: "run" }, { name: "The run, two staffs", game: "run", song: "World 3" }];
 /** WCAG 2.2, 1.4.3 for text and 1.4.11 for signs; for black lines on paper we want much more. */
 const LEAST_CONTRAST = 12;
 /** In seconds: so long the times are measured. */
@@ -165,7 +165,7 @@ async function paint() {
     const { metrics } = await page.send("Performance.getMetrics");
     return Object.fromEntries(metrics.map(({ name, value }) => [name, value]));
   };
-  for (const [game, slower] of [["trial", 1], ["trial", 6], ["stones", 1], ["stones", 6], ["hurdles", 1], ["hurdles", 6]]) {
+  for (const [game, slower] of [["trial", 1], ["trial", 6], ["stones", 1], ["stones", 6], ["hurdles", 1], ["hurdles", 6], ["run", 1], ["run", 6]]) {
     await page.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     await page.open("phone", { game, player: "mistakes" });
     await page.untilPlaying();

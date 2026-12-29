@@ -317,7 +317,7 @@ export class InTime implements Try {
     const isTooMany = this.isRhythm && timing === "too early" && offset < -this.before(note);
     if (isTooMany) return this.give({ result: "too many", note, played, seconds, offset }, false);
     const result = heard === "wrong" ? "wrong" : timing === "in time" ? "right" : timing;
-    this.give({ result, note, played, seconds, offset, ...(this.hasHesitated ? {} : { strike }) }, true);
+    this.give({ result, note, played, seconds, offset, timing, ...(this.hasHesitated ? {} : { strike }) }, true);
   }
 
   /** The note is missing, and what was struck is one for the next note. */

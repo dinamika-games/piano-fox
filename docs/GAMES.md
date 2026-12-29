@@ -59,7 +59,7 @@ All parts of `Game` (`src/game/game.ts`) are optional.
   | `event.what` | |
   |---|---|
   | `ask` | This note comes next: here the fox goes. `due`: when it should land. With the microphone it may already be over, as the answer to the last note takes about 0.3 s; `jumpTo` manages that |
-  | `verdict` | `how` is `right`, `mistake` or `unsure`. **At `unsure`, nothing may look like a mistake**: we did not hear it well |
+  | `verdict` | `how` is `right`, `mistake` or `unsure`. **At `unsure`, nothing may look like a mistake**: we did not hear it well. With a beat, `time` tells the time apart from the key: `in time`, `too early`, `too late`, `waited` (the beat did), or `unsure` |
   | `sounds` | The game itself plays now, and the child listens. In ear games also once more: `why` is `again`, or `compare` after a wrong tone, with that tone and the right one |
   | `beat`, `wait` | The beat runs, with a count-in; it stands still, as a note is late |
   | `at` | The reader has come to this note, by the beat or because it was played |
@@ -80,6 +80,7 @@ All times are those of what one **hears** now; `moment.now` is the same clock as
 * `fox.jumpTo`, `jumpAlong`, `runTo`, `act`, `stand`, `hide`. A place is a note, or `{ across: 0…1 }` on the grass. It is said once; the fox then moves by itself, also after the phone was turned. Name movements other than standing, jumping, stumbling and cheering in `movements`, so that they are loaded: `run`, `dig`, `yawn`, `wobble`, `listen`, `detective`. `act("listen", true)` holds a pose until `rest()`.
 * Things and animals (hurdles, the burrow, the mouse, stars, …): name them in `things`, and show them with `createThing`, see [PICTURES.md](PICTURES.md).
 * `placeOf(note)`: where its head is, in CSS pixels, and how far the lines are apart. `undefined` if its line is not shown. Ask again at `placed`.
+* `lineOf(note)`: the same for its line: its ends, the clef, and the free room below. `room` (`GameKind`) asks for more of it.
 * `behind` and `before`: append your own elements, and move them by `transform` or CSS, which costs least.
 * `backdrop`: between the sky and the meadow, for what belongs to the landscape, as the river of *Stepping stones*. It is as wide as the screen; `edge` tells where the coordinates of `placeOf` begin.
 * `say(text)`: a short text at the top. It goes before what the page tells there, so take it away with `say("")`.
@@ -93,7 +94,7 @@ The stage itself lets the missed note glow (with a ring, so not only by colour),
 
 ## Pause
 
-The button, Escape, a page in the background, a phone call, and a phone held upright all pause: nothing counts, all sound stops, and the same try begins again with its count-in. Only the turned phone goes on by itself.
+The button, Escape, a page in the background, a phone call, and a phone held upright (if the game does not say `upright`, or the notes do not fit) all pause: nothing counts, all sound stops, and the same try begins again with its count-in. Only the turned phone goes on by itself.
 
 ## What is where on the screen
 
@@ -159,6 +160,37 @@ There is one leap for each clap, also at a whole note. We did not put stones int
 
 A game along a rhythm asks for its room with `track` (`GameKind`), and `fox.follow` takes a whole way of runs and leaps at once. `fox.trip` lets the fox slide on it.
 
+## The run
+
+`src/games/therun.ts`; when the fox runs and jumps, and what an answer looks like, is in `way.ts`, without a browser. The rules are those of [the song](REPETITION.md), nothing is added.
+
+**Tone and time are two things, at two places,** so that a child sees which of them was right:
+
+| | On the staff: the key | Below the staff: the time |
+|---|---|---|
+| Right | A pale flower opens behind the head | A paw print |
+| Wrong key | The heard note as a dashed outline with an arrow, as in *Stepping stones* | A paw print, if it came in time |
+| Too early, too late | The flower, if the key was right | A little star left or right, with an arrow, as in *Hurdles* |
+| The beat waited | The flower | Only the outline of a paw print |
+| Missing | Nothing | An empty ring |
+| Not sure, or forgiven | A dotted ring in blue | Nothing, or a dotted ring in blue if only the time was not sure |
+
+With two staffs, the signs of the time stand between them. The shapes differ, so nothing depends on colour.
+
+**The fox lands when the note is due, and goes on when it was answered.** The microphone answers about 0.35 s after the strike.
+
+* If the fox landed only then, it would always be late, and a child who follows it would play late. So it lands by itself, on the beat, and the flower and the paw print come under it a moment later.
+* If it also left by itself, as in *Hurdles*, it would be gone when the beat has to wait for a late tone. So it stays until the answer, and balances while the beat waits. What is left of the note is enough for the way: at 80 beats a minute, 0.4 s of a quarter.
+* Notes which follow in less than 0.6 s leave no time for that: there it jumps on by itself, and comes back if the beat has to wait.
+* To a far note it runs on the level first, and leaps at the end. To the next line it runs out on the right, and comes in at the clef.
+* It starts on the top of the clef, and so covers nothing while the child is counted in and reads.
+
+**At a mistake** the fox stumbles, and after 1 s jumps back to the start; the words come only now. At "not sure" it pricks its ears, and goes on. **Without the beat**, when single notes are looked for, it stays off the note until this was found. When the game plays the phrase first, the fox shows it.
+
+**A phone held upright:** `upright` in `GameKind` allows it. All lines of the phrase have to be on the screen, otherwise the game asks to turn the phone, as with two staffs.
+
+**Less motion:** the fox only changes its place, on the beat, and nothing opens or fades.
+
 ## Hide and seek
 
 `src/games/hideandseek.ts`; where all stands is in `burrows.ts`, without a browser. Which tones call, and what comes after a mistake: [REPETITION.md](REPETITION.md#calls-drawn-by-lot).
@@ -221,6 +253,21 @@ On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome with
     Each lost answer was heard after the call had come again, mostly 2 to 3 s later.
   * The Yamaha did not come to its end: other programs had raised the load to 21, the hearing fell behind, and the game waited and began the call again.
   * **Not tried:** children, a real loudspeaker and microphone in a room, the Galaxy A15, Firefox and Safari; and how much the page computes in this game.
+* **The run** (2026-12-29, `node tools/game/run.mjs`, on the built page in Chrome, load 3 to 25, as other programs were at work):
+  * **The computer played** *Hot Cross Buns* at 80 beats a minute: without mistakes, 17 of 17 notes were right and in time. A wrong key, a wrong key too early, a right one too early or late, and a missing one each showed what the table above says. A finger (made by Chrome's tools) played a phrase on the keys of the screen, on the phone both ways, with and without less motion.
+  * **What covers what:** in 221 to 248 pictures each, neither the fox, also in flight, nor a sign lay over a note to come. That was on six sizes of screens, in the song, in one with eighths and in one with two staffs, where the upright phone asks to be turned. Before a note is played, the fox covers at most 5% of its head. With one staff it is 45 to 77 pixels high, with two 27 to 33.
+  * **Contrast:** black on the darkest dot behind the notes is at least 16.2 : 1, on a flower 14 : 1 (computed from its colour).
+  * **Recorded pianos as the microphone,** at 80 beats a minute, through the real network. **No right strike was called a mistake** in the two trials in which the time of the sound was sure:
+
+    | | Load | Right strikes called a mistake | From the strike to its answer |
+    |---|---|---|---|
+    | Steinway, 12 tries | 4 to 13 | 0 of 38 | 349 ms (median of 33; 137 to 494) |
+    | Knight, 6 tries | below 8, then up to 18 | 0 of 26 | 430 ms (median of 23; 322 to 716), but 320 to 370 ms in the first three tries |
+
+    Of these strikes, 10 and 5 had no answer: they were not heard, the sound was lost, or the try had ended before them. The fox landed 22 and 42 ms after the notes were due (medians; at most 125; one picture is 33 ms). A late tone made the beat wait, a missing one was forgiven the first time, and a tone 0.3 s too early was told as such. An E instead of D, just after an E, was not heard as a wrong tone but forgiven.
+  * **Trials which do not count:** on the busy computer (a load of 25 to 45), Chrome lost sound of the file, and all later strikes came 0.13 to 0.28 s too early for the game. In one such trial with the Knight, before the tool noticed this, 13 strikes were called mistakes, most of them meant for another try. The tool now compares the onsets with the file, and gives such a trial up. In others, the game said that the device is too busy, and did not begin.
+  * **Open:** the Kawai and the Yamaha, and a wrong tone which is heard as such in this game. Both on a quiet computer: `node tools/game/run.mjs hear --quiet 8`.
+  * **Not tried:** children, a real piano and microphone in a room, the Galaxy A15, Firefox and Safari; and how much the page computes in this game (`check.mjs paint`).
 * **From the sound to the picture** (`node tools/game/listen.mjs --times 3`): recorded pianos play phrases with one wrong tone from a file as the microphone, with the loudness which "Hello, piano!" would have stored. The child plays on without looking, which is the worst case, as a tone which we miss shifts all the others. It counts how many right strikes were called wrong; "before" is the version of commit 060a92c:
 
   | Right strikes called wrong | Knight | Steinway | Kawai | Yamaha | All |

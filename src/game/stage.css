@@ -115,6 +115,11 @@
   .game-message {
     inset: auto 0 0.5rem;
   }
+
+  /* There are the keys. */
+  .game-keys:not(:empty) ~ .game-message {
+    bottom: calc(var(--keys) + 0.25rem);
+  }
 }
 
 .game-message > span[hidden] {

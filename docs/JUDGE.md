@@ -51,6 +51,7 @@ keeper.setWider(1.5);                                       // an adult allows f
 ```
 
 * **`verdict.offset`** is how much too early (negative) or too late the strike was, in seconds, without the constant delay: for the pictures and for "too early" and "too late".
+* **`verdict.timing`** is the time alone, "in time", "too early" or "too late", also if it was the wrong key. `verdict.result` has only one of the two, and the key goes first.
 * **`verdict.strike`** has the time with nothing taken out, and the way it was struck. Only the `Timekeeper` needs it.
 * Without `time`, the tolerance is as designed and no delay is taken out.
 

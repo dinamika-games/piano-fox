@@ -4,7 +4,7 @@
 A little fox runs, jumps over hurdles, sneaks past a sleeping bear, digs, climbs, rafts and dances. It does so because the child reads a note and plays it on the piano at home, or claps a rhythm; the computer, tablet or phone listens through its microphone. Everything runs in the browser.
 There are five worlds with ten levels each, and every level is a different old, famous song. The right hand starts, then the left, then the two take turns, and finally they play together.
 
-**Status:** step 1 (section 13) has begun, and the first three games can be tried out: *Stepping stones*, *Hurdles* and *Hide and seek* (2026-12-29). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md); the works we build on are listed in [docs/REFERENCES.md](docs/REFERENCES.md). The decisions we need from you are in section 14.
+**Status:** step 1 (section 13) has begun, and the first four games can be tried out: *Stepping stones*, *Hurdles*, *Hide and seek* and *The run* (2026-12-29). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md); the works we build on are listed in [docs/REFERENCES.md](docs/REFERENCES.md). The decisions we need from you are in section 14.
 
 # Game design
 
@@ -107,7 +107,7 @@ A wrong suspicion costs nothing: the fox shakes its head, and the witness repeat
 
 | Game | What happens | What it teaches |
 |---|---|---|
-| **The run** (in time) | The fox runs over the staff and jumps from note to note: a phrase of the song | Tone and rhythm |
+| **The run** (in time) | The fox runs over the staff and jumps from note to note: a phrase of the song. A flower opens at each right tone, and a paw print below the staff tells that it came in time ([docs/GAMES.md](docs/GAMES.md#the-run)) | Tone and rhythm |
 | **Mother and cub** (in time) | Two foxes on the two staffs: the mother with the left hand, the cub with the right. From taking turns to running side by side | Both hands |
 | **The fox's own song** (free) | The child invents: the fox asks with two bars, the child answers with two of its own, on any tones. What was played appears on the staff, is kept in the session, and the fox dances to it | Inventing, and seeing one's own music written |
 
@@ -291,7 +291,7 @@ The list was written from memory: before a song goes in, its melody is compared 
   | Computer, tablet sideways | Two lines of music, or one grand staff, with the landscape. If a grand staff cannot show all, two short ones next to each other |
   | Tablet upright | Up to four lines, as on paper |
   | Phone sideways | One phrase at a time, two bars at once if need be; less landscape, the hands hidden behind a button |
-  | Phone upright | The menus, the ear games and the clapping games; for the staff, the game asks to turn the phone |
+  | Phone upright | The menus, the ear games and the clapping games; for the staff, the game asks to turn the phone. Only *The run* can also be played upright, with one staff: the phrase then takes several lines, and all of them are to be seen |
 
 * **The lines of the staff are at least 12 CSS pixels apart**, about 2.2 mm on the Galaxy A15, to be legible from 60 cm. If the music does not fit, there are fewer bars, never smaller notes ([docs/ENGRAVING.md](docs/ENGRAVING.md#on-each-screen)).
 * **No line of music ever moves.** When the child has left a line, the next one to come takes its place, so one can always look ahead. For both hands on a phone there is often room for one line only: there, the music has to wait at the end of the line.

@@ -20,6 +20,8 @@ export interface StageOptions {
   rhythm?: Hand;
   /** As in `LayoutOptions`. */
   room?: Room;
+  /** As in `GameKind`. */
+  upright?: boolean;
 }
 
 export interface StagePlan {
@@ -47,12 +49,16 @@ const ONLY_GROUND = 0.5;
 /** The notes may get so much smaller for the meadow, as long as they are comfortable. */
 const SMALLER = 0.85;
 const LARGEST_BEAT = 132;
+/** A screen held upright which is less wide than this is a phone, as in `planScreen`. */
+const NARROW = 500;
 
 /** `width` and `height` are without what the notch covers. */
-export function planStage(width: number, height: number, { song, phrases, phrase, whole, fingers, rhythm, room }: StageOptions): StagePlan {
-  const { device, turn, bar, music, hands } = planScreen(width, height, rhythm !== undefined || song === undefined);
+export function planStage(width: number, height: number, { song, phrases, phrase, whole, fingers, rhythm, room, upright = false }: StageOptions): StagePlan {
+  const { device, turn, bar, music, hands } = planScreen(width, height, rhythm !== undefined || song === undefined, upright || rhythm !== undefined || song === undefined);
+  /** On a phone held upright, a staff needs all the width it can get. */
+  const isNarrow = upright && rhythm === undefined && width < NARROW && width < height;
   // NOTE: On larger screens the whole song stays there, so that no line changes its place when a phrase is won.
-  const shown = device === "phone" && !whole ? [phrase] : phrases;
+  const shown = (device === "phone" || isNarrow) && !whole ? [phrase] : phrases;
   if (song === undefined) {
     return { device, turn: false, bar, music: { width, height: 0 }, shown: [], ground: Math.round(ONLY_GROUND * height), help: hands, beat: LARGEST_BEAT };
   }
@@ -70,8 +76,8 @@ export function planStage(width: number, height: number, { song, phrases, phrase
   const free = Math.max(0, layout.slots[0].y);
   return {
     device, bar, shown,
-    // A rhythm with many short notes does not fit upright.
-    turn: turn || (layout.tooLarge && width < height),
+    // Many short notes do not fit upright.
+    turn: turn || (layout.tooLarge && width < height) || (isNarrow && !layout.ahead),
     music: { width: music.width, height: height - bar - found },
     ground: found,
     help: hands,

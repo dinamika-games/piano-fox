@@ -6,7 +6,7 @@ import type { Beat } from "./beat.ts";
 import type { Count } from "./count.ts";
 import type { Doubt } from "./doubt.ts";
 import type { Expected, Passage } from "./passage.ts";
-import type { Way } from "./timing.ts";
+import type { Timing, Way } from "./timing.ts";
 
 export type Kind = "waiting" | "in time" | "echo" | "free";
 
@@ -28,6 +28,8 @@ export interface NoteVerdict {
    * delay is taken out, so this is what the child did, and what a picture should show.
    */
   offset?: number;
+  /** With a beat, for a strike which belongs to a note: its time alone, also if it was another key. */
+  timing?: Timing;
   /**
    * With a beat, for a strike which belongs to a note: from this, `Timekeeper` learns. None from the first
    * "hesitated" on, as the beat then follows the child, and says nothing of a delay.

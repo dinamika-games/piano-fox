@@ -558,6 +558,30 @@ export const HURDLES_TEXTS = {
   allWon: "All hurdles taken! What a rhythm!",
 } as const;
 
+/** The game "The run", `src/games/therun.ts`. Nothing is said while the child plays. */
+export const RUN_TEXTS = {
+  begin: "Play the notes with the beat, and the fox runs along!",
+  listen: "Listen, and look at the notes. This is how it goes.",
+  now: "Now you!",
+  /** After a mistake: the missed note and the one before it. */
+  find: "First only these notes, without the beat.",
+  toThePhrase: "Found! Now from the start, with the beat.",
+  /** A wrong tone has its words in `wrongToneText`. */
+  mistakes: {
+    "too early": "The right note, but a little too early.",
+    "too late": "The right note, but a little too late.",
+    missing: "I heard nothing at this note.",
+  },
+  /** Never any blame: it was our ears. */
+  unsure: "My ears missed something. Once more, please!",
+  gettingToKnow: "Now I know how your piano sounds here. Once more, please!",
+  hesitated: "All the right notes! Once more, together with the beat!",
+  won: "What a run! That was right, all of it.",
+  lessHelp: "Well done! Now with less help.",
+  otherHalf: "Well done! Now the other half.",
+  allWon: "All the way to the end! You can play the song.",
+} as const;
+
 /** The game "Hide and seek", `src/games/hideandseek.ts`. No text names a key, as the child shall find it by ear. */
 export const HIDE_TEXTS = {
   listen: "Listen! Who is calling?",
@@ -592,10 +616,10 @@ export const WRONG_TONE_TEXTS = {
 export const GAMES_PAGE_TEXTS = {
   title: "🦊 The games",
   game: "Game",
-  games: { stones: "Stepping stones", hurdles: "Hurdles", burrows: "Hide and seek", trial: "only the frame, very plain" },
+  games: { stones: "Stepping stones", hurdles: "Hurdles", burrows: "Hide and seek", run: "The run", trial: "only the frame, very plain" },
   tones: { label: "Notes", five: "C D E F G, all of world 1", three: "C D E, as in Hot Cross Buns" },
-  frame: "For the plain game, and the music of Hurdles",
-  hint: "Stepping stones: play the note on the next stone, and the fox jumps there. Hurdles: clap each note when it is due; the space bar, any other key of the piano, or a tap anywhere on the screen does it, too. Hide and seek: play the tone which calls, and the fox digs there; the round button, or the space bar, lets it call again. The plain game only tries out the frame: the fox stands on the note to be played, and jumps on. On the keys of the computer, A S D F G are C D E F G, in the other games the space bar is a clap, and Escape is the pause.",
+  frame: "For the plain game, and the music of Hurdles and The run",
+  hint: "Stepping stones: play the note on the next stone, and the fox jumps there. Hurdles: clap each note when it is due; the space bar, any other key of the piano, or a tap anywhere on the screen does it, too. Hide and seek: play the tone which calls, and the fox digs there; the round button, or the space bar, lets it call again. The run: play the notes of the song with the beat; the flower tells that the note was right, the paw print below that it came in time. The plain game only tries out the frame: the fox stands on the note to be played, and jumps on. On the keys of the computer, A S D F G are C D E F G, in the other games the space bar is a clap, and Escape is the pause.",
   rules: {
     label: "Rules",
     song: "in time: phrase by phrase",

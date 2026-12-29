@@ -40,12 +40,13 @@ export interface ScreenPlan {
 
 /**
  * `width` and `height` are without what the notch and the bars of the browser cover. A rhythm on
- * one line is low and narrow, so clapping games also work on a phone held upright.
+ * one line is low and narrow, so clapping games also work on a phone held upright. `mayBeUpright`: other
+ * notes shall be tried there as well, over several lines.
  */
-export function planScreen(width: number, height: number, onlyRhythm = false): ScreenPlan {
+export function planScreen(width: number, height: number, onlyRhythm = false, mayBeUpright = onlyRhythm): ScreenPlan {
   const upright = width < height;
   const phone = Math.min(width, height) < PHONE;
-  const device = phone && !(upright && onlyRhythm) ? "phone" : upright ? "tall" : "wide";
+  const device = phone && !(upright && mayBeUpright) ? "phone" : upright ? "tall" : "wide";
   const hands = phone || onlyRhythm ? 0 : Math.round(Math.min(200, Math.max(96, 0.17 * height)));
   return {
     device,
@@ -103,7 +104,11 @@ export interface Layout {
   tooLarge: boolean;
 }
 
-/** Along the line of a rhythm, what a game needs above and below it, with the notes themselves; in distances of the lines. */
+/**
+ * What a game needs above and below the music, in distances of the lines. Along the line of a rhythm, with the notes themselves;
+ * on a staff, `below` comes below all notes and fingers, and `above` is not used, as there is room for the fox anyway. With two
+ * staffs there is no more room: there is some between them.
+ */
 export interface Room {
   above: number;
   below: number;
@@ -115,7 +120,7 @@ export interface LayoutOptions {
   fingers: boolean;
   /** Only the rhythm of this hand, on one line. */
   rhythm?: Hand;
-  /** What the game draws along the line of a rhythm. */
+  /** What the game draws along the music. */
   room?: Room;
   device: Device;
   width: number;
@@ -323,7 +328,7 @@ export function extentOf(written: WrittenSong, line: MusicLine, { fingers, rhyth
   return {
     width,
     above: fox ? Math.max(FOX, first.above) : first.above,
-    below: (second ?? first).below,
+    below: (second ?? first).below + (fox && second === undefined ? (room?.below ?? 0) : 0),
     gap: second === undefined ? 0 : Math.max(5, first.below + second.above + 0.5),
   };
 }

@@ -4,7 +4,7 @@
 // The staff stays as it is engraved. The river and the stones lie behind it, and are so pale that black on them is as
 // easy to read as on paper (tools/game/check.mjs, "contrast").
 
-import { type Distance, lineOf } from "../judge/distance.ts";
+import type { Distance } from "../judge/distance.ts";
 import type { Expected } from "../judge/passage.ts";
 import type { Where } from "../game/foxactor.ts";
 import { wantsLessMotion } from "../game/foxpictures.ts";
@@ -12,8 +12,8 @@ import type { Game, GameKind } from "../game/game.ts";
 import type { Part } from "../game/rules.ts";
 import type { Stage } from "../game/stage.ts";
 import { createThing, THINGS } from "../game/things.ts";
-import type { HeadPlace } from "../music/sheet.ts";
 import { STONES_TEXTS as TEXTS } from "../texts.ts";
+import { heardNote, lowestLine, yOf } from "./heardnote.ts";
 import { wrongToneText } from "./wrongtone.ts";
 import "./steppingstones.css";
 
@@ -34,15 +34,11 @@ const ABOVE = 2;
 /** Where on the grass the fox starts, and where it gets out of the water. */
 const START: Where = { across: 0.09 };
 const END: Where = { across: 0.94 };
-/** So far right of the right note the heard one is shown, in distances of the lines. */
-const HEARD_BESIDE = 2.1;
 /** In seconds. */
 const SPLASHES = 0.9;
 const RESTS = 0.25;
 /** After this time without a sound, the fox tells that it waits. */
 const PATIENT = 20;
-/** The lowest line of each staff, as `lineOf` counts: E4 and G2. */
-const LOWEST_LINE = { right: 30, left: 18 } as const;
 
 export const steppingStones: GameKind = { rules: "reading", movements: ["wobble"], things: ["stone-pale", "splash"], make };
 
@@ -245,51 +241,6 @@ function make(stage: Stage): Game {
       }
     },
   };
-}
-
-const lowestLine = ({ notes }: Expected) => LOWEST_LINE[notes[0].hand];
-
-/** Where a line or space of the staff is, counted as by `lineOf`. */
-const yOf = ({ notes: [note] }: Expected, { y, lineDistance }: HeadPlace, line: number) => y + ((lineOf(note.key) - line) * lineDistance) / 2;
-
-/**
- * The heard note as a mere outline, with its ledger lines, and an arrow up or down, the way to the right one. It has no stem, and
- * its shape differs, not only its colour, so nobody takes it for one of the notes to be played.
- */
-function heardNote(note: Expected, place: HeadPlace, { steps, heard }: Distance): SVGSVGElement | undefined {
-  if (Math.abs(steps) > 9) return undefined;
-  const { x, lineDistance: d } = place;
-  const wanted = lineOf(note.notes[0].key);
-  const line = wanted - steps;
-  const lowest = lowestLine(note);
-  const y = yOf(note, place, line);
-  const ledgers: number[] = [];
-  for (let at = lowest - 2; at >= line; at -= 2) ledgers.push(at);
-  for (let at = lowest + 10; at <= line; at += 2) ledgers.push(at);
-  const svg = shape("svg", { class: "stones-heard", width: 6 * d, height: 14 * d, viewBox: "0 -7 6 14", role: "img" });
-  svg.style.transform = `translate(${x}px, ${y - 7 * d}px)`;
-  const at = HEARD_BESIDE;
-  for (const one of ledgers) svg.append(shape("line", { class: "stones-ledger", x1: at - 0.95, x2: at + 0.95, y1: (line - one) / 2, y2: (line - one) / 2 }));
-  svg.append(shape("ellipse", { class: "stones-head", cx: at, cy: 0, rx: 0.66, ry: 0.46, transform: `rotate(-20 ${at} 0)` }));
-  // A black key: the sharp, as the words say.
-  if ([1, 3, 6, 8, 10].includes(heard % 12)) {
-    const sharp = shape("text", { class: "stones-sharp", x: at + 0.85, y: 0.5, "font-size": 1.6 });
-    sharp.textContent = "♯";
-    svg.append(sharp);
-  }
-  if (steps !== 0) {
-    // It starts below or above the note, on the side of the right one, and never reaches the next stone.
-    const down = -Math.sign(steps);
-    const [from, tip, to] = [0.8 * down, 1.45 * down, 1.9 * down];
-    svg.append(shape("path", { class: "stones-arrow", d: `M${at} ${from}V${to}M${at - 0.45} ${tip}L${at} ${to}L${at + 0.45} ${tip}` }));
-  }
-  return svg;
-}
-
-function shape<Tag extends keyof SVGElementTagNameMap>(tag: Tag, attributes: Record<string, string | number>): SVGElementTagNameMap[Tag] {
-  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
-  return element;
 }
 
 function layer(name: string): HTMLDivElement {

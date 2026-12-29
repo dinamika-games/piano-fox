@@ -6,8 +6,9 @@ import { setText } from "../dom.ts";
 import type { Beat } from "../judge/beat.ts";
 import type { Expected, Passage } from "../judge/passage.ts";
 import type { Hand } from "../music/abc.ts";
-import { type HeadPlace, Sheet } from "../music/sheet.ts";
+import { type HeadPlace, type LinePlace, Sheet } from "../music/sheet.ts";
 import type { Song } from "../music/song.ts";
+import type { Room } from "../music/layout.ts";
 import { beatPictureAt } from "./beatpicture.ts";
 import { createBeatView } from "./beatview.ts";
 import { FoxActor, type Leg, type Point, type Where } from "./foxactor.ts";
@@ -27,6 +28,9 @@ export interface StageOptions {
   rhythm?: Hand;
   /** With `rhythm`: `GameKind.track`. */
   track?: Track;
+  /** As in `GameKind`. */
+  room?: Room;
+  upright?: boolean;
   /** All of the song is played without a stop, as in the concert. */
   whole?: boolean;
   fingers: boolean;
@@ -55,9 +59,9 @@ const STROLL = 1;
 export interface Fox {
   /**
    * Jumps to this note or place, to land when it is `due`, or as soon as it can. Once it is there, it breathes. The first
-   * time it is simply there. Returns when it lands.
+   * time it is simply there. Returns when it lands. `then`: only after all what it was going to do.
    */
-  jumpTo(where: Where, due?: number): number;
+  jumpTo(where: Where, due?: number, then?: boolean): number;
   /** From note to note, each at its beat. */
   jumpAlong(passage: Passage, beat: Beat): void;
   /** Runs there on the ground, from one moment to another. */
@@ -68,8 +72,11 @@ export interface Fox {
   rest(): number;
   /** Puts it there at once. */
   stand(where: Where): void;
-  /** Goes along a way which is known beforehand: runs and leaps, without a stop. What it was going to do is forgotten. */
-  follow(way: readonly Leg[]): void;
+  /**
+   * Goes along a way which is known beforehand: runs and leaps, without a stop. What it was going to do is forgotten.
+   * `lands`: but a flight on which it is already is finished first.
+   */
+  follow(way: readonly Leg[], lands?: boolean): void;
   /** On its way, it loses its footing until this moment, or until its next leap, and still gets on. */
   trip(until: number): void;
   hide(): void;
@@ -132,16 +139,19 @@ export class Stage implements Game {
     const { actor } = this;
     const { moment } = options;
     this.fox = {
-      jumpTo(where, due) {
+      jumpTo(where, due, then) {
         const { now, secondsPerBeat } = moment();
-        return actor.jumpTo(where, now, { landing: due, secondsPerBeat });
+        return actor.jumpTo(where, now, { landing: due, secondsPerBeat, then });
       },
       jumpAlong: (passage, beat) => actor.jumpAlong(passage, beat, moment().now),
       runTo: (where, from, until) => actor.runTo(where, from, until, moment().secondsPerBeat),
       act: (movement, loop) => actor.act(movement, moment().now, { secondsPerBeat: moment().secondsPerBeat, loop }),
       rest: () => actor.rest(moment().now),
       stand: (where) => actor.stand(where),
-      follow: (way) => actor.follow(way, moment().secondsPerBeat),
+      follow(way, lands) {
+        const { now, secondsPerBeat } = moment();
+        actor.follow(way, secondsPerBeat, lands ? now : undefined);
+      },
       trip: (until) => actor.trip(moment().now, until),
       hide: () => actor.hide(),
     };
@@ -188,6 +198,13 @@ export class Stage implements Game {
     const highest = notes.filter(({ hand }) => rhythm === undefined || hand === rhythm).at(-1);
     const place = highest === undefined ? undefined : this.sheet?.placeOf(highest);
     return place && { ...place, y: place.y + this.top };
+  }
+
+  /** The line of music on which this note is now; `undefined` as for `placeOf`. */
+  lineOf({ notes }: Expected): LinePlace | undefined {
+    const [first] = notes;
+    const line = first && this.sheet?.lineOf(first);
+    return line && { ...line, top: line.top + this.top, bottom: line.bottom + this.top, clef: line.clef + this.top, second: line.second === undefined ? undefined : line.second + this.top, end: line.end + this.top };
   }
 
   /** Where the paws of the fox are if it stands there. */
@@ -257,14 +274,17 @@ export class Stage implements Game {
     this.width = width;
     this.height = height;
     const { song } = this;
-    const { fingers, rhythm, track, whole = false } = this.options;
-    const plan = (this.plan = planStage(width, height, { song, phrases: song?.phrases.map((_, i) => i) ?? [], phrase: this.phrase, whole, fingers, rhythm, room: track }));
+    const { fingers, rhythm, track, room = track, upright, whole = false } = this.options;
+    const plan = (this.plan = planStage(width, height, { song, phrases: song?.phrases.map((_, i) => i) ?? [], phrase: this.phrase, whole, fingers, rhythm, room, upright }));
     this.element.classList.toggle("game-upright", plan.turn);
     // NOTE: The scene ends above what the device covers at the bottom, but the meadow goes on to the edge.
     const below = this.element.clientHeight - (this.scene.offsetTop + height);
     this.meadow.setHeight(plan.ground + below);
     Object.assign(this.sheetPlace.style, { top: `${plan.bar}px`, height: `${plan.music.height}px` });
-    this.keys.style.height = `${Math.max(LEAST_KEYS, 0.9 * plan.ground)}px`;
+    // Upright, the words stand between the keys and the notes, see stage.css.
+    const keys = Math.max(LEAST_KEYS, (width < height ? 0.6 : 0.9) * plan.ground);
+    this.keys.style.height = `${keys}px`;
+    this.element.style.setProperty("--keys", `${keys}px`);
     this.help.style.height = `${plan.help}px`;
     this.beat.element.style.width = `${plan.beat}px`;
     if (!plan.turn && this.sheet !== undefined) {
@@ -279,11 +299,11 @@ export class Stage implements Game {
 
   /** The notes on the sheet, from the next `fit` on. */
   private setSong(song: Song | undefined): void {
-    const { fingers, rhythm, track } = this.options;
+    const { fingers, rhythm, track, room = track } = this.options;
     this.sheet?.end();
     this.song = song;
     this.resting = [];
-    this.sheet = song && new Sheet(this.sheetPlace, song, { phrases: song.phrases.map((_, i) => i), fingers, rhythm, room: track });
+    this.sheet = song && new Sheet(this.sheetPlace, song, { phrases: song.phrases.map((_, i) => i), fingers, rhythm, room });
   }
 
   private fittingFox(seen: Sheet["seen"]): number {

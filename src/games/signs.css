@@ -1,0 +1,19 @@
+/* See `signs.ts`. */
+
+.sign {
+  position: absolute;
+  fill: none;
+  stroke: #7a3b12;
+  stroke-width: 0.17;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* We did not hear it well: the friendly dots of `game-unclear`. */
+.sign-unsure {
+  stroke: #3b6ea5;
+}
+
+.sign-strike {
+  stroke-width: 0.22;
+}

@@ -10,6 +10,7 @@ import type { AnyChange, Part, RulesChoice } from "./rules.ts";
 import type { Stage } from "./stage.ts";
 import type { ThingName } from "./things.ts";
 import type { Track } from "./stageplan.ts";
+import type { Room } from "../music/layout.ts";
 
 /** NOTE: All times are in seconds on the clock of what one hears now, as `Moment.now`. */
 export type GameEvent =
@@ -31,13 +32,20 @@ export type GameEvent =
    * - "mistake": it may stumble, always funny and never hurt
    * - "unsure": we did not hear it well, or do not know yet how late the device is. Nothing may look like a mistake
    */
-  | { what: "verdict"; how: "right" | "mistake" | "unsure"; note?: Expected; verdict: NoteVerdict; distance?: Distance }
+  | { what: "verdict"; how: "right" | "mistake" | "unsure"; note?: Expected; verdict: NoteVerdict; distance?: Distance; time?: HeardTime }
   /** The reader has come to this note: by the beat, or as it was played. */
   | { what: "at"; note: Expected }
   /** Only when nothing is judged. */
   | { what: "played"; played: Played }
   /** The help has changed in the midst of it, e.g., the keys are shown now; or a phrase of the concert is won. */
   | { what: "changed"; part: Part; change: AnyChange };
+
+/**
+ * With a beat: how the time of a strike was, whatever the tone was; `undefined` if nothing was struck.
+ * - "waited": the beat waited for it, or found back to the child. It is no mistake
+ * - "unsure": off the beat, but perhaps only since we do not know the delay of the device yet
+ */
+export type HeardTime = "in time" | "too early" | "too late" | "waited" | "unsure";
 
 export interface Moment {
   /** In seconds: what one hears now. */
@@ -75,5 +83,9 @@ export interface GameKind {
   foxHeight?(size: { width: number; height: number }): number;
   /** Only for a rhythm on one line: the fox runs on a way of its own above the notes. */
   track?: Track;
+  /** On one staff: what the game draws below the notes, besides the notes themselves. With two staffs there is room between them. */
+  room?: Room;
+  /** On a phone held upright, it can be played as well, if the notes fit: a phrase then needs several lines. Otherwise, the phone has to be turned. */
+  upright?: boolean;
   make(stage: Stage): Game;
 }

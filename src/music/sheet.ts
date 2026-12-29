@@ -35,6 +35,25 @@ export interface SeenNote extends HeadPlace {
   fingers: readonly Box[];
 }
 
+/** The line of music where a note is now, in the same pixels. */
+export interface LinePlace {
+  left: number;
+  right: number;
+  /** The upper line of its first staff, and the lower one of its last. */
+  top: number;
+  bottom: number;
+  /** The top of its first clef, which may be higher than the staff. */
+  clef: number;
+  /** With two staffs: the upper line of the lower one. */
+  second?: number;
+  /** Here ends its place on the screen, with the `room` below it. */
+  end: number;
+  lineDistance: number;
+}
+
+/** So much higher than its staff the treble clef is, in distances of the lines. */
+const TREBLE_CLEF = 1.7;
+
 interface Line {
   element: HTMLElement;
   staff: Staff;
@@ -114,6 +133,28 @@ export class Sheet {
       return { x: offsetLeft + x, y: offsetTop + y, width, height, lineDistance: this.layout.lineDistance };
     }
     return undefined;
+  }
+
+  /** The line of music on which a note is, or undefined if it is not to be seen now. */
+  lineOf(note: Note): LinePlace | undefined {
+    const { layout } = this;
+    if (layout === undefined) return undefined;
+    const slot = this.visible().findIndex((line) => line !== undefined && this.lines.get(line)?.staff.music?.notes.has(note.places[0].from));
+    const drawn = this.lines.get(this.visible()[slot] ?? -1);
+    const staves = drawn?.staff.music?.staves ?? [];
+    if (drawn === undefined || staves.length === 0) return undefined;
+    const { offsetLeft, offsetTop } = drawn.element;
+    const heights = staves.flatMap(({ lines }) => lines);
+    return {
+      left: offsetLeft + Math.min(...staves.map(({ left }) => left)),
+      right: offsetLeft + Math.max(...staves.map(({ right }) => right)),
+      top: offsetTop + Math.min(...heights),
+      bottom: offsetTop + Math.max(...heights),
+      clef: offsetTop + Math.min(...heights) - (this.song.written.hands[0].clef === "treble" ? TREBLE_CLEF : 0) * layout.lineDistance,
+      second: staves.length < 2 ? undefined : offsetTop + Math.max(...staves.map(({ lines }) => Math.min(...lines))),
+      end: layout.slots[slot].y + layout.slotHeight,
+      lineDistance: layout.lineDistance,
+    };
   }
 
   /** All notes which are to be seen now, for whoever must not cover them. */

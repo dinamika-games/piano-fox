@@ -118,12 +118,12 @@ export class FoxActor {
 
   /**
    * Jumps there, and lands at `landing`, or as soon as it can. What it was going to do afterwards is forgotten, but a flight
-   * is finished first. The first time, it is simply there. Returns when it lands.
+   * is finished first. The first time, it is simply there. Returns when it lands. `then`: only after all it was going to do.
    */
-  jumpTo(to: Where, now: number, { landing, secondsPerBeat }: { landing?: number; secondsPerBeat: number }): number {
+  jumpTo(to: Where, now: number, { landing, secondsPerBeat, then = false }: { landing?: number; secondsPerBeat: number; then?: boolean }): number {
     this.settle(now);
     if (this.base === undefined) this.stand(to);
-    this.moves = this.moves.filter(({ takeOff }) => takeOff <= now);
+    if (!then) this.moves = this.moves.filter(({ takeOff }) => takeOff <= now);
     if (!isSame(this.goal, to)) this.addJump(to, now, landing, secondsPerBeat);
     return Math.max(now, this.moves.at(-1)?.landing ?? now);
   }
@@ -148,10 +148,22 @@ export class FoxActor {
     this.moves.push({ how: "run", to, takeOff: start, landing: Math.max(until, start + 0.01), secondsPerBeat });
   }
 
-  /** Goes along these, one after the other, and stands between them if there is time left. */
-  follow(way: readonly Leg[], secondsPerBeat: number): void {
+  /**
+   * Goes along these, one after the other, and stands between them if there is time left. With `now`, it first ends the
+   * flight on which it is, and what is left of the way then begins later.
+   */
+  follow(way: readonly Leg[], secondsPerBeat: number, now?: number): void {
     this.action = this.slip = undefined;
-    this.moves = way.map(({ from, until, ...leg }) => ({ ...leg, takeOff: from, landing: until, secondsPerBeat }));
+    if (now !== undefined) this.settle(now);
+    const flight = now === undefined ? undefined : this.moves.find(({ takeOff, landing }) => takeOff <= now && now < landing);
+    let free = flight?.landing ?? -Infinity;
+    const moves = way.map(({ from, until, ...leg }): Move => {
+      const takeOff = Math.max(from, free);
+      const landing = Math.max(until, takeOff + (leg.how === "appear" ? 0 : 0.01));
+      free = landing;
+      return { ...leg, takeOff, landing, secondsPerBeat };
+    });
+    this.moves = flight === undefined ? moves : [flight, ...moves];
   }
 
   /**

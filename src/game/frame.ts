@@ -8,11 +8,11 @@ import { distanceOf } from "../judge/distance.ts";
 import { Judge } from "../judge/judge.ts";
 import { type Expected, type Passage, passageOfKeys } from "../judge/passage.ts";
 import type { Timekeeper } from "../judge/timekeeper.ts";
-import type { News } from "../judge/try.ts";
+import type { News, NoteVerdict } from "../judge/try.ts";
 import { Waiting } from "../judge/waiting.ts";
 import type { WrittenSong } from "../music/abc.ts";
 import type { Air, Sounding } from "../sound/air.ts";
-import type { Game, GameEvent, Moment } from "./game.ts";
+import type { Game, GameEvent, HeardTime, Moment } from "./game.ts";
 import type { AnyChange, Answer, Next, Part, Rules } from "./rules.ts";
 
 /** A try with a beat begins so much later, so that its first tick can still be planned; in seconds. */
@@ -386,6 +386,14 @@ export class Frame {
     this.repeat = { at: this.options.now() + COMPARES_AFTER, why: "compare", passage: { ...passage, notes: compared.map((one, index) => ({ ...one, index, start: index })), length: compared.length } };
   }
 
+  /** By the same rules as the verdict itself. */
+  private timeOf(verdict: NoteVerdict): HeardTime | undefined {
+    const { result, timing } = verdict;
+    if (result === "hesitated") return "waited";
+    if (timing === undefined || timing === "in time") return timing;
+    return this.options.rules.isExcused({ ...verdict, result: timing }) ? "unsure" : timing;
+  }
+
   private tell(event: GameEvent): void {
     for (const game of this.options.games) game.hear?.(event);
   }
@@ -439,7 +447,7 @@ export class Frame {
       const how = isRight ? "right" : rules.isExcused(verdict) ? "unsure" : "mistake";
       const distance = distanceOf(verdict, this.current.is === "playing" ? (this.current.part.song?.written ?? written) : written);
       if (rules.kind === "ear") this.answerForEar(how, note, distance?.heard);
-      this.tell({ what: "verdict", how, note, verdict, distance });
+      this.tell({ what: "verdict", how, note, verdict, distance, time: this.timeOf(verdict) });
       if (isRight && note !== undefined && this.current.is === "playing" && this.current.part.do === "find") this.arrive(note);
     }
     if (news.what === "end") {

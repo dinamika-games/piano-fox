@@ -231,6 +231,25 @@ describe("the frame", () => {
     expect(mistake?.distance).toBeDefined();
   });
 
+  it("tells the time of a strike apart from its key, and by the same rules", () => {
+    /** The first note always comes in time. `known`: so many notes before it, so that the delay has been learnt. */
+    const timeOf = (known: number, played: { what: Played["what"]; late: number }) => {
+      const one = open(CHOICES.song, { plays: (ask, count) => (count === known ? [played] : right(ask)) });
+      one.frame.start();
+      one.run(120, () => one.of("verdict").length > known);
+      const { how, time, verdict } = one.of("verdict")[known];
+      return [how, verdict.result, time];
+    };
+    // The first phrase is E D C, and the third one C C C C D D D D.
+    expect(timeOf(1, { what: 62, late: 0 })).toEqual(["right", "right", "in time"]);
+    expect(timeOf(1, { what: 65, late: 0 })).toEqual(["mistake", "wrong", "in time"]);
+    expect(timeOf(1, { what: 62, late: 0.5 })).toEqual(["right", "hesitated", "waited"]);
+    // Too early, before we know the delay, may be our fault.
+    expect(timeOf(1, { what: 62, late: -0.3 })).toEqual(["unsure", "too early", "unsure"]);
+    expect(timeOf(10, { what: 62, late: -0.3 })).toEqual(["mistake", "too early", "too early"]);
+    expect(timeOf(11, { what: 64, late: -0.3 })).toEqual(["mistake", "wrong", "too early"]);
+  });
+
   it("a break after the offer is a pause, and then the same goes on", () => {
     const one = open(CHOICES.song, { plays: wrong });
     one.frame.start();

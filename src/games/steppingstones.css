@@ -2,8 +2,7 @@
 
 .stones-river,
 .stones-lily,
-.stones-ripple,
-.stones-heard {
+.stones-ripple {
   position: absolute;
 }
 
@@ -66,37 +65,6 @@
     transform: scale(0.2);
     opacity: 0;
   }
-}
-
-/* What was heard: an outline, so that it differs from the black notes also without colour. */
-.stones-heard {
-  left: 0;
-  top: 0;
-  overflow: visible;
-}
-
-.stones-head {
-  fill: rgb(255 253 246 / 0.9);
-  stroke: #7a3b12;
-  stroke-width: 0.17;
-  stroke-dasharray: 0.34 0.2;
-}
-
-.stones-ledger {
-  stroke: #7a3b12;
-  stroke-width: 0.1;
-}
-
-.stones-sharp {
-  fill: #7a3b12;
-}
-
-.stones-arrow {
-  fill: none;
-  stroke: #7a3b12;
-  stroke-width: 0.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* Less motion: things come and go, and nothing moves. */

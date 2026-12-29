@@ -244,6 +244,10 @@ A bare test page, no game (§9). It answers the biggest risk.
   - The picture shows only the keys from the lowest to the highest tone. Where they are on the real piano, the help with the picture of the keyboard has to show, see below
   - 👤 Missing before the box is ticked: children, a real piano with a real loudspeaker and microphone, and the Galaxy A15. Watch whether they understand without reading that a burrow belongs to a key, whether a tone of 0.5 s is long enough, and whether they often play during the call
 - [ ] **The run**
+  - `src/games/therun.ts`, to be tried on `games.html`, also on a phone held upright. How it shows tone and time as two things, and what we measured: [docs/GAMES.md](docs/GAMES.md#the-run)
+  - The song of level 1 has no eighths. For quick notes and two staffs, choose *World 3* as the music
+  - Missing, on a quiet computer: `node tools/game/run.mjs hear --quiet 8` with the Kawai, the Yamaha, and wrong tones; other programs were too busy for it
+  - 👤 Missing before the box is ticked: children at a real piano, and the Galaxy A15. Watch whether they understand without words that the flower means the key and the paw print the time, and whether they read, or only follow the fox
 - [ ] Listen, and the concert
 - [ ] The help: keyboard picture, hands with fingers, the tone heard last
 

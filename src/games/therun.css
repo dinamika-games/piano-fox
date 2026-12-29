@@ -1,0 +1,45 @@
+/* "The run", see `therun.ts`. */
+
+.run-flower {
+  position: absolute;
+  fill: #fac9bd;
+  stroke: #eeab9c;
+  stroke-width: 0.07;
+}
+
+/* The beat waited for it: only the outline of a paw print. */
+.run-waited {
+  position: absolute;
+  fill: none;
+  stroke: #9a6b52;
+  stroke-width: 0.12;
+}
+
+.run-new {
+  animation: run-new 0.3s ease-out;
+}
+
+@keyframes run-new {
+  from {
+    opacity: 0;
+  }
+}
+
+.run-flower.run-new {
+  animation-name: run-opens;
+  transform-origin: center;
+}
+
+@keyframes run-opens {
+  from {
+    transform: scale(0.2) rotate(-50deg);
+  }
+}
+
+/* Less motion: things only change. */
+@media (prefers-reduced-motion: reduce) {
+  .run-new,
+  .run-flower.run-new {
+    animation: none;
+  }
+}
