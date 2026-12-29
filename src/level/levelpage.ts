@@ -20,6 +20,7 @@ import type { Song } from "../music/song.ts";
 import { goesOnAt, nameOfLevel, ProgressStore, reachedOf, shareOf } from "../progress/store.ts";
 import { canPlay, isOpen, nextOf, type SublevelName, SUBLEVELS, waitsForAnotherDay } from "../progress/sublevels.ts";
 import { loadWay, saveWay } from "../progress/way.ts";
+import { keepScreenOnWhileUsed } from "../screen.ts";
 import { fill, LEVEL_TEXTS as TEXTS } from "../texts.ts";
 import { gameOf } from "./games.ts";
 import { type LevelPlan, planLevel } from "./levelplan.ts";
@@ -388,6 +389,8 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
     );
   }
 
+  // For as long as the page is open: it holds from tap to tap, and also from one game to the next.
+  keepScreenOnWhileUsed();
   show();
   placeFox();
   planPicture();

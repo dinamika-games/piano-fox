@@ -183,6 +183,8 @@ Each level has three stars:
 * ★★ **the beat**: the concert at the tempo of the song.
 * ★★★ **by heart or by surprise**: the concert on another day, without any help.
 
+Only the real piano earns stars. On the keys of the computer or the screen, all can be played and opens the next sublevel, but without a star (decided by the user on 2026-12-29).
+
 The third star needs another day on purpose: what counts is what stays. What "help" is, and all else which this leaves open: [docs/GAMES.md](docs/GAMES.md#the-stars).
 
 * **The morning round.** A session starts with two or three short phrases from earlier levels, chosen by how long ago and how shaky they were. That mixes old and new: beginners on the clarinet who practised in mixed order played faster at a later test (Stambaugh, 2011).
@@ -299,7 +301,7 @@ The list was written from memory: before a song goes in, its melody is compared 
 * **The lines of the staff are at least 12 CSS pixels apart**, about 2.2 mm on the Galaxy A15, to be legible from 60 cm. If the music does not fit, there are fewer bars, never smaller notes ([docs/ENGRAVING.md](docs/ENGRAVING.md#on-each-screen)).
 * **No line of music ever moves.** When the child has left a line, the next one to come takes its place, so one can always look ahead. For both hands on a phone there is often room for one line only: there, the music has to wait at the end of the line.
 
-* The screen stays on during a level (Screen Wake Lock). All buttons are large enough for a child's finger; after the first tap, which the browser needs to start the sound, a level runs without touching the screen.
+* The screen stays on during a level (Screen Wake Lock), until nobody has played or tapped for five minutes: then the battery counts. All buttons are large enough for a child's finger; after the first tap, which the browser needs to start the sound, a level runs without touching the screen.
 * **The notes stay correctly engraved.** The landscape grows around them: grass on the lines, lanterns, snow. The fox lands *on* the note heads. If decoration and legibility conflict, legibility wins.
 * The two hands are at the bottom of the screen, with the finger to use (as in *Mario Teaches Typing*). They fade out as the level goes on.
 * The note heard last is always shown small in a corner. So the child sees that the computer listens, and the adult sees why something was not accepted.

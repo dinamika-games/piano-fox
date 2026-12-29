@@ -174,6 +174,21 @@ For *Hide and seek*, `src/games/hideandseek.ts` and `src/judge/drawncalls.ts`. C
 * **W3C (2023).** Web Content Accessibility Guidelines (WCAG) 2.2, criterion 2.3.1, "Three flashes or below threshold". [w3.org](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)
   What must not flash, and how large it may be: `src/game/beatview.ts`. [read, this criterion only]
 
+## The screen and the first tap
+
+Checked on 2026-12-29. What we take from each: [LEVEL.md](LEVEL.md#the-screen-and-the-sound).
+
+* **WHATWG (2026).** HTML Standard, section "Tracking user activation". [html.spec.whatwg.org](https://html.spec.whatwg.org/multipage/interaction.html#tracking-user-activation)
+  Which events count as a tap: `src/sound/start.ts`. [read, in parts]
+* **Cáceres, M. (ed.) (2026).** Screen Wake Lock API. W3C Working Draft, 24 December 2026. [w3.org](https://www.w3.org/TR/screen-wake-lock/)
+  Keeping the screen on, and when the browser ends or refuses that: `src/screen.ts`. [read, in parts]
+* **Adenot, P., and Wilson, M. (eds.) (2026).** Web Audio API 1.1. W3C Editor's Draft, 21 December 2026. [webaudio.github.io](https://webaudio.github.io/web-audio-api/)
+  What happens to the sound before a tap and during a call: `src/sound/start.ts`. [read, in parts]
+* **Cáceres, M. (2023).** The User Activation API. WebKit blog. [webkit.org](https://webkit.org/blog/13862/the-user-activation-api/)
+  That Safari counts the same events. [read]
+* **WebKit bug 263627 (2023).** AudioContext is not consistently resumed when page is brought to foreground. [bugs.webkit.org](https://bugs.webkit.org/show_bug.cgi?id=263627)
+  Looking at the clock and not only at the state, and suspending and resuming (comment 3): `src/sound/start.ts`. [read]
+
 ## Judging the time
 
 [TIMING.md](TIMING.md) tells how it works, and what we measured with made-up children. Checked on 2026-12-28.

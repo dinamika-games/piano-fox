@@ -15,7 +15,7 @@ import { forgetClaps, loadClaps, saveClaps } from "../hearing/clapstore.ts";
 import { gameStorage, loadPiano, savePiano } from "../hearing/pianostore.ts";
 import { ASKED_KEYS } from "../hearing/tuning.ts";
 import { describeProblem, platformOf } from "../input/problems.ts";
-import { keepScreenOn } from "../screen.ts";
+import { keepScreenOnWhileUsed } from "../screen.ts";
 import { saveDelay } from "../sound/delaystore.ts";
 import { fill, HELLO_TEXTS as TEXTS, keyName } from "../texts.ts";
 import { type Ears, openEars, problemIn } from "./ears.ts";
@@ -408,13 +408,18 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
     try {
       const opened = await openEars(own.what, {
         onMeasured: heard((measured) => own.addMeasured(measured)),
-        onSound: heard((sound) => own.addSound(sound)),
+        onSound: heard((sound) => {
+          screen.used();
+          own.addSound(sound);
+        }),
         onStrike: heard((seconds) => {
+          screen.used();
           own.addStrike(seconds);
           if (own.scene.is === "loading") hop();
         }),
         onHeardUntil: heard((seconds) => own.setHeardUntil(seconds)),
         onNetwork(network) {
+          if (network.state === "loading" && isMine()) screen.used();
           if (network.state === "broken") details = network.message;
           if (isMine()) own.setNetwork(network);
         },
@@ -555,7 +560,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   window.addEventListener("keydown", ({ code, repeat }) => {
     if (code === "Escape" && !repeat) leave(undefined);
   }, { signal: ended.signal });
-  const letScreenOff = keepScreenOn();
+  const screen = keepScreenOnWhileUsed();
 
   function close(): void {
     if (isClosed) return;
@@ -565,7 +570,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
     endEars();
     observer.disconnect();
     ended.abort();
-    letScreenOff();
+    screen.stop();
     element.remove();
   }
   function leave(by: Way | undefined): void {

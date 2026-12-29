@@ -13,7 +13,8 @@ import type { RepetitionState } from "../judge/repetition.ts";
 import { Timekeeper, type TimekeeperState } from "../judge/timekeeper.ts";
 import type { Hand } from "../music/abc.ts";
 import type { BandNote } from "../music/band.ts";
-import { keepScreenOn } from "../screen.ts";
+import { keepScreenOnWhileUsed } from "../screen.ts";
+import { startSound } from "../sound/start.ts";
 import type { Strike } from "../sound/strike.ts";
 import { fill, GAME_TEXTS as TEXTS, HELP_TEXTS, TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS } from "../texts.ts";
 import type { Coat } from "./coat.ts";
@@ -204,6 +205,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   }
 
   function hear(played: Played): void {
+    screen.used();
     corner?.add(played);
     frame?.add(played);
   }
@@ -229,7 +231,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) frame?.pause();
   }, { signal });
-  const letScreenOff = keepScreenOn();
+  const screen = keepScreenOnWhileUsed();
 
   const observer = new ResizeObserver(() => {
     if (!isClosed && !stage.isFitted) fit();
@@ -250,10 +252,11 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     frame?.draw();
   }
 
-  /** The browser may have stopped the sound meanwhile, e.g., for a call. */
+  /** The browser may have stopped the sound meanwhile, e.g., for a call. As long as it holds it, the pause stays, and the next tap tries again. */
   function goOn(): void {
-    void sound?.context.resume().then(() => {
-      if (!isClosed && !isTurned) frame?.resume();
+    if (sound === undefined) return;
+    startSound(sound.context).then(() => {
+      if (!isClosed && !isTurned && !document.hidden) frame?.resume();
     }, () => {});
   }
 
@@ -335,6 +338,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
         openGameSound(listens && !isListened ? mode : undefined, {
           onPlayed: hear,
           onUnclear(seconds) {
+            screen.used();
             corner?.addUnclear(seconds);
             frame?.addUnclear(seconds);
           },
@@ -342,6 +346,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
           onHeardUntil: (seconds) => frame?.setHeardUntil(seconds),
           onTooSoft: () => rules.setTooSoft(),
           onLoading({ loaded, total }) {
+            screen.used();
             // From the cache, it is here at once, and nobody could read it.
             if (card.hidden || isClosed || total === undefined || loaded >= total || performance.now() - began < 1500) return;
             show(TEXTS.loading, fill(TEXTS.loaded, { loaded: Math.floor(loaded / 1e6), total: Math.ceil(total / 1e6) }));
@@ -392,7 +397,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   function offerStart(): void {
     // NOTE: Most often the tap which opened the game has already allowed the sound.
     if (sound?.context.state === "running") return begin();
-    show(TEXTS.start.slice(2), TEXTS.startHint, [[TEXTS.start, () => sound?.context.resume().then(begin, () => {})]]);
+    show(TEXTS.start.slice(2), TEXTS.startHint, [[TEXTS.start, () => sound === undefined ? undefined : void startSound(sound.context).then(begin, () => {})]]);
   }
 
   function begin(): void {
@@ -455,7 +460,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     hello?.close();
     ended.abort();
     endKeys();
-    letScreenOff();
+    screen.stop();
     if (frame === undefined) stage.end();
     else frame.stop();
     sound?.close();

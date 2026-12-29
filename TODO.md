@@ -268,8 +268,10 @@ A bare test page, no game (§9). It answers the biggest risk.
   - It is what opens at `index.html`; the test page is now at `test.html`. What opens what, how the child plays, what is kept, and where the next two tasks begin: [docs/LEVEL.md](docs/LEVEL.md)
   - Played in Chrome from the first screen to the end of the concert, by `tools/game/level.mjs`: [what was tried](docs/LEVEL.md#what-was-tried)
   - 👤 Missing before the box is ticked: children, a real piano, and the Galaxy A15. Watch whether they find the next step without reading, whether they find the way back after a pause, and whether the button in the corner tempts them to press it. Try a real call in the middle of a game
-  - Our choices, for you to look at: the sublevels open one after the other, and playing on keys or the screen earns no star
+  - Decided by the user on 2026-12-29: the sublevels open one after the other, and only the real piano earns stars, not the keys of the computer or the screen
 - [ ] Keep the screen on; first tap to start the sound
+  - `src/screen.ts` and `src/sound/start.ts`. When the screen may turn off, what counts as a tap in which browser, and what was tried in Chrome by `tools/game/awake.mjs`: [docs/LEVEL.md](docs/LEVEL.md#the-screen-and-the-sound)
+  - 👤 Missing before the box is ticked: the Galaxy A15, a real call in the midst of a game, Safari on an iPhone or iPad, and Firefox. Watch whether the screen stays on, whether the first tap is enough for the sound, and whether a tap brings the sound back after the call
 - [ ] Spoken instructions in one language, provisional voice
 - [ ] Robot which plays the level, with and without mistakes, as a test
 

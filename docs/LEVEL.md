@@ -33,11 +33,11 @@ The way to the test page from the game: the button in the upper right corner, th
 
 ## What is open, and what comes next
 
-DESIGN.md says that each sublevel can be repeated at any time, and that they are six in this order. The rest are our choices:
+DESIGN.md says that each sublevel can be repeated at any time, and that they are six in this order. The user decided on 2026-12-29 that they open one after the other, and that only the real piano earns stars. The rest are our choices:
 
-* **They open one after the other**, as soon as the one before is won, no matter by which way to play. What was won stays open for ever.
+* **They open one after the other** (decided by the user), as soon as the one before is won, no matter by which way to play. What was won stays open for ever.
 * **Who only claps** has *Listen* and *Hurdles*. The others are stepped over, not won. When both are won, the next step is the button in the corner: we need a piano. Back at the piano, the others come in their order.
-* **On the keys of the computer or the screen**, all six work, and open the next ones. They earn no star, and the fox says so kindly after *The run* and *The concert*.
+* **On the keys of the computer or the screen**, all six work, and open the next ones. They earn no star (decided by the user), and the fox says so kindly after *The run* and *The concert*.
 * **When all six are won**, the next step is the concert, as long as it brings a star today: the first two at the piano, or the third on another day. On the same day, a little moon stands at the third star, as it sleeps until tomorrow. After that, the child plays what it likes.
 * **The choice between two games** in sublevels 2 to 4 begins when a child knows two (step 2 of [TODO.md](../TODO.md)). `Sublevel.games` is a list already, and what was begun is kept with the name of its game.
 
@@ -54,6 +54,41 @@ The button in the upper right corner shows it, and changes it: at the piano, onl
 As in all games ([GAMES.md](GAMES.md#pause)), with three pictures: go on, from the beginning, out of the game. *From the beginning* asks once more if something is won already, as that is lost then. A game which was left goes on at the same phrase, whether it was left by the button, by closing the page, or as the battery was empty. If the page is in the background when a game has finished loading, it waits in the pause.
 
 A game closes by itself at its end. Whoever leaves while the game still cheers, or while the band plays, has won it all the same. The band then plays at the next tap on the concert, on the same day.
+
+## The screen and the sound
+
+**The screen stays on while somebody plays** (`src/screen.ts`, with the [Screen Wake Lock API](https://www.w3.org/TR/screen-wake-lock/)): on this screen, in the games, and in the two Hellos.
+
+* **After five minutes without a tap, a tone or a clap, it may turn off** as usual, for the battery; the game then goes into its pause. Our choice: longer than any pause for thought, and than *Listen* and the band. A tap or a tone keeps it on again. While something is loaded, it stays on, too.
+* **In the background**, the browser takes the lock back. We ask for it again when the page returns.
+* **Refused or missing:** nothing is said, and nothing else changes. The next tap asks again. Safari grants it only within some seconds after a tap, or if it did so before ([its code](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/Modules/screen-wake-lock/WakeLock.cpp)), so there the lock begins with the first tap. A browser may also ignore the wish with a low battery, and does not tell.
+* `keepScreenOn`, for the speed measurement and the recordings, holds it to the end, whatever happens.
+
+**The sound starts with the first tap** (`src/sound/start.ts`).
+
+* **What counts as a tap** is the same list in the [HTML Standard](https://html.spec.whatwg.org/multipage/interaction.html#activation-triggering-input-event), in [Safari](https://webkit.org/blog/13862/the-user-activation-api/) and in the [code of Firefox](https://github.com/mozilla-firefox/firefox/blob/main/dom/events/EventStateManager.cpp); Chrome [says](https://developer.chrome.com/blog/autoplay) "click, tap, etc.":
+
+  | Counts | Does not count |
+  |---|---|
+  | `keydown`, but not Escape or a key of the browser itself | Escape |
+  | `mousedown`; `pointerdown` of a mouse | `pointerdown` of a finger or a pen |
+  | `pointerup` of a finger or a pen; `touchend` | `touchstart`, scrolling, moving the mouse, a tone at the piano |
+
+  So we listen to `pointerup`, `touchend`, `keydown` and `click`: with each tap which counts, one of them comes.
+* **The AudioContext of a game without a microphone is made within the tap** which opens the game. So one tap is enough. With the microphone, it comes later; that is allowed as well, as whoever may listen may also sound ([code of Safari](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/Modules/webaudio/AudioContext.cpp)). If a browser still wants a tap, the game shows ▶.
+* **After a call or another app**, the game waits in its pause. Each tap, and coming back to the page, tries to start the sound. During the call, the browser refuses ([Web Audio API](https://webaudio.github.io/web-audio-api/#dom-audiocontext-resume)): then the pause stays, until a later tap.
+* **Safari may say "running" though the clock of the sound stands still** ([WebKit bug 263627](https://bugs.webkit.org/show_bug.cgi?id=263627)). If it stands for a second, we suspend and resume it, which helped the author of a comment there.
+
+**What was tried** (2026-12-29, `node tools/game/awake.mjs idle`, on the built page in headless Chrome, load 4 to 9): all was as it should be.
+
+* Before the first tap nothing sounded. One tap was enough for the sound and the lock, with the mouse and with a finger, also while the screen drew itself anew.
+* With another tab in front, the lock was gone and the game in its pause; on return, the lock was back. When the sound was suspended, as for a call, the game went into its pause, and a tap brought both back.
+* With the lock refused, or missing, "Listen" played all the same.
+* Nobody touched it: after 280 seconds there was a lock, after 310 none, and after a tap again.
+* The whole level still plays through on the keys of the computer, and the pause works (`level.mjs keys`, `level.mjs pause`).
+* **A bug which this found:** if the level drew itself anew while the finger was on a picture, the browser told no click, and the tap was lost. Now the picture itself takes no part in the tap, only its button, which stays.
+
+**Not tried:** a phone, a real call, a real screen which turns off, Safari and Firefox. What we say of them is from their documents and their code.
 
 ## What is kept
 
@@ -79,7 +114,7 @@ In `localStorage`, under `piano-fox`, after each change:
 ## For the next tasks
 
 * **Spoken words:** all the fox says here is in `LEVEL_TEXTS.says`, whole sentences without gaps, and goes through `say` in `levelpage.ts`. The browser allows sound only after the first tap, so the very first sentence cannot be spoken by itself.
-* **The first tap, and keeping the screen on:** `tap` in `levelpage.ts` is where each game begins, always by a tap. The games and the two Hellos keep the screen on by themselves (`keepScreenOn`); this screen does not yet.
+* **The first tap:** `tap` in `levelpage.ts` is where each game begins, always by a tap. Make the AudioContext for the voice in it, before anything is awaited, and give it to `startWithTap`.
 * **The robot:** with `?watch` in the address, all a game is told is written into `gameEvents` of the window, as on `games.html`. `tools/game/level.mjs` plays with it.
 
 ## What was tried
