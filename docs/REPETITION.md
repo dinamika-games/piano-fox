@@ -9,7 +9,7 @@ What happens when a tone is missed ([DESIGN.md](../DESIGN.md), section 4), above
 | What these two have in common: the stages, the halves, the offers | `Ladder` | `src/judge/ladder.ts` |
 | Reading and ear games | `Rounds` | `src/judge/rounds.ts`; for *Hide and seek* [`drawncalls.ts`](#calls-drawn-by-lot) |
 | Why we are not sure, for the advice | `doubt.ts`: `whyOf`, `Trouble`; the words in `TROUBLE_TEXTS` | `src/judge/doubt.ts`, `src/texts.ts` |
-| "That was E. We need D, one step down" | `distanceOf(verdict, song.written)` | `src/judge/distance.ts` |
+| How far the heard tone was from the right one | `distanceOf(verdict, song.written)` | `src/judge/distance.ts` |
 
 Stopping, finding the exact place, slowing down and repeating until it is right follows Duke, Simmons and Cash (2009), see [REFERENCES.md](REFERENCES.md). They watched advanced adults; the numbers and the order of the help are ours, and no child has tried them yet.
 

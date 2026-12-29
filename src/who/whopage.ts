@@ -63,7 +63,6 @@ export function openWho(parent: HTMLElement, { store, storage, context, isPlayin
 
   function show(line: string, how: () => void, back: () => void): void {
     [draw, goBack] = [how, back];
-    if (words.text !== line) speaker.stop();
     words.text = line;
     place.replaceChildren();
     place.scrollTop = 0;
@@ -73,7 +72,8 @@ export function openWho(parent: HTMLElement, { store, storage, context, isPlayin
     ended.abort();
     clearInterval(timer);
     observer.disconnect();
-    speaker.stop();
+    // What it has begun, it says to its end over the next screen.
+    speaker.leave();
     element.remove();
     onClose();
   }
@@ -165,7 +165,7 @@ export function openWho(parent: HTMLElement, { store, storage, context, isPlayin
 
     function drawChoices(): void {
       const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.choice : undefined;
-      show(child === undefined ? TEXTS.says.new : TEXTS.says.change, drawChoices, showAll);
+      show(TEXTS.says.colours, drawChoices, showAll);
       const all = addTo(place, "div", "", "who-dress");
       const left = addTo(all, "div", "", "who-left");
       const seen = addTo(left, "div", "", "who-seen");

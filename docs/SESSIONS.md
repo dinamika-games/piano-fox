@@ -20,7 +20,7 @@ Each child has a session of its own, and finds it by its fox ([DESIGN.md](../DES
 
 ### Deleting
 
-Behind the pencil, in the box *For an adult*. It asks once more, with the picture of this fox, what will be lost, and a sum such as 7 × 8. The button works only when the sum is right, and after a wrong answer there is another one. The large button is *Do not delete*, and the fox says: "Stop! Please fetch a grown-up." Deleted is deleted; only an earlier [backup](BACKUP.md) can bring the child back.
+Behind the pencil, in the box *For an adult*. It asks once more, with the picture of this fox, what will be lost, and a sum such as 7 × 8. The button works only when the sum is right, and after a wrong answer there is another one. The large button is *Do not delete*, and the fox says: "Ask a grown-up!" Deleted is deleted; only an earlier [backup](BACKUP.md) can bring the child back.
 
 **Nothing of the child stays**, neither its name nor what it had won: not in the second copy ([below](#nothing-which-was-won-gets-lost)), and not in what was damaged and put aside. If that is too damaged to take one child out of it, it is deleted as a whole. Tried on 2026-12-29 in Chrome with `node tools/game/sessions.mjs gone`: opened anew, killed 0.1 s after the deletion, and with only `localStorage` cleared. When killed, `localStorage` still had the child, and what was put aside came back at first; now it is cleaned again when the page opens. How long the browser keeps old bytes in its own files on the disk is up to it.
 
@@ -61,7 +61,7 @@ The format is in [LEVEL.md](LEVEL.md#what-is-kept). A session has got four field
 A child saves nothing itself. Everything is kept at each change: a phrase won, more or less help, an offer answered. A phrase which is broken off in the midst counts nothing, and begins again.
 
 * **Where it goes on:** at the same phrase, tempo and help, in all six sublevels. The keys which were shown to who looked for a note in vain are still shown, also after a pause. Whoever closed the page at the offer of a break has had the break: it is not asked first thing.
-* **What the child sees:** the fox stands on the picture where it was, with the ring for how far it is, and says "We are not done here yet."
+* **What the child sees:** the fox stands on the picture where it was, with the ring for how far it is, and says "Tap the picture!"
 * **There are two copies**, in `localStorage` and in the IndexedDB of the browser (`src/progress/mirror.ts`). Chrome alone wrote the first one too late: when we killed it 3 s after a change, the change was lost, and of 12 changes in a minute it had only the first. With the second copy, all was there when it was killed 0.2 s after a phrase was won. When the page opens, it takes the later copy; the time is in `piano-fox-kept-at`.
 * **An old page beside a newer one**, in another tab, or brought back by the button of the browser: in each game, whoever is further is right. The old page may play on, but does not take back what was won in the newer one.
 * **Damaged data** is put aside, also if only a part is damaged, and the game goes on with the rest. If there is no room to put it aside, it stays where it is, and nothing is written over it. A line below the pictures tells an adult.

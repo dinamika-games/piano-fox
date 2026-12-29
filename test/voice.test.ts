@@ -6,16 +6,15 @@ import { describe, expect, it } from "vitest";
 import { Frame, type Voice } from "../src/game/frame.ts";
 import type { GameEvent } from "../src/game/game.ts";
 import { type RulesChoice, rulesOf } from "../src/game/rules.ts";
-import { wrongToneText } from "../src/games/wrongtone.ts";
 import { ClapFinder, playedOf } from "../src/hearing/clapfinder.ts";
 import { isOnlyVoice, type Span } from "../src/hearing/deaf.ts";
 import { passageOfKeys } from "../src/judge/passage.ts";
 import { Timekeeper } from "../src/judge/timekeeper.ts";
 import { Air, RINGS } from "../src/sound/air.ts";
-import { CONCERT_TEXTS, GAME_TEXTS, HELLO_TEXTS, HELP_TEXTS, HIDE_TEXTS, HURDLES_TEXTS, LEVEL_TEXTS, LISTEN_TEXTS, RUN_TEXTS, STONES_TEXTS, TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS } from "../src/texts.ts";
-import { filesFor, filesForGame, filesOf, SENTENCES } from "../src/voice/sentences.ts";
+import { CONCERT_TEXTS, GAME_TEXTS, HELLO_TEXTS, HIDE_TEXTS, HURDLES_TEXTS, LEVEL_TEXTS, LISTEN_TEXTS, RUN_TEXTS, SAYS, STONES_TEXTS, TROUBLE_TEXTS, WHO_TEXTS } from "../src/texts.ts";
+import { fileOf, filesFor, filesForGame, SENTENCES } from "../src/voice/sentences.ts";
 import { isVoiceOn, setVoiceOn } from "../src/voice/setting.ts";
-import { Memory, type Mouth, Speaker, type Spoken } from "../src/voice/speaker.ts";
+import { BREATH, Memory, type Mouth, Speaker, type Spoken } from "../src/voice/speaker.ts";
 import { pointerIn } from "../tools/recordings/rules.mjs";
 import { SONGS } from "./game.ts";
 
@@ -40,11 +39,12 @@ describe("the files of the voice", () => {
   it("have short names which every server and disk can tell apart", () => {
     const names = SENTENCES.map(({ name }) => name);
     expect(new Set(names).size).toBe(names.length);
-    for (const name of names) expect(name).toMatch(/^[a-z0-9.-]{3,50}$/);
+    for (const name of names) expect(name).toMatch(/^[a-z0-9-]{3,20}$/);
   });
 
-  it("are not too long for a child", () => {
-    for (const [name, { seconds }] of Object.entries(INDEX.sentences)) expect(seconds, name).toBeLessThan(8.5);
+  it("are very short, as a child hears them again and again", () => {
+    for (const { name, text } of SENTENCES) expect(text.split(" ").length, name).toBeLessThanOrEqual(4);
+    for (const [name, { seconds }] of Object.entries(INDEX.sentences)) expect(seconds, name).toBeLessThan(1.5);
   });
 });
 
@@ -53,72 +53,59 @@ const all = (texts: Texts): string[] => (typeof texts === "string" ? [texts] : O
 
 describe("what the fox can say", () => {
   const { again: _label, ...hide } = HIDE_TEXTS;
+  // On a digital piano, the same is another word.
+  const { beginByKey: _byKey, ...hurdles } = HURDLES_TEXTS;
   it.each(Object.entries({
-    level: LEVEL_TEXTS.says, hello: HELLO_TEXTS.says, stones: STONES_TEXTS, hurdles: HURDLES_TEXTS, run: RUN_TEXTS, listen: LISTEN_TEXTS, concert: CONCERT_TEXTS, hide, trouble: TROUBLE_TEXTS,
-    help: [HELP_TEXTS.showKeys, HELP_TEXTS.showButton, HELP_TEXTS.title], cards: [GAME_TEXTS.offer, GAME_TEXTS.late, GAME_TEXTS.ready, GAME_TEXTS.readyByKey, GAME_TEXTS.noPiano, GAME_TEXTS.turn, GAME_TEXTS.asksAgain, GAME_TEXTS.done],
-  }) as [string, Texts][])("is all of %s", (_, texts) => {
-    for (const text of all(texts).filter((text) => text !== "")) expect(filesOf(text), text).toBeDefined();
+    level: LEVEL_TEXTS.says, who: WHO_TEXTS.says, hello: HELLO_TEXTS.says, stones: STONES_TEXTS, hurdles: [hurdles, GAME_TEXTS.ready], run: RUN_TEXTS, listen: LISTEN_TEXTS, concert: CONCERT_TEXTS, hide,
+  }) as [string, Texts][])("is at most four phrases for %s, all spoken", (name, texts) => {
+    const phrases = new Set(all(texts).filter((text) => text !== ""));
+    for (const text of phrases) expect(fileOf(text), text).toBeDefined();
+    // "Listen" takes over all words of the run, but can come to none of these: nothing is judged.
+    if (name === "listen") for (const text of [SAYS.turn, SAYS.again]) phrases.delete(text);
+    expect(phrases.size).toBeLessThanOrEqual(4);
   });
 
-  it("is two sentences one after the other, as after a mistake", () => {
-    expect(filesOf(`${HURDLES_TEXTS.mistakes.missing} ${HURDLES_TEXTS.again}`)).toEqual(["hurdles.mistakes.missing", "hurdles.again"]);
-    expect(filesOf(`${TROUBLE_OFFER_TEXTS.title} ${TROUBLE_TEXTS.talking}`)).toHaveLength(2);
-  });
-
-  it("is each wrong tone, whatever was heard and wanted", () => {
-    for (let heard = 21; heard <= 108; heard++) {
-      for (let wanted = 43; wanted <= 81; wanted++) {
-        if (heard === wanted) continue;
-        const semitones = wanted - heard;
-        for (const steps of [Math.round((semitones * 7) / 12), Math.trunc((semitones * 7) / 12)]) {
-          const text = wrongToneText({ heard, wanted, steps, semitones });
-          expect(filesOf(text), text).toBeDefined();
-          expect(text).not.toContain("|");
-        }
-      }
-    }
-    expect(wrongToneText({ heard: 64, wanted: 62, steps: -1, semitones: -2 })).toBe("That was E. We need D, one step down.");
-    expect(filesOf("That was E. We need D, one step down.")).toEqual(["tone.one-up.1.e", "tone.one-up.2.d", "tone.one-down.3"]);
+  it("is each phrase somewhere, so that no file is there for nothing", () => {
+    expect([...filesFor("level", "who", "hello", "card", "song", "concert", "listen", "reading", "ear", "clapping")].sort()).toEqual(SENTENCES.map(({ name }) => name).sort());
   });
 
   it("is nothing for an adult", () => {
-    expect(filesOf(GAME_TEXTS.lateHint)).toBeUndefined();
-    expect(filesOf("")).toBeUndefined();
+    for (const text of [...Object.values(TROUBLE_TEXTS), GAME_TEXTS.late, GAME_TEXTS.lateHint, GAME_TEXTS.noPiano, LEVEL_TEXTS.needsPiano, ""]) expect(fileOf(text)).toBeUndefined();
   });
 
   it("is loaded for each game before it begins", () => {
-    expect(filesForGame("ear")).toContain(filesOf(HIDE_TEXTS.listen)![0]);
-    // Another game has the same text, whose file has its name from there.
-    expect(filesForGame("reading")).toContain(filesOf(STONES_TEXTS.unsure)![0]);
-    expect(filesForGame("concert")).toEqual(expect.arrayContaining([...filesFor("tone"), filesOf(CONCERT_TEXTS.begin)![0]]));
+    expect(filesForGame("ear")).toEqual(expect.arrayContaining(["who", "empty", "found", "all"]));
+    expect(filesForGame("concert")).toEqual(expect.arrayContaining(["turn", "again", "bravo", "offer"]));
     expect(filesForGame("free")).toEqual(filesFor("card"));
   });
 });
 
-/** Each file takes a second. */
+/** Each phrase takes a second. */
 function open({ rests = 60, waits = 1, isOn = true } = {}) {
   const world = { now: 0, isOn, isLoaded: true, said: [] as string[], onSpeak: [] as Spoken[] };
   const mouth: Mouth = {
     now: () => world.now,
-    lengthOf: (files) => (world.isLoaded ? files.length : undefined),
-    play(files) {
-      world.said.push(files.join(" "));
+    lengthOf: () => (world.isLoaded ? 1 : undefined),
+    play(file) {
+      world.said.push(file);
       const start = world.now;
-      let end = start + files.length;
-      return { start, get end() { return end; }, stop: () => void (end = Math.min(end, world.now)) };
+      let end = start + 1;
+      return { start, get end() { return end; }, get left() { return end - world.now; }, stop: () => void (end = Math.min(end, world.now)) };
     },
   };
   const memory = new Memory(() => world.now);
-  const speaker = new Speaker({ mouth, memory, rests, waits, isOn: () => world.isOn, onSpeak: (spoken) => world.onSpeak.push(spoken) });
-  return { world, speaker, mouth, memory };
+  const options = { mouth, memory, rests, waits, isOn: () => world.isOn, onSpeak: (spoken: Spoken) => void world.onSpeak.push(spoken) };
+  return { world, options, speaker: new Speaker(options) };
 }
-const [FOUND, NOW] = [HIDE_TEXTS.won, RUN_TEXTS.now];
+const [FOUND, NOW] = [SAYS.found, SAYS.turn];
+/** With the breath. */
+const OVER = 1 + BREATH;
 
 describe("the speaker", () => {
   it("says what is shown once, however often it is told", () => {
     const { world, speaker } = open();
     for (; world.now < 5; world.now += 0.03) speaker.follow(FOUND);
-    expect(world.said).toEqual(["hide.won"]);
+    expect(world.said).toEqual(["found"]);
     expect(world.onSpeak).toHaveLength(1);
   });
 
@@ -132,15 +119,59 @@ describe("the speaker", () => {
     expect(world.said).toHaveLength(2);
   });
 
-  it("finishes a sentence whose words have gone, but not one after which others came", () => {
+  it("finishes a phrase whose words have gone, and also if others came; these wait for a breath", () => {
     const { world, speaker } = open();
     speaker.follow(FOUND);
     world.now = 0.4;
     speaker.follow("");
-    expect(speaker.isSpeaking).toBe(true);
     speaker.follow(NOW);
-    expect(world.onSpeak[0].end).toBe(0.4);
-    expect(world.said).toEqual(["hide.won", "run.now"]);
+    expect(world.said).toEqual(["found"]);
+    world.now = 1.1;
+    speaker.follow(NOW);
+    expect(world.said).toEqual(["found"]);
+    expect(speaker.isBusy).toBe(true);
+    world.now = OVER;
+    // Still, as it is just going to say the next one.
+    expect(speaker.isBusy).toBe(true);
+    speaker.follow(NOW);
+    expect(world.said).toEqual(["found", "turn"]);
+    expect(world.onSpeak[0].end).toBe(1);
+    world.now += OVER;
+    expect(speaker.isBusy).toBe(false);
+  });
+
+  it("lets only one phrase wait, and forgets it when something else is shown", () => {
+    const { world, speaker } = open();
+    speaker.follow(FOUND);
+    for (const text of [SAYS.again, SAYS.well, NOW]) speaker.follow(text);
+    world.now = 2;
+    speaker.follow(NOW);
+    world.now = 5;
+    speaker.follow(NOW);
+    expect(world.said).toEqual(["found", "turn"]);
+    speaker.follow(SAYS.again);
+    speaker.follow(SAYS.well);
+    speaker.follow("");
+    world.now = 9;
+    speaker.follow("");
+    expect(world.said).toEqual(["found", "turn", "again"]);
+  });
+
+  it("finishes also when the screen changes, and the next screen waits", () => {
+    const { world, speaker, options } = open();
+    speaker.follow(FOUND);
+    speaker.leave();
+    const next = new Speaker(options);
+    world.now = 0.5;
+    next.follow(NOW);
+    expect(next.isBusy).toBe(true);
+    expect(world.said).toEqual(["found"]);
+    // Nor can the next one cut it.
+    speaker.stop();
+    world.now = OVER;
+    next.follow(NOW);
+    expect(world.said).toEqual(["found", "turn"]);
+    expect(world.onSpeak[0].end).toBe(1);
   });
 
   it("is silent if it would not be over in time, also later", () => {
@@ -151,23 +182,33 @@ describe("the speaker", () => {
     expect(world.said).toEqual([]);
     world.now = 2;
     speaker.follow(FOUND, 3.1);
-    expect(world.said).toEqual(["hide.won"]);
+    expect(world.said).toEqual(["found"]);
   });
 
-  it("says a sentence whose file comes a little late, but not much later", () => {
+  it("says a phrase whose file comes a little late, but not much later, and lets nobody wait for it", () => {
     const { world, speaker } = open();
     world.isLoaded = false;
     speaker.follow(FOUND);
+    expect(speaker.isBusy).toBe(false);
     world.now = 0.5;
     world.isLoaded = true;
     speaker.follow(FOUND);
-    expect(world.said).toEqual(["hide.won"]);
+    expect(world.said).toEqual(["found"]);
+    world.now = 3;
     world.isLoaded = false;
     speaker.follow(NOW);
-    world.now = 2;
+    world.now = 4.5;
     world.isLoaded = true;
     speaker.follow(NOW);
     expect(world.said).toHaveLength(1);
+    expect(speaker.isBusy).toBe(false);
+  });
+
+  it("lets nobody wait if it is switched off", () => {
+    const { world, speaker } = open({ isOn: false });
+    speaker.follow(FOUND);
+    expect(speaker.isBusy).toBe(false);
+    expect(world.said).toEqual([]);
   });
 
   it("says it again when somebody taps, also if it has just been said, or the voice is off", () => {
@@ -177,31 +218,40 @@ describe("the speaker", () => {
     speaker.follow(FOUND);
     expect(world.said).toEqual([]);
     expect(speaker.again()).toBe(true);
-    speaker.follow("");
+    // Whoever taps many times hears it once.
+    world.now = 0.5;
     expect(speaker.again()).toBe(true);
-    expect(world.said).toEqual(["hide.won", "hide.won"]);
+    world.now = 3;
+    speaker.follow("");
+    expect(world.said).toEqual(["found"]);
+    expect(speaker.again()).toBe(true);
+    expect(world.said).toEqual(["found", "found"]);
     // But not in the midst of a phrase.
+    world.now = 6;
     expect(speaker.again(FOUND, -Infinity)).toBe(false);
   });
 
-  it("does not cut what was asked for when it then comes to the screen", () => {
+  it("lets also what was asked for wait, and says it once when it then comes to the screen", () => {
     const { world, speaker } = open();
     speaker.follow(NOW);
     speaker.again(FOUND);
-    world.now = 0.2;
-    speaker.follow(FOUND);
-    expect(speaker.isSpeaking).toBe(true);
-    expect(world.said).toEqual(["run.now", "hide.won"]);
+    for (world.now = 0.2; world.now < 6; world.now += 0.05) speaker.follow(FOUND);
+    expect(world.said).toEqual(["turn", "found"]);
+    expect(world.onSpeak[0].end).toBe(1);
   });
 
-  it("stops at once, and does not begin again by itself", () => {
+  it("stops at once in a pause, and does not begin again by itself, but when it is shown anew", () => {
     const { world, speaker } = open();
     speaker.follow(FOUND);
     world.now = 0.2;
     speaker.stop();
-    expect(speaker.isSpeaking).toBe(false);
+    expect(speaker.isBusy).toBe(false);
     speaker.follow(FOUND);
     expect(world.said).toHaveLength(1);
+    // Nobody has heard it yet.
+    speaker.follow("");
+    speaker.follow(FOUND);
+    expect(world.said).toHaveLength(2);
   });
 
   it("is on until somebody switches it off", () => {
@@ -261,8 +311,8 @@ describe("the hearing while the fox speaks", () => {
 });
 
 describe("the frame with a voice", () => {
-  /** The child does what `acts` says. `text`: what the game shows from the beginning of a try on. */
-  function play(choice: RulesChoice, { text = "", seconds = 3 } = {}) {
+  /** The child does what `acts` says. `text`: what the game shows from the beginning of a try on; `after`: at its end. */
+  function play(choice: RulesChoice, { text = "", seconds = 3, after = "" } = {}) {
     const clock = { currentTime: 0, state: "running" as AudioContextState, outputLatency: 0 };
     const events: (GameEvent & { at: number })[] = [];
     const air = new Air(clock, () => () => {}, { onDeaf() {}, onTick() {}, onTicking() {} });
@@ -271,7 +321,7 @@ describe("the frame with a voice", () => {
     let end = 0;
     let last = "";
     const voice: Voice = {
-      get isSpeaking() {
+      get isBusy() {
         return clock.currentTime < end;
       },
       speak(until) {
@@ -287,9 +337,11 @@ describe("the frame with a voice", () => {
       stop: () => void (end = Math.min(end, clock.currentTime)),
     };
     const sounds: number[] = [];
+    const statuses: { is: string; at: number }[] = [];
     const frame = new Frame({
       rules: rulesOf(choice), air, voice,
-      games: [{ begin: () => void (shown = text), hear: (event) => void events.push({ ...event, at: clock.currentTime }) }],
+      games: [{ begin: () => void (shown = text), hear: (event) => void events.push({ ...event, at: clock.currentTime }), over: () => void (shown = after) }],
+      onStatus: ({ is }) => void statuses.push({ is, at: clock.currentTime }),
       keeper: new Timekeeper(),
       now: () => clock.currentTime,
       sound({ length }, beat) {
@@ -300,7 +352,7 @@ describe("the frame with a voice", () => {
     const run = (until: number) => {
       for (; clock.currentTime < until; clock.currentTime += 1 / 60) frame.update();
     };
-    return { frame, events, said, sounds, clock, run, show: (now: string) => void (shown = now), get isSpeaking() { return voice.isSpeaking; } };
+    return { frame, events, said, sounds, statuses, clock, run, show: (now: string) => void (shown = now), get isSpeaking() { return voice.isBusy; } };
   }
   const SONG: RulesChoice = { kind: "song", song: SONGS["Hot Cross Buns"] };
   const EAR: RulesChoice = { kind: "ear", passages: [passageOfKeys(64)], tempo: 90 };
@@ -334,33 +386,69 @@ describe("the frame with a voice", () => {
     expect(one.said[0].at + 0.6).toBeLessThan(beat.beat.start - 0.2);
   });
 
-  it("counts in at once when the child taps or strikes a key", () => {
-    for (const act of ["tap", "key", "strike"] as const) {
+  it("is not cut when the child plays, and the count-in still waits for it", () => {
+    for (const over of [undefined, true] as const) {
       const one = play(SONG, { text: "begin" });
       one.frame.start();
       one.run(1);
-      if (act === "tap") one.frame.hush();
-      else one.frame.add(key(60, 1, act === "strike" ? true : undefined));
-      one.run(1.2);
-      expect(one.events.filter(({ what }) => what === "beat"), act).toHaveLength(1);
-      expect(one.events.filter(({ what }) => what === "verdict"), act).toEqual([]);
+      one.frame.add(key(60, 1, over));
+      one.run(2.9);
+      expect(one.isSpeaking).toBe(true);
+      expect(one.events.filter(({ what }) => what === "beat")).toEqual([]);
+      one.run(3.2);
+      expect(one.isSpeaking).toBe(false);
+      expect(one.events.filter(({ what }) => what === "beat")).toHaveLength(1);
+      expect(one.events.filter(({ what }) => what === "verdict")).toEqual([]);
     }
   });
 
-  it("lets the call come only after the words, and the child answer while the next ones are said", () => {
-    const one = play(EAR, { text: "listen" });
+  it("lets the next phrase come only after the words", () => {
+    const one = play(READING, { after: "well done" });
     one.frame.start();
-    one.run(2.9);
-    expect(one.sounds).toEqual([]);
-    one.run(5);
-    expect(one.sounds[0]).toBeGreaterThan(3);
-    one.show("where is it");
-    one.run(6);
+    one.run(0.1);
+    for (let i = 0; i < 9 && one.said.length === 0; i++) {
+      const asked = one.events.filter((event) => event.what === "ask").at(-1)!;
+      one.frame.add(key((asked.note.keys as number[])[0], one.clock.currentTime));
+      one.run(one.clock.currentTime + 0.3);
+    }
+    const [{ at }] = one.said;
+    one.run(at + 5);
+    const [begun, again] = one.statuses.filter(({ is }) => is === "playing" || is === "done");
+    expect(begun.at).toBe(0);
+    expect(again.at).toBeGreaterThanOrEqual(at + 3);
+    expect(again.at).toBeLessThan(at + 3.2);
+  });
+
+  it("lets the end of the game come only after the words", () => {
+    const end = play({ kind: "listen", song: SONGS["Hot Cross Buns"] }, { after: "heard" });
+    end.frame.start();
+    end.run(200);
+    const done = end.statuses.find(({ is }) => is === "done")!;
+    expect(done.at).toBeGreaterThanOrEqual(end.said.at(-1)!.at + 3);
+  });
+
+  it("is not cut when the hearing is too late", () => {
+    const one = play(READING, { text: "begin" });
+    one.frame.setHeardUntil(0);
+    one.frame.start();
+    one.run(1.8);
+    expect(one.frame.status.is).toBe("late");
     expect(one.isSpeaking).toBe(true);
-    one.frame.add(key(64, 6));
+  });
+
+  it("lets the call come again only after the words", () => {
+    const one = play(EAR);
+    one.frame.start();
+    one.run(3);
+    one.frame.add(key(62, 3));
+    one.run(3.3);
+    one.show("not here");
     one.run(6.2);
-    expect(one.isSpeaking).toBe(false);
-    expect(one.events.filter(({ what }) => what === "verdict")).toMatchObject([{ how: "right" }]);
+    // The call, and the key of the computer.
+    expect(one.sounds).toHaveLength(2);
+    one.run(7);
+    expect(one.sounds).toHaveLength(3);
+    expect(one.sounds[2]).toBeGreaterThan(6.3);
   });
 
   it("asks at once where there is no beat, and takes the right key also over the voice", () => {
@@ -373,19 +461,11 @@ describe("the frame with a voice", () => {
     // Perhaps it was the voice, perhaps the child: nobody is told that it was wrong.
     one.frame.add(key(wanted + 1, 1, true));
     one.run(1.5);
-    expect(one.isSpeaking).toBe(false);
+    expect(one.isSpeaking).toBe(true);
     expect(one.events.filter(({ what }) => what === "verdict")).toEqual([]);
     one.frame.add(key(wanted, 1.5, true));
     one.run(2);
     expect(one.events.filter(({ what }) => what === "verdict")).toMatchObject([{ how: "right" }]);
-  });
-
-  it("does not stop the voice for what was struck before it began", () => {
-    const one = play(READING, { text: "begin" });
-    one.frame.start();
-    one.frame.add({ what: 90, seconds: -0.1, certainty: 0.2, source: "microphone" });
-    one.run(1);
-    expect(one.isSpeaking).toBe(true);
   });
 
   it("begins to play the song not much later than without words", () => {

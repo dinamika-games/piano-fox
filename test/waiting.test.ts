@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { waitingText } from "../src/game/waiting.ts";
 import { WAITING_TEXTS } from "../src/texts.ts";
-import { filesOf } from "../src/voice/sentences.ts";
+import { fileOf } from "../src/voice/sentences.ts";
 
 describe("what one reads while waiting", () => {
   it("tells how much of the network is here", () => {
@@ -18,6 +18,6 @@ describe("what one reads while waiting", () => {
   });
 
   it("is never spoken", () => {
-    for (const text of Object.values(WAITING_TEXTS)) expect(filesOf(text)).toBeUndefined();
+    for (const text of Object.values(WAITING_TEXTS)) expect(fileOf(text)).toBeUndefined();
   });
 });

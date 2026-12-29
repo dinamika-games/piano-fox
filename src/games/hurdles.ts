@@ -72,6 +72,8 @@ function make(stage: Stage): Game {
     stage.say(text);
   };
 
+  const begin = () => (stage.isByMidi ? TEXTS.beginByKey : TEXTS.begin);
+
   /** All comes to its place, also in the midst of a try. */
   function place(): void {
     if (passage === undefined) return;
@@ -189,10 +191,9 @@ function make(stage: Stage): Game {
       if (start === undefined) fox.stand({ across: 0.3 });
       else fox.stand({ find: () => course?.rows.at(0)?.start });
       if (next.do === "ready") fox.act("listen", true);
-      if (next.do !== "play") say("");
-      else if (next.soundsFirst) say(TEXTS.watch);
-      else if (next.countAlong) say(TEXTS.countAlong);
-      else say(hasBegun ? "" : stage.isByMidi ? TEXTS.beginByKey : TEXTS.begin);
+      // While the game shows how it goes, the child only listens.
+      const isNew = next.countAlong || !hasBegun;
+      say(next.do !== "play" || next.soundsFirst || !isNew ? "" : begin());
       hasBegun ||= next.do === "play";
     },
     hear(event) {
@@ -205,7 +206,7 @@ function make(stage: Stage): Game {
         ({ beat } = event);
         fox.stand({ find: () => course?.rows.at(0)?.start });
         place();
-        if (part.soundsFirst && part.countAlong) say(TEXTS.countAlong);
+        if (part.soundsFirst) say(begin());
       }
       if (event.what === "verdict") onVerdict(event);
     },
@@ -216,13 +217,10 @@ function make(stage: Stage): Game {
         return 0;
       }
       const isWon = change === "phrase won" || change === "all won";
-      const mistake = firstMistake === undefined ? "" : `${TEXTS.mistakes[firstMistake]} `;
-      if (isWon) say(change === "all won" ? TEXTS.allWon : TEXTS.won);
-      else if (change === "less help") say(TEXTS.lessHelp);
-      else if (change === "other half") say(TEXTS.otherHalf);
-      else if (change === "getting to know") say(TEXTS.gettingToKnow);
-      else if (change === "same again" || change === "more help" || change === "offer") say(`${mistake}${TEXTS.again}`);
-      else say(TEXTS.unsure);
+      const isMistake = change === "same again" || change === "more help" || change === "offer";
+      const isStep = isWon || change === "less help" || change === "other half";
+      // It begins again by itself, so nothing more is said.
+      say(isStep ? TEXTS.won : isMistake && firstMistake !== undefined ? TEXTS.mistakes[firstMistake] : "");
       return isWon ? Math.max(READS, fox.act("cheer") + 0.3) : READS;
     },
     placed: place,

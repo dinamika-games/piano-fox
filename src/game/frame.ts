@@ -68,11 +68,13 @@ export type Status =
 
 /** The voice of the fox. What it says is what stands on the screen, so the frame only tells it when it may speak. */
 export interface Voice {
-  readonly isSpeaking: boolean;
+  /** It speaks, or is just about to: whatever would begin by itself waits. NOTE: This must never last long, whatever is broken. */
+  readonly isBusy: boolean;
   /** Now, and with each picture. `until`: what is not over by then is not said. */
   speak(until: number): void;
   /** The child asks for the same words once more. */
   again(until: number): void;
+  /** In the midst of a word: only for a pause and at the end. */
   stop(): void;
 }
 
@@ -126,7 +128,7 @@ export class Frame {
   private overlap: "none" | "struck" | "asked" = "none";
   /** The key of the computer or the screen. */
   private touched: { stop(): void } | undefined;
-  /** The try waits until the voice has finished, or until the child plays or taps. `since`: it could have begun then. */
+  /** The try waits until the voice has finished. `since`: it could have begun then. */
   private held: { one: Try; part: Part; since: number } | undefined;
   /** We stop the try by ourselves. */
   private isHalting = false;
@@ -145,16 +147,9 @@ export class Frame {
   }
 
   add(played: Played): void {
-    // Whoever plays knows already what to do. NOTE: The microphone also tells now of what was struck before the voice began.
-    if (played.source !== "microphone" || played.isOverVoice) this.hush();
     if (played.isOverVoice && !this.answersOverVoice(played)) return;
     if (this.options.rules.kind === "ear" && !this.hearTouch(played)) return;
     this.judge.add(played);
-  }
-
-  /** The voice stops at once, and what waited for it begins. Also for a tap anywhere. */
-  hush(): void {
-    this.options.voice?.stop();
   }
 
   /** After a tap on the words. Not while the child plays in time, or the game sounds. */
@@ -163,8 +158,7 @@ export class Frame {
   }
 
   /**
-   * NOTE: What the microphone hears while the fox speaks may be the voice itself. So the right key counts, but never as a mistake: whoever
-   * struck another one has only silenced the fox.
+   * NOTE: What the microphone hears while the fox speaks may be the voice itself. So the right key counts, but another one is never a mistake.
    */
   private answersOverVoice({ what }: Played): boolean {
     return this.held === undefined && this.asked !== undefined && (what === "clap" ? this.asked.keys === "clap" : this.asked.keys !== "clap" && this.asked.keys.includes(what));
@@ -202,12 +196,16 @@ export class Frame {
     this.heardUntil = seconds;
   }
 
-  /** Nothing counts, and the same comes again at `resume`. Also when the page goes to the background, or the phone is turned upright. */
-  pause(): void {
+  /**
+   * Nothing counts, and the same comes again at `resume`. Also when the page goes to the background, or the phone is turned upright. `hushes`: the
+   * fox is silent at once, as whoever pauses wants quiet; not if the child has only tapped to go on elsewhere.
+   */
+  pause(hushes = true): void {
     const { is } = this.current;
     if (is === "paused" || is === "waiting" || is === "done" || is === "stopped") return;
     this.before = this.current;
     this.halt();
+    if (hushes) this.options.voice?.stop();
     this.options.air.pause();
     this.become({ is: "paused" });
   }
@@ -245,10 +243,11 @@ export class Frame {
     if (this.options.rules.kind === "free" && this.current.is === "playing") this.judge.stop();
   }
 
-  /** For good. */
-  stop(): void {
+  /** For good. `hushes` as in `pause`. */
+  stop(hushes = true): void {
     if (this.current.is === "stopped") return;
     this.halt();
+    if (hushes) this.options.voice?.stop();
     this.options.air.pause();
     this.become({ is: "stopped" });
     for (const game of this.options.games) game.end?.();
@@ -276,7 +275,7 @@ export class Frame {
       judge.setQuiet(air.quietAt ?? now());
     }
     judge.setTime(now(), this.heardUntil);
-    if (this.current.is === "between" && now() >= this.nextAt && !air.isSounding) this.begin();
+    if (this.current.is === "between" && now() >= this.nextAt && !air.isSounding && !this.isSpeaking) this.begin();
     this.soundAgain();
     const { beat } = this.moment();
     if (beat !== undefined) this.follow(beat);
@@ -284,6 +283,10 @@ export class Frame {
     // Last, as the game may have changed its words.
     const { is: after } = this.current;
     if (after === "playing" || after === "between") options.voice?.speak(this.speaksUntil);
+  }
+
+  private get isSpeaking(): boolean {
+    return this.options.voice?.isBusy === true;
   }
 
   /** By then, the voice has to be silent; -Infinity: the child plays in time, or listens to the game. */
@@ -368,14 +371,14 @@ export class Frame {
     const { held } = this;
     if (held === undefined) return;
     const { one, part, since } = held;
-    if (part.tempo !== undefined && this.options.voice?.isSpeaking === true) return;
+    if (part.tempo !== undefined && this.isSpeaking) return;
     this.held = undefined;
     const now = this.options.now();
     // NOTE: What was struck before does not count: after a mistake, the child may still go on for a while.
     this.judge.begin(one, part.do === "hear" ? Math.max(since, now - SPOKEN_LEAD) + SOON : now + (part.tempo === undefined ? 0 : SOON));
   }
 
-  /** Ends the try and all which sounds. */
+  /** Ends the try and all which sounds, but for the voice: it finishes its phrase. */
   private halt(): void {
     this.isHalting = true;
     this.sounding?.stop();
@@ -383,7 +386,6 @@ export class Frame {
     this.touched?.stop();
     this.repeat = undefined;
     this.held = undefined;
-    this.hush();
     this.awaitsQuiet = false;
     this.judge.stop();
     this.isHalting = false;
@@ -421,7 +423,7 @@ export class Frame {
   private soundAgain(): void {
     const { current, options } = this;
     const { air, now, sound } = options;
-    if (!this.isAnswering || current.is !== "playing" || air.isSounding) {
+    if (!this.isAnswering || current.is !== "playing" || air.isSounding || this.isSpeaking) {
       this.busyAt = now();
       return;
     }

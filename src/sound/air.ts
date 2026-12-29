@@ -86,7 +86,7 @@ export class Air {
     this.update();
   }
 
-  /** The same for the voice: also over it, a clear strike of the child is heard, and the game then stops it. To be told as soon as it begins. */
+  /** The same for the voice: also over it, a clear strike of the child is heard. To be told as soon as it begins. */
   addVoice(sounding: Sounding): void {
     this.soundings.push({ sounding, isVoice: true });
     this.update();

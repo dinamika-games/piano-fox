@@ -176,25 +176,23 @@ describe("where all stands", () => {
 
 describe("what the fox says", () => {
   const { says } = LEVEL_TEXTS;
-  const none = () => false;
-  it("invites to each step, and to go on where one was", () => {
-    NAMES.forEach((name, i) => expect(lineOf(reached(NAMES.slice(0, i)), none, "piano", TODAY)).toBe(says.next[name]));
-    expect(lineOf(reached(["listen"]), (name) => name === "ear", "piano", TODAY)).toBe(says.goOn);
+  it("invites to each step", () => {
+    NAMES.forEach((_, i) => expect(lineOf(reached(NAMES.slice(0, i)), "piano", TODAY)).toBe(says.go));
   });
 
   it("tells of a new star first, and of none where there is none", () => {
     const phrases = [{ skipped: false, helped: false, onPiano: true }];
     const one = starsAfter({}, { of: "song", phrases }, TODAY);
-    expect(lineOf(reached(NAMES.slice(0, 5), one), none, "piano", TODAY, { from: "phrases", isDone: true, before: {} })).toBe(says.notes);
+    expect(lineOf(reached(NAMES.slice(0, 5), one), "piano", TODAY, { from: "phrases", isDone: true, before: {} })).toBe(says.star);
     const two = starsAfter(one, { of: "concert", phrases }, TODAY);
-    expect(lineOf(reached(NAMES, two), none, "piano", TODAY, { from: "concert", isDone: true, before: one })).toBe(says.beat);
-    expect(lineOf(reached(NAMES, two), none, "piano", TODAY)).toBe(says.tomorrow);
-    expect(lineOf(reached(NAMES, two), none, "piano", "2026-12-30")).toBe(says.anotherDay);
+    expect(lineOf(reached(NAMES, two), "piano", TODAY, { from: "concert", isDone: true, before: one })).toBe(says.star);
+    expect(lineOf(reached(NAMES, two), "piano", TODAY)).toBe(says.done);
+    expect(lineOf(reached(NAMES, two), "piano", "2026-12-30")).toBe(says.go);
     const three = starsAfter(two, { of: "concert", phrases }, "2026-12-30");
-    expect(lineOf(reached(NAMES, three), none, "piano", "2026-12-30", { from: "concert", isDone: true, before: two })).toBe(says.heart);
-    expect(lineOf(reached(NAMES, three), none, "piano", "2026-12-30")).toBe(says.allDone);
-    expect(lineOf(reached(NAMES), none, "keys", TODAY, { from: "concert", isDone: true, before: {} })).toBe(says.byFinger);
-    expect(lineOf(reached(NAMES), none, "piano", TODAY)).toBe(says.forTheStar);
-    expect(lineOf(reached(["listen", "beat"]), none, "claps", TODAY)).toBe(says.needsPiano);
+    expect(lineOf(reached(NAMES, three), "piano", "2026-12-30", { from: "concert", isDone: true, before: two })).toBe(says.star);
+    expect(lineOf(reached(NAMES, three), "piano", "2026-12-30")).toBe(says.done);
+    expect(lineOf(reached(NAMES), "keys", TODAY, { from: "concert", isDone: true, before: {} })).toBe(says.done);
+    expect(lineOf(reached(NAMES), "piano", TODAY)).toBe(says.go);
+    expect(lineOf(reached(["listen", "beat"]), "claps", TODAY)).toBe(LEVEL_TEXTS.needsPiano);
   });
 });

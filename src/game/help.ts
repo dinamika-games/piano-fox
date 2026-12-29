@@ -135,6 +135,8 @@ export class Help implements Game {
     }
     // The button stays also when the hands have faded out: who taps it wants to see them.
     const wantsHands = options.hands && helpPlan.hands === undefined && !options.isConcert;
+    // On a phone with two staffs, the keys are only there.
+    this.button.classList.toggle("help-calls", shown !== "none" && helpPlan.keys === undefined);
     this.button.hidden = part.do === "hear" || !(wantsHands || (shown !== "none" && helpPlan.keys === undefined));
   }
 }

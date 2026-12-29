@@ -23,9 +23,11 @@ import { loadSong } from "../src/music/songs.ts";
 import { nameOfLevel, ProgressStore, reachedOf } from "../src/progress/store.ts";
 import { isOpen, nextOf, type SublevelName, SUBLEVELS } from "../src/progress/sublevels.ts";
 import { loadWay, saveWay } from "../src/progress/way.ts";
+import { isOnlyVoice } from "../src/hearing/deaf.ts";
 import { Air } from "../src/sound/air.ts";
 import type { Random } from "./children.ts";
 import { randomNumbers } from "./sounds.ts";
+import { Talker } from "./talker.ts";
 
 const SONG = await loadSong(1, 1);
 const LEVEL = nameOfLevel(1, 1);
@@ -94,6 +96,9 @@ export interface Report {
   minutes: number;
   /** How often the help was seen. */
   unplugged: number;
+  /** So many phrases the fox began, and so many of them a pause or leaving has cut. */
+  said: number;
+  hushed: number;
   help: { slower: number; halves: number; keys: number; foxFirst: number };
 }
 
@@ -109,6 +114,8 @@ export interface RobotOptions {
   only?: SublevelName;
   /** Between its games, another child plays on the same device, and nothing of the two may get mixed up. */
   sibling?: boolean;
+  /** The fox speaks at each occasion, see `talker.ts`. */
+  talks?: boolean;
 }
 
 /** For who claps on a digital piano. */
@@ -146,7 +153,7 @@ interface Struck {
   heard: "clearly" | "unclearly" | "not";
 }
 
-export function playLevel(robot: Robot, seed: number, { won = [], days = 60, minutes = 90, only, repeats = false, sibling = false }: RobotOptions = {}): Report {
+export function playLevel(robot: Robot, seed: number, { won = [], days = 60, minutes = 90, only, repeats = false, sibling = false, talks = false }: RobotOptions = {}): Report {
   const random = randomNumbers(seed);
   const all = new Map<string, string>();
   const storage: DeviceStorage = { getItem: (key) => all.get(key) ?? null, setItem: (key, value) => void all.set(key, value), removeItem: (key) => void all.delete(key) };
@@ -154,7 +161,7 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
   let date = new Date(2026, 2, 1, 15).getTime();
   let store = new ProgressStore(storage, () => date);
   const today = () => dayOf(new Date(date));
-  const report: Report = { unplugged: 0, sittings: [], problems: [], done: [], stars: {}, next: undefined, minutes: 0, help: { slower: 0, halves: 0, keys: 0, foxFirst: 0 } };
+  const report: Report = { unplugged: 0, said: 0, hushed: 0, sittings: [], problems: [], done: [], stars: {}, next: undefined, minutes: 0, help: { slower: 0, halves: 0, keys: 0, foxFirst: 0 } };
   /** So late the microphone hears the game, and the child is as late. */
   const loop = 0.06 + 0.12 * random();
   const habit = -0.03 + 0.05 * random();
@@ -194,7 +201,7 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
       if (way === "claps" && !["listen", "beat"].includes(name)) continue;
       if (isOpen(reached, name, way) !== (isDone || name === next)) problem(place, `${name} is ${isDone ? "won, but not" : name === next ? "the next step, but not" : "already"} open`);
     }
-    if (lineOf(reached, () => false, way, today()) === "") problem(place, "the fox says nothing");
+    if (lineOf(reached, way, today()) === "") problem(place, "the fox says nothing");
     if (minutesPlayed() > minutes) break;
     const one = only ?? next;
     if (one === undefined) {
@@ -459,9 +466,12 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
     const onKept = keeperOf({ rules, time: keeper, watcher, phrases: song?.phrases.length, progress: kept.progress }, keeping);
     let answers = 0;
     let wonUntilNow = progressOf(rules, song?.phrases.length)?.won ?? 0;
+    const talker = talks ? new Talker(randomNumbers(seed + 1000 * report.sittings.length), clock, air, bad) : undefined;
     const frame: Frame = new Frame({
       rules, air, keeper, now,
+      voice: talker?.voice,
       games: [
+        ...(talker === undefined ? [] : [talker.game]),
         {
           begin(next) {
             checkHelp(next);
@@ -543,6 +553,8 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
       }
       if (status.is === "offer") {
         sitting.offers++;
+        if (talker?.voice.isBusy === true) bad("the question comes before the fox has finished");
+        if (talker !== undefined) talker.mayStop = true;
         const answer = (["again", "game", "break"] as const satisfies Answer[])[answers++ % 3];
         frame.answer(answer);
         // A break may be a short one, or for today.
@@ -550,12 +562,15 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
           if (robot.leaves !== undefined) break;
           frame.resume();
         }
+        if (talker !== undefined) talker.mayStop = false;
       }
       if (now() >= leavesAt) break;
       if (now() >= unplugAt && ["playing", "between"].includes(frame.status.is)) {
         unplugAt = Infinity;
         report.unplugged++;
+        if (talker !== undefined) talker.mayStop = true;
         frame.pause();
+        if (talker !== undefined) talker.mayStop = false;
         [wanted, coming, open, answerBy] = [[], [], undefined, undefined];
         clock.currentTime += UNPLUGGED;
         frame.resume();
@@ -596,8 +611,14 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
     if (!sitting.isDone) checkPlace("left");
     if (!sitting.isDone && now() >= 60 * minutes && robot.nonsense === undefined) bad(`stuck for ${minutes} minutes`);
     sitting.seconds = now();
+    if (talker !== undefined) {
+      if (sitting.isDone && talker.voice.isBusy) bad("the game closes before the fox has finished");
+      talker.mayStop = !sitting.isDone;
+    }
     // The button, or the battery is empty.
     if (sitting.isDone || random() < 0.5) frame.stop();
+    report.said += talker?.said ?? 0;
+    report.hushed += talker?.hushed ?? 0;
     if (isWon || sitting.isDone) unfinished.delete(one);
     else unfinished.set(one, progressOf(rules, song?.phrases.length)?.won ?? 0);
     if (sitting.isDone) forget(store, LEVEL, one);
@@ -616,9 +637,11 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
     function tell({ what, seconds, heard, isRight, note }: Struck): void {
       if (listens && what !== "clap") frame.addOnset(seconds);
       const isDeaf = air.spans.some(({ from, until }) => seconds >= from && seconds <= until);
-      if (heard === "not" || (source === "microphone" && isDeaf)) return;
+      // What is clear is also heard over the voice.
+      const isOverVoice = source === "microphone" && isOnlyVoice(air.spans, seconds);
+      if (heard === "not" || (source === "microphone" && isDeaf && !isOverVoice)) return;
       if (heard === "unclearly") frame.addUnclear(seconds);
-      else frame.add({ what: what === "clap" && robot.midi === true ? ANY_KEY : what, seconds, certainty: 0.95, source });
+      else frame.add({ what: what === "clap" && robot.midi === true ? ANY_KEY : what, seconds, certainty: 0.95, source, ...(isOverVoice ? { isOverVoice } : {}) });
       if (heard === "clearly" && isRight && note !== undefined && open?.note === note) answerBy ??= { note, at: now() + ANSWERS_WITHIN };
     }
   }

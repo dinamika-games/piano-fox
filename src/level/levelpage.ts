@@ -31,7 +31,7 @@ import { keepScreenOnWhileUsed } from "../screen.ts";
 import { startWithTap, TAPS } from "../sound/start.ts";
 import { fill, LEVEL_TEXTS as TEXTS, WHO_TEXTS } from "../texts.ts";
 import { filesFor, filesForGame } from "../voice/sentences.ts";
-import { createSpeaker, forgetSaid, loadVoice } from "../voice/voice.ts";
+import { createSpeaker, forgetSaid, loadVoice, voiceIsOver } from "../voice/voice.ts";
 import { createVoiceSwitch, Words } from "../voice/words.ts";
 import { createFox } from "../who/foxes.ts";
 import { createSign } from "../who/signs.ts";
@@ -127,7 +127,7 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
   card.setAttribute("role", "dialog");
   card.hidden = true;
 
-  /** What the fox says. For the spoken words: `line` is always one of `LEVEL_TEXTS.says`. */
+  /** What the fox says. */
   const say = (line: string) => (words.text = line);
 
   // NOTE: Within the tap and before anything is awaited, or some browsers keep it silent. The games have their own ones.
@@ -194,7 +194,7 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
     wayButton.setAttribute("aria-label", fill(TEXTS.way.now, { way: TEXTS.way[way] }));
     // Then this is the one clear next step.
     wayButton.classList.toggle("level-calls", next === undefined && way === "claps");
-    if (song !== undefined) say(lineOf(reached, (one) => shareOf(progress, one) !== undefined, way, today(), back));
+    if (song !== undefined) say(lineOf(reached, way, today(), back));
   }
 
   function drawStop(button: HTMLButtonElement, i: number, state: keyof typeof TEXTS.states, isDone: boolean): void {
@@ -291,12 +291,15 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
   function cover(): void {
     isCovered = true;
     element.hidden = true;
-    speaker.stop();
+    // What it has begun, it says to its end, and the game waits for that.
+    speaker.leave();
     if (isAsking) return;
     endTaps?.();
     endTaps = undefined;
     // It would only cost something.
-    void context?.suspend();
+    void voiceIsOver().then(() => {
+      if (isCovered && !isAsking) void context?.suspend();
+    });
   }
 
   /** What lay over it is closed. `isNew`: another child plays now. */
@@ -526,7 +529,7 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
       },
       (error: unknown) => {
         console.error(error);
-        say(TEXTS.says.noSong);
+        say("");
         card.replaceChildren();
         addTo(card, "p", fill(TEXTS.failed, { reason: String(error) }));
         addTo(card, "button", TEXTS.tryAgain).addEventListener("click", load);

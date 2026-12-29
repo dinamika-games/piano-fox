@@ -370,9 +370,9 @@ describe("the way on", () => {
     for (const { scene, choices } of one.ways) if (!BUSY.includes(scene)) expect(choices.length, scene).toBeGreaterThan(0);
   });
 
-  it("has only sentences without gaps to be spoken", () => {
+  it("has only words without gaps to be spoken, or none", () => {
     const all = (texts: object): string[] => Object.values(texts).flatMap((one: string | object) => (typeof one === "string" ? [one] : all(one)));
-    for (const text of all(HELLO_TEXTS.says)) expect(text).toMatch(/^[A-Z][^{}]*[.!?…]$/);
+    for (const text of all(HELLO_TEXTS.says)) expect(text).toMatch(/^([A-Z][^{}]*[!?])?$/);
   });
 });
 

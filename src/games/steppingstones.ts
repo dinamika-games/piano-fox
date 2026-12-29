@@ -14,7 +14,6 @@ import type { Stage } from "../game/stage.ts";
 import { createThing, THINGS } from "../game/things.ts";
 import { STONES_TEXTS as TEXTS } from "../texts.ts";
 import { heardNote, lowestLine, yOf } from "./heardnote.ts";
-import { wrongToneText } from "./wrongtone.ts";
 import "./steppingstones.css";
 
 /** In distances of the lines: how wide a stone is, and how far below the middle of the note head it stands in the water. */
@@ -40,7 +39,7 @@ const RESTS = 0.25;
 /** After this time without a sound, the fox tells that it waits. */
 const PATIENT = 20;
 
-export const steppingStones: GameKind = { rules: "reading", movements: ["wobble"], things: ["stone-pale", "splash"], make };
+export const steppingStones: GameKind = { rules: "reading", movements: ["wobble", "listen"], things: ["stone-pale", "splash"], make };
 
 function make(stage: Stage): Game {
   const { fox, behind, before, backdrop } = stage;
@@ -58,8 +57,6 @@ function make(stage: Stage): Game {
   /** The note which was heard instead of `asked`. */
   let heard: Distance | undefined;
   let isUnsure = false;
-  /** We were not sure several times at this note. */
-  let hasTrouble = false;
   /** What is shown at the asked note. */
   let shown: Element[] = [];
   let later: { at: number; act: () => void }[] = [];
@@ -171,12 +168,12 @@ function make(stage: Stage): Game {
       later = [];
       before.replaceChildren();
       asked = heard = undefined;
-      isUnsure = hasTrouble = false;
+      isUnsure = false;
       at = START;
       fox.stand(START);
       place();
       // The same again without an end before it: that was a break.
-      stage.say(!hasBegun ? TEXTS.begin : isOver ? "" : TEXTS.back);
+      stage.say(hasBegun ? "" : TEXTS.begin);
       if (hasBegun && !isOver) fox.act("cheer");
       hasBegun = true;
       isOver = false;
@@ -187,11 +184,8 @@ function make(stage: Stage): Game {
         asked = event.note;
         quietSince = now;
       }
-      // Then the page tells what may help us to hear better, and that is worth more than our excuse.
-      if (event.what === "changed" && event.part.trouble !== undefined) {
-        hasTrouble = true;
-        stage.say("");
-      }
+      // Then the page tells what may help us to hear better.
+      if (event.what === "changed" && event.part.trouble !== undefined) stage.say("");
       if (event.what !== "verdict") return;
       quietSince = now;
       isUnsure = event.how === "unsure";
@@ -199,17 +193,17 @@ function make(stage: Stage): Game {
       if (event.how === "right" && event.note !== undefined) {
         const { note } = event;
         at = note;
-        hasTrouble = false;
         stage.say("");
         const landing = fox.jumpTo(note);
         after(landing - now, () => rings(note));
       } else if (event.how === "mistake") {
-        stage.say(heard === undefined ? "" : wrongToneText(heard));
+        stage.say(heard === undefined ? "" : heard.semitones > 0 ? TEXTS.right : TEXTS.left);
         fox.act("wobble");
         splash();
       } else {
-        // NOTE: The fox only listens. Nothing may look as if the child had done something wrong.
-        stage.say(hasTrouble ? "" : TEXTS.unsure);
+        // NOTE: The fox only pricks its ears. Nothing may look as if the child had done something wrong.
+        stage.say("");
+        fox.act("listen", true);
       }
       show();
     },
@@ -222,7 +216,7 @@ function make(stage: Stage): Game {
       const isWon = change === "won" || change === "all won";
       const landed = fox.jumpTo(at);
       const ashore = goAshore(landed, isWon ? () => fox.act("cheer") : undefined);
-      stage.say(change === "all won" ? TEXTS.allWon : change === "won" ? TEXTS.won : change === "less help" ? TEXTS.lessHelp : TEXTS.helped);
+      stage.say(TEXTS.won);
       if (isWon) {
         progress = { ...progress, won: progress.won + 1 };
         after(ashore, () => showLilies(true));

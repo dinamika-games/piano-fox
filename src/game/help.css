@@ -88,7 +88,23 @@
   height: auto;
 }
 
+/* Instead of words: here are the keys. */
+.help-calls {
+  outline: 4px solid #f6b73c;
+  animation: help-calls 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes help-calls {
+  to {
+    transform: scale(1.12);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .help-calls {
+    animation: none;
+  }
+
   .game-help > .piano,
   .game-help .hand {
     transition: none;

@@ -2,900 +2,130 @@
  "language": "en",
  "voice": "Piper, en_GB-cori-high",
  "sentences": {
-  "level.next.listen": {
-   "text": "Hello! Tap the rabbit, and we listen to the song.",
-   "seconds": 3.912,
-   "sha256": "350843bb56c383f49d8b5a066e3129be68637029253b1870c5e519071bff7d25"
-  },
-  "level.next.ear": {
-   "text": "Who calls there? Tap the burrow, and we look!",
-   "seconds": 3.451,
-   "sha256": "2a33d42980fd8a50b9fdcd61641bc8636bf2176f38db721e5c06014f68d74938"
-  },
-  "level.next.eye": {
-   "text": "Now over the river! Tap the stones.",
-   "seconds": 2.462,
-   "sha256": "e847a5334ebfe5bcb066c59647778f38ac830dc4648eb40a0810df5b03f9c9c0"
-  },
-  "level.next.beat": {
-   "text": "Now we clap and jump! Tap the hurdle.",
-   "seconds": 3.171,
-   "sha256": "ba362ced4e7ee6ca5aaa81e8749307e2049b71dac9a0b48d4f5b467c090cfc54"
-  },
-  "level.next.phrases": {
-   "text": "Now you play the song, bit by bit. Tap the running fox!",
-   "seconds": 4.327,
-   "sha256": "c240fd02abd722dc77c4afdd3b56294340b1f9cd7e541ec63dac799768278958"
-  },
-  "level.next.concert": {
-   "text": "All my friends are waiting for your concert. Tap them!",
-   "seconds": 3.404,
-   "sha256": "5bbbe4a4cb5dbf8664ce28ce93385da57e5f0a9ab05992fd5fe53ee182a041a0"
-  },
-  "level.go-on": {
-   "text": "We are not done here yet. Tap the big picture, and we go on!",
-   "seconds": 4.397,
-   "sha256": "ed82475c234a3811f001ac1c98e9de1b7c79a989152d358ace5f62979fc7d555"
-  },
-  "level.closed": {
-   "text": "First comes the big picture. I am standing on it!",
-   "seconds": 3.294,
-   "sha256": "731602e6f01718abf61a7eeaecac83062e16b339ac1fb7428629822032fdddac"
-  },
-  "level.notes": {
-   "text": "Your first star! You can play the notes.",
-   "seconds": 2.951,
-   "sha256": "feb03372286fbf61e43e2b22cd6269467ccf924c38540503f3cf6c61560bfc2a"
-  },
-  "level.beat": {
-   "text": "Two stars! You played the whole song.",
-   "seconds": 2.714,
-   "sha256": "35b54e455019ec9c5ed7319467cc1b5deb6b8b04a7263eff28531a6642b77a73"
-  },
-  "level.heart": {
-   "text": "Three stars! Now you know this song by heart.",
-   "seconds": 3.188,
-   "sha256": "d8bf45841a9dc24a615c54b574f1aa6c0101597cfe6a1d9b79431310f49316fa"
-  },
-  "level.by-finger": {
-   "text": "Well played! At a real piano, you can win stars, too.",
-   "seconds": 4.041,
-   "sha256": "e628a274d24ec7f7a688a0dea749b682ac83de082617ce10d74969190d31d54d"
-  },
-  "level.for-the-star": {
-   "text": "Now play the concert at the piano, and win the stars!",
-   "seconds": 3.178,
-   "sha256": "8f24ea141ddefc8f1e7e61bbdb6b803c8f059edf1a44990b379cd1c7b6cbb4bd"
-  },
-  "level.another-day": {
-   "text": "A new day! Play the concert once more, all by yourself, and win the third star.",
-   "seconds": 5.969,
-   "sha256": "51caf5fb3814ec2966ca33655b8a784317107bde3fe97c991bcffe99b4526d99"
-  },
-  "level.tomorrow": {
-   "text": "The third star is still asleep. Come back another day! Or tap what you like best.",
-   "seconds": 5.622,
-   "sha256": "f0fa173061ebb032f18ea524a71615b48400cb5c1f8c39d46df3cca5168da993"
-  },
-  "level.all-done": {
-   "text": "You can do all of it! Tap what you like best.",
-   "seconds": 3.361,
-   "sha256": "140c0f4de7257108b387c20765b0a0a34d6ac39bb2b013fec06090644e46dbe1"
-  },
-  "level.needs-piano": {
-   "text": "Everything for clapping is done. For the others, we need a piano: tap up there!",
-   "seconds": 5.557,
-   "sha256": "af228c5684bd0bed3e1d2c5eb598418ea523493156989b782874e67b6536f198"
-  },
-  "level.no-song": {
-   "text": "I cannot find the song!",
-   "seconds": 1.884,
-   "sha256": "19fce902f1d76e4f9a1b052efc4dea092183662922b2ef8b1e422f3ef54b9f72"
-  },
-  "who.who": {
-   "text": "Who is playing? Tap your fox!",
-   "seconds": 2.626,
-   "sha256": "12e6f04702346dcfffaf5b6a482a02b379b460c8a57e94c816eb277e0a12c553"
-  },
-  "who.new": {
-   "text": "This is your new fox! Tap the colours you like, and then the arrow.",
-   "seconds": 4.544,
-   "sha256": "a3784fd6ae76bab71f88db0b684e30c95b07a430a9de8bee13fbdde2a5f9604c"
-  },
-  "who.change": {
-   "text": "Tap the colours you like, and then the tick.",
-   "seconds": 2.529,
-   "sha256": "18d684b1ddc2e53c5ccf66e1c11c8119f665e2a1c36f12189413349c67d8091d"
-  },
-  "who.delete": {
-   "text": "Stop! Please fetch a grown-up.",
-   "seconds": 2.387,
-   "sha256": "22d6aac34248c8b511e2861599408a823c76ddae164b15333ecaaf765ba0328c"
-  },
-  "hello.piano.welcome": {
-   "text": "Hello! I am the fox. May I listen to your piano?",
-   "seconds": 3.82,
-   "sha256": "47676ab7174ad54f9883a22bb3d74452c48206ed12a909f2cd6e78b69e4ab05c"
-  },
-  "hello.piano.shows": {
-   "text": "First I play. Look and listen!",
-   "seconds": 2.813,
-   "sha256": "e2cfcf1998e154a996bd71a3fb1abd669fdc2f7dcdb40b339d9fd5fd723544ff"
-  },
-  "hello.piano.first-key": {
-   "text": "Now you! Play the key with the dark dot.",
-   "seconds": 2.721,
-   "sha256": "7d637946776306ff2ddfd8ab5250741c6c563c820b557bbecdd41dd9b1ee981c"
-  },
-  "hello.piano.next-key": {
-   "text": "Yes! And now this one.",
-   "seconds": 2.272,
-   "sha256": "00c30959182ec7ff0768e3c37ab5f56ca86f99cad4b24242ab93098091cd4234"
-  },
-  "hello.piano.another-key": {
-   "text": "And now this one, please.",
-   "seconds": 1.76,
-   "sha256": "f64940ef4b96b0a6b391dd81757c10962620e15b576d28c2b98d78607dbb8b44"
-  },
-  "hello.piano.again.soft": {
-   "text": "That was very soft. Once more, a little louder!",
-   "seconds": 3.722,
-   "sha256": "245a616dd3abd587e32c1e2ca80fa7027311e54fd694ec01d9a097db25e538e1"
-  },
-  "hello.piano.again.unclear": {
-   "text": "My ears got mixed up. Once more, only this one key.",
-   "seconds": 3.992,
-   "sha256": "ff4a506a7437e98a3bc5c43c7ed71a2c18d1f87853c4cac49b666cee22c262c8"
-  },
-  "hello.piano.again.disagrees": {
-   "text": "I want to hear this one once more, please.",
-   "seconds": 2.417,
-   "sha256": "0f6321235845cf3a8520c59bb019872fd3739d709e3f460e443854df2f09eea1"
-  },
-  "hello.piano.again.further-left": {
-   "text": "I heard another key. This one is further to the left.",
-   "seconds": 3.349,
-   "sha256": "a847ca49de6de26abae1686ab1ad79ae33dad78fc5f99f22727f16ca52bf5512"
-  },
-  "hello.piano.again.further-right": {
-   "text": "I heard another key. This one is further to the right.",
-   "seconds": 3.175,
-   "sha256": "ea4e76a5b457affa3255f65d2d035d9a592cd61e3833d4b3d7927d07cde35b34"
-  },
-  "hello.piano.nobody": {
-   "text": "Look at the little piano: the arrow shows where the key is.",
-   "seconds": 3.036,
-   "sha256": "3ed213958a46bdd9087e742f509584574ac3311b7f3818aa6d3b245e18e36091"
-  },
-  "hello.piano.gone": {
-   "text": "I cannot hear your piano. Is it switched on?",
-   "seconds": 2.941,
-   "sha256": "01d7679ddb04afcebbe0ae2dab650ff5bcf58b67db8ee86dd82cf813fb858f03"
-  },
-  "hello.piano.confirm": {
-   "text": "I want to ask an adult something.",
-   "seconds": 2.328,
-   "sha256": "172b210d89ddee5243f40b8fe4313f2c8d7cdc845bdad8e713c3e307f5f1ded1"
-  },
-  "hello.piano.failed": {
-   "text": "My ears are not so good today. You did nothing wrong!",
-   "seconds": 3.32,
-   "sha256": "371c0b888cc8bc16d1764ea290873adfbec33b7a660eb4f71ef3a3b83c516150"
-  },
-  "hello.piano.loading": {
-   "text": "Thank you! My ears are still growing. Play something, and I will hop!",
-   "seconds": 4.508,
-   "sha256": "55d30899775f1839dc0d51c31f375fce5f488900757303018cbf3a01b8712d6b"
-  },
-  "hello.piano.done": {
-   "text": "Thank you! Now I know your piano.",
-   "seconds": 2.479,
-   "sha256": "9ed42be673b087e2c1ee6420134fd2d110db5f142e542b6feac98fec9b537569"
-  },
-  "hello.hands.welcome": {
-   "text": "Hello! I am the fox. May I listen to your hands?",
-   "seconds": 4.216,
-   "sha256": "67abbab09fb055c0394e7f427dccf779c4334edb1509808297eb643f66f3d0cd"
-  },
-  "hello.hands.shows": {
-   "text": "First I clap. Look and listen!",
-   "seconds": 2.529,
-   "sha256": "2479386ab2d473399ef649b9c1de88839eaee7e1c3962516eacc3fefefd63b09"
-  },
-  "hello.hands.clap": {
-   "text": "Now you! Clap four times.",
-   "seconds": 2.368,
-   "sha256": "f7f8f0f12ec471902a76448536f09fbaab1430ac9a8c2da5e79eefd8950d84f6"
-  },
-  "hello.hands.heard": {
-   "text": "Yes! Go on!",
-   "seconds": 1.556,
-   "sha256": "8d2b9849dc9a5524296c592b2647129d5cb4d5781372c2560a2d398298d88351"
-  },
-  "hello.hands.again.nothing": {
-   "text": "I heard no clap. Come a little closer, and clap four times!",
-   "seconds": 4.654,
-   "sha256": "72d3f5f4050e37e03f8a7a6388b8dec50ceafa043fbb909c07b4b5307756de99"
-  },
-  "hello.hands.again.few": {
-   "text": "Once more: clap four times, one right after the other!",
-   "seconds": 3.502,
-   "sha256": "a754f2480270d815e09437208153f87ed8b30db9d5d079dac5a5bdd7656c2c72"
-  },
-  "hello.hands.again.other": {
-   "text": "Shh, everybody! Now clap four times, without talking!",
-   "seconds": 5.033,
-   "sha256": "4b15641ab59430e320eef60bcd9557d1f08dfc1d72c9fef18ac6ca9ba4bc38c7"
-  },
-  "hello.hands.again.soft": {
-   "text": "Come closer, or clap a little louder. Four times!",
-   "seconds": 4.183,
-   "sha256": "7c26e6c94e32c4a9d15aec18aaea31c843242004d7fe72c4c25cf1d35dadde07"
-  },
-  "hello.hands.again.loud": {
-   "text": "Oh, that was loud! Go a step back, and clap four times!",
-   "seconds": 4.421,
-   "sha256": "c06785da7011553a22bc3ee56b497d4b58ca193ebc26dd4b8039829e7d0c3094"
-  },
-  "hello.hands.again.uneven": {
-   "text": "Once more: clap four times, all the same!",
-   "seconds": 3.137,
-   "sha256": "8658882009c4814b7850afc72ea71d689874506f10968d2692b692b692e6bd62"
-  },
-  "hello.hands.failed": {
-   "text": "My ears are not so good today. You did nothing wrong! We can play anyway.",
-   "seconds": 4.935,
-   "sha256": "a9da6cd77657bd5087b03b59c472c742d9fe76e9c48a391295037a1449f552f8"
-  },
-  "hello.hands.done": {
-   "text": "Thank you! Now I know your hands.",
-   "seconds": 2.515,
-   "sha256": "ba727f20a0e36a8af8bd3d16d03b303fa23f05af3c34d4d2989b12387feb5e4f"
-  },
-  "hello.asks": {
-   "text": "One moment! An adult has to say yes here.",
-   "seconds": 3.261,
-   "sha256": "f82d9850b245ae9b1d5169af48035bf54ee3ef5d8847f6fd914f5e56b484f7f4"
-  },
-  "hello.opening": {
-   "text": "I am pricking up my ears …",
-   "seconds": 1.542,
-   "sha256": "799ace2bd85a557ef6b968db6acbf4ec569e21aa09e2fd4f289aff95d6c180ca"
-  },
-  "hello.go-on": {
-   "text": "Good, let us go on!",
-   "seconds": 1.531,
-   "sha256": "905621437e15257f24e42a5ba4eec1e4925a2ef1e9fc9e5dfb7be934d8404011"
-  },
-  "hello.silent": {
-   "text": "It is so quiet! An adult can look why.",
-   "seconds": 3.177,
-   "sha256": "1c39ac20e5af31f22fdbb3ac0ed62db199598fc02658249fde5b10bd062e10f7"
-  },
-  "hello.nobody-for-long": {
-   "text": "I hear nothing yet. We can also play in another way!",
-   "seconds": 3.428,
-   "sha256": "87b5e317e5814f1530b2d5dd1ba7f8a849cb1f69ed7f1d4631b8ddd893956f09"
-  },
-  "hello.trouble": {
-   "text": "I cannot hear you today. That does not matter: we can play anyway!",
-   "seconds": 4.219,
-   "sha256": "8141084915c88e40cbdb5db8d1ad2c74a903b5bc34e242cb7d55066b7a933ca2"
-  },
-  "hello.stopped": {
-   "text": "Tap me, and we go on!",
-   "seconds": 1.663,
-   "sha256": "a5b1cfd21d76f9e1cd605e99c696f5477524d4067fb1b4a660bd9aa8c8220d27"
-  },
-  "run.begin": {
-   "text": "Play the notes with the beat, and the fox runs along!",
-   "seconds": 2.922,
-   "sha256": "30753c833da2d7258f464be9614b365c4df5cffc1990a607acd1af619f035fc3"
-  },
-  "run.listen": {
-   "text": "Listen, and look at the notes. This is how it goes.",
-   "seconds": 4.028,
-   "sha256": "349a3f8d991a54b90e6b1357e88a331d1cc08d7f413d51c9385001b753e95b71"
-  },
-  "run.now": {
-   "text": "Now you!",
-   "seconds": 0.82,
-   "sha256": "30cb9dd90bf13d4179d24e241b0449f7b42906137ff7b2b1262c46750f2b4142"
-  },
-  "run.find": {
-   "text": "First only these notes, without the beat.",
-   "seconds": 2.737,
-   "sha256": "1e45029a9af319c15de5e3955cc98b7928583dc334a9cc5cf0732575bbe183a9"
-  },
-  "run.to-the-phrase": {
-   "text": "Found! Now from the start, with the beat.",
-   "seconds": 2.986,
-   "sha256": "3072c81fce526f1eadb6ba4267333ea95e723b1e39d5b726fac2366ff9600978"
-  },
-  "run.mistakes.too-early": {
-   "text": "The right note, but a little too early.",
-   "seconds": 2.666,
-   "sha256": "666da07ae3f2f68f34fda2de261ff392537daa66e80013d93fb8914c297ca77f"
-  },
-  "run.mistakes.too-late": {
-   "text": "The right note, but a little too late.",
-   "seconds": 2.299,
-   "sha256": "3675b80ad5be068dd4734a015724715e5f3d6795a07964778c04157dd6353e8f"
-  },
-  "run.mistakes.missing": {
-   "text": "I heard nothing at this note.",
-   "seconds": 1.742,
-   "sha256": "337e9139741739d3809a01e579eccfff5fd1ecd10b4fc5539a91f3ccbacc3bc3"
-  },
-  "run.unsure": {
-   "text": "My ears missed something. Once more, please!",
-   "seconds": 3.224,
-   "sha256": "f919b0ec79a145cfecb4d933f21e97b5fcffbad28631c2ad6322dd879dc9da75"
-  },
-  "run.getting-to-know": {
-   "text": "Now I know how your piano sounds here. Once more, please!",
-   "seconds": 3.93,
-   "sha256": "a48ca679dd8f5434eb962c054f366afcaacb5cbe55cd17e3228e40714e563494"
-  },
-  "run.hesitated": {
-   "text": "All the right notes! Once more, together with the beat!",
-   "seconds": 3.728,
-   "sha256": "ce24114aa73d4613013fcd55c6007468aa2c142bd96a50c06411a5008b4f2033"
-  },
-  "run.won": {
-   "text": "What a run! That was right, all of it.",
-   "seconds": 2.747,
-   "sha256": "ce34163502bd4d44e9c3fa08676a62810d5467d17c324c19971f47b95caa10a7"
-  },
-  "run.less-help": {
-   "text": "Well done! Now with less help.",
-   "seconds": 2.511,
-   "sha256": "6768fe9619f644183c7604635ca0de07d12e7ef7f09091925098b48baf1d79bf"
-  },
-  "run.other-half": {
-   "text": "Well done! Now the other half.",
-   "seconds": 2.512,
-   "sha256": "9884eaa55f62fe6ef41797257c11e72912e2491548442d07d2d2e19aad686f02"
-  },
-  "run.all-won": {
-   "text": "All the way to the end! You can play the song.",
-   "seconds": 2.932,
-   "sha256": "7c88440a30e82f87025f486b1564b95acae11a32a946ad9252cf20b970578535"
-  },
-  "listen.all-won": {
-   "text": "Now you know how it goes!",
-   "seconds": 1.661,
-   "sha256": "9475c4ae73cdc36733513248bd04d9321bdc0cf5ce1ae6a02b08527fb77d3cdc"
-  },
-  "listen.hear.0": {
-   "text": "Listen! The fox runs through your new song.",
-   "seconds": 2.81,
-   "sha256": "238cd5e9069709b694a37bd34f66a9e254555c8b74b915b39b592e107d7f1e5d"
-  },
-  "listen.hear.1": {
-   "text": "Once more! Clap along, if you like.",
-   "seconds": 3.385,
-   "sha256": "e6023899a42de46365b405c1156907f4651ed7ca04b2ed45efd90c1825d1b4ea"
-  },
-  "listen.hear.2": {
-   "text": "And now with the whole band! Sing along!",
-   "seconds": 2.802,
-   "sha256": "9bd2d900bdabdb9aee0ee2a984b65b1eb8ddf1d4037750b85a5283d0ed9a70fe"
-  },
-  "concert.begin": {
-   "text": "Your concert! Play the song for your friends.",
-   "seconds": 2.849,
-   "sha256": "7e473aeca8b9f6dd0efa478cbc87d41acfddd08b13f9c764bdb74506cf698da5"
-  },
-  "concert.to-the-phrase": {
-   "text": "Found! Now on with the concert, from here.",
-   "seconds": 2.993,
-   "sha256": "6d762f14396ae691119510c1ec1c2563eb3c50fe549fbb6eaa289efe3fb0309d"
-  },
-  "concert.won": {
-   "text": "Well done! On with the concert!",
-   "seconds": 2.284,
-   "sha256": "e671b9486d271bdc9f58ac39b581cff263108fbbd481e9a0322c579075239a60"
-  },
-  "concert.all-won": {
-   "text": "Bravo! The whole song!",
-   "seconds": 1.879,
-   "sha256": "a16783fa8bbd3a7133f7943992b929d27f20b97835102e4edc4aaa990db2fe06"
-  },
-  "concert.hear.0": {
-   "text": "And now the band plays your song for you!",
-   "seconds": 2.617,
-   "sha256": "1a45550bdf24ca97628ed83041cab7324fe5450757150943baf336865797027f"
-  },
-  "concert.heard": {
-   "text": "Bravo! What a concert!",
-   "seconds": 1.975,
-   "sha256": "90b5912884e56cce48905b186a93f52a86d35f940b4b92b0038f71ed759d6409"
-  },
-  "hide.listen": {
-   "text": "Who's calling?",
-   "seconds": 1.066,
-   "sha256": "4397fa6d6d6b06ccf52c4c8c2436d6f1c78d4dc48934b814329ad9e37dea1308"
-  },
-  "hide.empty": {
-   "text": "Not here!",
-   "seconds": 0.732,
-   "sha256": "73412fe2b1b9962a477fef4ebad335f50449fa8a89e5c802dcd1d224385813b0"
-  },
-  "hide.won": {
-   "text": "Found it!",
-   "seconds": 0.846,
-   "sha256": "a784eeb4b04dffbffc34097b72a24612e6c750c99f82bc71fff1c0c5c233d7aa"
-  },
-  "hide.all-won": {
-   "text": "All found!",
-   "seconds": 1.051,
-   "sha256": "fc74d965a657e47d9b7efdf9fc21ac6cc6401d82c17b91c37d157a651232bfa1"
-  },
-  "stones.begin": {
-   "text": "Help the fox across! Play the note on the first stone.",
-   "seconds": 3.87,
-   "sha256": "739af4ff35989e0602d25ca148a991e552bca5d3a0ca314c73b670d7d9b50430"
-  },
-  "stones.back": {
-   "text": "There you are again! Let us start from the bank.",
-   "seconds": 2.919,
-   "sha256": "ae6ae785cb4ba7c7eca03fa18c16c62a8d7617117530a3d4a5d0e111243e1aac"
-  },
-  "stones.waits": {
-   "text": "Take your time! If you have played, I did not hear it.",
-   "seconds": 3.446,
-   "sha256": "b49e8262563730dd4030eab953919e62cb5a185db166a474c741ec4751b06862"
-  },
-  "stones.unsure": {
-   "text": "My ears were not quick enough. Once more, please!",
-   "seconds": 3.68,
-   "sha256": "08e86705da6494503a2159713e4466b61445d3169df661757a5863d9ce0d4e05"
-  },
-  "stones.won": {
-   "text": "Across, with dry paws!",
-   "seconds": 2.072,
-   "sha256": "596b3936f7ce4d45bf3e6df95b07580322b79c7c22e10fc2217510d701533ce0"
-  },
-  "stones.helped": {
-   "text": "Across! Another river like this one comes later.",
-   "seconds": 3.487,
-   "sha256": "739fb8fad986cfc9fc60b16b889a8b3df8b150726c2d5c82fc00b42bb1772f9b"
-  },
-  "stones.less-help": {
-   "text": "Across! Later once more, without the picture of the keys.",
-   "seconds": 4.242,
-   "sha256": "29e9f627e6e31509801a5d35b8df2164ad595fc6f27e7c6600c0ea57abd57ed0"
-  },
-  "stones.all-won": {
-   "text": "All rivers crossed! The water lilies are in bloom.",
-   "seconds": 3.429,
-   "sha256": "c3757fc4f9a70e88f03223274d728989bdf343ec708f485f750433bd65cc7bf4"
-  },
-  "hurdles.begin": {
-   "text": "Read and clap each note!",
-   "seconds": 1.808,
-   "sha256": "ca6f6c5f365c8a09527fbdca3a98c07cc09412ab6d7119178fba371d15918e44"
-  },
-  "hurdles.begin-by-key": {
-   "text": "Read each note, and play it on any key you like!",
-   "seconds": 2.766,
-   "sha256": "ac2b38976845e4ca6e392b4a5271bea92fc965eb65697406761de4e638fff3f2"
-  },
-  "hurdles.count-along": {
-   "text": "Now you! Count along!",
-   "seconds": 2.037,
-   "sha256": "4124c82b83f5cf5afb8c24d4a19ef342d64515c27a92037b2d6f2f180ab32c96"
-  },
-  "hurdles.mistakes.too-early": {
-   "text": "Oops, that clap was a little too early.",
-   "seconds": 2.689,
-   "sha256": "34df37aa3aa6fb41432d201cd6baf0488a2f18688466e8b7279ede391fb44c53"
-  },
-  "hurdles.mistakes.too-late": {
-   "text": "Oops, that clap was a little too late.",
-   "seconds": 2.211,
-   "sha256": "6a16b27200f9181d8a1b941ac08f9bda353d899f338e1e1549355a089ee35ac1"
-  },
-  "hurdles.mistakes.missing": {
-   "text": "Oops, one note had no clap.",
-   "seconds": 2.005,
-   "sha256": "9cc2a83a7960aecdb2976110ea7f8042e734f312dcf98bd5d05ff1a2d1d572af"
-  },
-  "hurdles.mistakes.too-many": {
-   "text": "Oops, there was a clap where no note is.",
-   "seconds": 2.504,
-   "sha256": "8513cdd3c68f900f4dce453f1eea52e022249370b4ed85109a75d5bbf9a4dad1"
-  },
-  "hurdles.again": {
+  "listen": {
+   "text": "Listen!",
+   "seconds": 0.64,
+   "sha256": "488b03599cf1e7d98e4a27451f91b1d6e846e611e62aae309cd6393518cef1a1"
+  },
+  "turn": {
+   "text": "Your turn!",
+   "seconds": 0.762,
+   "sha256": "405ec5a6af822364187de3468f3612cbe1978a3246c8ee18d8d8984fbaa35697"
+  },
+  "clap": {
+   "text": "Clap along!",
+   "seconds": 1.06,
+   "sha256": "2fb068a487d36c2cae7302d775d69ae9d6c420c114b6fb2714f644e64fde5a71"
+  },
+  "play": {
+   "text": "Play along!",
+   "seconds": 1.108,
+   "sha256": "7b6bfa3441960a9ec028f5cdda521f8da1b75691fbced503690b6981bcf5d48c"
+  },
+  "sing": {
+   "text": "Sing along!",
+   "seconds": 0.947,
+   "sha256": "fbd786d879b85478f6bed7a95f8087d014da08ea77611e6f8e9fa56f0cce001b"
+  },
+  "again": {
    "text": "Once more!",
-   "seconds": 0.91,
-   "sha256": "ec71f2260fad7d21dbdd07108d75b8a9bebab905d9d6c35d3afe4058af1b8d1a"
-  },
-  "hurdles.getting-to-know": {
-   "text": "Now I know how your claps sound here. Once more, please!",
-   "seconds": 4.226,
-   "sha256": "83b66b48fba082c37d3100993bdd8f62b926dfd85e5f95d25f57658beec9efa4"
-  },
-  "hurdles.won": {
-   "text": "Hop, hop, hooray! That was the right rhythm.",
-   "seconds": 3.465,
-   "sha256": "be222a45ac4b7d86e23ba81993c8d89d891e407865abe238728bff290b4433f2"
-  },
-  "hurdles.all-won": {
-   "text": "All hurdles taken! What a rhythm!",
-   "seconds": 2.506,
-   "sha256": "98c94a0a6846f0d222fe7b583b3bdb4a49a77887dd309ac291c4c9132e892ca5"
-  },
-  "trouble.unclear": {
-   "text": "I heard something, but not clearly. Put me a little closer to the piano, or play a little louder.",
-   "seconds": 6.335,
-   "sha256": "5619dcc24fe9742b7dddb7da49ae911a1cf1dbb43b0526e58866adc942f0ffe6"
-  },
-  "trouble.some-keys": {
-   "text": "I heard only some of the keys. Can you play them all a little louder, and at the same moment?",
-   "seconds": 5.527,
-   "sha256": "f6b2c5051c14207ce77c9008f3fb862933de5c9fe2ef4ebc68f383eae83ccda6"
-  },
-  "trouble.octave": {
-   "text": "I heard this note, but higher or lower. Let us look for the place of this one.",
-   "seconds": 4.976,
-   "sha256": "9d22edac31622c428dd2cd6cb268154baf795a6ff645647d6d6f92f5fd6ba6fb"
-  },
-  "trouble.other-key": {
-   "text": "I heard a tone, but I am not sure which one. Once more, please, only this key.",
-   "seconds": 5.527,
-   "sha256": "6495f99ae43435cb8bbd463ea6a55f37467e20e68ee13656c552b12d7ea36040"
-  },
-  "trouble.talking": {
-   "text": "I hear many voices. When it is quiet around us, I can hear the piano better.",
-   "seconds": 5.146,
-   "sha256": "511779b24b9d169434a25e14bb5fead439039e9cc9b24404b851b3395c4c4201"
-  },
-  "trouble.missed-one": {
-   "text": "I think I missed a tone. Please play this one once more, a little louder.",
-   "seconds": 5.045,
-   "sha256": "7e4c68538f427cc80ab927923f93a8426122d7f48c05bfe992956948346d0178"
-  },
-  "trouble.lost-sound": {
-   "text": "This device is too busy to hear every tone. It is not your fault! An adult can close other programs and tabs.",
-   "seconds": 7.535,
-   "sha256": "9819036d5dba06e9634266935cfde29e16c662fd2cf53e1f1f6b537852d14d0a"
-  },
-  "trouble.not-heard": {
-   "text": "I heard nothing here. If you played it, try it a little louder, or put me closer to the piano.",
-   "seconds": 6.06,
-   "sha256": "8be877e7ac6e39f60cc8552448911a963a5a19eab0f72647c2a1b8a6ed1aecc4"
-  },
-  "help.keys": {
-   "text": "Look below: these are the keys.",
-   "seconds": 1.923,
-   "sha256": "5d38623e565054ebb37f3a81107a031713c9417504488adf4089745f73321eed"
-  },
-  "help.button": {
-   "text": "Look below: there are the keys. The hand up there shows them large.",
-   "seconds": 3.865,
-   "sha256": "d32efc289b8b135a24cd7f4a5979d81500cc9a4dea7b8eff763131aab7d05d15"
-  },
-  "help.hands": {
-   "text": "So your hands lie on the keys",
-   "seconds": 2.076,
-   "sha256": "30f803c46a00b7f53470c4a0feead3e5be90742ca91c1e91425e9c6a8680d053"
-  },
-  "card.offer": {
-   "text": "This one is a tough nut! What shall we do?",
-   "seconds": 2.927,
-   "sha256": "44f47188690ecb62cad048658388ed76ef120239c72d99e2fa36f33b576b96d3"
-  },
-  "card.late": {
-   "text": "One moment, my ears are catching up …",
-   "seconds": 2.13,
-   "sha256": "567d106008184017c1b99b590fd30cfe161498e6ffd9cb1991305db3800206db"
-  },
-  "card.ready": {
-   "text": "Clap once, and we go on.",
-   "seconds": 1.865,
-   "sha256": "dbec7799003e1c9f66c2ee549fd4bdf883746d0878c5ce099947819ed6ee3826"
-  },
-  "card.ready-by-key": {
-   "text": "Play any key, and we go on.",
-   "seconds": 2.272,
-   "sha256": "d9291f7cfdfc874601fe11193fccd937b2982a721b56583fb0608b0e4a4af6af"
-  },
-  "card.turn": {
-   "text": "Please turn the phone sideways. The notes need the room.",
-   "seconds": 3.606,
-   "sha256": "4704c15afa47851fec2fa2f85eed1a7432379cd8263a6101da16ae3adf69955d"
-  },
-  "card.asks-again": {
-   "text": "Really play all of it anew?",
-   "seconds": 1.536,
-   "sha256": "c389566523d788aeaff1855200f292f57d069393394481e0d8588739706a92a0"
-  },
-  "card.done": {
-   "text": "All done! Well played.",
-   "seconds": 2.041,
-   "sha256": "be4e3f5b28970cef42c7603996a7704eb61868f90fd65ad6c224bbcfc2e6d005"
-  },
-  "tone.one-up.1.c": {
-   "text": "That was C.",
-   "seconds": 1.073,
-   "sha256": "b381cbe3709282d7dced83fb422769cca37aec66846c53caf14e4be6dde4db9f"
-  },
-  "tone.one-up.1.c-sharp": {
-   "text": "That was C♯.",
-   "seconds": 1.193,
-   "sha256": "2d71fc7d649fd0c1fa0526f15967b28dbad80a66febdf98d246f98f332fa54c9"
-  },
-  "tone.one-up.1.d": {
-   "text": "That was D.",
-   "seconds": 1.168,
-   "sha256": "70251e397def0d76fa45b7536d5e989b79682fe503adabef322767dc3e101581"
-  },
-  "tone.one-up.1.d-sharp": {
-   "text": "That was D♯.",
-   "seconds": 1.412,
-   "sha256": "805daa7a0d32dc43729651c6e6a238b1df7b9f63037c8fe8e9874c65ca73dc0b"
-  },
-  "tone.one-up.1.e": {
-   "text": "That was E.",
-   "seconds": 0.996,
-   "sha256": "0affd87915d36ff6827f8a61adfc0abda0aa8a2e0427ca1aeaa220598b57b8ac"
-  },
-  "tone.one-up.1.f": {
-   "text": "That was F.",
-   "seconds": 1.167,
-   "sha256": "8c5392feec221aadb23465daa88bf05f003c423c77d59a1aaa52ce7f836e5970"
-  },
-  "tone.one-up.1.f-sharp": {
-   "text": "That was F♯.",
-   "seconds": 1.591,
-   "sha256": "8aded8e39a6c7ce54aa8515c5e9de3d5a1bd14b6188bb1e1fc84491fee73258d"
-  },
-  "tone.one-up.1.g": {
-   "text": "That was G.",
-   "seconds": 1.114,
-   "sha256": "e3513bdc8da78092db5a187ef14ce83ca1bfc27d9891078a150212da663f7ce6"
-  },
-  "tone.one-up.1.g-sharp": {
-   "text": "That was G♯.",
-   "seconds": 1.401,
-   "sha256": "f8b04a904e1d0b8c55df71843d3d2cca7f33b04e54a709e042fae2e435a64be4"
-  },
-  "tone.one-up.1.a": {
-   "text": "That was A.",
-   "seconds": 1.275,
-   "sha256": "9460836cd25da3733f369f56e4c05e30c08260bd3d6a8ea281f3349c1e40b065"
-  },
-  "tone.one-up.1.a-sharp": {
-   "text": "That was A♯.",
-   "seconds": 1.197,
-   "sha256": "caa66f4669a11b06ab90a4d58abd4abf88fceb6fecc7d5b8cb85fb4a12e7ef49"
-  },
-  "tone.one-up.1.b": {
-   "text": "That was B.",
-   "seconds": 1.062,
-   "sha256": "5cff77487aa91bf5efa25c02c5c5ae242a650b0f621415c464a34716237fd949"
-  },
-  "tone.one-up.2.c": {
-   "text": "We need C,",
-   "seconds": 1.111,
-   "sha256": "b607a0269000a34566458224c53d997b7dd9111446747e374f36527051b86f23"
-  },
-  "tone.one-up.2.c-sharp": {
-   "text": "We need C♯,",
-   "seconds": 1.308,
-   "sha256": "f0ef85118c91f3ca0a31d8f011d8e7d873978c6e50e97fd8b4835a25f2738331"
-  },
-  "tone.one-up.2.d": {
-   "text": "We need D,",
-   "seconds": 1.054,
-   "sha256": "01e97566327e8d6b4ed7ed02655a71a28f6dfbbd01cf5ac2d6d1df20b54b7e7c"
-  },
-  "tone.one-up.2.d-sharp": {
-   "text": "We need D♯,",
-   "seconds": 1.457,
-   "sha256": "15c59e86ac0f6d12c6e44dbc839e2d3c512f31addfe696aa15bbb2972811037f"
-  },
-  "tone.one-up.2.e": {
-   "text": "We need E,",
-   "seconds": 0.763,
-   "sha256": "520e48b5e4b3464333e975aac7c9d9a6e93623c8d1f79bb83bc8f7d45ba06a49"
-  },
-  "tone.one-up.2.f": {
-   "text": "We need F,",
-   "seconds": 0.962,
-   "sha256": "5a04307595747f21f28f7ed895dad80792085e4effde8dee940b7a8e4973079c"
-  },
-  "tone.one-up.2.f-sharp": {
-   "text": "We need F♯,",
-   "seconds": 1.365,
-   "sha256": "b80de74d48a900e75eeac776bba9304ecb7e23680e1e8af10bd42611f2b7e8d5"
-  },
-  "tone.one-up.2.g": {
-   "text": "We need G,",
-   "seconds": 1.216,
-   "sha256": "eece7004141f8460023181cb0880e770fbfa2b4756be03057e8cfca4e57a9169"
-  },
-  "tone.one-up.2.g-sharp": {
-   "text": "We need G♯,",
-   "seconds": 1.415,
-   "sha256": "325f36968d1d32df04ae96b9335c1525fdaf1e17df016cbbe69b189d827fd953"
-  },
-  "tone.one-up.2.a": {
-   "text": "We need A,",
-   "seconds": 0.95,
-   "sha256": "27d7c68b07ca9e7b0c80dd3dcab3f1af1b90e590965314435dff35d7d5aef01d"
-  },
-  "tone.one-up.2.a-sharp": {
-   "text": "We need A♯,",
-   "seconds": 1.393,
-   "sha256": "6db4ce5f32f796ad0523d6f9702b94fa347801a02a5a2a169599affa21140ff2"
-  },
-  "tone.one-up.2.b": {
-   "text": "We need B,",
-   "seconds": 0.965,
-   "sha256": "8c46794a6e2bbe5ffdfffbb6ce50ec76ad3e52daf96907946ea6b9082fbeee10"
-  },
-  "tone.one-up.3": {
-   "text": "one step up.",
-   "seconds": 0.887,
-   "sha256": "bd4e2f709db33a69b7ea2322ade57209f8de55de1bc47b66463c41e3314ac171"
-  },
-  "tone.one-down.3": {
-   "text": "one step down.",
-   "seconds": 1.217,
-   "sha256": "5119ed4391743707d88912f1536a987968a797e56e6501b785163531f21c6ac6"
-  },
-  "tone.up.3.2": {
-   "text": "2 steps up.",
-   "seconds": 1.181,
-   "sha256": "d036d398317bffea0e374e998c5e0b38be3caecf163becd1d82aef3a5ba5067a"
-  },
-  "tone.up.3.3": {
-   "text": "3 steps up.",
-   "seconds": 1.102,
-   "sha256": "6a5b7179eab22d9a1a032d285018a96c372c514dba91ebe6997182e80da34530"
-  },
-  "tone.up.3.4": {
-   "text": "4 steps up.",
-   "seconds": 1.274,
-   "sha256": "50f37c69322c7379f061d1629947222c2127842619abe88153ce07a3cf423b63"
-  },
-  "tone.up.3.5": {
-   "text": "5 steps up.",
-   "seconds": 1.254,
-   "sha256": "89fd17ed4ccd02d3963d5258cfe913f31c008448634a650beee2e99b0029e981"
-  },
-  "tone.up.3.6": {
-   "text": "6 steps up.",
-   "seconds": 1.548,
-   "sha256": "0844b158a4eed60501be44da8d1cc5d0b931ba573b2de4aef46f8c840e21f31d"
-  },
-  "tone.up.3.7": {
-   "text": "7 steps up.",
-   "seconds": 1.196,
-   "sha256": "5be654260e0292093348a2222bd7e681684f930b254003a74f4b823965c731e4"
-  },
-  "tone.down.3.2": {
-   "text": "2 steps down.",
-   "seconds": 1.35,
-   "sha256": "8ac481dc5f91005930be67eac9b19ebaffd9e04afc5d2f77359d1e24c48a8a6b"
-  },
-  "tone.down.3.3": {
-   "text": "3 steps down.",
-   "seconds": 1.442,
-   "sha256": "cea53aea27ecf04c9bcbe2a97eebecfbfa4b6881909116e4bbef65a3feb878b5"
-  },
-  "tone.down.3.4": {
-   "text": "4 steps down.",
-   "seconds": 1.583,
-   "sha256": "702adafe175330ae97579488e47d79cd9be974bb52f696ffbf153bb41c50ad13"
-  },
-  "tone.down.3.5": {
-   "text": "5 steps down.",
-   "seconds": 1.441,
-   "sha256": "f6b24af3847d960c4fb2c3d792579752df7a3fbbc57ebd7268f2f17bf52ec829"
-  },
-  "tone.down.3.6": {
-   "text": "6 steps down.",
-   "seconds": 1.298,
-   "sha256": "f94de4f224b6493a9653218107ca7f05d50727bf6b9d7920b31cef9c5efe7a91"
-  },
-  "tone.down.3.7": {
-   "text": "7 steps down.",
-   "seconds": 1.443,
-   "sha256": "c663546d66577fbe9ed75f6560d2d61386f7cad147fa9526030187162be8d3ad"
-  },
-  "tone.far-up.3": {
-   "text": "much further up.",
-   "seconds": 1.296,
-   "sha256": "19ba1ce71c712d3171c3836a92e5d3387a793b6244797aefde4010cc26cf37c1"
-  },
-  "tone.far-down.3": {
-   "text": "much further down.",
-   "seconds": 1.269,
-   "sha256": "508791f49a839d45677aef72a67a56a82ea7a5a147a3184520e54d0e8f999699"
-  },
-  "tone.next-up.3": {
-   "text": "the very next key up.",
-   "seconds": 1.401,
-   "sha256": "70c82e82b66967019d9570a33a261e6dd29bf72e942f92f764af61bb179f7376"
-  },
-  "tone.next-down.3": {
-   "text": "the very next key down.",
-   "seconds": 1.56,
-   "sha256": "62262f1b4d6e075f859db6a3e7367c8575c817264ebc135126f4e7d5bce19a00"
-  },
-  "tone.octave-up.1.c": {
-   "text": "That was another C.",
-   "seconds": 1.636,
-   "sha256": "d0f0f669d041b2d2ee8b787466a153db2f3c3b2f175d4dedab8e8ff7aab89e4e"
-  },
-  "tone.octave-up.1.c-sharp": {
-   "text": "That was another C♯.",
-   "seconds": 1.844,
-   "sha256": "32280e992ddeb1acecbef4165e6249b7786d8340a4b3d353309777e1f6036e2a"
-  },
-  "tone.octave-up.1.d": {
-   "text": "That was another D.",
-   "seconds": 1.549,
-   "sha256": "be95f100605049ce0789f990128ccf3eff7cd49bfce89695a0ed02734e8f7f68"
-  },
-  "tone.octave-up.1.d-sharp": {
-   "text": "That was another D♯.",
-   "seconds": 1.584,
-   "sha256": "96605557f7bd7e802d3b56fdc22b8e1b431b8c4f949855991dcd5769b74bf1da"
-  },
-  "tone.octave-up.1.e": {
-   "text": "That was another E.",
-   "seconds": 1.478,
-   "sha256": "9905c8bb61ffcc9c383ac2f48a2a5dc2accd7d2646eb8b68f7ab79cba8ae2b0a"
-  },
-  "tone.octave-up.1.f": {
-   "text": "That was another F.",
-   "seconds": 1.332,
-   "sha256": "c2768559388d0538069ec411cbf93ebc137a09d1afa7d98f26b64a403387b5a3"
-  },
-  "tone.octave-up.1.f-sharp": {
-   "text": "That was another F♯.",
-   "seconds": 1.435,
-   "sha256": "7112307f2d87747d411807f64378f43d420b4e1857a629065ee885b1d14544bf"
-  },
-  "tone.octave-up.1.g": {
-   "text": "That was another G.",
-   "seconds": 1.48,
-   "sha256": "9c71fc18d3c32aea6919236800e7a372f6e5eda918d520b74ae1d03b4ec17dec"
-  },
-  "tone.octave-up.1.g-sharp": {
-   "text": "That was another G♯.",
-   "seconds": 1.606,
-   "sha256": "dd73d26c7f04e28d281a1599d462c36524de45df4ef3f81ee3deb9c86efbed7b"
-  },
-  "tone.octave-up.1.a": {
-   "text": "That was another A.",
-   "seconds": 1.576,
-   "sha256": "29f6be3c49baebcb5cbe6ffd85381c2dee72a5b52b7b9cf2c8042278321f8999"
-  },
-  "tone.octave-up.1.a-sharp": {
-   "text": "That was another A♯.",
-   "seconds": 1.978,
-   "sha256": "3591110a440132a67b54716aba9ab93e282b1049ab606ea64b11967da01709a4"
-  },
-  "tone.octave-up.1.b": {
-   "text": "That was another B.",
-   "seconds": 1.412,
-   "sha256": "8257402e1f54d5b25606177cc9ecfe5d6192d81fc06f368b17095373c084ee5c"
-  },
-  "tone.octave-up.2": {
-   "text": "We need the higher one.",
-   "seconds": 1.516,
-   "sha256": "5acaf45697582da48f8ac20b1e212fdd0438a6c8c61a2ef96fca2b369b6a1b03"
-  },
-  "tone.octave-down.2": {
-   "text": "We need the lower one.",
-   "seconds": 1.406,
-   "sha256": "a90ad03d009d6e152b04864f7206a7281fb13ca0344f966ddda1f099a4f2b933"
+   "seconds": 1.099,
+   "sha256": "d946008c654ac3a52148fffbd84374722e88b479f7ecea03946bc9110b419869"
+  },
+  "early": {
+   "text": "Too early!",
+   "seconds": 0.811,
+   "sha256": "0225ddf8faabafbd8282ca929a8b5cb70ef3ad0ce9fd2dcc86dec3b4abac4a64"
+  },
+  "late": {
+   "text": "Too late!",
+   "seconds": 0.863,
+   "sha256": "a86b8b43446190a0453766961e3f3be24456854a6ae4b944706a910fa01c723d"
+  },
+  "left": {
+   "text": "Further left!",
+   "seconds": 0.959,
+   "sha256": "0529e2ead00a2e728815db7e15d9418407fb00d77b3a30463278b01417048bd4"
+  },
+  "right": {
+   "text": "Further right!",
+   "seconds": 0.949,
+   "sha256": "6551a37b3b0e1b5c670075311a6bd2e77b75cf119295b29b405aa4a7857f0d7c"
+  },
+  "louder": {
+   "text": "Louder!",
+   "seconds": 0.845,
+   "sha256": "50feca8fbacf798af573947d6539b99f385ffccb52fe108d154c6514865d3c2e"
+  },
+  "well": {
+   "text": "Well done!",
+   "seconds": 0.886,
+   "sha256": "b286ae7a88d99aab4c100f9d014d91ba8a183ad4325e464b2d7c20aa5699ab2c"
+  },
+  "bravo": {
+   "text": "Bravo!",
+   "seconds": 0.761,
+   "sha256": "a8ad63fb89c958ef3b35aff65fc8a80e473067ff87ddd433bedfa6f3a4058aa4"
+  },
+  "who": {
+   "text": "Who's calling?",
+   "seconds": 0.938,
+   "sha256": "c037e857f13537e597864fc5c3b06dbda7ffda0ede5a7cc87bf9418476579c64"
+  },
+  "empty": {
+   "text": "Not here!",
+   "seconds": 0.838,
+   "sha256": "75c6b7d21329eea745782829662d50aee3aa720f999959b6bc742e70c86a997a"
+  },
+  "found": {
+   "text": "Found it!",
+   "seconds": 0.69,
+   "sha256": "d196915f67c8d889cede98a20a9d4b97ab04acb6d7398e935020cb12873e251a"
+  },
+  "all": {
+   "text": "All found!",
+   "seconds": 1.04,
+   "sha256": "f432f328ba1424b64e854bd477a79b5ab341a3acc5bbf8d2fa08efd899121522"
+  },
+  "tap": {
+   "text": "Tap the picture!",
+   "seconds": 1.059,
+   "sha256": "3756ef91e2bd01097c6fcd5724d3390303aa3973863e06052c805ffb84f17af3"
+  },
+  "closed": {
+   "text": "Not yet!",
+   "seconds": 0.983,
+   "sha256": "3600b60f7835b4580def50cb99dc1819c43e24ae40027a2cc8d740c19011a22e"
+  },
+  "star": {
+   "text": "A star!",
+   "seconds": 0.799,
+   "sha256": "c8cae6f3381efbdc866b24da94f228976e66d13b4c71fdb890899f4325c0712a"
+  },
+  "fox": {
+   "text": "Tap your fox!",
+   "seconds": 1.172,
+   "sha256": "7c8bf027f30099f60e38d10594d3405d9352589c99d6a8fccdb3890f17a1a8c1"
+  },
+  "colours": {
+   "text": "Pick your colours!",
+   "seconds": 1.077,
+   "sha256": "55371600dd90f2e659851631b1ef0c555ffd12bd30b55c6af5ed3ac5d7bbe1b5"
+  },
+  "adult": {
+   "text": "Ask a grown-up!",
+   "seconds": 1.247,
+   "sha256": "2fbdb43d841d27f09d6c845cd8c20b881d98edd4efa44c39530a6cc320ab83aa"
+  },
+  "offer": {
+   "text": "What now?",
+   "seconds": 0.874,
+   "sha256": "f44108d4d5795f5384a320b4af86d4acc5857fe9eaaf9430beb0ff1628bc4290"
+  },
+  "anew": {
+   "text": "All again?",
+   "seconds": 0.891,
+   "sha256": "6bf437d6a6aa7e46a4f087833900df3186a8dac7ddbb5806a3e3b9765c8dc86b"
   }
  }
 }

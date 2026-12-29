@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { SUBLEVELS } from "../src/progress/sublevels.ts";
 import { playLevel, type Report, type Robot } from "./robot.ts";
-import { AT_THE_PIANO, BY_KEYS, BY_MIDI, GIVES_UP, HARDLY_HEARD, NONSENSE, ONLY_CLAPS, PERFECT, WRONG_KEYS } from "./robots.ts";
+import { AT_THE_PIANO, BY_KEYS, BY_MIDI, GIVES_UP, HARDLY_HEARD, LEAVES_OUT, NONSENSE, ONLY_CLAPS, PERFECT, WRONG_KEYS } from "./robots.ts";
 
 const COUNT = Number(process.env.ROBOT_SEEDS ?? 2);
 const SEEDS = Array.from({ length: COUNT }, (_, i) => i + 1);
@@ -72,6 +72,22 @@ describe("the robot plays the whole level", () => {
       expect(together.problems).toEqual([]);
       expect(together).toEqual(alone);
     }
+  }, LIMIT);
+
+  it.each([PERFECT, BY_KEYS, WRONG_KEYS, HARDLY_HEARD, BY_MIDI, GIVES_UP].map((robot) => [robot.name, robot] as const))("while the fox speaks all the time, as a child which %s: each phrase is said to its end, and all waits for it", (name, robot) => {
+    for (const seed of SEEDS) {
+      const report = playLevel(robot, seed, { talks: true });
+      expect(report.problems, by(name, seed)).toEqual([]);
+      expect(report.done, by(name, seed)).toEqual(ALL);
+      expect(report.said, by(name, seed)).toBeGreaterThan(50);
+      if (robot.leaves === undefined && robot.unplugged === undefined && sum(report, "offers") === 0) expect(report.hushed, by(name, seed)).toBe(0);
+    }
+  }, LIMIT);
+
+  it("while the fox speaks all the time: also a question of the game waits for it", () => {
+    const report = playLevel(WRONG_KEYS, 1, { talks: true });
+    expect(report.problems).toEqual([]);
+    expect(SEEDS.reduce((all, seed) => all + sum(playLevel(LEAVES_OUT, seed, { talks: true }), "offers"), sum(report, "offers"))).toBeGreaterThan(0);
   }, LIMIT);
 
   it("with wrong keys: all the help is seen on the way", () => {

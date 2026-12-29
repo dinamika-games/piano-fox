@@ -4,7 +4,8 @@
 import { addTo, setText } from "../dom.ts";
 import { startWithTap } from "../sound/start.ts";
 import { filesFor } from "../voice/sentences.ts";
-import { createSpeaker, loadVoice } from "../voice/voice.ts";
+import { createSpeaker, loadVoice, spokenNow, voiceIsOver } from "../voice/voice.ts";
+import type { Spoken } from "../voice/speaker.ts";
 import { Words } from "../voice/words.ts";
 import type { Coat } from "../game/coat.ts";
 import { FoxActor, type Found } from "../game/foxactor.ts";
@@ -100,10 +101,10 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   const meadow = createMeadow(wantsLessMotion);
   element.append(meadow.element);
   const scene = addTo(element, "div", "", "game-scene");
-  // NOTE: This was opened by a tap. Once the microphone is on, its own AudioContext speaks, so that we know when not to listen.
+  // NOTE: This was opened by a tap. The voice always has this one, as that of the microphone goes when the microphone does, also in the midst of a word.
   const own = new AudioContext();
   const endTaps = startWithTap(own);
-  const speaker = createSpeaker(() => ears?.context ?? own, { rests: VOICE_RESTS, waits: VOICE_WAITS, onSpeak: (spoken) => ears?.addVoice(spoken) });
+  const speaker = createSpeaker(() => own, { rests: VOICE_RESTS, waits: VOICE_WAITS, onSpeak: tellEars });
   loadVoice(filesFor("hello"), true);
   const words = new Words("h2", "hello-words", () => {
     if (!isShowing()) speaker.again(words.text);
@@ -120,7 +121,21 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   leaveButton.setAttribute("aria-label", TEXTS.leave);
   leaveButton.addEventListener("click", () => leave(undefined));
 
-  /** What the fox says. For the spoken words: `line` is always one of `HELLO_TEXTS.says`. */
+  /** The microphone must not take it for a key or a clap. */
+  function tellEars(spoken: Spoken): void {
+    if (ears === undefined) return;
+    const { context } = ears;
+    const start = context.currentTime;
+    ears.addVoice({
+      start,
+      // Each AudioContext has a clock of its own.
+      get end() {
+        return context.currentTime + spoken.left;
+      },
+    });
+  }
+
+  /** What the fox says, "" if nothing. */
   const say = (line: string) => (words.text = line);
 
   // The fox.
@@ -252,7 +267,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
     drawn = current;
     element.dataset.scene = current.is;
     const isPiano = what === "piano";
-    element.setAttribute("aria-label", says[what].welcome);
+    element.setAttribute("aria-label", TEXTS.titles[what]);
     const put = (...parts: Element[]) => {
       if (parts.length !== middle.childElementCount || parts.some((part, i) => part !== middle.children[i])) middle.replaceChildren(...parts);
     };
@@ -264,7 +279,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
 
     switch (current.is) {
       case "welcome": {
-        say(says[what].welcome);
+        say(says.adult);
         const { place, placeForHands, permission, privacy, download } = TEXTS.before;
         // For who cannot read: what the fox talks about.
         if (!isNew) break;
@@ -275,29 +290,28 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         break;
       }
       case "asks":
-        say(says.asks);
+        say(says.adult);
         if (isNew) put(adult(flow.isByMidi ? [TEXTS.midi.asks] : [TEXTS.asks, TEXTS.before.privacy]));
         break;
       case "opening":
-        say(says.opening);
+        say("");
         mood = "listen";
         put(isPiano ? keys : clapping);
         if (isNew && isPiano) showKey(undefined);
         break;
       case "shows":
-        say(says[what].shows);
+        say("");
         put(isPiano ? keys : clapping);
         break;
       case "key": {
         mood = "listen";
         const { key, again, isGlad, heard } = current;
-        const { piano: own } = says;
         const { notice } = flow;
-        if (notice === "silent") say(says.silent);
-        else if (notice === "nobody for long") say(says.nobodyForLong);
-        else if (notice === "nobody") say(own.nobody);
-        else if (again !== undefined) say(own.again[again]);
-        else say(isGlad ? own.nextKey : key === ASKED_KEYS[0] ? own.firstKey : own.anotherKey);
+        if (notice === "silent") say(says.adult);
+        else if (notice !== undefined) say(says.turn);
+        // Whether it is further left or right, the arrow shows.
+        else if (again !== undefined) say(again === "soft" ? says.louder : says.again);
+        else say(key === ASKED_KEYS[0] ? says.turn : says.next);
         put(keys, ...silence());
         // The arrow on the small piano nods.
         keys.classList.toggle("hello-look", notice === "nobody" || notice === "nobody for long");
@@ -309,8 +323,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
       case "claps": {
         mood = "listen";
         const { claps, again } = current;
-        const { hands: own } = says;
-        say(flow.notice === "silent" ? says.silent : claps > 0 ? own.heard : again !== undefined ? own.again[again] : own.clap);
+        say(flow.notice === "silent" ? says.adult : claps > 0 ? says.next : again === undefined ? says.turn : again === "soft" ? says.louder : says.again);
         put(clapping, ...silence());
         clapping.setAttribute("aria-label", fill(TEXTS.claps, { claps }));
         if (!isNew) break;
@@ -321,7 +334,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         break;
       }
       case "confirm": {
-        say(says.piano.confirm);
+        say(says.adult);
         if ("semitones" in current) {
           const { semitones } = current;
           if (isNew) put(adult([fill(semitones < 0 ? TEXTS.midi.low : TEXTS.midi.high, { semitones: Math.abs(semitones) }), TEXTS.midi.question]));
@@ -332,16 +345,16 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         break;
       }
       case "failed":
-        say(says[what].failed);
+        say(says.adult);
         if (isNew) put(adult([TEXTS.failed[current.problem], ...(isPiano ? [] : [TEXTS.anyway])]));
         break;
       case "loading":
-        say(flow.notice === "silent" ? says.silent : says.piano.loading);
+        say(flow.notice === "silent" ? says.adult : "");
         mood = "listen";
         put(loadingBox, ...silence());
         break;
       case "done": {
-        say(current.cents === undefined && isPiano && !flow.isByMidi ? says.goOn : says[what].done);
+        say("");
         if (!isNew) break;
         act("cheer");
         keepDelay();
@@ -349,7 +362,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         break;
       }
       case "trouble": {
-        say(current.problem === "midi" ? says.piano.gone : says.trouble);
+        say(says.adult);
         if (!isNew) break;
         if (current.problem === "midi") {
           const box = adult(TEXTS.midi.steps, true);
@@ -369,7 +382,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
     }
     tellProgress();
     offer(flow.choices);
-    if (element.classList.contains("hello-held")) say(says.stopped);
+    if (element.classList.contains("hello-held")) say(TEXTS.stopped);
   }
 
   let silenceBox: HTMLElement | undefined;
@@ -454,7 +467,6 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         onMeasured: heard((measured) => own.addMeasured(measured)),
         onSound: heard((sound) => {
           screen.used();
-          if (sound.isOverVoice) speaker.stop();
           own.addSound(sound);
         }),
         onStrike: heard((seconds) => {
@@ -464,7 +476,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         }),
         // Nobody has to answer before the fox has finished.
         onHeardUntil: heard((seconds) => {
-          if (!speaker.isSpeaking) own.setHeardUntil(seconds);
+          if (!speaker.isBusy) own.setHeardUntil(seconds);
         }),
         onNetwork(network) {
           if (network.state === "loading" && isMine()) screen.used();
@@ -487,6 +499,9 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
       if (opened === undefined) return;
       if (!isMine() || own.scene.is === "trouble") return opened.stop();
       ears = opened;
+      // It may still say what it began before.
+      const spoken = spokenNow();
+      if (spoken !== undefined) tellEars(spoken);
       show();
     } catch (error) {
       if (isMine()) fail(problemIn(error), error);
@@ -511,8 +526,6 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         onPlayed({ what }, name) {
           if (document.hidden || what === "clap") return;
           screen.used();
-          // Whoever plays knows already what to do.
-          speaker.stop();
           midiName = name;
           own.addKey(what);
         },
@@ -567,7 +580,6 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
 
   function endEars(): void {
     turn++;
-    speaker.stop();
     shown = toShow = undefined;
     keepDelay();
     ears?.stop();
@@ -582,9 +594,9 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   function update(): void {
     ears?.update();
     // Nobody has to answer before the fox has finished.
-    if (midi !== undefined && !document.hidden && !speaker.isSpeaking) flow.setHeardUntil(now());
+    if (midi !== undefined && !document.hidden && !speaker.isBusy) flow.setHeardUntil(now());
     if (!isShowing()) speaker.follow(words.text);
-    if (toShow !== undefined && !speaker.isSpeaking) {
+    if (toShow !== undefined && !speaker.isBusy) {
       const then = toShow;
       toShow = undefined;
       then();
@@ -594,7 +606,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
     const asksForTap = heldSince !== undefined && now() - heldSince > HELD_FOR;
     if (asksForTap !== element.classList.contains("hello-held")) {
       element.classList.toggle("hello-held", asksForTap);
-      if (asksForTap) say(TEXTS.says.stopped);
+      if (asksForTap) say(TEXTS.stopped);
       else draw();
     }
     const { scene: current } = flow;
@@ -619,7 +631,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
       }
     }
     doneAt = current.is === "done" ? (doneAt ?? now()) : undefined;
-    if (doneAt !== undefined && now() - doneAt > DONE_FOR) return leave(flow.what === "piano" ? "piano" : "claps");
+    if (doneAt !== undefined && now() - doneAt > DONE_FOR && !speaker.isBusy) return leave(flow.what === "piano" ? "piano" : "claps");
     pose();
     view.show(actor.pictureAt(now(), wantsLessMotion()), foxes, foxHeight);
   }
@@ -667,16 +679,18 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   }, { signal: ended.signal });
   const screen = keepScreenOnWhileUsed();
 
-  function close(): void {
+  /** `hushes`: whoever leaves wants quiet. Otherwise, the fox finishes its phrase over the next screen. */
+  function close(hushes = true): void {
     if (isClosed) return;
     isClosed = true;
     clearTimeout(timer);
     cancelAnimationFrame(nextPicture);
     endEars();
     observer.disconnect();
-    speaker.stop();
+    if (hushes) speaker.stop();
+    else speaker.leave();
     endTaps();
-    void own.close();
+    void voiceIsOver().then(() => own.close());
     ended.abort();
     screen.stop();
     element.remove();
@@ -685,7 +699,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
     if (isClosed) return;
     // From now on, the microphone hears the piano.
     if (by === "piano" && !flow.isByMidi) forgetMidi(storage);
-    close();
+    close(by === undefined);
     onClose(by);
   }
 

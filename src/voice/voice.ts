@@ -3,7 +3,6 @@
 // text away. See docs/VOICE.md.
 
 import { gameStorage } from "../hearing/pianostore.ts";
-import { filesOf, SENTENCES } from "./sentences.ts";
 import { isVoiceOn, setVoiceOn } from "./setting.ts";
 import { Memory, type Mouth, Speaker, type SpeakerOptions, type Spoken } from "./speaker.ts";
 
@@ -18,10 +17,11 @@ const TRY_AGAIN = 20_000;
 /** In seconds. */
 const SOON = 0.03;
 const FADES = 0.04;
-/** Between two pieces of one text: after the end of a sentence, and after a comma. */
-const PAUSES = { sentence: 0.18, comma: 0.03 };
+/** In seconds: if the browser holds the sound in the midst of a phrase, nobody waits longer than this for its end. */
+const HELD = 0.5;
+/** In milliseconds. */
+const LOOKS = 50;
 
-const texts = new Map(SENTENCES.map(({ name, text }) => [name, text]));
 const sounds = new Map<string, AudioBuffer>();
 const queue: string[] = [];
 const asked = new Set<string>();
@@ -58,58 +58,61 @@ async function loadNext(): Promise<void> {
   loadVoice([]);
 }
 
-const pauseAfter = (name: string) => (/,$/.test(texts.get(name) ?? "") ? PAUSES.comma : PAUSES.sentence);
-
 /** `getContext`: the one which sounds now; `undefined`: there was no tap yet. */
 function mouthOf(getContext: () => AudioContext | undefined): Mouth {
   return {
     now: () => getContext()?.currentTime ?? 0,
-    lengthOf(files) {
+    lengthOf(file) {
       const context = getContext();
-      const missing = files.filter((name) => !sounds.has(name));
-      if (missing.length > 0) loadVoice(missing, true);
+      const sound = sounds.get(file);
+      if (sound === undefined) loadVoice([file], true);
       // NOTE: While the browser holds the sound, it would come some time later, when nobody expects it.
-      if (missing.length > 0 || context?.state !== "running") return undefined;
-      return files.reduce((sum, name, i) => sum + sounds.get(name)!.duration + (i < files.length - 1 ? pauseAfter(name) : 0), SOON);
+      return context?.state === "running" && sound !== undefined ? SOON + sound.duration : undefined;
     },
-    play(files) {
-      return playIn(getContext()!, files);
-    },
+    play: (file) => playIn(getContext()!, sounds.get(file)!),
   };
 }
 
-function playIn(context: AudioContext, files: readonly string[]): Spoken {
+const seconds = () => performance.now() / 1000;
+
+function playIn(context: AudioContext, sound: AudioBuffer): Spoken {
   const start = context.currentTime + SOON;
   const gain = context.createGain();
   gain.connect(context.destination);
-  let end = start;
-  const sources = files.map((name, i) => {
-    const source = context.createBufferSource();
-    source.buffer = sounds.get(name)!;
-    source.connect(gain);
-    source.start(end);
-    end += source.buffer.duration + (i < files.length - 1 ? pauseAfter(name) : 0);
-    return source;
-  });
-  sources.at(-1)?.addEventListener("ended", () => gain.disconnect(), { once: true });
+  let end = start + sound.duration;
+  const latest = seconds() + SOON + sound.duration + HELD;
+  const source = context.createBufferSource();
+  source.buffer = sound;
+  source.connect(gain);
+  source.start(start);
+  source.addEventListener("ended", () => gain.disconnect(), { once: true });
   return {
     start,
     get end() {
       return end;
+    },
+    get left() {
+      return Math.min(end - context.currentTime, latest - seconds());
     },
     stop() {
       const now = context.currentTime;
       if (now + FADES >= end) return;
       gain.gain.setValueAtTime(1, now);
       gain.gain.linearRampToValueAtTime(0, now + FADES);
-      for (const source of sources) source.stop(now + FADES);
+      source.stop(now + FADES);
       end = now + FADES;
     },
   };
 }
 
 /** One for all screens: what was just said on one is not said again on the next. */
-const memory = new Memory(() => performance.now() / 1000);
+const memory = new Memory(seconds);
+/** What the fox says just now, on whatever screen. */
+export const spokenNow = (): Spoken | undefined => (memory.isSpeaking ? memory.spoken : undefined);
+/** Resolves as soon as the fox has finished, also what it began on another screen; mostly at once. For whatever would silence it, as closing its AudioContext. */
+export async function voiceIsOver(): Promise<void> {
+  while (memory.isSpeaking) await new Promise((resolve) => setTimeout(resolve, LOOKS));
+}
 /** Another child plays, so nothing was said yet. */
 export const forgetSaid = (): void => memory.clear();
 const storage = gameStorage();
@@ -121,6 +124,3 @@ export const setOn = (value: boolean): void => setVoiceOn(storage, value);
 export function createSpeaker(getContext: () => AudioContext | undefined, options: Pick<SpeakerOptions, "rests" | "waits" | "onSpeak">): Speaker {
   return new Speaker({ mouth: mouthOf(getContext), memory, isOn, ...options });
 }
-
-/** Only for the tools. */
-export const isLoaded = (text: string): boolean => filesOf(text)?.every((name) => sounds.has(name)) ?? false;

@@ -371,9 +371,9 @@ async function look() {
       // On a busy computer, a strike was lost now and then. A child would play again, too.
       let strikes = 0;
       do await page.run("playNow(64)");
-      while (!(await until(page, `document.querySelector(".hello-words").textContent.includes("further to the left")`, 4)) && ++strikes < 8);
+      while (!(await until(page, `document.querySelector(".hello-words").textContent.includes("Once more")`, 4)) && ++strikes < 8);
       if (strikes > 0) console.log(`     look, ${device}: ${strikes} strikes without the right answer; ${load()}`);
-      await words("further to the left");
+      await words("Once more");
       await see("4-other-key");
       for (const [i, key] of KEYS.entries()) {
         // Until another key is asked for, as some sound may be lost.
@@ -396,7 +396,7 @@ async function look() {
       await openHello(page, "piano");
       await tap(page, 0);
       await scene("key");
-      await words("another way");
+      await must(page, `document.querySelectorAll(".hello-choices button").length > 0`, 60);
       await see("9-nobody");
       await tap(page, 0);
       await scene("shows");

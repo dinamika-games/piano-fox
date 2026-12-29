@@ -9,14 +9,16 @@
 // * midi: a made-up digital piano on a cable, which is switched on late and whose cable is pulled out again and again: does the game wait
 //   without calling anything a mistake, and does it ask for no microphone and load no network? "midi-mistakes": the same, with mistakes
 // * silent: nobody plays, and the fox says its words again and again into the open microphone: is any of it taken for a key or a clap?
-// * over: the child answers while the fox speaks, does it count, and is the fox silent at once?
+// * over: the child answers while the fox speaks: does it count, and does the fox finish all the same?
+// * voice: the whole level on the keys of the computer without a break, and at each phrase the child also strikes a wrong key and taps on the
+//   screen: how long was each phrase to be, how long did it sound, and did any begin over another one?
 // * pause: go on, begin again, leave; a page in the background; what was reached must be there afterwards
 // * killed: in each sublevel, Chrome is killed right after a phrase was won, as by an empty battery: does the child go on there?
 // * saving: the page is left, another tab plays on, and the button of the browser leads back; the storage is full, or forbidden; and how
 //   long does it take to save?
 // * look: is anything covered or outside of the screen, in all states and on all devices?
 //
-// Usage: npm run build && node tools/game/level.mjs [keys] [mistakes] [touch] [piano] [claps] [midi] [midi-mistakes] [silent] [over] [pause] [killed] [saving] [look] [--port 4399] [--device computer] [--piano knight]
+// Usage: npm run build && node tools/game/level.mjs [keys] [mistakes] [touch] [piano] [claps] [midi] [midi-mistakes] [silent] [over] [voice] [pause] [killed] [saving] [look] [--port 4399] [--device computer] [--piano knight]
 //          [--from beat] [--seed 1] [--still] [--mute] [--pictures DIRECTORY]
 //   --seed   which mistakes are made
 //   --mute   for "silent": the fox does not speak either, to compare
@@ -58,17 +60,48 @@ async function inPage(what, chrome = []) {
   }
 }
 
-/** Runs in the page before all else: writes in `spoken` when the fox speaks. */
+/** Runs in the page before all else: writes in `spoken` when the fox speaks, what, how long it was to be, and how long it was (`length`). */
 function watchVoice() {
   window.spoken = [];
   const { start, stop } = AudioBufferSourceNode.prototype;
   const all = new WeakMap();
+  const names = new WeakMap();
+  const { fetch } = window;
+  window.fetch = async (...what) => {
+    const answer = await fetch(...what);
+    const name = /voice\/en\/(.+)\.mp3/.exec(answer.url)?.[1];
+    if (name === undefined) return answer;
+    const { arrayBuffer } = Response.prototype;
+    answer.arrayBuffer = async () => {
+      const bytes = await arrayBuffer.call(answer);
+      names.set(bytes, name);
+      return bytes;
+    };
+    return answer;
+  };
+  const { decodeAudioData } = BaseAudioContext.prototype;
+  BaseAudioContext.prototype.decodeAudioData = async function (bytes, ...more) {
+    const name = names.get(bytes);
+    const sound = await decodeAudioData.call(this, bytes, ...more);
+    names.set(sound, name);
+    return sound;
+  };
+  // Whoever closes or suspends it silences the fox, too.
+  for (const how of ["close", "suspend"]) {
+    const act = AudioContext.prototype[how];
+    AudioContext.prototype[how] = function () {
+      for (const one of spoken) if (one.context === this) one.length = Math.max(0, Math.min(one.length, this.currentTime - one.clock));
+      return act.call(this);
+    };
+  }
   AudioBufferSourceNode.prototype.start = function (at, ...more) {
     // Only its files have this rate.
     if (this.buffer?.sampleRate === 22050) {
-      const one = { from: performance.now() / 1000 + at - this.context.currentTime, clock: at, length: this.buffer.duration };
+      const one = { from: performance.now() / 1000 + at - this.context.currentTime, clock: at, name: names.get(this.buffer), planned: this.buffer.duration, length: this.buffer.duration };
+      Object.defineProperty(one, "context", { value: this.context });
       all.set(this, one);
       spoken.push(one);
+      window.onSpoken?.(one);
     }
     return start.call(this, at, ...more);
   };
@@ -441,10 +474,11 @@ async function over(page) {
   const device = values.device ?? "computer";
   await openRoom(page);
   await openGame(page, "eye", device);
-  const [counted, silenced] = [[], []];
+  const counted = [];
+  let cuts = 0;
   for (let i = 0; i < 12; i++) {
     await must(page, `gameEvents.findLast(({ event }) => event !== "played")?.event === "ask" && document.querySelector(".game:not(.level) .words:not([hidden])") !== null`, 30);
-    const { isRight, cut } = await page.run(`(async () => {
+    const { isRight, isCut } = await page.run(`(async () => {
       const seconds = (some) => new Promise((resolve) => setTimeout(resolve, 1000 * some));
       await seconds(1);
       const { length } = gameEvents;
@@ -452,8 +486,7 @@ async function over(page) {
       const before = spoken.length;
       const text = document.querySelector(".game:not(.level) .words:not([hidden])")?.textContent;
       document.querySelector(".game:not(.level) .words:not([hidden])").click();
-      await seconds(0.5);
-      const struck = performance.now() / 1000;
+      await seconds(0.4);
       playNow(key);
       await seconds(1.5);
       const isRight = gameEvents.slice(length).some(({ event, how }) => event === "verdict" && how === "right");
@@ -464,18 +497,17 @@ async function over(page) {
         playNow(key);
         await seconds(1);
       }
-      window.lately = { text, waited: before, spoken: spoken.slice(before), struck, played: gameEvents.slice(length).map(({ event, how, what, certainty, isOverVoice, at }) => [event, how ?? what, certainty, isOverVoice, at]), key };
-      return { isRight, cut: last === undefined ? undefined : last.from + last.length - struck };
+      window.lately = { text, waited: before, spoken: spoken.slice(before), played: gameEvents.slice(length).map(({ event, how, what, certainty, isOverVoice, at }) => [event, how ?? what, certainty, isOverVoice, at]), key };
+      return { isRight, isCut: last === undefined ? undefined : last.length < last.planned - 0.01 };
     })()`);
     if (values.pictures !== undefined) console.log(JSON.stringify(await page.run("lately")));
-    if (cut === undefined) continue;
+    if (isCut === undefined) continue;
     counted.push(isRight);
-    if (isRight) silenced.push(cut);
+    if (isCut) cuts++;
   }
-  silenced.sort((a, b) => a - b);
   const right = counted.filter((one) => one).length;
   // NOTE: Not all, as the network is less certain over a voice, and what is not certain does not count: docs/VOICE.md. The first run gave 7 of 12.
-  tell(right >= 0.5 * counted.length && counted.length >= 6, `over, at the piano: ${right} of ${counted.length} keys struck half a second after the fox began counted at once; then it was silent after ${silenced[silenced.length >> 1]?.toFixed(2)} s, at most ${silenced.at(-1)?.toFixed(2)} s`);
+  tell(right >= 0.5 * counted.length && counted.length >= 6 && cuts === 0, `over, at the piano: ${right} of ${counted.length} keys struck half a second after the fox began counted at once; ${cuts} phrases were cut`);
 }
 
 async function play(page, by) {
@@ -484,17 +516,19 @@ async function play(page, by) {
   let allErred = 0;
   const listens = by === "piano" || by === "claps";
   const isMidi = by.startsWith("midi");
+  const isVoice = by === "voice";
   const isWrong = by.endsWith("mistakes");
   /** Whoever errs needs longer. */
   const patience = isWrong ? 4 : 1;
   if (listens) await openRoom(page);
   if (isMidi) await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `if (location.protocol !== "about:") (${digitalPiano})()` });
-  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `const AGAIN = ${JSON.stringify(TEXTS.choices.again)}; (${child})(${JSON.stringify(listens ? "piano" : isMidi ? "midi" : isWrong ? "keys" : by)}, ${listens ? DELAY : 0}${isWrong ? `, ${Number(values.seed)}` : ""})` });
+  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `const AGAIN = ${JSON.stringify(TEXTS.choices.again)}; (${child})(${JSON.stringify(listens ? "piano" : isMidi ? "midi" : isWrong || isVoice ? "keys" : by)}, ${listens ? DELAY : 0}${isWrong ? `, ${Number(values.seed)}` : ""})` });
+  if (isVoice) await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${playsOver})()` });
   await begin(page, device);
   const end = by === "touch" ? fingers(page, device) : undefined;
   const all = by === "claps" ? ["listen", "beat"] : NAMES.slice(NAMES.indexOf(values.from));
   try {
-    if (by === "keys" || by === "mistakes") await chooseWay(page, 3, device);
+    if (by === "keys" || by === "mistakes" || isVoice) await chooseWay(page, 3, device);
     for (const name of all) {
       // The others choose in "Hello, piano!", when it asks for the microphone.
       if (by === "claps" && name === "beat") {
@@ -509,10 +543,10 @@ async function play(page, by) {
       tell(before.next === name, `${by}, ${device}: the next one is ${name} (${before.next}); "${before.words}"`);
       await tap(page, `[data-name=${name}]`, device);
       if (isMidi && name === (values.from === "listen" ? "ear" : values.from)) await connectMidi(page, device);
-      const said = by !== "keys" && !isMidi && !isWrong && (await answerHello(page, device, by === "touch" ? "keys" : "listen")) ? "after Hello, " : "";
+      const said = by !== "keys" && !isVoice && !isMidi && !isWrong && (await answerHello(page, device, by === "touch" ? "keys" : "listen")) ? "after Hello, " : "";
       await must(page, `document.querySelector(".game:not(.level):not(.hello)") !== null`, 20);
       const events = [];
-      if (REOPENED[name] !== undefined && by !== "claps") {
+      if (REOPENED[name] !== undefined && by !== "claps" && !isVoice) {
         await must(page, `(JSON.parse(localStorage.getItem("piano-fox")).sessions[0].levels["1-01"].begun[${JSON.stringify(name)}]?.state.progress?.won ?? 0) >= ${REOPENED[name]}`, 150 * patience);
         // As if the battery were empty.
         const kept = (await saved(page)).begun[name];
@@ -548,6 +582,7 @@ async function play(page, by) {
       // Only the clear next step has to change; there is time for the fox to get there.
       await wait(1.5);
     }
+    if (isVoice) await tellPhrases(page);
     const { stars, states } = await seen(page);
     // Otherwise it would have shown nothing.
     if (isWrong) tell(allErred >= 5, `${by}: ${allErred} mistakes were made on purpose`);
@@ -558,6 +593,22 @@ async function play(page, by) {
   } finally {
     await end?.();
   }
+}
+
+/** Runs in the page: at each phrase, the child strikes a key and taps on the screen while the fox still speaks. */
+function playsOver() {
+  window.onSpoken = ({ planned }) => setTimeout(() => {
+    for (const type of ["keydown", "keyup"]) dispatchEvent(new KeyboardEvent(type, { code: "KeyK" }));
+    document.querySelector(".game:not([hidden]):not(.level) .game-scene")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 9 }));
+  }, 500 * planned);
+}
+async function tellPhrases(page) {
+  const all = await page.run("spoken");
+  all.forEach(({ from, name, planned, length }, i) => {
+    const { from: before = 0, length: lasted = 0 } = all[i - 1] ?? {};
+    tell(length > planned - 0.01 && from >= before + lasted, `voice: at ${from.toFixed(1)} s "${name}", ${planned.toFixed(2)} s long, sounded ${length.toFixed(2)} s, ${i === 0 ? "the first one" : `${(from - before - lasted).toFixed(2)} s after the one before`}`);
+  });
+  tell(all.length >= 15, `voice: ${all.length} phrases, ${all.reduce((sum, { length }) => sum + length, 0).toFixed(0)} s in ${(await page.run("performance.now() / 60000")).toFixed(1)} minutes`);
 }
 
 /** By its number from the left. */
@@ -854,7 +905,7 @@ function overlaps() {
   return wrong;
 }
 
-for (const by of ["keys", "mistakes", "touch", "piano", "claps", "midi", "midi-mistakes"].filter(isWanted)) await inPage((page) => play(page, by));
+for (const by of ["keys", "mistakes", "touch", "piano", "claps", "midi", "midi-mistakes", "voice"].filter(isWanted)) await inPage((page) => play(page, by));
 if (isWanted("silent")) await inPage(silent);
 if (isWanted("over")) await inPage(over);
 if (isWanted("pause")) await inPage(pause);

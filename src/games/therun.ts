@@ -18,7 +18,6 @@ import { RUN_TEXTS } from "../texts.ts";
 import { heardNote } from "./heardnote.ts";
 import { sign, type TimeSign } from "./signs.ts";
 import { type Answer, answerOf, setsOutFor, wayTo } from "./way.ts";
-import { wrongToneText } from "./wrongtone.ts";
 import "./therun.css";
 
 /** In distances of the lines: the room below the notes for the signs of the time, and how large they are. */
@@ -49,7 +48,7 @@ export const theRun: GameKind = {
 };
 
 /** What the fox says. `hear`: when the game plays all of it, for each time. */
-export type RunTexts = { readonly [Name in keyof typeof RUN_TEXTS]: (typeof RUN_TEXTS)[Name] extends string ? string : Readonly<Record<"too early" | "too late" | "missing", string>> } & {
+export type RunTexts = { readonly [Name in keyof typeof RUN_TEXTS]: string } & {
   readonly hear?: readonly string[];
   readonly heard?: string;
 };
@@ -160,9 +159,10 @@ export function runOver(stage: Stage, TEXTS: RunTexts, keeps = false): Game {
         fox.jumpTo(note);
         say("");
       } else if (how === "mistake") {
+        // The note beside it tells which one was heard.
         fox.act("wobble");
-        say(distance === undefined ? "" : wrongToneText(distance));
-      } else say(TEXTS.unsure);
+        say("");
+      } else say(TEXTS.again);
       return;
     }
     if (how === "mistake") {
@@ -215,24 +215,17 @@ export function runOver(stage: Stage, TEXTS: RunTexts, keeps = false): Game {
     const texts: Partial<Record<AnyChange, string>> = {
       "phrase won": TEXTS.won,
       "all won": TEXTS.allWon,
-      "less help": TEXTS.lessHelp,
-      "other half": TEXTS.otherHalf,
-      "to the phrase": TEXTS.toThePhrase,
+      "less help": TEXTS.won,
+      "other half": TEXTS.won,
+      "to the phrase": TEXTS.won,
       heard: TEXTS.heard,
-      hesitated: TEXTS.hesitated,
-      "getting to know": TEXTS.gettingToKnow,
-      "not sure": TEXTS.unsure,
-      "not heard": TEXTS.unsure,
+      hesitated: TEXTS.again,
+      "getting to know": TEXTS.again,
+      "not sure": TEXTS.again,
+      "not heard": TEXTS.again,
     };
     return texts[change] ?? "";
   };
-  /** Only what counted. */
-  function mistakeText(): string {
-    const { answer, distance } = told.at(-1) ?? {};
-    if (answer?.tone === "wrong" && distance !== undefined) return wrongToneText(distance);
-    if (answer?.time === "too early" || answer?.time === "too late" || answer?.time === "missing") return TEXTS.mistakes[answer.time];
-    return "";
-  }
 
   return {
     begin(next) {
@@ -256,7 +249,7 @@ export function runOver(stage: Stage, TEXTS: RunTexts, keeps = false): Game {
         fox.stand(start);
         comeIn();
       }
-      if (next.do === "find") say(TEXTS.find);
+      if (next.do === "find") say(TEXTS.now);
       else if (next.do === "hear") say(TEXTS.hear?.[next.progress?.won ?? 0] ?? "");
       else if (next.soundsFirst) say(TEXTS.listen);
       else say(hasBegun ? "" : TEXTS.begin);
@@ -301,7 +294,7 @@ export function runOver(stage: Stage, TEXTS: RunTexts, keeps = false): Game {
         return 0;
       }
       if (change === "same again" || change === "more help" || change === "offer") {
-        say(mistakeText());
+        say(TEXTS.again);
         return READS;
       }
       say(textOf(change));

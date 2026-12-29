@@ -34,7 +34,7 @@ import { type Keeping, keeperOf, type KeptGame } from "./keeping.ts";
 import { type GameSound, openGameSound } from "./sound.ts";
 import { createScreenKeys } from "./screenkeys.ts";
 import { filesForGame } from "../voice/sentences.ts";
-import { createSpeaker, loadVoice } from "../voice/voice.ts";
+import { createSpeaker, loadVoice, voiceIsOver } from "../voice/voice.ts";
 import { createVoiceSwitch } from "../voice/words.ts";
 import { watchPlayed } from "./watched.ts";
 import { PerformanceWatcher } from "./stars.ts";
@@ -80,6 +80,8 @@ const MOST_BEHIND = 0.95;
 const VOICE_RESTS = 60;
 /** In seconds: what comes later than this is not said, as the child has gone on. */
 const VOICE_WAITS = 1;
+/** In milliseconds: while nothing is drawn, a phrase for a card waits its turn. */
+const CARD_WAITS = 100;
 
 /** `element` is that of the stage, on the page until `close`. */
 export function openGame(parent: HTMLElement, options: GameOptions): { element: HTMLElement; close(): void } {
@@ -171,6 +173,13 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   addTo(turn, "h2", "↻ 📱");
   addTo(turn, "p", TEXTS.turn);
 
+  let cardTitle = "";
+  /** Only what the fox says itself has a file; the rest is for an adult. While it is played, the frame tells when it may speak. */
+  function sayCard(): void {
+    if (!card.hidden && !isTurned && !isPlaying()) speaker.follow(cardTitle);
+  }
+  const cardTimer = window.setInterval(sayCard, CARD_WAITS);
+
   function show(title: string, text = "", buttons: readonly (readonly [text: string, onTap: () => void])[] = [], picture?: HTMLElement): void {
     card.replaceChildren();
     card.setAttribute("aria-label", title);
@@ -178,9 +187,9 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     if (text !== "") addTo(card, "p", text);
     if (picture !== undefined) card.append(picture);
     for (const [name, onTap] of buttons) addTo(card, "button", name).addEventListener("click", onTap);
-    // Only what the fox says itself has a file; the rest is for an adult.
-    speaker.follow([title, text].filter((one) => one !== "").join(" "));
+    cardTitle = title;
     card.hidden = false;
+    sayCard();
     card.querySelector("button")?.focus();
   }
 
@@ -224,7 +233,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     ]);
   }
   function beginAgain(): void {
-    close();
+    close(false);
     onAgain?.();
   }
 
@@ -252,7 +261,6 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   // For clapping, the whole screen is the place to tap; only not its words, which are said again.
   stage.element.addEventListener("pointerdown", (event) => {
     if ((event.target as Element).closest(".words") !== null) return;
-    if (isPlaying()) frame?.hush();
     if (!isClapped || !isPlaying() || (event.target as Element).closest("button") !== null) return;
     keys.fingerDown(event.pointerId, "clap", event.timeStamp);
     keys.fingerUp(event.pointerId);
@@ -273,7 +281,6 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       isTurned = true;
       isPausedByTurn = isPlaying();
       frame?.pause();
-      speaker.follow(TEXTS.turn);
     } else if (fits && isTurned) {
       isTurned = false;
       if (frame?.status.is === "waiting") offerStart();
@@ -295,7 +302,6 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   function showGone(): void {
     isGoneShown = true;
     show(TEXTS.noPiano, TEXTS.noPianoHint, [[TEXTS.connect, sayHello], [TEXTS.withKeys, playByKeys], [TEXTS.leave, () => leave(false)]]);
-    speaker.follow(TEXTS.noPiano);
   }
 
   /** Something was plugged in or out. That the piano has gone, `draw` sees. */
@@ -336,8 +342,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     if (status.is === "offer") {
       const { why, canPlay, trouble } = status.offer;
       const isUnsure = why === "not sure";
-      const texts = isUnsure && trouble !== undefined ? TROUBLE_TEXTS[trouble] : "";
-      show(isUnsure ? TROUBLE_OFFER_TEXTS.title : TEXTS.offer, texts, [
+      show(TEXTS.offer, isUnsure && trouble !== undefined ? TROUBLE_TEXTS[trouble] : "", [
         ...(canPlay ? [[TEXTS.choices.game, () => frame?.answer("game")] as const] : []),
         [TEXTS.choices.again, () => frame?.answer("again")],
         // Perhaps it is another piano, or the child sits elsewhere.
@@ -357,7 +362,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   function tellHelp(part: Part): void {
     // These texts are about the microphone.
     const trouble = sound?.listens === true ? part.trouble : undefined;
-    stage.sayBehind(part.do === "ready" ? (midi === undefined ? TEXTS.ready : TEXTS.readyByKey) : trouble !== undefined ? TROUBLE_TEXTS[trouble] : part.showKeys && helps.piano ? (stage.helpPlan.keys === undefined ? HELP_TEXTS.showButton : HELP_TEXTS.showKeys) : "");
+    stage.sayBehind(part.do === "ready" ? (midi === undefined ? TEXTS.ready : TEXTS.readyByKey) : trouble !== undefined ? TROUBLE_TEXTS[trouble] : "");
   }
 
   /** NOTE: Only while it is played. In a pause, and while the child reads a question, the processor rests. */
@@ -429,6 +434,8 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       if (!isClosed) fail(error instanceof Error ? error : new Error(String(error)), listens);
       return;
     }
+    // What the fox still says on the screen before, the microphone would take for keys.
+    await voiceIsOver();
     if (isClosed) return opened.close();
     sound = opened;
     if (opened.delay !== undefined) keeper.remindOfDevice(opened.delay);
@@ -453,8 +460,8 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       now: () => clock.now(),
       sound: play,
       voice: {
-        get isSpeaking() {
-          return speaker.isSpeaking;
+        get isBusy() {
+          return speaker.isBusy;
         },
         speak: (until) => speaker.follow(stage.shownText, until),
         again: (until) => speaker.again(stage.shownText, until),
@@ -470,13 +477,12 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     // Until the first report, the microphone has told nothing.
     if (opened.listens) frame.setHeardUntil(-Infinity);
     if (!isTurned) offerStart();
-    else speaker.follow(TEXTS.turn);
   }
 
   function offerStart(): void {
     // NOTE: Most often the tap which opened the game has already allowed the sound.
     if (sound?.context.state === "running") return begin();
-    show(TEXTS.start.slice(2), TEXTS.startHint, [[TEXTS.start, () => sound === undefined ? undefined : void startSound(sound.context).then(begin, () => {})]]);
+    show(TEXTS.start.slice(2), "", [[TEXTS.start, () => sound === undefined ? undefined : void startSound(sound.context).then(begin, () => {})]]);
   }
 
   function begin(): void {
@@ -487,10 +493,11 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     if (document.hidden) frame?.pause();
   }
 
+  /** The phrase of the card is finished, as the child has only tapped on. */
   function endSound(): void {
-    frame?.pause();
-    speaker.stop();
-    sound?.close();
+    frame?.pause(false);
+    speaker.leave();
+    if (sound !== undefined) void voiceIsOver().then(sound.close);
     sound = undefined;
     midi?.keys?.stop();
     midi = undefined;
@@ -539,24 +546,27 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     ]);
   }
 
-  function close(): void {
+  /** `hushes`: the child leaves in the midst of it. Otherwise, the fox finishes its phrase over the next screen. */
+  function close(hushes = true): void {
     if (isClosed) return;
     isClosed = true;
     clearTimeout(timer);
     cancelAnimationFrame(nextPicture);
     observer.disconnect();
+    clearInterval(cardTimer);
     hello?.close();
-    speaker.stop();
+    if (hushes) speaker.stop();
+    else speaker.leave();
     ended.abort();
     endKeys();
     screen.stop();
     midi?.keys?.stop();
     if (frame === undefined) stage.end();
-    else frame.stop();
-    sound?.close();
+    else frame.stop(hushes);
+    if (sound !== undefined) void voiceIsOver().then(sound.close);
   }
   const leave = (isDone: boolean) => {
-    close();
+    close(!isDone);
     onClose(isDone);
   };
 

@@ -1,9 +1,8 @@
 // All texts of the page, in English. They are only
-// data and nothing is put together from pieces, but for `WRONG_TONE_TEXTS`, so that they can be
-// translated in step 5 of TODO.md.
+// data and nothing is put together from pieces, so that they can be translated in step 5 of TODO.md.
 //
-// NOTE: What the fox says is also spoken, from files made beforehand: after a change of such a text, run
-// `npm run voice` (docs/VOICE.md). A test tells which files are missing or old.
+// NOTE: All which the fox says aloud is in `SAYS`, from files made beforehand: after a change there, run
+// `npm run voice` (docs/VOICE.md). A test tells which files are missing or old. All else is only shown.
 //
 // NOTE: The reader is a parent, not a developer. Each text says first what is
 // wrong, then what to do next. The names of the menus are those of Chrome, see
@@ -12,6 +11,42 @@
 
 import type { Platform, Problem } from "./input/problems.ts";
 import type { Trouble } from "./judge/doubt.ts";
+
+/**
+ * All which the fox says aloud, and nothing else is spoken. A child hears it again and again, so: about two words, never more than four; the
+ * same phrase in all games; at most four in one game or on one screen (a test counts them). Before adding one, look whether a picture does it.
+ */
+export const SAYS = {
+  listen: "Listen!",
+  turn: "Your turn!",
+  clap: "Clap along!",
+  /** The same on a digital piano, as nobody hears claps then. */
+  play: "Play along!",
+  sing: "Sing along!",
+  again: "Once more!",
+  early: "Too early!",
+  late: "Too late!",
+  left: "Further left!",
+  right: "Further right!",
+  louder: "Louder!",
+  well: "Well done!",
+  bravo: "Bravo!",
+  // "Hide and seek".
+  who: "Who's calling?",
+  empty: "Not here!",
+  found: "Found it!",
+  all: "All found!",
+  // The level, and who is playing.
+  tap: "Tap the picture!",
+  closed: "Not yet!",
+  star: "A star!",
+  fox: "Tap your fox!",
+  colours: "Pick your colours!",
+  adult: "Ask a grown-up!",
+  // On the cards.
+  offer: "What now?",
+  anew: "All again?",
+} as const;
 
 export interface ProblemText {
   title: string;
@@ -479,95 +514,54 @@ export const DECISION_TEXTS = {
 } as const;
 
 /**
- * For the games, when we are not sure (`src/judge/doubt.ts`). They speak of what the game heard, never of what the child
- * did wrong, since we do not know it. In clapping games, say "clap" instead of "play".
+ * For the games, when we are not sure (`src/judge/doubt.ts`), for an adult, and only shown. They speak of what may help, never of what the
+ * child did wrong, since we do not know it. In clapping games, say "clap" instead of "play".
  */
 export const TROUBLE_TEXTS: Readonly<Record<Trouble, string>> = {
-  unclear: "I heard something, but not clearly. Put me a little closer to the piano, or play a little louder.",
-  "some keys": "I heard only some of the keys. Can you play them all a little louder, and at the same moment?",
-  octave: "I heard this note, but higher or lower. Let us look for the place of this one.",
-  "other key": "I heard a tone, but I am not sure which one. Once more, please, only this key.",
-  talking: "I hear many voices. When it is quiet around us, I can hear the piano better.",
-  "missed one": "I think I missed a tone. Please play this one once more, a little louder.",
-  "lost sound": "This device is too busy to hear every tone. It is not your fault! An adult can close other programs and tabs.",
-  "not heard": "I heard nothing here. If you played it, try it a little louder, or put me closer to the piano.",
+  unclear: "Please move me closer to the piano.",
+  "some keys": "Please play all keys together, a little louder.",
+  octave: "The same note, but higher or lower.",
+  "other key": "Only this one key, please.",
+  talking: "I hear better when it is quiet.",
+  "missed one": "A little louder, please.",
+  "lost sound": "This device is too busy: please close other apps.",
+  "not heard": "Please play louder, or move me closer.",
 };
 /** What to do at an offer, `why: "not sure"`. */
 export const TROUBLE_OFFER_TEXTS = {
-  title: "My ears are not so good today. You did nothing wrong!",
-  again: "Go on",
-  helloPiano: "“Hello, piano!” once more",
-  helloHands: "“Hello, hands!” once more",
-  /** They earn no stars in reading and songs. */
-  keys: "Play on the keys of the computer or on the screen",
-  break: "Take a break. We go on right here.",
+  helloPiano: "🎤 Hello, piano!",
+  helloHands: "🎤 Hello, hands!",
 } as const;
 
 /**
  * The screens "Hello, piano!" and "Hello, hands!", in `src/hello/`.
  *
- * NOTE: `says` is what the fox says to the child: whole sentences without `{…}`, to be spoken as they are, one file for each
- * (the task "Spoken instructions" of TODO.md). All of them go through `say` in `src/hello/hellopage.ts`. The other texts are for an adult.
+ * NOTE: `says` are the words of the fox, each from `SAYS` and so spoken, or "" where the picture tells enough. The other texts are for an adult.
  */
 export const HELLO_TEXTS = {
   says: {
-    piano: {
-      welcome: "Hello! I am the fox. May I listen to your piano?",
-      shows: "First I play. Look and listen!",
-      firstKey: "Now you! Play the key with the dark dot.",
-      nextKey: "Yes! And now this one.",
-      /** After three tries which were not clear: we leave that key out, and do not talk about it. */
-      anotherKey: "And now this one, please.",
-      again: {
-        soft: "That was very soft. Once more, a little louder!",
-        unclear: "My ears got mixed up. Once more, only this one key.",
-        disagrees: "I want to hear this one once more, please.",
-        "further left": "I heard another key. This one is further to the left.",
-        "further right": "I heard another key. This one is further to the right.",
-      },
-      nobody: "Look at the little piano: the arrow shows where the key is.",
-      /** A digital piano on a cable. */
-      gone: "I cannot hear your piano. Is it switched on?",
-      confirm: "I want to ask an adult something.",
-      failed: "My ears are not so good today. You did nothing wrong!",
-      loading: "Thank you! My ears are still growing. Play something, and I will hop!",
-      done: "Thank you! Now I know your piano.",
-    },
-    hands: {
-      welcome: "Hello! I am the fox. May I listen to your hands?",
-      shows: "First I clap. Look and listen!",
-      clap: "Now you! Clap four times.",
-      heard: "Yes! Go on!",
-      again: {
-        nothing: "I heard no clap. Come a little closer, and clap four times!",
-        few: "Once more: clap four times, one right after the other!",
-        other: "Shh, everybody! Now clap four times, without talking!",
-        soft: "Come closer, or clap a little louder. Four times!",
-        loud: "Oh, that was loud! Go a step back, and clap four times!",
-        uneven: "Once more: clap four times, all the same!",
-      },
-      failed: "My ears are not so good today. You did nothing wrong! We can play anyway.",
-      done: "Thank you! Now I know your hands.",
-    },
-    asks: "One moment! An adult has to say yes here.",
-    opening: "I am pricking up my ears …",
-    goOn: "Good, let us go on!",
-    silent: "It is so quiet! An adult can look why.",
-    nobodyForLong: "I hear nothing yet. We can also play in another way!",
-    trouble: "I cannot hear you today. That does not matter: we can play anyway!",
-    stopped: "Tap me, and we go on!",
+    /** Whatever only an adult can do; what it is stands below. */
+    adult: SAYS.adult,
+    turn: SAYS.turn,
+    /** At the next key: the light moves on, and the fox is glad. */
+    next: "",
+    again: SAYS.again,
+    louder: SAYS.louder,
   },
+  titles: { piano: "Hello, piano!", hands: "Hello, hands!" },
+  /** The browser holds the sound, so nobody could hear it. */
+  stopped: "Tap me!",
   leave: "Leave",
   adult: "For an adult",
   /** What stands before the question of the browser. */
   before: {
-    place: "Put the device on the piano or next to it, where it will stay. Turn the sound on.",
-    placeForHands: "Put the device where it will stay, about a step away from the child. Turn the sound on.",
-    permission: "Your browser may now ask for the microphone. Please allow it: the fox needs it to hear the child.",
+    place: "Put the device on the piano or beside it, and turn the sound on.",
+    placeForHands: "Put the device about a step away from the child, and turn the sound on.",
+    permission: "Your browser may ask for the microphone. Please allow it: the fox needs it to hear the child.",
     privacy: "The sound is only listened to on this device. It is never saved and never sent.",
-    download: "The first time, up to 45 MB are loaded, so best over Wi-Fi. Clapping needs no such download.",
+    download: "The first time, up to 45 MB are loaded, best over Wi-Fi. Clapping needs no download.",
   },
-  asks: "The browser asks for the microphone, mostly at the top of the screen. Please choose “Allow”.",
+  asks: "The browser asks for the microphone. Please choose “Allow”.",
   choices: {
     listen: "🎤 Yes, listen!",
     "go on": "▶ Go on",
@@ -582,54 +576,54 @@ export const HELLO_TEXTS = {
   confirm: {
     flat: "The piano sounds about {cents} hundredths of a semitone too low.",
     sharp: "The piano sounds about {cents} hundredths of a semitone too high.",
-    question: "Some old pianos are so far off, and then the fox gets used to it. But it sounds the same if the child played the keys beside the right ones. Were these the right keys, the five white ones from the middle C on? If you do not know, “Go on” takes the piano for tuned.",
+    question: "Were these the right keys, the five white ones from the middle C on? If you do not know, choose “Go on”.",
   },
   failed: {
-    "too few": "Not enough keys were heard clearly. A quiet room helps, and the device close to the piano. You can go on anyway: the fox then takes the piano for tuned.",
-    disagree: "The keys did not fit together. Either some were other keys, or the piano is unevenly out of tune; then some keys will be heard less well. You can go on anyway.",
-    "other keys": "These seem to have been other keys. The first one is the middle C, near the lock of the piano. If they were right, the piano is too far out of tune for the fox: then clap, or play on this device.",
-    nothing: "No clap was heard. Is the microphone the right one, and not covered?",
+    "too few": "Too few keys were heard clearly. Is it quiet, and the device close to the piano?",
+    disagree: "The keys did not fit together. You can go on anyway.",
+    "other keys": "These seem to have been other keys. The first one is the middle C, near the lock of the piano.",
+    nothing: "No clap was heard. Is the microphone covered?",
     few: "Not four claps in a row were heard.",
-    other: "There was much else to hear, such as talking. It may count as claps, so quiet helps.",
-    soft: "The claps were hard to hear beside the noise of the room, so some may be missed.",
-    loud: "The claps were too loud for the microphone. A step back helps.",
+    other: "There was much else to hear. Quiet helps.",
+    soft: "The claps were hard to hear. Closer is better.",
+    loud: "The claps were too loud. A step back helps.",
     uneven: "The claps were very different.",
   },
   /** After "failed" for the hands. */
-  anyway: "It works without it, too: then claps count however loud they are.",
+  anyway: "It works without it, too.",
   loading: {
-    some: "Loading what the fox needs to hear the piano: {loaded} of {total} MB. This is only needed the first time.",
-    unknown: "Loading what the fox needs to hear the piano: {loaded} MB so far. This is only needed the first time.",
-    program: "The model is here. Now the program which runs it is loaded, 15 MB more. This is only needed the first time.",
-    ready: "All is loaded. Getting it ready takes some more seconds.",
+    some: "Only the first time: loading {loaded} of {total} MB.",
+    unknown: "Only the first time: loading, {loaded} MB so far.",
+    program: "Only the first time: loading 15 MB more.",
+    ready: "All is loaded. Just some more seconds.",
   },
   done: {
     inTune: "The piano is in tune.",
-    flat: "The piano is a little flat ({cents} hundredths of a semitone). The fox has got used to it.",
-    sharp: "The piano is a little sharp ({cents} hundredths of a semitone). The fox has got used to it.",
-    kept: "You can repeat this at any time, for example with another piano.",
-    notKept: "This browser does not let the page keep it, so it holds only until the page is closed.",
-    soft: "But the piano is very soft here. Closer to it, the fox hears better.",
-    loud: "But it is too loud for the microphone. A little further away, the fox hears better.",
-    softClaps: "But the claps are hard to hear beside the noise of the room. Closer to the device, the fox hears better.",
-    loudClaps: "But the claps are too loud for the microphone. A little further away, the fox hears better.",
+    flat: "The piano is a little flat ({cents} hundredths of a semitone). That is no problem.",
+    sharp: "The piano is a little sharp ({cents} hundredths of a semitone). That is no problem.",
+    kept: "You can repeat this at any time.",
+    notKept: "This browser keeps it only until the page is closed.",
+    soft: "The piano is very soft here. Closer is better.",
+    loud: "The piano is too loud here. Further away is better.",
+    softClaps: "The claps are hard to hear. Closer is better.",
+    loudClaps: "The claps are too loud. Further away is better.",
   },
   /** A digital piano on a cable, where the browser can do it: docs/MIDI.md. */
   midi: {
     offer: "🎹 A digital piano with a USB cable? Connect it here",
-    asks: "The browser asks for MIDI devices: that is your digital piano. Please choose “Allow”. Firefox calls it an add-on for this page. Then neither a microphone nor a download is needed.",
+    asks: "The browser asks for MIDI devices: that is your digital piano. Please choose “Allow”.",
     /** Nothing is connected, or it was not allowed. */
     steps: [
-      "Connect the piano with this device by a USB cable: from the socket “USB to host” of the piano, on a phone or tablet with an adapter. Switch the piano on.",
-      "As soon as it is there, we go on by ourselves. If not: close other music programs, and then tap “Once more”. Firefox may have to be restarted after the piano was switched on.",
-      "If MIDI devices were blocked for this page, allow them in the settings beside its address, and load the page anew.",
+      "Connect the socket “USB to host” of the piano with this device, and switch the piano on.",
+      "We then go on by ourselves. If not, close other music programs, and tap “Once more”.",
+      "If you have blocked MIDI devices, allow them in the settings beside the address of this page.",
     ],
     high: "All these keys came {semitones} semitones higher than asked for.",
     low: "All these keys came {semitones} semitones lower than asked for.",
-    question: "A digital piano can be set so, with “Octave” or “Transpose”; 12 semitones are an octave. Or the child played other keys. The first one is the middle C, near the middle of the piano. Were these the right keys? Then the fox gets used to it. If you do not know, choose “Once more”.",
-    done: "The fox hears the piano over the cable ({name}), without the microphone. In the games for clapping, the child taps any key.",
+    question: "Were these the right keys, the first one the middle C? Then the fox gets used to it. If you do not know, choose “Once more”.",
+    done: "The fox hears the piano over the cable ({name}). To clap, tap any key.",
   },
-  network: "What the fox needs to hear a piano could not be loaded. Is the internet connection working? Clapping, and playing on this device, work without it.",
+  network: "The piano model could not be loaded. Is there a connection? Clapping works without it.",
 } as const;
 
 /** What the page is doing while one waits: tiny, below the ring that turns, and only written. See `src/game/waiting.ts`. */
@@ -650,60 +644,45 @@ export const WAITING_TEXTS = {
 export const GAME_TEXTS = {
   loading: "The fox is coming …",
   start: "▶ Start",
-  startHint: "The first tap switches on the sound.",
   pause: "Pause",
-  paused: "A little break",
+  paused: "A break",
   goOn: "▶ Go on",
   leave: "Leave the game",
   /** In the pause, below the pictures. */
-  pauses: { goOn: "Go on", again: "From the beginning", leave: "Out of the game", yesAgain: "Yes, all anew" },
+  pauses: { goOn: "Go on", again: "All again", leave: "Leave", yesAgain: "Yes" },
   /** Something is won already. */
-  asksAgain: "Really play all of it anew?",
-  turn: "Please turn the phone sideways. The notes need the room.",
-  late: "One moment, my ears are catching up …",
-  lateHint: "You did nothing wrong. For an adult: this device is too busy, so I hear the piano too late. Please close other programs and tabs. Then we go on by ourselves, and this phrase starts again.",
-  offer: "This one is a tough nut! What shall we do?",
-  choices: { game: "🐾 Look for the notes, without the beat", again: "▶ Once more", break: "☕ Take a break" },
-  done: "All done! Well played.",
+  asksAgain: SAYS.anew,
+  turn: "Turn the phone!",
+  late: "One moment …",
+  lateHint: "This device is too busy: please close other apps.",
+  offer: SAYS.offer,
+  choices: { game: "🐾 Slowly", again: "▶ Once more", break: "☕ A break" },
+  done: SAYS.well,
   back: "Back",
   noMicrophone: "I cannot hear anything: {reason}",
-  withKeys: "Play on the keys of the computer",
-  /** A digital piano on a cable is switched off or unplugged. The same words as in "Hello, piano!". */
-  noPiano: HELLO_TEXTS.says.piano.gone,
-  noPianoHint: "For an adult: the digital piano is not connected any more. As soon as it is there, we go on by ourselves, and nothing is lost.",
-  connect: "Connect the piano anew, or use the microphone",
+  withKeys: "Play without the microphone",
+  /** A digital piano on a cable is switched off or unplugged. */
+  noPiano: "Where is the piano?",
+  noPianoHint: "Please connect it and switch it on. Then we go on by ourselves.",
+  connect: "Connect it anew",
   tryAgain: "Try again",
   failed: "Something is missing: {reason}",
-  ready: "Clap once, and we go on.",
+  ready: SAYS.clap,
   /** On a digital piano. */
-  readyByKey: "Play any key, and we go on.",
+  readyByKey: SAYS.play,
 } as const;
 
-/** The screen of the level, `src/level/`. What the fox says there stands in `says`, whole sentences without gaps, to be spoken later. */
+/** The screen of the level, `src/level/`. What the fox says there stands in `says`, each from `SAYS`: the fox stands on the next picture. */
 export const LEVEL_TEXTS = {
   says: {
-    /** The next step, when it comes for the first time. */
-    next: {
-      listen: "Hello! Tap the rabbit, and we listen to the song.",
-      ear: "Who calls there? Tap the burrow, and we look!",
-      eye: "Now over the river! Tap the stones.",
-      beat: "Now we clap and jump! Tap the hurdle.",
-      phrases: "Now you play the song, bit by bit. Tap the running fox!",
-      concert: "All my friends are waiting for your concert. Tap them!",
-    },
-    goOn: "We are not done here yet. Tap the big picture, and we go on!",
-    closed: "First comes the big picture. I am standing on it!",
-    notes: "Your first star! You can play the notes.",
-    beat: "Two stars! You played the whole song.",
-    heart: "Three stars! Now you know this song by heart.",
-    byFinger: "Well played! At a real piano, you can win stars, too.",
-    forTheStar: "Now play the concert at the piano, and win the stars!",
-    anotherDay: "A new day! Play the concert once more, all by yourself, and win the third star.",
-    tomorrow: "The third star is still asleep. Come back another day! Or tap what you like best.",
-    allDone: "You can do all of it! Tap what you like best.",
-    needsPiano: "Everything for clapping is done. For the others, we need a piano: tap up there!",
-    noSong: "I cannot find the song!",
+    go: SAYS.tap,
+    closed: SAYS.closed,
+    star: SAYS.star,
+    /** Nothing is left for now; a moon at the third star tells that it comes on another day. */
+    done: SAYS.well,
   },
+  /** For an adult, only shown. */
+  needsPiano: "The other games need a piano: tap up there.",
   /** Below the pictures, for whoever can read. */
   names: { listen: "Listen", ear: "Hide and seek", eye: "Stepping stones", beat: "Hurdles", phrases: "The run", concert: "The concert" },
   /** For whoever cannot see the pictures. */
@@ -724,8 +703,8 @@ export const LEVEL_TEXTS = {
     backup: "Back up & restore …",
     test: "Test page",
     /** Below the pictures, as long as it is so. */
-    notKept: "For an adult: this browser stores nothing, so all is lost when the page is closed. A private window, or no room?",
-    damaged: "For an adult: some stored data is damaged. It was put aside, not deleted, and the game goes on with the rest.",
+    notKept: "For an adult: this browser stores nothing, so all is lost when the page is closed.",
+    damaged: "For an adult: some stored data is damaged, and was put aside.",
   },
   /** On an iPhone or iPad, below the pictures. */
   home: { note: "For an adult: this browser may delete the stars.", how: "What helps", later: "Not now" },
@@ -736,10 +715,9 @@ export const LEVEL_TEXTS = {
 /** The first screen for several children, and the colours of the fox, `src/who/`. `says` is spoken, all else is for whoever can read. */
 export const WHO_TEXTS = {
   says: {
-    who: "Who is playing? Tap your fox!",
-    new: "This is your new fox! Tap the colours you like, and then the arrow.",
-    change: "Tap the colours you like, and then the tick.",
-    delete: "Stop! Please fetch a grown-up.",
+    who: SAYS.fox,
+    colours: SAYS.colours,
+    delete: SAYS.adult,
   },
   title: "Who is playing?",
   add: "New fox",
@@ -886,10 +864,7 @@ export const BACKUP_TEXTS = {
 export const HELP_TEXTS = {
   /** For the button. */
   open: "Show me my hands",
-  title: "So your hands lie on the keys",
-  showKeys: "Look below: these are the keys.",
-  /** On a phone with two staffs, only the whole piano has room, very small. */
-  showButton: "Look below: there are the keys. The hand up there shows them large.",
+  title: "Your hands",
 } as const;
 
 /** The corner with the tone heard last, `src/game/heardcorner.ts`, for whoever cannot see it. It tells what was heard, never whether it was right. */
@@ -901,121 +876,60 @@ export const HEARD_TEXTS = {
   "a sound": "Heard last: a sound, but not clearly which",
 } as const;
 
+// NOTE: For the games: whatever is not in one of these is told by a picture or a movement alone. "" says nothing.
+
 /** The game "Stepping stones", `src/games/steppingstones.ts`. */
 export const STONES_TEXTS = {
-  begin: "Help the fox across! Play the note on the first stone.",
-  back: "There you are again! Let us start from the bank.",
-  waits: "Take your time! If you have played, I did not hear it.",
-  /** Never any blame: it was our ears. */
-  unsure: "My ears were not quick enough. Once more, please!",
-  won: "Across, with dry paws!",
-  helped: "Across! Another river like this one comes later.",
-  lessHelp: "Across! Later once more, without the picture of the keys.",
-  allWon: "All rivers crossed! The water lilies are in bloom.",
+  begin: SAYS.turn,
+  waits: SAYS.turn,
+  /** After a wrong tone: where the right one is, on the keys. */
+  left: SAYS.left,
+  right: SAYS.right,
+  won: SAYS.well,
 } as const;
 
 /** The game "Hurdles", `src/games/hurdles.ts`. Nothing is said while the child claps. */
 export const HURDLES_TEXTS = {
-  begin: "Read and clap each note!",
-  /** On a digital piano, as nobody hears claps then. */
-  beginByKey: "Read each note, and play it on any key you like!",
-  watch: "Listen, and look at the notes. This is how it goes.",
-  countAlong: "Now you! Count along!",
-  /** The first mistake of a try, then `again`. */
-  mistakes: {
-    "too early": "Oops, that clap was a little too early.",
-    "too late": "Oops, that clap was a little too late.",
-    missing: "Oops, one note had no clap.",
-    "too many": "Oops, there was a clap where no note is.",
-  },
-  again: "Once more!",
-  /** Never any blame: it was our ears. */
-  unsure: "My ears missed something. Once more, please!",
-  gettingToKnow: "Now I know how your claps sound here. Once more, please!",
-  won: "Hop, hop, hooray! That was the right rhythm.",
-  lessHelp: "Well done! Now with less help.",
-  otherHalf: "Well done! Now the other half.",
-  allWon: "All hurdles taken! What a rhythm!",
+  begin: SAYS.clap,
+  beginByKey: SAYS.play,
+  /** The first mistake of a try. The signs below the notes show each of them. */
+  mistakes: { "too early": SAYS.early, "too late": SAYS.late, missing: "", "too many": "" },
+  won: SAYS.well,
 } as const;
 
 /** The game "The run", `src/games/therun.ts`. Nothing is said while the child plays. */
 export const RUN_TEXTS = {
-  begin: "Play the notes with the beat, and the fox runs along!",
-  listen: "Listen, and look at the notes. This is how it goes.",
-  now: "Now you!",
-  /** After a mistake: the missed note and the one before it. */
-  find: "First only these notes, without the beat.",
-  toThePhrase: "Found! Now from the start, with the beat.",
-  /** A wrong tone has its words in `wrongToneText`. */
-  mistakes: {
-    "too early": "The right note, but a little too early.",
-    "too late": "The right note, but a little too late.",
-    missing: "I heard nothing at this note.",
-  },
-  /** Never any blame: it was our ears. */
-  unsure: "My ears missed something. Once more, please!",
-  gettingToKnow: "Now I know how your piano sounds here. Once more, please!",
-  hesitated: "All the right notes! Once more, together with the beat!",
-  won: "What a run! That was right, all of it.",
-  lessHelp: "Well done! Now with less help.",
-  otherHalf: "Well done! Now the other half.",
-  allWon: "All the way to the end! You can play the song.",
+  begin: SAYS.turn,
+  listen: SAYS.listen,
+  now: SAYS.turn,
+  /** After a mistake, or if we were not sure. What it was, the notes and the signs show. */
+  again: SAYS.again,
+  /** A step is done, but not yet all of it. */
+  won: SAYS.well,
+  allWon: SAYS.well,
 } as const;
 
-/** "Listen", `src/games/listen.ts`: nobody has to do anything. */
-export const LISTEN_TEXTS = {
-  ...RUN_TEXTS,
-  hear: ["Listen! The fox runs through your new song.", "Once more! Clap along, if you like.", "And now with the whole band! Sing along!"],
-  heard: "",
-  allWon: "Now you know how it goes!",
-} as const;
+/** "Listen", `src/games/listen.ts`: nobody has to do anything. `hear`: for each time. */
+export const LISTEN_TEXTS = { ...RUN_TEXTS, hear: [SAYS.listen, SAYS.clap, SAYS.sing], heard: "" } as const;
 
 /** "The concert", `src/games/concert.ts`. */
-export const CONCERT_TEXTS = {
-  ...RUN_TEXTS,
-  begin: "Your concert! Play the song for your friends.",
-  toThePhrase: "Found! Now on with the concert, from here.",
-  won: "Well done! On with the concert!",
-  allWon: "Bravo! The whole song!",
-  hear: ["And now the band plays your song for you!"],
-  heard: "Bravo! What a concert!",
-} as const;
+export const CONCERT_TEXTS = { ...RUN_TEXTS, won: SAYS.bravo, allWon: SAYS.bravo, hear: [SAYS.listen], heard: SAYS.bravo } as const;
 
 /** The game "Hide and seek", `src/games/hideandseek.ts`. The fox says each of them once in a game, and no more. */
 export const HIDE_TEXTS = {
-  listen: "Who's calling?",
-  empty: "Not here!",
-  won: "Found it!",
-  allWon: "All found!",
+  listen: SAYS.who,
+  empty: SAYS.empty,
+  won: SAYS.found,
+  allWon: SAYS.all,
   /** For the button. */
   again: "Hear the call again",
-} as const;
-
-/**
- * What was heard instead of the right tone: `wrongToneText` in `src/games/wrongtone.ts` chooses. A step goes from a line to the next space.
- *
- * NOTE: `|` divides it into pieces which are spoken one after the other, each from a file of its own (`src/voice/sentences.ts`). So put it
- * where a speaker would pause, with at most one `{…}` in each piece. The order is free, and other languages may need another one.
- */
-export const WRONG_TONE_TEXTS = {
-  oneUp: "That was {heard}. | We need {wanted}, | one step up.",
-  oneDown: "That was {heard}. | We need {wanted}, | one step down.",
-  up: "That was {heard}. | We need {wanted}, | {count} steps up.",
-  down: "That was {heard}. | We need {wanted}, | {count} steps down.",
-  /** More than an octave. */
-  farUp: "That was {heard}. | We need {wanted}, | much further up.",
-  farDown: "That was {heard}. | We need {wanted}, | much further down.",
-  nextUp: "That was {heard}. | We need {wanted}, | the very next key up.",
-  nextDown: "That was {heard}. | We need {wanted}, | the very next key down.",
-  octaveUp: "That was another {heard}. | We need the higher one.",
-  octaveDown: "That was another {heard}. | We need the lower one.",
 } as const;
 
 /** What belongs to the voice, `src/voice/`. */
 export const VOICE_TEXTS = {
   again: "Say it again",
   /** The very first tap: before it, the browser lets nothing sound. */
-  first: "Tap here, and I tell you what to do",
+  first: "Tap here to hear me",
   on: "The fox speaks",
   off: "The fox is silent",
 } as const;
@@ -1386,7 +1300,7 @@ export const NETWORK_NOTICE =
   "The piano is recognized by online_amt of Dasaem Jeong, trained on the recordings of MAESTRO. For non-commercial use only; not under the license of Piano Fox.";
 
 // NOTE: Provisional. How the notes are called becomes a setting, see section 10
-// of DESIGN.md. They are also spoken: `src/voice/sentences.ts`.
+// of DESIGN.md.
 export const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 
 /** The name of a key from its MIDI number: 60 is C4, the middle C. */

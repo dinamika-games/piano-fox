@@ -40,7 +40,7 @@ DESIGN.md says that each sublevel can be repeated at any time, and that they are
 
 * **They open one after the other** (decided by the user), as soon as the one before is won, no matter by which way to play. What was won stays open for ever.
 * **Who only claps** has *Listen* and *Hurdles*. The others are stepped over, not won. When both are won, the next step is the button in the corner: we need a piano. Back at the piano, the others come in their order.
-* **On the keys of the computer or the screen**, all six work, and open the next ones. They earn no star (decided by the user), and the fox says so kindly after *The run* and *The concert*.
+* **On the keys of the computer or the screen**, all six work, and open the next ones. They earn no star (decided by the user), and the fox praises after *The run* and *The concert*.
 * **When all six are won**, the next step is the concert, as long as it brings a star today: the first two at the piano, or the third on another day. On the same day, a little moon stands at the third star, as it sleeps until tomorrow. After that, the child plays what it likes.
 * **The choice between two games** in sublevels 2 to 4 begins when a child knows two (step 2 of [TODO.md](../TODO.md)). `Sublevel.games` is a list already, and what was begun is kept with the name of its game.
 
@@ -121,7 +121,7 @@ In `localStorage`, under `piano-fox`, after each change:
 
 ## For the next tasks
 
-* **Spoken words:** [VOICE.md](VOICE.md). A new text in `LEVEL_TEXTS.says` needs `npm run voice`, or a test fails.
+* **Spoken words:** [VOICE.md](VOICE.md). `LEVEL_TEXTS.says` has four phrases of `SAYS`; which picture to tap, the fox shows by standing on it.
 * **To watch a game from outside:** with `?watch` in the address, all a game is told is written into `gameEvents` of the window, as on `games.html`. `tools/game/level.mjs` plays with it.
 
 ## The robot

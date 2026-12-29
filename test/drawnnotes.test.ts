@@ -2,8 +2,6 @@
 
 import { describe, expect, it } from "vitest";
 import { rulesOf } from "../src/game/rules.ts";
-import { wrongToneText } from "../src/games/wrongtone.ts";
-import { distanceOf } from "../src/judge/distance.ts";
 import { DrawnNotes, drawKeys, NOTES, PHRASES } from "../src/judge/drawnnotes.ts";
 import { Judge } from "../src/judge/judge.ts";
 import { Waiting } from "../src/judge/waiting.ts";
@@ -123,21 +121,4 @@ describe("the notes drawn by lot", () => {
     expect(() => songOfKeys([60, 61, 62, 64])).toThrow("black");
     expect(() => songOfKeys([60, 62])).toThrow("bars");
   });
-});
-
-describe("the words for a wrong tone", () => {
-  const textOf = (heard: number, wanted: number) => {
-    const song = songOfKeys([wanted, 60, 62, 64]);
-    const [first] = song.phrases[0].notes;
-    const note = { index: 0, keys: [wanted], start: 0, length: 1, notes: [first], phrase: 0 };
-    return wrongToneText(distanceOf({ result: "wrong", note, seconds: 0, played: [{ what: heard, seconds: 0, certainty: 1, source: "microphone" }] }, song.written)!);
-  };
-  it.each([
-    [64, 62, "That was E. We need D, one step down."],
-    [60, 67, "That was C. We need G, 4 steps up."],
-    [66, 67, "That was F♯. We need G, one step up."],
-    [68, 67, "That was G♯. We need G, the very next key down."],
-    [72, 60, "That was another C. We need the lower one."],
-    [48, 60, "That was another C. We need the higher one."],
-  ])("%i instead of %i: %s", (heard, wanted, text) => expect(textOf(heard, wanted)).toBe(text));
 });
