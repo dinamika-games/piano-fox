@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { COATS, dye, furIn } from "../src/game/coat.ts";
+import { type Coat, coatOr, dye, freeCoat, type Fur, furIn, FURS, isSameCoat, PAINTED, type Scarf, scarfIn, SCARVES } from "../src/game/coat.ts";
 import { frameAt, heldAt, jumpAt, PAWS, placeFrame, readSprite, secondsOf, secondsUntil, shapeOf, sheetFor, type Shape, type Sprite } from "../src/game/sprite.ts";
 
 const cell = [0, 0, 10, 10, 5, 9] as const;
@@ -225,29 +225,81 @@ describe("the movements", () => {
   });
 });
 
-describe("the colour of the fur", () => {
+describe("the colours of the fox", () => {
   // As in the painting.
-  const FUR = [250, 110, 36] as const;
-  const OTHERS = { ink: [92, 48, 25], cream: [252, 219, 178], paw: [115, 70, 55], blue: [12, 78, 176], white: [240, 236, 230], eye: [60, 32, 22] } as const;
+  const FUR = [246, 110, 40] as const;
+  const BLUE = [14, 78, 173] as const;
+  const OTHERS = { ink: [92, 48, 25], cream: [252, 219, 178], paw: [115, 70, 55], white: [240, 236, 230], eye: [60, 32, 22], mouth: [152, 60, 46], tongue: [241, 116, 106], glass: [176, 200, 208] } as const;
+  const ALL = (Object.keys(FURS) as Fur[]).flatMap((fur) => (Object.keys(SCARVES) as Scarf[]).map((scarf): Coat => ({ fur, scarf })));
 
-  it("is told from all others", () => {
+  it("tells the fur and the scarf from all others", () => {
     expect(furIn(...FUR)).toBeGreaterThan(0.95);
-    for (const [name, colour] of Object.entries(OTHERS)) expect(furIn(colour[0], colour[1], colour[2]), name).toBeLessThan(0.05);
-  });
-
-  it("changes alone", () => {
-    for (const coat of Object.values(COATS)) {
-      const pixels = new Uint8ClampedArray([...FUR, 255, ...Object.values(OTHERS).flatMap((colour) => [...colour, 255])]);
-      dye(pixels, coat);
-      expect([...pixels.slice(0, 3)]).not.toEqual([...FUR]);
-      for (const [i, colour] of Object.values(OTHERS).entries())
-        for (const [j, value] of colour.entries()) expect(Math.abs(pixels[4 * (i + 1) + j] - value)).toBeLessThan(6);
+    expect(scarfIn(...FUR)).toBe(0);
+    expect(scarfIn(...BLUE)).toBeGreaterThan(0.95);
+    expect(furIn(...BLUE)).toBe(0);
+    for (const [name, [red, green, blue]] of Object.entries(OTHERS)) {
+      expect(furIn(red, green, blue), name).toBeLessThan(0.12);
+      expect(scarfIn(red, green, blue), name).toBeLessThan(0.05);
     }
   });
 
-  it("stays the same with the hue, strength and light of the painting", () => {
-    const pixels = new Uint8ClampedArray([...FUR, 200]);
-    dye(pixels, { hue: 20, saturation: 1, light: 1 });
-    for (const [i, value] of [...FUR, 200].entries()) expect(Math.abs(pixels[i] - value)).toBeLessThan(2);
+  it("changes nothing else", () => {
+    for (const coat of ALL) {
+      const pixels = new Uint8ClampedArray([FUR, BLUE, ...Object.values(OTHERS)].flatMap((colour) => [...colour, 255]));
+      dye(pixels, coat);
+      const near = (at: number, colour: readonly number[], most: number) => colour.forEach((value, j) => expect(Math.abs(pixels[4 * at + j] - value), `${coat.fur}, ${coat.scarf}, ${at}`).toBeLessThan(most));
+      near(0, FURS[coat.fur], 3);
+      near(1, SCARVES[coat.scarf], 3);
+      Object.values(OTHERS).forEach((colour, i) => near(i + 2, colour, 12));
+    }
+  });
+
+  it("leaves the painted fox as it is", () => {
+    const before = Array.from({ length: 4000 }, (_, i) => (i * 7919) % 256);
+    const pixels = new Uint8ClampedArray(before);
+    dye(pixels, PAINTED);
+    expect([...pixels]).toEqual(before);
+  });
+
+  // Machado et al. (2009), for whom one kind of cones is missing; see docs/REFERENCES.md.
+  const EYES = {
+    "all colours": [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    "no red": [0.152, 1.053, -0.205, 0.115, 0.786, 0.099, -0.004, -0.048, 1.052],
+    "no green": [0.367, 0.861, -0.228, 0.28, 0.673, 0.047, -0.012, 0.043, 0.969],
+    "no blue": [1.256, -0.077, -0.179, -0.078, 0.931, 0.148, 0.005, 0.691, 0.304],
+  };
+  /** In CIELAB, where 2.3 is a difference which one can just see. */
+  function labOf(colour: readonly number[], eyes: readonly number[]): number[] {
+    const linear = colour.map((value) => (value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4));
+    const [r, g, b] = [0, 3, 6].map((row) => Math.min(1, Math.max(0, linear.reduce((sum, value, i) => sum + value * eyes[row + i], 0))));
+    const curve = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    const [x, y, z] = [(0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505, 0.2126 * r + 0.7152 * g + 0.0722 * b, (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.0888].map(curve);
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+  }
+  it.each(Object.entries(EYES))("can be told apart by whoever sees %s", (_, eyes) => {
+    for (const all of [FURS, SCARVES]) {
+      const colours = Object.entries(all);
+      for (const [i, [name, one]] of colours.entries())
+        for (const [other, two] of colours.slice(i + 1)) {
+          const [a, b] = [labOf(one, eyes), labOf(two, eyes)];
+          expect(Math.hypot(...a.map((value, j) => value - b[j])), `${name} and ${other}`).toBeGreaterThan(20);
+        }
+    }
+  });
+
+  it("gives each new child a fox which nobody has, the first five with their own fur and their own scarf", () => {
+    const taken: Coat[] = [PAINTED];
+    while (taken.length < ALL.length) {
+      const next = freeCoat(taken);
+      expect(taken.some((one) => isSameCoat(one, next))).toBe(false);
+      taken.push(next);
+      if (taken.length <= 5) expect([new Set(taken.map(({ fur }) => fur)).size, new Set(taken.map(({ scarf }) => scarf)).size]).toEqual([taken.length, taken.length]);
+    }
+    expect(ALL).toContainEqual(freeCoat(taken));
+  });
+
+  it("does not trust what was stored", () => {
+    expect(coatOr({ fur: "silver", scarf: "pink" }, PAINTED)).toEqual({ fur: "silver", scarf: "pink" });
+    expect(coatOr({ fur: "toString", scarf: 5 }, PAINTED)).toEqual(PAINTED);
   });
 });

@@ -11,6 +11,8 @@ export class FoxView {
   readonly element = document.createElement("canvas");
   private readonly context: CanvasRenderingContext2D;
   private painted = "";
+  /** Another child has another fox. */
+  private fox: FoxPictures | undefined;
   private moved = "";
   private size = 0;
 
@@ -36,8 +38,9 @@ export class FoxView {
       [element.style.width, element.style.height] = [`${element.width / ratio}px`, `${element.height / ratio}px`];
     }
     const painted = `${sprite} ${frame} ${mirrored}`;
-    if (painted !== this.painted) {
+    if (painted !== this.painted || fox !== this.fox) {
       this.painted = painted;
+      this.fox = fox;
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, element.width, element.height);
       context.setTransform(mirrored ? -ratio : ratio, 0, 0, ratio, ROOM.left * height * ratio, ROOM.up * height * ratio);

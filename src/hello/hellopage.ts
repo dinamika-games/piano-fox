@@ -33,7 +33,7 @@ export type { Way, What } from "./flow.ts";
 export interface HelloOptions {
   what: What;
   coat?: Coat;
-  /** Whose claps these are, as in `Clapping`; empty as long as there are no sessions. */
+  /** Whose claps these are, as in `Clapping`; the `id` of its session. */
   child?: string;
   /**
    * How the child can play now: `openGame` with `listens: by !== "keys"`; with "claps", only the clapping games. `undefined`: they
@@ -43,11 +43,13 @@ export interface HelloOptions {
 }
 
 /** Since the page was loaded. Whoever has just seen it, or left it, is not asked again by itself. */
-const seen = new Set<What>();
+const seen = new Set<string>();
+/** The piano is the same for all, but each claps with another loudness. */
+const nameOf = (what: What, child: string) => (what === "piano" ? what : `${what} ${child}`);
 
 /** Whether to open it by itself before a game with the microphone. It can be repeated at any time, whatever this says. */
 export function needsHello(what: What, child = ""): boolean {
-  if (seen.has(what)) return false;
+  if (seen.has(nameOf(what, child))) return false;
   const storage = gameStorage();
   return (what === "piano" ? loadPiano(storage) : loadClaps(storage, { child })) === undefined;
 }
@@ -391,7 +393,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   }
 
   function begin(what: What): void {
-    seen.add(what);
+    seen.add(nameOf(what, child));
     drawn = shown = undefined;
     invites = [];
     flow = new HelloFlow(what, {
@@ -401,7 +403,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         savePiano(storage, { cents, certainty, level, measuredAt: Date.now() });
       },
       onLevel(level) {
-        if (level === undefined) forgetClaps(storage);
+        if (level === undefined) forgetClaps(storage, child);
         else saveClaps(storage, { child, microphone: ears?.microphone ?? "" }, { level: level.level, measuredAt: Date.now() });
       },
     });

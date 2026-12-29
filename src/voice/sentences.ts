@@ -5,7 +5,7 @@
 import { OCTAVE, PIECES } from "../games/wrongtone.ts";
 import {
   CONCERT_TEXTS, fill, GAME_TEXTS, HELLO_TEXTS, HELP_TEXTS, HIDE_TEXTS, HURDLES_TEXTS, LEVEL_TEXTS, LISTEN_TEXTS, NOTE_NAMES, RUN_TEXTS, STONES_TEXTS,
-  TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS, WRONG_TONE_TEXTS,
+  TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS, WHO_TEXTS, WRONG_TONE_TEXTS,
 } from "../texts.ts";
 
 type Texts = string | readonly Texts[] | { readonly [name: string]: Texts };
@@ -14,6 +14,7 @@ const { again: _button, ...hide } = HIDE_TEXTS;
 /** In this order: a text which comes twice has the name of the first one, so it is spoken only once. */
 const ALL: { readonly [name: string]: Texts } = {
   level: LEVEL_TEXTS.says,
+  who: WHO_TEXTS.says,
   hello: HELLO_TEXTS.says,
   run: RUN_TEXTS,
   listen: LISTEN_TEXTS,
@@ -73,7 +74,7 @@ function listAll(): Sentence[] {
 
 export const SENTENCES: readonly Sentence[] = listAll();
 /** What a screen may say, for loading it before: these parts of the list above, and "tone" for the words about a wrong one. */
-export type Part = "level" | "hello" | "run" | "listen" | "concert" | "hide" | "stones" | "hurdles" | "trouble" | "help" | "card" | "tone";
+export type Part = "level" | "who" | "hello" | "run" | "listen" | "concert" | "hide" | "stones" | "hurdles" | "trouble" | "help" | "card" | "tone";
 /** By the kind of its rules; what is not here has only the cards. */
 const OF_GAMES: Readonly<Record<string, readonly Part[]>> = {
   song: ["run", "help", "tone", "trouble"],

@@ -25,6 +25,10 @@ export const ICONS = {
   again: icon('<path d="M8 11.500A10 10 0 1 1 6 17.500"/><path class="icon-full" d="M5 5.500L7 14L14.500 10Z"/>'),
   /** Back to the way through the level: three stops, and the path between them. */
   level: icon('<circle cx="6" cy="24" r="3.200"/><circle cx="15.500" cy="10" r="3.200"/><circle cx="26.500" cy="21" r="3.200"/><path d="M9.200 18.500V18.500M11.700 15V15M19.700 13.500V13.500M22.300 16.300V16.300"/>'),
+  plus: icon('<path d="M16 5V27M5 16H27"/>'),
+  /** To change something. */
+  pencil: icon('<path d="M5 27L7 20L21.500 5.500L26.500 10.500L12 25ZM18.500 8.500L23.500 13.500"/>'),
+  done: icon('<path d="M5 17L12.500 25L27 7.500"/>'),
   close: icon('<path d="M8 8L24 24M24 8L8 24"/>'),
 } as const;
 

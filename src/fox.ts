@@ -2,10 +2,10 @@
 // `?sprite=walk` shows another movement of public/fox/.
 
 import { addTo, setText } from "./dom.ts";
-import { COATS } from "./game/coat.ts";
+import { type Coat, type Fur, FURS, PAINTED, type Scarf, SCARVES } from "./game/coat.ts";
 import { drawFox, type FoxPictures, loadFox, wantsLessMotion } from "./game/foxpictures.ts";
 import { frameAt, secondsOf } from "./game/sprite.ts";
-import { fill, FOX_TEXTS as TEXTS } from "./texts.ts";
+import { fill, FOX_TEXTS as TEXTS, WHO_TEXTS } from "./texts.ts";
 import "./style.css";
 
 // Which movements there are.
@@ -40,7 +40,9 @@ function choice(text: string, options: readonly (readonly [value: string, text: 
 }
 const sprite = choice(TEXTS.setting.sprite, names.map((name) => [name, name]));
 if (asked !== null && names.includes(asked)) sprite.value = asked;
-const coat = choice(TEXTS.setting.coat, Object.entries(TEXTS.coats));
+const fur = choice(TEXTS.setting.fur, (Object.keys(FURS) as Fur[]).map((name) => [name, WHO_TEXTS.furs[name]]));
+const scarf = choice(TEXTS.setting.scarf, (Object.keys(SCARVES) as Scarf[]).map((name) => [name, WHO_TEXTS.scarves[name]]));
+[fur.value, scarf.value] = [PAINTED.fur, PAINTED.scarf];
 const tempo = choice(TEXTS.setting.tempo, ["50", "60", "80", "100", "120"].map((beats) => [beats, beats]));
 tempo.value = "80";
 const stillLabel = addTo(setting, "label");
@@ -82,7 +84,7 @@ async function load(): Promise<void> {
   const mine = ++turn;
   setText(state, TEXTS.loading);
   try {
-    const chosen = coat.value in COATS ? COATS[coat.value as keyof typeof COATS] : undefined;
+    const chosen = { fur: fur.value, scarf: scarf.value } as Coat;
     const foxes = await Promise.all(stages.map(({ height, ratio }) => loadFox(sprite.value, height * ratio, chosen)));
     if (mine !== turn) return;
     for (const [index, stage] of stages.entries()) Object.assign(stage, { fox: foxes[index], drawn: undefined });
@@ -114,7 +116,7 @@ function draw(now: number): void {
 }
 
 sprite.addEventListener("change", () => void load());
-coat.addEventListener("change", () => void load());
+for (const one of [fur, scarf]) one.addEventListener("change", () => void load());
 addTo(addTo(app, "p"), "a", TEXTS.back).href = "./test.html";
 void load();
 requestAnimationFrame(draw);

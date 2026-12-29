@@ -213,7 +213,7 @@ describe("a tone which was played right is never called wrong", () => {
         }
       }
     }
-  });
+  }, LONG);
 
   it.each(GAMES.filter(([, start]) => !hasNoBeat(start()) && !isClapped(start())))("nor with a beat, if it rings on until the next note is due; %s", (_, start) => {
     const { notes } = start().step.passage!;

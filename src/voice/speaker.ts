@@ -39,6 +39,11 @@ export class Memory {
   add(text: string): void {
     this.said.set(text, this.clock());
   }
+
+  /** Another child plays, which has not heard any of it. */
+  clear(): void {
+    this.said.clear();
+  }
 }
 
 export interface SpeakerOptions {

@@ -66,6 +66,14 @@ describe("the robot plays the whole level", () => {
     expect(stars.heart).not.toBe(stars.beat);
   }, LIMIT);
 
+  it("taking turns with another child: each keeps its own", () => {
+    for (const robot of [PERFECT, GIVES_UP]) {
+      const [alone, together] = [levelOf(robot, 1), playLevel(robot, 1, { sibling: true })];
+      expect(together.problems).toEqual([]);
+      expect(together).toEqual(alone);
+    }
+  }, LIMIT);
+
   it("with wrong keys: all the help is seen on the way", () => {
     const { slower, halves, keys, foxFirst } = levelOf(WRONG_KEYS, 1).help;
     expect(Math.min(slower, halves, keys, foxFirst)).toBeGreaterThan(0);

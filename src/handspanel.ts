@@ -84,7 +84,7 @@ export function createHandsPanel({ onStart, onLevel }: HandsPanelHandlers): Hand
   }
 
   function forget(): void {
-    forgetClaps(storage);
+    forgetClaps(storage, CHILD);
     use(undefined);
   }
 

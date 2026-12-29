@@ -454,6 +454,7 @@ async function play(page, by) {
     if (isWrong) tell(allErred >= 5, `${by}: ${allErred} mistakes were made on purpose`);
     const wanted = by === "piano" ? "2 of 3 stars" : "0 of 3 stars";
     tell(stars === wanted, `${by}: ${stars} at the end, ${JSON.stringify(states)}, after ${((performance.now() - began) / 60000).toFixed(1)} minutes`);
+    if (listens) tell(await page.run(`(() => { const [claps, all] = ["piano-fox-claps", "piano-fox"].map((key) => JSON.parse(localStorage.getItem(key))); return claps.claps.length === 1 && claps.claps[0].child === all.sessions[0].id; })()`), `${by}: the loudness of the claps is kept for this child`);
     await keep(page, `${by}-end`);
   } finally {
     await end?.();
@@ -563,6 +564,7 @@ function overlaps() {
   add("title", document.querySelector(".level-head h1"));
   add("stars", document.querySelector(".level-stars"));
   add("way", document.querySelector(".level-way"));
+  add("who", document.querySelector(".level-who"));
   add("words", document.querySelector(".level-words"));
   for (const stop of document.querySelectorAll(".level-stop")) {
     add(stop.dataset.name, stop);

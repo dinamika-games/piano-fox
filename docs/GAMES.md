@@ -34,7 +34,7 @@ openGame(document.body, {
 });
 ```
 
-The screen of the level opens all games so ([LEVEL.md](LEVEL.md)). Three more options are for it: `onReached` when all is won, before the cheering, so that nothing is lost if the child leaves then; `onAgain`, which adds *From the beginning* to the pause; and `onWay`, if the child chose another way to play on the way. With `closes`, the game closes by itself at its end.
+The screen of the level opens all games so ([LEVEL.md](LEVEL.md)), with the `child` who plays and the `coat` of its fox ([SESSIONS.md](SESSIONS.md)). A game itself knows nothing of either: `fox` has the right colours. Three more options are for it: `onReached` when all is won, before the cheering, so that nothing is lost if the child leaves then; `onAgain`, which adds *From the beginning* to the pause; and `onWay`, if the child chose another way to play on the way. With `closes`, the game closes by itself at its end.
 
 ## The rules
 
@@ -295,7 +295,7 @@ if (needsHello("piano")) {                    // or "hands"; false once it is kn
 * **`by` tells how the child can play now.** Open the games with `listens: by !== "keys"`. After "claps", there is a microphone but no piano, so only the clapping games make sense with it.
 * **Nothing has to be passed on.** What was learnt is in the browser, and `openGame` finds it.
 * **To repeat it**, just call `openHello` again. A game with a beat also offers it by itself when it was not sure three times in a row, and goes on at the same place afterwards.
-* Best opened by a tap, as `openGame`. The screen of the level opens it so ([LEVEL.md](LEVEL.md#how-the-child-plays)). As soon as there are sessions, give it the `child` and the `coat`.
+* Best opened by a tap, as `openGame`. The screen of the level opens it so ([LEVEL.md](LEVEL.md#how-the-child-plays)), with the `child`, whose claps these are, and the `coat` of its fox ([SESSIONS.md](SESSIONS.md)). `needsHello` takes the `child`, too.
 
 **What happens**
 

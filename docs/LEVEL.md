@@ -8,6 +8,8 @@ What a child sees first, at `index.html`: the six sublevels of a level ([DESIGN.
 | `test.html` | The test page of step 0, which was at `index.html` before: what is heard, the speed, the tuning, and links to all pages for developers |
 | `games.html` | Each game by itself, for developers |
 
+With several children, the page first asks who is playing ([SESSIONS.md](SESSIONS.md)); the head of the fox in the upper left corner leads there, too.
+
 The way to the test page from the game: the button in the upper right corner, then *For an adult*, *Test page*.
 
 | File | What it does | Browser? |
@@ -98,6 +100,7 @@ In `localStorage`, under `piano-fox`, after each change:
 ```ts
 { app: "piano-fox", version: 1, last: "…", sessions: [{
   id, created, updated,
+  name?, coat?: { fur, scarf }, played?,   // who it is, and when it played last
   time,                                    // Timekeeper.state
   levels: { "1-01": {
     stars: { notes?, beat?, heart? },      // the days
@@ -107,7 +110,7 @@ In `localStorage`, under `piano-fox`, after each change:
 }] }
 ```
 
-* **It is a list of sessions**, so that several children can come later. For now there is one, without a name, and nobody is asked. For the task about sessions: name and coat belong into `Session`, `last` tells who played last; and give the `id` as `child` to `openHello`, `needsHello` and `src/game/sound.ts`, which take no child yet.
+* **It is a list of sessions**, one for each child. Who they are, what belongs to a child and what to the device: [SESSIONS.md](SESSIONS.md).
 * **It is read anew before each change**, so two open tabs do not wipe out each other.
 * **What cannot be read** is put aside under `piano-fox-unreadable-…`, and not deleted. The same with data of a later version.
 * If the browser stores nothing, it holds until the page is closed.

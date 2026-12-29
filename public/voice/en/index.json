@@ -92,6 +92,26 @@
    "seconds": 1.884,
    "sha256": "19fce902f1d76e4f9a1b052efc4dea092183662922b2ef8b1e422f3ef54b9f72"
   },
+  "who.who": {
+   "text": "Who is playing? Tap your fox!",
+   "seconds": 2.626,
+   "sha256": "12e6f04702346dcfffaf5b6a482a02b379b460c8a57e94c816eb277e0a12c553"
+  },
+  "who.new": {
+   "text": "This is your new fox! Tap the colours you like, and then the arrow.",
+   "seconds": 4.544,
+   "sha256": "a3784fd6ae76bab71f88db0b684e30c95b07a430a9de8bee13fbdde2a5f9604c"
+  },
+  "who.change": {
+   "text": "Tap the colours you like, and then the tick.",
+   "seconds": 2.529,
+   "sha256": "18d684b1ddc2e53c5ccf66e1c11c8119f665e2a1c36f12189413349c67d8091d"
+  },
+  "who.delete": {
+   "text": "Stop! Please fetch a grown-up.",
+   "seconds": 2.387,
+   "sha256": "22d6aac34248c8b511e2861599408a823c76ddae164b15333ecaaf765ba0328c"
+  },
   "hello.piano.welcome": {
    "text": "Hello! I am the fox. May I listen to your piano?",
    "seconds": 3.82,

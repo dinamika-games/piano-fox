@@ -690,6 +690,45 @@ export const LEVEL_TEXTS = {
   tryAgain: "↻ Try again",
 } as const;
 
+/** The first screen for several children, and the colours of the fox, `src/who/`. `says` is spoken, all else is for whoever can read. */
+export const WHO_TEXTS = {
+  says: {
+    who: "Who is playing? Tap your fox!",
+    new: "This is your new fox! Tap the colours you like, and then the arrow.",
+    change: "Tap the colours you like, and then the tick.",
+    delete: "Stop! Please fetch a grown-up.",
+  },
+  title: "Who is playing?",
+  add: "New fox",
+  /** For whoever has no name: which fox it is. */
+  fox: "The {fur} fox with the {scarf} scarf",
+  furs: { orange: "orange", gold: "golden", silver: "silver", brown: "brown", night: "dark blue" },
+  scarves: { blue: "blue", red: "red", yellow: "yellow", green: "green", pink: "pink" },
+  signs: { blue: "a drop", red: "a heart", yellow: "a sun", green: "a leaf", pink: "a flower" },
+  /** When it played last. */
+  played: { never: "new", today: "today", yesterday: "yesterday", days: "{count} days ago" },
+  change: "Change {who}",
+  now: "{who} is playing. Change it",
+  fur: "Fur",
+  scarf: "Scarf",
+  scarfWithSign: "{scarf}, with {sign}",
+  taken: "{what} (another child has this fox)",
+  name: "Name, if you like",
+  nameHint: "It stays on this device.",
+  go: "Play with this fox",
+  done: "Done",
+  back: "Back, and change nothing",
+  adult: "For an adult",
+  delete: "Delete this fox …",
+  deleting: {
+    title: "Delete {who} for good?",
+    what: "The stars and all that was won with this fox will be lost, and nobody can bring them back. The other foxes keep theirs.",
+    sum: "To delete, an adult solves this: {one} × {other} =",
+    keep: "Do not delete",
+    delete: "Delete for good",
+  },
+} as const;
+
 /** The help in all games, `src/game/help.ts`. */
 export const HELP_TEXTS = {
   /** For the button. */
@@ -994,10 +1033,10 @@ export const FOX_TEXTS = {
     title: "Setting",
     sprite: "Movement",
     tempo: "Beats a minute",
-    coat: "Colour of the fur",
+    fur: "Colour of the fur",
+    scarf: "Colour of the scarf",
     still: "Hold still, as for people who asked their device for less motion",
   },
-  coats: { fox: "As painted", red: "Red", gold: "Gold", brown: "Brown", grey: "Silver", violet: "Violet", green: "Green" },
   back: "To the test page",
 } as const;
 

@@ -1,7 +1,8 @@
 // What a child has reached, kept in the browser of this device: the stars, which sublevels were won, and where it was in the
-// midst of one. All under one key, as a list of sessions, one for each child (DESIGN.md, section 11). So far there is only one session
-// without a name; choosing, naming and backing up come in step 2 of TODO.md.
+// midst of one. All under one key, as a list of sessions, one for each child (DESIGN.md, section 11). What belongs to a child and what to
+// the device: docs/SESSIONS.md. Backing up comes in step 2 of TODO.md.
 
+import { type Coat, coatOr, PAINTED } from "../game/coat.ts";
 import type { KeptGame } from "../game/keeping.ts";
 import type { Day, Stars } from "../game/stars.ts";
 import type { DeviceStorage } from "../hearing/pianostore.ts";
@@ -33,7 +34,14 @@ export interface Session {
   id: string;
   /** In milliseconds since 1970. */
   created: number;
+  /** When anything of it was changed last. */
   updated: number;
+  /** When this child played last; missing if it has not yet. */
+  played?: number;
+  /** Typed by whoever can write, and may be left out. It stays on this device. */
+  name?: string;
+  /** Of its fox; missing: as it is painted. */
+  coat?: Coat;
   /** How late this child is on this device, for each way to play. */
   time?: Partial<TimekeeperState>;
   /** By `nameOfLevel`. */
@@ -47,6 +55,16 @@ export interface Progress {
   /** The `id` of who played last. */
   last: string;
   sessions: Session[];
+}
+
+/** In characters. */
+export const LONGEST_NAME = 20;
+
+/** Without what cannot be seen, and not too long to be shown; `undefined` if nothing is left. */
+export function readName(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const name = [...value.replace(/[\p{Cc}\s]+/gu, " ").trim()].slice(0, LONGEST_NAME).join("").trim();
+  return name === "" ? undefined : name;
 }
 
 /** E.g., "1-01", as the files of the songs begin. */
@@ -74,7 +92,18 @@ function readLevel(data: unknown): LevelProgress {
 function readSession(data: unknown): Session[] {
   if (!isObject(data) || typeof data.id !== "string") return [];
   const levels = isObject(data.levels) ? Object.entries(data.levels).map(([name, level]) => [name, readLevel(level)] as const) : [];
-  return [{ id: data.id, created: numberOr(data.created, 0), updated: numberOr(data.updated, 0), ...(isObject(data.time) ? { time: data.time } : {}), levels: Object.fromEntries(levels) }];
+  const updated = numberOr(data.updated, 0);
+  // Before there were several children, only playing changed anything.
+  const played = numberOr(data.played, levels.length > 0 ? updated : 0);
+  const name = readName(data.name);
+  return [{
+    id: data.id, created: numberOr(data.created, 0), updated,
+    ...(played > 0 ? { played } : {}),
+    ...(name === undefined ? {} : { name }),
+    ...(isObject(data.coat) ? { coat: coatOr(data.coat, PAINTED) } : {}),
+    ...(isObject(data.time) ? { time: data.time } : {}),
+    levels: Object.fromEntries(levels),
+  }];
 }
 
 /** `undefined` if it is not ours, or of a later version, which we would damage. */
@@ -84,9 +113,20 @@ export function readProgress(data: unknown): Progress | undefined {
   return { app: APP, version: VERSION, last: typeof data.last === "string" ? data.last : (sessions.at(0)?.id ?? ""), sessions };
 }
 
+/** What one can choose for a child. */
+export type Look = Pick<Session, "name" | "coat">;
+
+/**
+ * NOTE: Each one belongs to the child which was chosen in it, and not to who played last on this device: in another tab, this may be
+ * another child. And it is read anew each time, so that two open tabs do not wipe out what the other one has reached.
+ */
 export class ProgressStore {
   private readonly storage: DeviceStorage;
   private readonly now: () => number;
+  /** Who plays. As long as nobody was chosen: who played last. */
+  private child: string | undefined;
+  /** The `id` of a child which is not kept yet, so that what is kept elsewhere, as its claps, is found again later. */
+  private newId: string | undefined;
 
   /** `storage` is `gameStorage()`, so whatever the browser refuses to keep holds until the page is closed. */
   constructor(storage: DeviceStorage, now: () => number = Date.now) {
@@ -94,28 +134,104 @@ export class ProgressStore {
     this.now = now;
   }
 
-  /** Who plays: so far, always the same one. */
+  /** All children of this device, always in the same order, so that each finds its fox in the same place. */
+  get children(): readonly Session[] {
+    return this.load().sessions;
+  }
+
+  /** Who plays. On a new device it is a child without a name, which is kept as soon as it has reached something. */
   get session(): Session {
-    return sessionOf(this.load(), this.now());
+    return this.find(this.load()) ?? this.fresh();
+  }
+
+  /** Whoever plays was deleted meanwhile, in another tab. */
+  get isGone(): boolean {
+    const progress = this.load();
+    return progress.sessions.length > 0 && this.find(progress) === undefined;
   }
 
   level(name: string): LevelProgress {
     return this.session.levels[name] ?? { stars: {}, done: {}, begun: {} };
   }
 
-  /** NOTE: It is read anew each time, so that two open tabs do not wipe out what the other one has reached. */
+  /** From now on, this child plays. */
+  play(id: string): void {
+    this.child = id;
+    const progress = this.load();
+    if (progress.last === id || this.find(progress) === undefined) return;
+    progress.last = id;
+    this.save(progress);
+  }
+
+  /** Another child, which plays from now on. */
+  add({ name, coat }: Look): void {
+    const progress = this.load();
+    const session: Session = { ...this.fresh(), ...withoutGaps({ name: readName(name), coat }) };
+    progress.sessions.push(session);
+    progress.last = this.child = session.id;
+    this.save(progress);
+  }
+
+  /** The child on a new device is there before it has reached anything, so that it can be shown, and get a name. */
+  keep(): void {
+    if (this.load().sessions.length === 0) this.add({});
+  }
+
+  /** Another name, or other colours: it does not count as playing. */
+  dress(id: string, { name, coat }: Look): void {
+    const progress = this.load();
+    const at = progress.sessions.findIndex((one) => one.id === id);
+    if (at < 0) return;
+    const { name: _name, coat: _coat, ...rest } = progress.sessions[at];
+    progress.sessions[at] = { ...rest, ...withoutGaps({ name: readName(name), coat }), updated: this.now() };
+    this.save(progress);
+  }
+
+  /** For good, with all it has reached. */
+  remove(id: string): void {
+    const progress = this.load();
+    progress.sessions = progress.sessions.filter((one) => one.id !== id);
+    if (progress.last === id) progress.last = "";
+    if (this.child === id && progress.sessions.length === 0) this.child = undefined;
+    this.save(progress);
+  }
+
+  /** What was reached by playing. */
   change(what: (session: Session) => void): void {
     const progress = this.load();
-    const session = sessionOf(progress, this.now());
-    if (!progress.sessions.includes(session)) progress.sessions.push(session);
+    let session = this.find(progress);
+    if (session === undefined) {
+      // NOTE: It was deleted meanwhile, so it stays deleted; and it must not get into another child.
+      if (progress.sessions.length > 0) return;
+      session = this.fresh();
+      progress.sessions.push(session);
+    }
+    this.child = session.id;
     what(session);
-    session.updated = this.now();
+    session.played = session.updated = this.now();
     progress.last = session.id;
-    this.storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    this.save(progress);
   }
 
   changeLevel(name: string, what: (level: LevelProgress, session: Session) => void): void {
     this.change((session) => what((session.levels[name] ??= { stars: {}, done: {}, begun: {} }), session));
+  }
+
+  private find({ sessions, last }: Progress): Session | undefined {
+    const byId = (id: string) => sessions.find((one) => one.id === id);
+    return this.child === undefined ? (byId(last) ?? sessions.at(0)) : byId(this.child);
+  }
+
+  private fresh(): Session {
+    const now = this.now();
+    // By chance, too, so that two devices never give the same one: later, their files are merged.
+    this.newId ??= `${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    return { id: this.newId, created: now, updated: now, levels: {} };
+  }
+
+  private save(progress: Progress): void {
+    if (progress.sessions.some(({ id }) => id === this.newId)) this.newId = undefined;
+    this.storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
   }
 
   private load(): Progress {
@@ -135,9 +251,7 @@ export class ProgressStore {
   }
 }
 
-function sessionOf({ sessions, last }: Progress, now: number): Session {
-  return sessions.find(({ id }) => id === last) ?? sessions.at(0) ?? { id: `${now.toString(36)}`, created: now, updated: now, levels: {} };
-}
+const withoutGaps = ({ name, coat }: Look): Look => ({ ...(name === undefined ? {} : { name }), ...(coat === undefined ? {} : { coat }) });
 
 /** Where to go on, for `openGame`; `undefined`: from the beginning. A concert which was won waits only for its band, and only today. */
 export function goesOnAt({ begun }: LevelProgress, name: SublevelName, game: GameName, today: Day): Begun["state"] | undefined {

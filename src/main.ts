@@ -1,5 +1,4 @@
-// The entry of the page, `index.html`: what a child opens. So far there is one level; the choice of the child, the map of the
-// worlds and the next levels come later (TODO.md, step 2).
+// The entry of the page, `index.html`: what a child opens. So far there is one level; the map of the worlds and the next levels come later (TODO.md, step 2).
 
 import { watchGames } from "./game/watched.ts";
 import { openLevel } from "./level/levelpage.ts";

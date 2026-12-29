@@ -1,6 +1,6 @@
 // Loads the pictures of the fox, and draws them on a 2D canvas.
 
-import { type Coat, dye } from "./coat.ts";
+import { type Coat, dye, isSameCoat, PAINTED } from "./coat.ts";
 import { type Place, placeFrame, readSprite, shapeOf, type Sheet, type Sprite, sheetFor } from "./sprite.ts";
 
 // In `public/`, thus next to the page. The pictures are in Git LFS.
@@ -31,20 +31,20 @@ export async function loadFox(name: string, pixels: number, coat?: Coat): Promis
     // NOTE: Without Git LFS, there is only its pointer. Then this fails, too.
     throw new Error(`${sheet.image} is missing or no picture`);
   }
-  return { sprite, sheet, picture: coat === undefined ? image : dyed(image, coat) };
+  return { sprite, sheet, picture: coat === undefined || isSameCoat(coat, PAINTED) ? image : await dyed(image, coat) };
 }
 
-function dyed(image: HTMLImageElement, coat: Coat): HTMLCanvasElement {
+function dyed(image: HTMLImageElement, coat: Coat): Promise<ImageBitmap> {
   const canvas = document.createElement("canvas");
   canvas.width = image.naturalWidth;
   canvas.height = image.naturalHeight;
-  // NOTE: In the memory of the processor, as we read all of it once. It is drawn from there, too.
+  // NOTE: In the memory of the processor, as we read all of it once.
   const context = canvas.getContext("2d", { willReadFrequently: true })!;
   context.drawImage(image, 0, 0);
   const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
   dye(pixels.data, coat);
-  context.putImageData(pixels, 0, 0);
-  return canvas;
+  // It is drawn as fast as the picture itself.
+  return createImageBitmap(pixels);
 }
 
 /** The fox stands with its feet at `at`, and would be `height` high when it stands, in the units of the canvas. */

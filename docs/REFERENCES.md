@@ -345,6 +345,11 @@ Checked on 2026-12-28. How the sprites are made, and which movement follows whic
 * **Baldwin, M.** Red fox diet: hunting strategies and behaviour. *Wildlife Online*. [Page](https://www.wildlifeonline.me.uk/animals/article/red-fox-diet-hunting-strategies-behaviour)
   How a fox pounces: up on its hind legs, off at about 40° (it cites J. D. Henry, *Red Fox: The Catlike Canine*, which we did not read), and down on the forepaws. `jump`, as above.
 
+## The colours of the fox
+
+* **Machado, G. M., Oliveira, M. M., and Fernandes, L. A. F. (2009).** A physiologically-based model for simulation of color vision deficiency. *IEEE Transactions on Visualization and Computer Graphics* 15(6), 1291–1298. [doi:10.1109/TVCG.2009.113](https://doi.org/10.1109/TVCG.2009.113), [page of the authors](https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html)
+  Whether the furs and scarves can be told apart by whoever lacks one kind of cones: `test/sprite.test.ts`. We took the three matrices from the [code of Chromium](https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/core/css/vision_deficiency.cc), which names this paper as its source. [abstract]
+
 ## Ideas from other games
 
 * ***Mario Teaches Typing*** (Interplay, 1992). [Wikipedia](https://en.wikipedia.org/wiki/Mario_Teaches_Typing)

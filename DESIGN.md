@@ -516,12 +516,13 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 | `src/judge/` | Compares the events with the score, by the four kinds of rules of section 3 ([docs/JUDGE.md](docs/JUDGE.md)); the rules of section 4 as a state machine ([docs/REPETITION.md](docs/REPETITION.md)) | Plain TypeScript |
 | `src/games/` | One small module per game: only how it looks and moves. It gets the notes and the verdicts, and never judges by itself | As below |
 | `src/game/` | Fox, worlds, screens | SVG for the staff, a 2D canvas around it; no WebGL |
-| `src/game/sprite.ts`, `coat.ts`, `foxpictures.ts` | The fox: which picture when, tied to the beat; the colour of its fur; loading and drawing. The first two without a browser ([docs/FOX.md](docs/FOX.md)) | Sprites in WebP, with a JSON file for each movement |
+| `src/game/sprite.ts`, `coat.ts`, `foxpictures.ts` | The fox: which picture when, tied to the beat; the colours of its fur and scarf; loading and drawing. The first two without a browser ([docs/FOX.md](docs/FOX.md)) | Sprites in WebP, with a JSON file for each movement |
 | `src/fox.ts` | The page `fox.html`, for developers, to look at the fox | The same |
 | `tools/meadow/`, `public/meadow/` | Makes the layers of the landscape from the painted ones | Python |
 | `src/game/things.ts`, `tools/things/`, `public/things/` | The things and animals: how large they are beside the fox, where they stand, loading; made from the paintings in `dev/pictures/` ([docs/PICTURES.md](docs/PICTURES.md)) | Plain TypeScript; Python |
 | `tools/fox/`, `dev/` | Makes the sprites and the icons from the painting and the movements; for development only, never in the built page | Python; Blender only to try out actions of the 3D model |
-| `src/progress/` | What is won, what is open and what comes next; later sessions and the morning round (section 11) | localStorage, as *Learn by Boxing* |
+| `src/who/` | Who is playing: the foxes of all children, a new one, its colours and name, deleting ([docs/SESSIONS.md](docs/SESSIONS.md)) | As the games |
+| `src/progress/` | The children of this device, what each has won, what is open and what comes next; later the morning round (section 11) | localStorage, as *Learn by Boxing* |
 | `tools/songs/` | `npm run song`: whether a song fits its world, can be played by a child, has its rights, and fits on a phone; also in the tests ([songs/README.md](songs/README.md#what-is-checked)) | Plain TypeScript, Node.js |
 | `songs/` | One text file per song, with phrases, fingers, source and rights ([how to write one](songs/README.md)) | ABC notation |
 | `src/texts.ts` | The texts which people read, apart from the code, for the translations | Plain data |
@@ -543,7 +544,7 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 
 As in *Learn by Boxing*, every child has a **session** of their own, chosen on the first screen. There are no accounts and no passwords.
 
-* A new session asks for a name, and lets the child choose the colours of their fox, so that who cannot read finds their own.
+* A new session lets the child choose the colours of their fox, so that who cannot read finds their own, and a name can be typed. The very first child is asked nothing, and plays at once with the painted fox. How it is built, and what belongs to the child and what to the device: [docs/SESSIONS.md](docs/SESSIONS.md).
 * A session keeps: the child's own songs, the open levels and sublevels, the stars and their dates, for each phrase how well it went and when, for each note how quickly it is read, the names of the notes, and the tolerance of the rhythm.
 * Every won phrase is saved at once. Whoever is called to dinner continues at the same phrase.
 * Everything stays in the browser of this device. **"Back up & restore"** saves all sessions to a file, and merges such a file on another device: that is how a child moves from the tablet to the computer. There is no automatic synchronization, since there is no server.

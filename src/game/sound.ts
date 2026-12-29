@@ -51,14 +51,17 @@ export interface GameSound {
   close(): void;
 }
 
-/** Fails if the microphone was asked for and cannot be had, or the network cannot be loaded; then nothing stays open. */
-export async function openGameSound(listensFor: Mode | undefined, handlers: GameSoundHandlers): Promise<GameSound> {
+/**
+ * Fails if the microphone was asked for and cannot be had, or the network cannot be loaded; then nothing stays open.
+ * `child`: whose claps are to be heard, as in `Clapping`.
+ */
+export async function openGameSound(listensFor: Mode | undefined, handlers: GameSoundHandlers, child = ""): Promise<GameSound> {
   const storage = gameStorage();
   const piano = loadPiano(storage);
   const evidence = new Evidence({ onPlayed: handlers.onPlayed, onUnclear: handlers.onUnclear, onLost: handlers.onLost, onComplete: handlers.onHeardUntil });
   let air: Air | undefined;
   let delay: DeviceDelay | undefined;
-  const listening = listensFor === undefined ? undefined : await listen(listensFor, storage, piano, evidence, handlers, (onset) => air?.addOnset(onset));
+  const listening = listensFor === undefined ? undefined : await listen(listensFor, child, storage, piano, evidence, handlers, (onset) => air?.addOnset(onset));
   const context = listening?.hearing.context ?? new AudioContext();
   const endTaps = startWithTap(context);
   const microphone = listening?.microphone;
@@ -92,6 +95,7 @@ export async function openGameSound(listensFor: Mode | undefined, handlers: Game
 
 async function listen(
   mode: Mode,
+  child: string,
   storage: DeviceStorage | undefined,
   piano: ReturnType<typeof loadPiano>,
   evidence: Evidence,
@@ -116,8 +120,7 @@ async function listen(
   /** Of the last report: how much sound was lost until then, and when it was. */
   let lost = 0;
   let reported: number | undefined;
-  // NOTE: As long as there are no sessions (step 2 of TODO.md), the child has no name.
-  const level = loadClaps(storage, { child: "", microphone: opened.track.label });
+  const level = loadClaps(storage, { child, microphone: opened.track.label });
   opened.track.addEventListener("ended", () => fail("The microphone was taken away."), { once: true });
   try {
     hearing = await startHearing(

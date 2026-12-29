@@ -102,6 +102,8 @@ export interface RobotOptions {
   repeats?: boolean;
   /** Plays only this one, once. */
   only?: SublevelName;
+  /** Between its games, another child plays on the same device, and nothing of the two may get mixed up. */
+  sibling?: boolean;
 }
 
 /** Between two pictures, as on the page. */
@@ -135,13 +137,13 @@ interface Struck {
   heard: "clearly" | "unclearly" | "not";
 }
 
-export function playLevel(robot: Robot, seed: number, { won = [], days = 60, minutes = 90, only, repeats = false }: RobotOptions = {}): Report {
+export function playLevel(robot: Robot, seed: number, { won = [], days = 60, minutes = 90, only, repeats = false, sibling = false }: RobotOptions = {}): Report {
   const random = randomNumbers(seed);
   const all = new Map<string, string>();
   const storage: DeviceStorage = { getItem: (key) => all.get(key) ?? null, setItem: (key, value) => void all.set(key, value), removeItem: (key) => void all.delete(key) };
   /** In milliseconds: an afternoon in March. */
   let date = new Date(2026, 2, 1, 15).getTime();
-  const store = new ProgressStore(storage, () => date);
+  let store = new ProgressStore(storage, () => date);
   const today = () => dayOf(new Date(date));
   const report: Report = { sittings: [], problems: [], done: [], stars: {}, next: undefined, minutes: 0, help: { slower: 0, halves: 0, keys: 0, foxFirst: 0 } };
   /** So late the microphone hears the game, and the child is as late. */
@@ -161,9 +163,19 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
   if (won.length > 0) store.changeLevel(LEVEL, ({ done }) => void won.forEach((name) => (done[name] = "2026-02-28")));
   if (robot.way !== undefined) saveWay(storage, robot.way, date);
 
+  if (sibling) store.keep();
+  const own = store.session.id;
+  /** What the other child has reached, as it left it. */
+  let others = "";
+  if (sibling) {
+    store.add({ name: "Sibling" });
+    others = JSON.stringify(store.session);
+    store.play(own);
+  }
   const firstDay = date;
   let hasRepeated = false;
   for (let round = 0; round < 200; round++) {
+    if (sibling) takeTurns();
     const reached = reachedOf(store.level(LEVEL));
     const way = loadWay(storage, date);
     const next = nextOf(reached, way, today());
@@ -205,11 +217,33 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
   const { done, stars } = store.level(LEVEL);
   return { ...report, done: SUBLEVELS.map(({ name }) => name).filter((name) => done[name] !== undefined), stars, next: nextOf({ done, stars }, loadWay(storage, date), today()), minutes: minutesPlayed() };
 
+  /** The page is opened anew, the other child wins something, and then this one is back. */
+  function takeTurns(): void {
+    const place = `on ${today()}, between two children`;
+    const before = JSON.stringify(store.session);
+    const page = new ProgressStore(storage, () => date);
+    const other = page.children.find(({ id }) => id !== own)!;
+    if (JSON.stringify(other) !== others) problem(place, `the other child had ${others}, and now ${JSON.stringify(other)}`);
+    page.play(other.id);
+    const { name } = SUBLEVELS[report.sittings.length % SUBLEVELS.length];
+    page.changeLevel(LEVEL, (level, session) => {
+      level.done[name] = today();
+      level.stars = { notes: today() };
+      session.time = { wider: 1 + ((session.time?.wider ?? 1) % 3) };
+    });
+    others = JSON.stringify(page.session);
+    store = new ProgressStore(storage, () => date);
+    store.play(own);
+    if (JSON.stringify(store.session) !== before) problem(place, `it had ${before}, and now ${JSON.stringify(store.session)}`);
+  }
+
   /** After a game was closed, in whatever way. */
   function checkKept(one: SublevelName, before: { stars: Stars; done: object }, { isDone }: Sitting): void {
     const place = `after ${one}`;
     // As if the browser had been closed.
-    const now = new ProgressStore(storage, () => date).level(LEVEL);
+    const page = new ProgressStore(storage, () => date);
+    if (sibling) page.play(own);
+    const now = page.level(LEVEL);
     for (const [name, day] of Object.entries(before.done)) if (now.done[name as SublevelName] !== day) problem(place, `${name} was won, and is lost`);
     for (const [name, day] of Object.entries(before.stars)) if (now.stars[name as keyof Stars] !== day) problem(place, `the star "${name}" is lost`);
     if (isDone && now.done[one] === undefined) problem(place, "played to its end, but not won");

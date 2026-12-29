@@ -110,6 +110,8 @@ function playIn(context: AudioContext, files: readonly string[]): Spoken {
 
 /** One for all screens: what was just said on one is not said again on the next. */
 const memory = new Memory(() => performance.now() / 1000);
+/** Another child plays, so nothing was said yet. */
+export const forgetSaid = (): void => memory.clear();
 const storage = gameStorage();
 
 export const isOn = (): boolean => isVoiceOn(storage);

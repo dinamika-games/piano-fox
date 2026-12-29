@@ -3,6 +3,7 @@
 // `../progress/store.ts`, where all stands in `levelplan.ts`, and what the fox says in `lines.ts`. See docs/LEVEL.md.
 
 import { addTo } from "../dom.ts";
+import { PAINTED } from "../game/coat.ts";
 import { FoxActor, type Found } from "../game/foxactor.ts";
 import { type FoxPictures, loadFox, wantsLessMotion } from "../game/foxpictures.ts";
 import { FoxView } from "../game/foxview.ts";
@@ -22,10 +23,14 @@ import { canPlay, isOpen, nextOf, type SublevelName, SUBLEVELS, waitsForAnotherD
 import { loadWay, saveWay } from "../progress/way.ts";
 import { keepScreenOnWhileUsed } from "../screen.ts";
 import { startWithTap, TAPS } from "../sound/start.ts";
-import { fill, LEVEL_TEXTS as TEXTS } from "../texts.ts";
+import { fill, LEVEL_TEXTS as TEXTS, WHO_TEXTS } from "../texts.ts";
 import { filesFor, filesForGame } from "../voice/sentences.ts";
-import { createSpeaker, loadVoice } from "../voice/voice.ts";
+import { createSpeaker, forgetSaid, loadVoice } from "../voice/voice.ts";
 import { createVoiceSwitch, Words } from "../voice/words.ts";
+import { createFox } from "../who/foxes.ts";
+import { createSign } from "../who/signs.ts";
+import { openWho } from "../who/whopage.ts";
+import { whoIs } from "../who/words.ts";
 import { gameOf } from "./games.ts";
 import { forget, keepingOf } from "./keeping.ts";
 import { type LevelPlan, planLevel } from "./levelplan.ts";
@@ -46,6 +51,8 @@ const SECONDS_PER_BEAT = 0.6;
 const VOICE_RESTS = 20;
 /** Of the height of the screen. */
 const GROUND = 0.3;
+/** In CSS pixels: the head of the fox in the corner. */
+const PORTRAIT = 52;
 
 /** It stays on the page, and the games open over it. */
 export function openLevel(parent: HTMLElement, { world, level }: { world: number; level: number }): void {
@@ -55,8 +62,10 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
   const now = () => performance.now() / 1000;
   const today = () => dayOf(new Date());
   let song: Song | undefined;
-  /** A game or "Hello, piano!" lies over it. */
+  /** A game, "Hello, piano!" or the choice of the child lies over it. */
   let isCovered = false;
+  /** That choice, which speaks with our sound. */
+  let isAsking = false;
   let back: Return | undefined;
   /** What was just won appears with a little show, but only once, not each time when the phone is turned. */
   let isFresh = false;
@@ -71,6 +80,10 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
   starRow.setAttribute("role", "img");
   const wayButton = addTo(scene, "button", "", "level-way");
   wayButton.addEventListener("click", () => showWays());
+  const whoButton = addTo(scene, "button", "", "level-who");
+  whoButton.addEventListener("click", () => {
+    if (!isCovered) askWho(true);
+  });
   const place = addTo(scene, "div", "", "level-place");
   const path = shape("svg", { class: "level-path", "aria-hidden": "true" });
   place.append(path);
@@ -99,7 +112,7 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
   for (const one of TAPS) window.addEventListener(one, firstTap, { capture: true });
   /** Also after a call. */
   function listenToTaps(): void {
-    if (context !== undefined && !isCovered) endTaps ??= startWithTap(context);
+    if (context !== undefined && (!isCovered || isAsking)) endTaps ??= startWithTap(context);
   }
 
   const buttons = SUBLEVELS.map((sublevel) => {
@@ -111,6 +124,7 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
 
   // The fox.
   let foxes: ReadonlyMap<string, FoxPictures> = new Map();
+  let turn = 0;
   let plan: LevelPlan | undefined;
   const onTop: readonly Found[] = SUBLEVELS.map((_, i) => ({
     find() {
@@ -143,6 +157,7 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
     }
     const { stars } = progress;
     drawStars(starCount(stars), waitsForAnotherDay(stars, today()), isFresh && back !== undefined ? starCount(back.before) : undefined);
+    drawWho();
     wayButton.innerHTML = ICONS[WAY_ICONS[way]];
     wayButton.setAttribute("aria-label", fill(TEXTS.way.now, { way: TEXTS.way[way] }));
     // Then this is the one clear next step.
@@ -193,13 +208,22 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
     }));
   }
 
+  /** Whose level this is, for whoever sits down and sees another fox than its own. */
+  function drawWho(): void {
+    const { name: called, coat = PAINTED } = store.session;
+    whoButton.replaceChildren(createFox("head", PORTRAIT, coat), createSign(coat.scarf));
+    const label = fill(WHO_TEXTS.now, { who: whoIs({ name: called, coat }) });
+    whoButton.setAttribute("aria-label", label);
+    whoButton.title = label;
+  }
+
   /** Where the fox belongs: on the next stop, or where it was, if there is none. */
-  function placeFox(): void {
+  function placeFox(isNew = false): void {
     const progress = store.level(name);
     const next = nextOf(reachedOf(progress), loadWay(storage), today());
     const last = SUBLEVELS.map(({ name: one }) => progress.done[one] !== undefined).lastIndexOf(true);
     const goal = next !== undefined ? indexOf(next) : back !== undefined ? indexOf(back.from) : Math.max(0, last);
-    if (back === undefined) return actor.goal === undefined ? actor.stand(onTop[goal]) : void actor.jumpTo(onTop[goal], now(), { secondsPerBeat: SECONDS_PER_BEAT });
+    if (back === undefined) return isNew || actor.goal === undefined ? actor.stand(onTop[goal]) : void actor.jumpTo(onTop[goal], now(), { secondsPerBeat: SECONDS_PER_BEAT });
     actor.stand(onTop[indexOf(back.from)]);
     const glad = back.isDone ? actor.act("cheer", now(), { secondsPerBeat: SECONDS_PER_BEAT }) : 0;
     window.setTimeout(() => {
@@ -223,7 +247,7 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
       return;
     }
     const what: What | undefined = sublevel.with === "nothing" ? undefined : sublevel.with;
-    if (what === undefined || way === "keys" || !needsHello(what)) return play(one);
+    if (what === undefined || way === "keys" || !needsHello(what, store.session.id)) return play(one);
     sayHello(what, () => {
       if (canPlay(sublevel, loadWay(storage))) play(one);
       else uncover();
@@ -234,21 +258,22 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
     isCovered = true;
     element.hidden = true;
     speaker.stop();
+    if (isAsking) return;
     endTaps?.();
     endTaps = undefined;
     // It would only cost something.
     void context?.suspend();
   }
 
-  /** The game over it is closed. */
-  function uncover(): void {
+  /** What lay over it is closed. `isNew`: another child plays now. */
+  function uncover(isNew = false): void {
     isCovered = false;
     element.hidden = false;
     listenToTaps();
     isFresh = true;
     show();
     isFresh = false;
-    placeFox();
+    placeFox(isNew);
     planPicture();
     buttons.find(({ dataset }) => dataset.state === "next")?.focus({ preventScroll: true });
   }
@@ -257,8 +282,11 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
   function sayHello(what: What, then: () => void): void {
     back = undefined;
     cover();
+    const { id, coat } = store.session;
     openHello(document.body, {
       what,
+      child: id,
+      coat,
       onClose(by) {
         if (by === undefined) return uncover();
         changeWay(by, what === "hands");
@@ -281,6 +309,7 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
     const [game] = sublevel.games;
     const way = loadWay(storage);
     saveWay(storage, way);
+    const { id, coat } = store.session;
     const before = store.level(name).stars;
     const { kept, keep, onWon, onReached } = keepingOf(store, name, one, game, today);
     const { game: kind, rules } = gameOf(game, song);
@@ -289,6 +318,8 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
       rules,
       fingers: true,
       listens: way !== "keys",
+      child: id,
+      coat,
       kept,
       closes: true,
       keep,
@@ -303,6 +334,31 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
         if (isDone) forget(store, name, one);
         back = { from: one, isDone, before };
         uncover();
+      },
+    });
+  }
+
+  // ---------------------------------------------------------------- who plays
+
+  /** `isPlaying`: somebody does already, so it can also go back. */
+  function askWho(isPlaying: boolean): void {
+    store.keep();
+    const { id, coat } = store.session;
+    isAsking = true;
+    cover();
+    openWho(document.body, {
+      store, storage, isPlaying,
+      context: () => context,
+      onClose() {
+        isAsking = false;
+        const now = store.session;
+        const isOther = now.id !== id;
+        if (isOther || !isPlaying) {
+          back = undefined;
+          forgetSaid();
+        }
+        if (foxes.size === 0 || isOther || JSON.stringify(now.coat) !== JSON.stringify(coat)) loadFoxes();
+        uncover(isOther || !isPlaying);
       },
     });
   }
@@ -332,7 +388,7 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
     for (const what of ["piano", "hands"] as const) {
       addTo(adult, "button", TEXTS.adult[what]).addEventListener("click", () => {
         card.hidden = true;
-        sayHello(what, uncover);
+        sayHello(what, () => uncover());
       });
     }
     addTo(card, "div", "", "voice-row").append(createVoiceSwitch(() => speaker.stop()));
@@ -348,7 +404,7 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
   function choose(way: Way): void {
     hideCard();
     // Nobody can play at a piano which we do not know.
-    if (way === "piano" && loadPiano(storage) === undefined) return sayHello("piano", uncover);
+    if (way === "piano" && loadPiano(storage) === undefined) return sayHello("piano", () => uncover());
     saveWay(storage, way);
     back = undefined;
     show();
@@ -376,7 +432,10 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
   });
   // Another day may have begun, or the child has played in another tab.
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && !isCovered) show();
+    if (document.hidden || isCovered) return;
+    // Or this child was deleted there.
+    if (store.isGone) askWho(false);
+    else show();
   });
   new ResizeObserver(() => {
     if (!isCovered) show();
@@ -392,7 +451,7 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
         const [game] = next === undefined ? [] : SUBLEVELS[indexOf(next)].games;
         loadVoice([...filesFor("level"), ...(game === undefined ? [] : filesForGame(gameOf(game, loaded).rules.kind))]);
         title.textContent = loaded.written.titles[0] ?? "";
-        show();
+        if (!isCovered) show();
       },
       (error: unknown) => {
         console.error(error);
@@ -408,15 +467,29 @@ export function openLevel(parent: HTMLElement, { world, level }: { world: number
   // For as long as the page is open: it holds from tap to tap, and also from one game to the next.
   keepScreenOnWhileUsed();
   show();
-  placeFox();
-  planPicture();
+  // With one child, or none yet, nobody is asked.
+  if (store.children.length > 1) askWho(false);
+  else {
+    placeFox();
+    planPicture();
+    loadFoxes();
+  }
   load();
-  // NOTE: Without the fox, all the rest still works.
-  Promise.all(MOVEMENTS.map(async (sprite) => [sprite, await loadFox(sprite, (plan?.fox ?? 1) * devicePixelRatio)] as const)).then(
-    (all) => {
-      foxes = new Map(all);
-      if (!isCovered) show();
-    },
-    (error: unknown) => console.error(error),
-  );
+
+  /** The fox of this child. */
+  function loadFoxes(): void {
+    const { coat } = store.session;
+    const mine = ++turn;
+    foxes = new Map();
+    // NOTE: Without the fox, all the rest still works.
+    Promise.all(MOVEMENTS.map(async (sprite) => [sprite, await loadFox(sprite, (plan?.fox ?? 1) * devicePixelRatio, coat)] as const)).then(
+      (all) => {
+        // Another child was faster.
+        if (mine !== turn) return;
+        foxes = new Map(all);
+        if (!isCovered) show();
+      },
+      (error: unknown) => console.error(error),
+    );
+  }
 }

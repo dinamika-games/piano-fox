@@ -135,7 +135,19 @@ const frame = frameAt(fox.sprite, seconds, { secondsPerBeat, still: wantsLessMot
 drawFox(context, fox, frame, [x, ground], height);
 ```
 
-**Other colours of the fur** (`src/game/coat.ts`) need no further files: when loading, the orange is told from the ink, the cream, the paws and the scarf by its colour, and exchanged.
+### The colours of the fox
+
+Each child chooses the fur and the scarf of its fox ([SESSIONS.md](SESSIONS.md)): 5 × 5 = 25 foxes, from `src/game/coat.ts`. They need no further files. When a picture is loaded, the orange and the blue are told from all other colours, and exchanged. The shades of the wash stay, and so do the ink, the cream, the paws, the open mouth and the magnifying glass. It works for the painted poses as for all others.
+
+| | Lightness (CIELAB) | Sign |
+|---|---|---|
+| Fur: orange (as painted), gold, silver, brown, night | 62, 83, 87, 48, 37 | |
+| Scarf: blue (as painted), red, yellow, green, pink | 35, 38, 84, 69, 69 | drop, heart, sun, leaf, flower |
+
+* **For whoever sees colours differently:** we computed how the colours look without one kind of cones, with the numbers of [Machado et al. (2009)](REFERENCES.md#the-colours-of-the-fox). Any two furs, and any two scarves, are then still at least 20 apart in CIELAB, where one can just see about 2; a test checks it. The nearest are orange and gold without the green cones, 21. Violet instead of pink was too near to blue, 8.
+* **Not by colour alone:** where one chooses a fox, each scarf has its sign. Without any colours, gold and silver look nearly the same, and some of the scarves, too; then the sign tells them. The first five children get five furs and five signs by themselves.
+* **Looked at:** all poses and movements in silver, night, gold and brown, each with another scarf. All can be recoloured well. What is left: the rim of the magnifying glass takes on a little of the fur, and the tips of the ears keep some red-brown in the small pictures. On the night fur, closed eyes are harder to see than on the others, so we made it lighter than it was at first.
+* **What it costs:** in Chrome on a busy computer (load 8), a large picture took 0.15 to 0.3 s more to load than the painted one; a small one has a quarter of the pixels. A game loads five to eight. On the Galaxy A15 it is not measured. The painted fox costs nothing more.
 
 ### Sizes
 

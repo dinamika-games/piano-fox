@@ -43,7 +43,10 @@ export interface GameOptions extends Keeping {
   fingers: boolean;
   /** With the microphone; otherwise only the keys and the screen. */
   listens: boolean;
+  /** Of the fox of this child. */
   coat?: Coat;
+  /** Who plays, for the loudness of its claps: the `id` of its session. */
+  child?: string;
   /** From an earlier `keep`. */
   kept?: KeptGame;
   /** In the pause, the child may also begin the whole game anew: it is closed, and has to be opened again without `kept`. */
@@ -72,7 +75,7 @@ const VOICE_WAITS = 1;
 
 /** `element` is that of the stage, on the page until `close`. */
 export function openGame(parent: HTMLElement, options: GameOptions): { element: HTMLElement; close(): void } {
-  const { game: kind, rules: choice, fingers, coat, kept = {}, onAgain, onWay, closes = false, onClose } = options;
+  const { game: kind, rules: choice, fingers, coat, child, kept = {}, onAgain, onWay, closes = false, onClose } = options;
   const isClapped = choice.kind === "clapping" || choice.kind === "woodpecker";
   /** Nobody is judged, so the microphone stays off. */
   const isListened = choice.kind === "listen";
@@ -368,7 +371,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
             if (range === "keys") frame?.addOnset(seconds);
           },
           onFailure: (error) => fail(error, listens),
-        }),
+        }, child),
         loadThings(kind.things ?? [], stage.foxSize),
         loadThings(kind.large?.things ?? [], 2 * stage.foxSize),
       ]);
@@ -441,6 +444,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     hello = openHello(parent, {
       what: isClapped ? "hands" : "piano",
       coat,
+      child,
       onClose(by) {
         hello = undefined;
         if (by !== undefined) onWay?.(by);

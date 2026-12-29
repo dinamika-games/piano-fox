@@ -201,12 +201,27 @@ describe("keeping it for one sitting", () => {
     expect(loadClaps(storage, whose, now - 1)).toBeUndefined();
     expect(loadClaps(storage, { ...whose, child: "2" }, now)).toBeUndefined();
     expect(loadClaps(storage, { ...whose, microphone: "headset" }, now)).toBeUndefined();
-    forgetClaps(storage);
+    forgetClaps(storage, whose.child, now);
     expect(loadClaps(storage, whose, now)).toBeUndefined();
   });
 
+  it("keeps those of two children who take turns apart", () => {
+    const storage = memory();
+    const other = { ...whose, child: "2" };
+    const claps = { level: -27.5, measuredAt: now };
+    saveClaps(storage, whose, claps, now);
+    saveClaps(storage, other, { level: -40, measuredAt: now + 1000 }, now + 1000);
+    expect(loadClaps(storage, whose, now + 2000)).toEqual(claps);
+    expect(loadClaps(storage, other, now + 2000)?.level).toBe(-40);
+    saveClaps(storage, whose, { level: -20, measuredAt: now + 3000 }, now + 3000);
+    expect([whose, other].map((one) => loadClaps(storage, one, now + 4000)?.level)).toEqual([-20, -40]);
+    forgetClaps(storage, "2", now + 4000);
+    expect([whose, other].map((one) => loadClaps(storage, one, now + 5000)?.level)).toEqual([-20, undefined]);
+  });
+
+  // As before there were several children.
   const good = { version: 1, ...whose, level: -27, measuredAt: now };
-  it.each(["", "{", "null", "7", "[]", '{"version":1}', ...[{ version: 2 }, { level: "-27" }, { level: 5 }, { level: -400 }, { measuredAt: null }].map((bad) => JSON.stringify({ ...good, ...bad }))])(
+  it.each(["", "{", "null", "7", "[]", '{"version":1}', ...[{ version: 3 }, { level: "-27" }, { level: 5 }, { level: -400 }, { measuredAt: null }].map((bad) => JSON.stringify({ ...good, ...bad }))])(
     "knows no level when it finds %j",
     (content) => {
       expect(loadClaps(memory(JSON.stringify(good)), whose, now)).toBeDefined();
@@ -221,7 +236,7 @@ describe("keeping it for one sitting", () => {
     for (const storage of [undefined, { getItem: no, setItem: no, removeItem: no }]) {
       expect(loadClaps(storage, whose, now)).toBeUndefined();
       expect(saveClaps(storage, whose, { level: -27, measuredAt: now })).toBe(false);
-      expect(() => forgetClaps(storage)).not.toThrow();
+      expect(() => forgetClaps(storage, whose.child)).not.toThrow();
     }
   });
 });
