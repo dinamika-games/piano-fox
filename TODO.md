@@ -263,6 +263,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 - [ ] "Hello, piano!" with five keys (what to ask next is in `src/hearing/hellopiano.ts`), and "Hello, hands!" (what to ask next, and when to give up, is in `src/hearing/hellohands.ts`; what to keep, in `clapstore.ts`)
   - Both are there, to be tried on `games.html` with *Hello, piano!* and *Hello, hands!*. What they show, how the screen of the level opens them, and what we measured: [docs/GAMES.md](docs/GAMES.md#hello-piano-and-hello-hands)
+  - Open: with a piano 30 dB softer, "Stepping stones" once called a right tone wrong, in one of eight trials; we do not know why ([docs/GAMES.md](docs/GAMES.md#hello-piano-and-hello-hands))
   - 👤 Missing before the box is ticked: children, a real piano and a real microphone, and the Galaxy A15. Watch whether they find the key without reading, whether they wait until the fox has played, and whether they clap when the hands clap. Try it in Firefox and Safari as well, also with the microphone refused
 - [ ] Screen of the level with its six sublevels, each repeatable; pause
   - It is what opens at `index.html`; the test page is now at `test.html`. What opens what, how the child plays, what is kept, and where the next two tasks begin: [docs/LEVEL.md](docs/LEVEL.md)

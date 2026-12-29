@@ -96,9 +96,9 @@ async function answerAll(what) {
       more += `; the game hears itself after ${kept.delay === null ? "?" : (1000 * kept.delay.microphone).toFixed(0)} ms`;
       await keep(page, `${what}-${one.name}`);
       if (isGood && scene !== "failed" && scene !== "key") {
-        const { rights, mistakes, unsure, played } = await thenPlay(page, what, one);
+        const { rights, mistakes, unsure, wrong, played } = await thenPlay(page, what, one);
         isGood &&= mistakes === 0 && rights >= 0.7 * played;
-        more += `; then the game: ${rights} of ${played} right, ${mistakes} called wrong, ${unsure} not sure`;
+        more += `; then the game: ${rights} of ${played} right, ${mistakes} called wrong${wrong.length === 0 ? "" : ` (${wrong.join("; ")})`}, ${unsure} not sure`;
       }
       const problems = await page.run("problems");
       isGood &&= problems.length === 0;
@@ -240,8 +240,10 @@ async function thenPlay(page, what, { piano }) {
     return count;
   })()`);
   const hows = await page.run(`gameEvents.filter(({ event }) => event === "verdict").map(({ how }) => how)`);
+  const mistaken = await page.run(`gameEvents.filter(({ event, how }) => event === "verdict" && how === "mistake")`);
+  const wrong = mistaken.map(({ keys, result, heard }) => `${result}, asked for ${keys?.join("+")}, heard ${heard.join(" and ") || "nothing"}`);
   const count = (how) => hows.filter((one) => one === how).length;
-  return { played, rights: count("right"), mistakes: count("mistake"), unsure: count("unsure") };
+  return { played, rights: count("right"), mistakes: count("mistake"), unsure: count("unsure"), wrong };
 }
 
 /** The microphone cannot be had, or gives nothing. Each time, there has to be a way on, and it has to work. */
