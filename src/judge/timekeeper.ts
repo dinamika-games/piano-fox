@@ -31,7 +31,7 @@ export interface TimekeeperState {
 export interface DeviceDelay {
   /** From the clock of the game to what the microphone hears of it: `Air.measuredDelay`. */
   microphone: number;
-  /** From the clock of the game to the ear, for the keys and the screen: `Air.output`. */
+  /** From the clock of the game to the ear, for MIDI, the keys and the screen: `Air.output`. */
   output: number;
 }
 
@@ -40,7 +40,7 @@ export interface DeviceDelay {
  * NOTE: A guess, to be replaced once the recordings of the Galaxy A15 are there. Phones took 35 to 140 ms
  * for the touch and the picture together (Nicosia et al., 2023), and children are a little early.
  */
-export const DELAY_AT_START: Readonly<Record<Way, number>> = { claps: 0.06, piano: 0.06, "computer keys": 0.03, screen: 0.05 };
+export const DELAY_AT_START: Readonly<Record<Way, number>> = { claps: 0.06, piano: 0.06, midi: 0.03, "computer keys": 0.03, screen: 0.05 };
 /** In seconds. No delay beyond this is believed, apart from what was measured of the device: at 120 beats a minute, half a beat is 0.25 s. */
 export const LEAST_DELAY = -0.1;
 export const MOST_DELAY = 0.2;

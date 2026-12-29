@@ -39,6 +39,7 @@ Behind the pencil, in the box *For an adult*. It asks once more, with the pictur
 | Belongs to the device | Why |
 |---|---|
 | Tuning and loudness of the piano (`piano-fox-piano`) | It is the same piano for all |
+| The digital piano on the cable, and by how much its keys are shifted (`piano-fox-midi`) | [MIDI.md](MIDI.md) |
 | How late the device hears itself (`piano-fox-delay`) | Loudspeaker and microphone |
 | At the piano, by clapping, or on the keys (`piano-fox-way`), for two hours | It tells what stands in the room, and not who plays |
 | When we asked the browser to keep the data (`piano-fox-asked-to-keep`), and whether an adult has put the note about the home screen away (`piano-fox-home-note`) | [KEEPING.md](KEEPING.md) |

@@ -300,7 +300,8 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Behind *For an adult* and a sum; merging loses nothing of either side, in whatever order: [docs/BACKUP.md](docs/BACKUP.md). Not yet tried on the phone, in Firefox and Safari
 - [x] Ask the browser to keep the data; explain the home screen on iPhone and iPad
   - After a game, and without a word; an adult sees the answer at *Back up & restore*: [docs/KEEPING.md](docs/KEEPING.md). Tried only in Chrome, which played the others. No iPhone, iPad, Safari or Firefox was tried
-- [ ] MIDI input for digital pianos, with the same events
+- [x] MIDI input for digital pianos, with the same events
+  - An adult connects it in "Hello, piano!"; then no microphone and no download, and rhythms are played on any key: [docs/MIDI.md](docs/MIDI.md). Tried in Chrome with a virtual piano. No real digital piano, no Firefox, Edge or Android was tried
 - [ ] Version number of the saved data, and reading of older versions
 - [ ] Three stars, the third only on another day (§5)
 - [ ] The morning round: choose old phrases by age and shakiness

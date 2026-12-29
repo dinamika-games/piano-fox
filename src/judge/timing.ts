@@ -3,9 +3,9 @@
 
 import type { Played } from "../input/played.ts";
 
-/** How it was struck. Each way has a delay of its own: that of the device, and the habit of the child. */
-export type Way = "claps" | "piano" | "computer keys" | "screen";
-export const WAYS: readonly Way[] = ["claps", "piano", "computer keys", "screen"];
+/** How it was struck: "piano" by the microphone, "midi" over a cable. Each way has a delay of its own: that of the device, and the habit of the child. */
+export type Way = "claps" | "piano" | "midi" | "computer keys" | "screen";
+export const WAYS: readonly Way[] = ["claps", "piano", "midi", "computer keys", "screen"];
 
 export function wayOf({ source, what }: Pick<Played, "source" | "what">): Way {
   if (source !== "microphone") return source;
@@ -49,5 +49,5 @@ export function toleranceOf(beat: number, share = WIDE, wider = 1): number {
 /** Learns nothing and takes out no delay. */
 export const PLAIN_TIME: TimeRule = {
   tolerance: (beat) => toleranceOf(beat),
-  delay: { claps: 0, piano: 0, "computer keys": 0, screen: 0 },
+  delay: { claps: 0, piano: 0, midi: 0, "computer keys": 0, screen: 0 },
 };

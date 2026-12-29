@@ -52,6 +52,10 @@ export interface Robot {
   name: string;
   /** At first; the real piano if it is not given. */
   way?: Way;
+  /** At a digital piano on a cable: the microphone is off, and any key is a clap. */
+  midi?: boolean;
+  /** How often its cable is pulled out in the midst of a try, for some seconds; as `draw` in `src/game/gamepage.ts` does it. */
+  unplugged?: number;
   /** What it strikes for this note. Without it: the right key, in time. */
   strikes?(asked: Asked): Stroke[];
   /** Instead of all this, it strikes whatever it likes, whatever is asked: called every so many seconds. */
@@ -89,6 +93,7 @@ export interface Report {
   next: SublevelName | undefined;
   minutes: number;
   /** How often the help was seen. */
+  unplugged: number;
   help: { slower: number; halves: number; keys: number; foxFirst: number };
 }
 
@@ -106,6 +111,10 @@ export interface RobotOptions {
   sibling?: boolean;
 }
 
+/** For who claps on a digital piano. */
+const ANY_KEY = 67;
+/** In seconds: so long its cable is out. */
+const UNPLUGGED = 4;
 /** Between two pictures, as on the page. */
 const PICTURE = 1 / 30;
 /** The microphone tells of all so much later (docs/DECISION.md). */
@@ -145,7 +154,7 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
   let date = new Date(2026, 2, 1, 15).getTime();
   let store = new ProgressStore(storage, () => date);
   const today = () => dayOf(new Date(date));
-  const report: Report = { sittings: [], problems: [], done: [], stars: {}, next: undefined, minutes: 0, help: { slower: 0, halves: 0, keys: 0, foxFirst: 0 } };
+  const report: Report = { unplugged: 0, sittings: [], problems: [], done: [], stars: {}, next: undefined, minutes: 0, help: { slower: 0, halves: 0, keys: 0, foxFirst: 0 } };
   /** So late the microphone hears the game, and the child is as late. */
   const loop = 0.06 + 0.12 * random();
   const habit = -0.03 + 0.05 * random();
@@ -263,8 +272,8 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
     const song = "song" in choice ? choice.song : undefined;
     const watcher = choice.kind === "song" || choice.kind === "concert" ? new PerformanceWatcher(choice.kind, choice.song, kept.watched) : undefined;
     const keeper = new Timekeeper(kept.time);
-    const listens = way !== "keys" && choice.kind !== "listen";
-    const source: Source = way === "keys" ? "computer keys" : "microphone";
+    const listens = way !== "keys" && choice.kind !== "listen" && robot.midi !== true;
+    const source: Source = way === "keys" ? "computer keys" : robot.midi === true ? "midi" : "microphone";
     const isWithBeat = choice.kind === "song" || choice.kind === "concert" || choice.kind === "clapping";
     const clock = { currentTime: 0, state: "running" as AudioContextState, outputLatency: TO_THE_EAR };
     const sitting: Sitting = { sublevel: one, day: today(), seconds: 0, isDone: false, tries: 0, most: 0, offers: 0, mistakes: 0, unsure: 0 };
@@ -314,6 +323,7 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
     let count = 0;
     let nextNonsense = 1;
     let leavesAt = Infinity;
+    let unplugAt = Infinity;
 
     const place = () => `${one} on ${sitting.day} after ${now().toFixed(1)} s, phrase ${part?.phrase}, ${part?.do}, ${part?.tempo ?? "no"} beats a minute, ${part?.passage.notes.map(({ keys }) => keys).join(" ")}`;
     const bad = (text: string) => problem(place(), text);
@@ -469,6 +479,7 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
               sitting.most = Math.max(sitting.most, tries.get(next.phrase)!);
             }
             if (robot.leaves !== undefined && random() < robot.leaves) leavesAt = now() + 12 * random();
+            unplugAt = robot.unplugged !== undefined && next.do !== "hear" && random() < robot.unplugged ? now() + 8 * random() : Infinity;
           },
           hear,
           over(change) {
@@ -541,6 +552,15 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
         }
       }
       if (now() >= leavesAt) break;
+      if (now() >= unplugAt && ["playing", "between"].includes(frame.status.is)) {
+        unplugAt = Infinity;
+        report.unplugged++;
+        frame.pause();
+        [wanted, coming, open, answerBy] = [[], [], undefined, undefined];
+        clock.currentTime += UNPLUGGED;
+        frame.resume();
+        continue;
+      }
       if (robot.nonsense !== undefined) {
         if (now() >= nextNonsense) {
           nextNonsense = now() + robot.nonsense.every;
@@ -598,7 +618,7 @@ export function playLevel(robot: Robot, seed: number, { won = [], days = 60, min
       const isDeaf = air.spans.some(({ from, until }) => seconds >= from && seconds <= until);
       if (heard === "not" || (source === "microphone" && isDeaf)) return;
       if (heard === "unclearly") frame.addUnclear(seconds);
-      else frame.add({ what, seconds, certainty: 0.95, source });
+      else frame.add({ what: what === "clap" && robot.midi === true ? ANY_KEY : what, seconds, certainty: 0.95, source });
       if (heard === "clearly" && isRight && note !== undefined && open?.note === note) answerBy ??= { note, at: now() + ANSWERS_WITHIN };
     }
   }

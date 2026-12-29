@@ -192,7 +192,7 @@ function make(stage: Stage): Game {
       if (next.do !== "play") say("");
       else if (next.soundsFirst) say(TEXTS.watch);
       else if (next.countAlong) say(TEXTS.countAlong);
-      else say(hasBegun ? "" : TEXTS.begin);
+      else say(hasBegun ? "" : stage.isByMidi ? TEXTS.beginByKey : TEXTS.begin);
       hasBegun ||= next.do === "play";
     },
     hear(event) {

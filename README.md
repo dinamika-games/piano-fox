@@ -200,6 +200,16 @@ node tools/game/level.mjs silent over       # does the game take its own voice f
 node tools/game/level.mjs keys              # the whole level, about eight minutes; also touch, piano and claps, each with another --port
 ```
 
+### A digital piano
+
+With a digital piano on a USB cable, the browser needs no microphone: choose it in the box for adults of "Hello, piano!". Not in Safari, thus not on an iPhone or iPad. [docs/MIDI.md](docs/MIDI.md) tells how it works, and what was tried; a real one was not. To repeat that:
+
+```
+npm run build
+node tools/game/midi.mjs                    # a virtual piano plays through the real Web MIDI of Chrome; Linux only, two minutes
+node tools/game/level.mjs midi midi-mistakes  # the whole level with a made-up one, about twenty minutes
+```
+
 ### The voice
 
 Everything the fox says is spoken beforehand by a program on this computer; nothing is sent anywhere. After changing a text which it says, run `npm run voice`, or `npm test` fails. What has to be installed for it, when the fox speaks, and what the microphone makes of it: [docs/VOICE.md](docs/VOICE.md).

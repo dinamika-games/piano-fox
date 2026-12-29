@@ -27,7 +27,7 @@ const judge = new Judge((news) => {
 });
 judge.begin(new InTime(passageOf(song, [phrase]), { tempo: phrase.tempo.slow }), clock.now());
 
-judge.add(played);                     // microphone (Evidence.onPlayed, playedOf), keys, screen, later MIDI
+judge.add(played);                     // microphone (Evidence.onPlayed, playedOf), keys, screen, MIDI
 judge.addUnclear(seconds);             // Evidence.onUnclear
 judge.addLost(from, to);               // Evidence.onLost: the device was too slow, and nobody knows what sounded there
 judge.setTime(clock.now(), heardUntil) // many times a second

@@ -13,6 +13,7 @@ const steady = (random: Random) => between(random, -0.06, 0.06);
 
 export const PERFECT: Robot = { name: "without mistakes" };
 export const BY_KEYS: Robot = { name: "without mistakes, on the keys of the computer", way: "keys" };
+export const BY_MIDI: Robot = { name: "without mistakes, on a digital piano whose cable is loose", midi: true, unplugged: 0.3 };
 export const HESITATES: Robot = {
   name: "hesitates",
   thinks: [1, 6],
@@ -44,8 +45,11 @@ export const ONLY_CLAPS: Robot = { name: "only claps", way: "claps", strikes: LE
 /** As often as on the held-out pianos of docs/REPETITION.md, "When we are not sure". */
 export const HARDLY_HEARD: Robot = { name: "plays right, but is often not heard", unheard: 0.07, unclear: 0.03, strikes: (asked) => [{ ...right(asked), late: steady(asked.random) }] };
 
+/** Wrong keys and wrong moments, on a digital piano. */
+export const ERRS_BY_MIDI: Robot = { name: "errs on a digital piano", midi: true, strikes: (asked) => (asked.beat !== undefined && asked.random() < 0.3 ? HESITATES : WRONG_KEYS).strikes!(asked) };
+
 /** Whoever comes to the end of the level with a piano. */
-export const AT_THE_PIANO: readonly Robot[] = [PERFECT, HESITATES, WRONG_KEYS, LEAVES_OUT, UNSTEADY, TOO_FAST, TOO_SLOW, GIVES_UP, HARDLY_HEARD];
+export const AT_THE_PIANO: readonly Robot[] = [PERFECT, HESITATES, WRONG_KEYS, LEAVES_OUT, UNSTEADY, TOO_FAST, TOO_SLOW, GIVES_UP, HARDLY_HEARD, BY_MIDI, ERRS_BY_MIDI];
 
 const always = (name: string, every: number, strike: (random: Random, count: number) => number | "clap" | undefined): Robot => ({ name, nonsense: { every, strike } });
 /** They never listen nor look. */

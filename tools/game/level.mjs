@@ -6,6 +6,8 @@
 // * mistakes: as "keys", but the child strikes wrong keys, leaves notes out, and comes too late, less and less often: does it get to the
 //   end all the same, is the help seen on the way, and is nothing called a mistake which was right? For the many kinds of children,
 //   test/robot.test.ts plays the rules without a browser
+// * midi: a made-up digital piano on a cable, which is switched on late and whose cable is pulled out again and again: does the game wait
+//   without calling anything a mistake, and does it ask for no microphone and load no network? "midi-mistakes": the same, with mistakes
 // * silent: nobody plays, and the fox says its words again and again into the open microphone: is any of it taken for a key or a clap?
 // * over: the child answers while the fox speaks, does it count, and is the fox silent at once?
 // * pause: go on, begin again, leave; a page in the background; what was reached must be there afterwards
@@ -14,7 +16,7 @@
 //   long does it take to save?
 // * look: is anything covered or outside of the screen, in all states and on all devices?
 //
-// Usage: npm run build && node tools/game/level.mjs [keys] [mistakes] [touch] [piano] [claps] [silent] [over] [pause] [killed] [saving] [look] [--port 4399] [--device computer] [--piano knight]
+// Usage: npm run build && node tools/game/level.mjs [keys] [mistakes] [touch] [piano] [claps] [midi] [midi-mistakes] [silent] [over] [pause] [killed] [saving] [look] [--port 4399] [--device computer] [--piano knight]
 //          [--from beat] [--seed 1] [--still] [--mute] [--pictures DIRECTORY]
 //   --seed   which mistakes are made
 //   --mute   for "silent": the fox does not speak either, to compare
@@ -165,7 +167,10 @@ function child(by, late, seed) {
   const strike = (keys) => {
     count++;
     if (by === "touch") window.toTouch = { keys, count };
-    else if (by === "piano") for (const key of keys === "clap" ? [`clap ${count % 8}`] : keys) playNow(key);
+    else if (by === "midi") {
+      madeUpMidi.play(keys === "clap" ? 67 : keys[0]);
+      if (count % 9 === 0) madeUpMidi.pullOut();
+    } else if (by === "piano") for (const key of keys === "clap" ? [`clap ${count % 8}`] : keys) playNow(key);
     else for (const code of keys === "clap" ? ["Space"] : keys.map((key) => PLACES[key - 60])) for (const type of ["keydown", "keyup"]) dispatchEvent(new KeyboardEvent(type, { code }));
   };
   let next = 0;
@@ -234,6 +239,89 @@ function child(by, late, seed) {
     open.since = performance.now();
     strike(open.keys);
   }, 5);
+}
+
+/** Runs in the page before all else: a digital piano, which is there once the page has asked for it. It sends what real ones do. */
+function digitalPiano() {
+  const GRANTED = "trial-midi";
+  window.asked = { midi: 0, microphone: 0, pulledOut: 0 };
+  const access = { inputs: new Map(), onstatechange: null };
+  const changed = () => access.onstatechange?.({});
+  const piano = {
+    id: "1", name: "Digital Piano", state: "connected", connection: "closed", onmidimessage: null,
+    async open() {
+      piano.connection = "open";
+      changed();
+      return piano;
+    },
+  };
+  const send = (...data) => piano.onmidimessage?.({ data: Uint8Array.from(data), timeStamp: performance.now() });
+  const isPlugged = () => access.inputs.size > 0;
+  window.madeUpMidi = {
+    plug() {
+      piano.state = "connected";
+      access.inputs.set("1", piano);
+      changed();
+    },
+    unplug() {
+      piano.state = "disconnected";
+      piano.connection = "closed";
+      access.inputs.clear();
+      changed();
+    },
+    pullOut() {
+      asked.pulledOut++;
+      setTimeout(madeUpMidi.unplug, 300);
+      setTimeout(madeUpMidi.plug, 2500);
+    },
+    play(key) {
+      if (!isPlugged()) return;
+      send(0x90, key, 70);
+      // A second voice, and the noise between the tones.
+      send(0x91, key, 70);
+      send(0xfe);
+      send(0xf8);
+      send(0x90, key, 0);
+    },
+  };
+  if (localStorage.getItem(GRANTED) !== null) madeUpMidi.plug();
+  navigator.requestMIDIAccess = async () => {
+    asked.midi++;
+    localStorage.setItem(GRANTED, "yes");
+    return access;
+  };
+  const { query } = Permissions.prototype;
+  Permissions.prototype.query = function (what) {
+    return what.name === "midi" ? Promise.resolve({ state: localStorage.getItem(GRANTED) === null ? "prompt" : "granted" }) : query.call(this, what);
+  };
+  const { getUserMedia } = MediaDevices.prototype;
+  MediaDevices.prototype.getUserMedia = function (...all) {
+    asked.microphone++;
+    return getUserMedia.apply(this, all);
+  };
+}
+/** An adult connects it in "Hello, piano!", and switches it on a little later. */
+async function connectMidi(page, device) {
+  await must(page, `document.querySelector(".hello-adult button") !== null`, 10);
+  await keep(page, "midi-welcome");
+  await page.run(`document.querySelector(".hello-adult button").scrollIntoView()`);
+  await tap(page, ".hello-adult button", device);
+  await must(page, `document.querySelector('.hello[data-scene="trouble"]') !== null`, 5);
+  await keep(page, "midi-off");
+  await page.run("madeUpMidi.plug()");
+  for (const key of KEYS) {
+    await must(page, `document.querySelector('.hello[data-scene="key"]') !== null`, 5);
+    await wait(0.8);
+    await page.run(`madeUpMidi.play(${key})`);
+  }
+  await must(page, `document.querySelector('.hello[data-scene="done"]') !== null`, 5);
+  await keep(page, "midi-done");
+  await tap(page, ".hello-choices button", device);
+}
+/** What must never happen with a digital piano. */
+async function tellMidi(page, by) {
+  const { asked, loaded } = await page.run(`({ asked, loaded: performance.getEntriesByType("resource").map(({ name }) => name).filter((name) => /\.(onnx|wasm)/.test(name)) })`);
+  tell(asked.microphone === 0 && loaded.length === 0, `${by}: the microphone was asked for ${asked.microphone} times, and ${loaded.length} files of the network were loaded; the cable was pulled out ${asked.pulledOut} times`);
 }
 
 /** Taps with a real finger what the child wants to play, as soon as it wants it. */
@@ -393,16 +481,18 @@ async function play(page, by) {
   const began = performance.now();
   let allErred = 0;
   const listens = by === "piano" || by === "claps";
-  const isWrong = by === "mistakes";
+  const isMidi = by.startsWith("midi");
+  const isWrong = by.endsWith("mistakes");
   /** Whoever errs needs longer. */
   const patience = isWrong ? 4 : 1;
   if (listens) await openRoom(page);
-  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `const AGAIN = ${JSON.stringify(TEXTS.choices.again)}; (${child})(${JSON.stringify(listens ? "piano" : isWrong ? "keys" : by)}, ${listens ? DELAY : 0}${isWrong ? `, ${Number(values.seed)}` : ""})` });
+  if (isMidi) await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `if (location.protocol !== "about:") (${digitalPiano})()` });
+  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `const AGAIN = ${JSON.stringify(TEXTS.choices.again)}; (${child})(${JSON.stringify(listens ? "piano" : isMidi ? "midi" : isWrong ? "keys" : by)}, ${listens ? DELAY : 0}${isWrong ? `, ${Number(values.seed)}` : ""})` });
   await begin(page, device);
   const end = by === "touch" ? fingers(page, device) : undefined;
   const all = by === "claps" ? ["listen", "beat"] : NAMES.slice(NAMES.indexOf(values.from));
   try {
-    if (by === "keys" || isWrong) await chooseWay(page, 3, device);
+    if (by === "keys" || by === "mistakes") await chooseWay(page, 3, device);
     for (const name of all) {
       // The others choose in "Hello, piano!", when it asks for the microphone.
       if (by === "claps" && name === "beat") {
@@ -416,7 +506,8 @@ async function play(page, by) {
       await keep(page, `${by}-before-${name}`);
       tell(before.next === name, `${by}, ${device}: the next one is ${name} (${before.next}); "${before.words}"`);
       await tap(page, `[data-name=${name}]`, device);
-      const said = by !== "keys" && !isWrong && (await answerHello(page, device, by === "touch" ? "keys" : "listen")) ? "after Hello, " : "";
+      if (isMidi && name === (values.from === "listen" ? "ear" : values.from)) await connectMidi(page, device);
+      const said = by !== "keys" && !isMidi && !isWrong && (await answerHello(page, device, by === "touch" ? "keys" : "listen")) ? "after Hello, " : "";
       await must(page, `document.querySelector(".game:not(.level):not(.hello)") !== null`, 20);
       const events = [];
       if (REOPENED[name] !== undefined && by !== "claps") {
@@ -424,6 +515,7 @@ async function play(page, by) {
         // As if the battery were empty.
         const kept = (await saved(page)).begun[name];
         events.push(...(await page.run("gameEvents")));
+        if (isMidi) await tellMidi(page, by);
         await open(page, device);
         const again = await seen(page);
         await keep(page, `${by}-reopened-${name}`);
@@ -449,13 +541,15 @@ async function play(page, by) {
         allErred += own;
         tell(unjust.length === 0, `${by}, seed ${values.seed}: the child made ${own} mistakes in ${name}, and ${unjust.length} right strikes were called a mistake${unjust.map(({ keys, result }) => ` (${keys}: ${result})`).join("")}; ${changes.join(", ")}`);
       }
+      if (isMidi) await tellMidi(page, by);
+      if (by === "midi") tell(mistakes.length === 0 && counts("unsure") === 0, `${by}: nothing was called a mistake in ${name}`);
       // Only the clear next step has to change; there is time for the fox to get there.
       await wait(1.5);
     }
     const { stars, states } = await seen(page);
     // Otherwise it would have shown nothing.
     if (isWrong) tell(allErred >= 5, `${by}: ${allErred} mistakes were made on purpose`);
-    const wanted = by === "piano" ? "2 of 3 stars" : "0 of 3 stars";
+    const wanted = by === "piano" || isMidi ? "2 of 3 stars" : "0 of 3 stars";
     tell(stars === wanted, `${by}: ${stars} at the end, ${JSON.stringify(states)}, after ${((performance.now() - began) / 60000).toFixed(1)} minutes`);
     if (listens) tell(await page.run(`(() => { const [claps, all] = ["piano-fox-claps", "piano-fox"].map((key) => JSON.parse(localStorage.getItem(key))); return claps.claps.length === 1 && claps.claps[0].child === all.sessions[0].id; })()`), `${by}: the loudness of the claps is kept for this child`);
     await keep(page, `${by}-end`);
@@ -758,7 +852,7 @@ function overlaps() {
   return wrong;
 }
 
-for (const by of ["keys", "mistakes", "touch", "piano", "claps"].filter(isWanted)) await inPage((page) => play(page, by));
+for (const by of ["keys", "mistakes", "touch", "piano", "claps", "midi", "midi-mistakes"].filter(isWanted)) await inPage((page) => play(page, by));
 if (isWanted("silent")) await inPage(silent);
 if (isWanted("over")) await inPage(over);
 if (isWanted("pause")) await inPage(pause);

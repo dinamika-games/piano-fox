@@ -178,6 +178,9 @@ describe("the concert", () => {
     const one = open(concert, { source: "computer keys" });
     one.run(200, () => one.frame.status.is === "done");
     expect(one.won[0].phrases.every(({ onPiano }) => !onPiano)).toBe(true);
+    const digital = open(concert, { source: "midi" });
+    digital.run(200, () => digital.frame.status.is === "done");
+    expect(digital.won[0].phrases.every(({ onPiano }) => onPiano)).toBe(true);
     // Two phrases by finger, then the third one stops; the state goes on with a piano.
     const some = open(concert, { source: "screen", wrong: [8] });
     some.run(200, () => some.parts.length === 2);

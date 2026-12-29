@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { SUBLEVELS } from "../src/progress/sublevels.ts";
 import { playLevel, type Report, type Robot } from "./robot.ts";
-import { AT_THE_PIANO, BY_KEYS, GIVES_UP, HARDLY_HEARD, NONSENSE, ONLY_CLAPS, PERFECT, WRONG_KEYS } from "./robots.ts";
+import { AT_THE_PIANO, BY_KEYS, BY_MIDI, GIVES_UP, HARDLY_HEARD, NONSENSE, ONLY_CLAPS, PERFECT, WRONG_KEYS } from "./robots.ts";
 
 const COUNT = Number(process.env.ROBOT_SEEDS ?? 2);
 const SEEDS = Array.from({ length: COUNT }, (_, i) => i + 1);
@@ -77,6 +77,16 @@ describe("the robot plays the whole level", () => {
   it("with wrong keys: all the help is seen on the way", () => {
     const { slower, halves, keys, foxFirst } = levelOf(WRONG_KEYS, 1).help;
     expect(Math.min(slower, halves, keys, foxFirst)).toBeGreaterThan(0);
+  }, LIMIT);
+
+  it("on a digital piano whose cable is loose: nothing is called a mistake, and no help is seen", () => {
+    for (const seed of SEEDS) {
+      const report = levelOf(BY_MIDI, seed);
+      // By chance, so only: it was tried at all.
+      expect(report.unplugged, by(BY_MIDI.name, seed)).toBeGreaterThan(0);
+      expect([sum(report, "mistakes"), sum(report, "offers"), sum(report, "unsure")], by(BY_MIDI.name, seed)).toEqual([0, 0, 0]);
+      expect(report.help, by(BY_MIDI.name, seed)).toEqual({ slower: 0, halves: 0, keys: 0, foxFirst: 0 });
+    }
   }, LIMIT);
 
   it("hardly heard: some of it was really not heard, so it was tried at all", () => {

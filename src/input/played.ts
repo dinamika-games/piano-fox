@@ -11,8 +11,9 @@ export const HIGHEST_PLAYED = 81;
  *
  * NOTE: The keys of the computer and the screen are for trying out, for testing, and for
  * the rhythm games. In reading and songs they earn no stars: there, only the piano counts.
+ * "midi" is a digital piano on a cable: a real piano.
  */
-export type Source = "microphone" | "computer keys" | "screen";
+export type Source = "microphone" | "midi" | "computer keys" | "screen";
 
 /**
  * What the child does in this game. No game wants both at the same moment, so only one is

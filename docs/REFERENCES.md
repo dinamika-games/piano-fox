@@ -223,6 +223,25 @@ Checked on 2026-12-29. What we take from each: [LEVEL.md](LEVEL.md#the-screen-an
 * **MDN contributors.** Web audio codec guide. [developer.mozilla.org](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Audio_codecs)
   Which browsers read which format: [SOUNDS.md](SOUNDS.md). [read, in parts]
 
+## A digital piano on a cable
+
+Checked on 2026-12-29. What we take from each: [MIDI.md](MIDI.md).
+
+* **W3C (2026).** Web MIDI API. W3C Working Draft, 22 December 2026. [w3.org](https://www.w3.org/TR/webmidi/)
+  The messages, their time stamps, what is plugged in and out, the permission and the policy: `src/input/midi.ts`. [read, in parts]
+* **Chrome for Developers.** Access to MIDI devices now requires user permission. [developer.chrome.com](https://developer.chrome.com/blog/web-midi-permission-prompt)
+  That Chrome asks for every use since version 124. [read]
+* **Mozilla.** Site permission add-ons for Web MIDI, on the list dev-platform: [groups.google.com](https://groups.google.com/a/mozilla.org/g/dev-platform/c/15O04X2jE28), and bug 1752906: [bugzilla.mozilla.org](https://bugzilla.mozilla.org/show_bug.cgi?id=1752906)
+  What Firefox asks, and that it refuses if nothing is connected. [read, in parts]
+* **MDN contributors.** Web MIDI API. [developer.mozilla.org](https://developer.mozilla.org/en-US/docs/Web/API/Web_MIDI_API); **caniuse.** [caniuse.com](https://caniuse.com/midi)
+  Which browsers can do it. [read, in parts]
+* **MIDI Association.** *MIDI 1.0 Detailed Specification*, on ending a tone by velocity 0, as quoted in its forum: [midi.org](https://midi.org/community/midi-specifications/writing-midi-software-send-note-off-or-zero-velocity-note-on); and the summary of the messages: [midi.org](https://midi.org/summary-of-midi-1-0-messages)
+  What a piano sends: `src/input/midi.ts`. [the forum and the summary read; the specification itself not read]
+* **MIDI Association.** *General MIDI System Level 1.*
+  That channel 10 is only for drums: `src/input/midi.ts`. [not read; taken from [Wikipedia](https://en.wikipedia.org/wiki/General_MIDI)]
+* **Chromium.** `media/midi/midi_message_queue.h`. [GitHub](https://github.com/chromium/chromium/blob/main/media/midi/midi_message_queue.h)
+  That the browser completes running status. [read]
+
 ## The voice of the fox
 
 * **Kim, J., Kong, J., and Son, J. (2021).** Conditional variational autoencoder with adversarial learning for end-to-end text-to-speech. *Proc. 38th International Conference on Machine Learning (ICML)*, PMLR 139, 5530–5540. [Proceedings](https://proceedings.mlr.press/v139/kim21f.html), [arXiv:2106.06103](https://arxiv.org/abs/2106.06103)

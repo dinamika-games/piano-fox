@@ -293,6 +293,7 @@ if (needsHello("piano")) {                    // or "hands"; false once it is kn
 ```
 
 * **`by` tells how the child can play now.** Open the games with `listens: by !== "keys"`. After "claps", there is a microphone but no piano, so only the clapping games make sense with it.
+* **A digital piano on a cable** also gives "piano"; `openGame` with `midi: true` then hears it instead of the microphone ([MIDI.md](MIDI.md)).
 * **Nothing has to be passed on.** What was learnt is in the browser, and `openGame` finds it.
 * **To repeat it**, just call `openHello` again. A game with a beat also offers it by itself when it was not sure three times in a row, and goes on at the same place afterwards.
 * Best opened by a tap, as `openGame`. The screen of the level opens it so ([LEVEL.md](LEVEL.md#how-the-child-plays)), with the `child`, whose claps these are, and the `coat` of its fox ([SESSIONS.md](SESSIONS.md)). `needsHello` takes the `child`, too.

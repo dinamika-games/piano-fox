@@ -55,7 +55,7 @@ describe("what the fox can say", () => {
   const { again: _label, ...hide } = HIDE_TEXTS;
   it.each(Object.entries({
     level: LEVEL_TEXTS.says, hello: HELLO_TEXTS.says, stones: STONES_TEXTS, hurdles: HURDLES_TEXTS, run: RUN_TEXTS, listen: LISTEN_TEXTS, concert: CONCERT_TEXTS, hide, trouble: TROUBLE_TEXTS,
-    help: [HELP_TEXTS.showKeys, HELP_TEXTS.showButton, HELP_TEXTS.title], cards: [GAME_TEXTS.offer, GAME_TEXTS.late, GAME_TEXTS.ready, GAME_TEXTS.turn, GAME_TEXTS.asksAgain, GAME_TEXTS.done],
+    help: [HELP_TEXTS.showKeys, HELP_TEXTS.showButton, HELP_TEXTS.title], cards: [GAME_TEXTS.offer, GAME_TEXTS.late, GAME_TEXTS.ready, GAME_TEXTS.readyByKey, GAME_TEXTS.noPiano, GAME_TEXTS.turn, GAME_TEXTS.asksAgain, GAME_TEXTS.done],
   }) as [string, Texts][])("is all of %s", (_, texts) => {
     for (const text of all(texts).filter((text) => text !== "")) expect(filesOf(text), text).toBeDefined();
   });

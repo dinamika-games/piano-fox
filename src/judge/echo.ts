@@ -22,7 +22,7 @@ export interface EchoOptions {
   time?: InTimeOptions["time"];
   stopsAt?: InTimeOptions["stopsAt"];
   /**
-   * Without a beat: keys and the screen count as soon as one can have recognized the last tone, although it still sounds. They
+   * Without a beat: MIDI, keys and the screen count as soon as one can have recognized the last tone, although it still sounds. They
    * cannot be mistaken for the game, and who knows the answer at once has not done anything wrong.
    */
   early?: boolean;

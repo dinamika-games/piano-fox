@@ -17,6 +17,7 @@ import { createThing } from "../game/things.ts";
 import { watched } from "../game/watched.ts";
 import { loadPiano } from "../hearing/pianostore.ts";
 import { needsHello, openHello, type Way, type What } from "../hello/hellopage.ts";
+import { loadMidi } from "../input/midistore.ts";
 import { loadSong } from "../music/songs.ts";
 import type { Song } from "../music/song.ts";
 import type { SafeStorage } from "../progress/mirror.ts";
@@ -268,7 +269,9 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
       return;
     }
     const what: What | undefined = sublevel.with === "nothing" ? undefined : sublevel.with;
-    if (what === undefined || way === "keys" || !needsHello(what, store.session.id)) return play(one);
+    // On a digital piano, each key counts as a clap.
+    const isByMidi = way === "piano" && loadMidi(storage) !== undefined;
+    if (what === undefined || way === "keys" || isByMidi || !needsHello(what, store.session.id)) return play(one);
     sayHello(what, () => {
       if (canPlay(sublevel, loadWay(storage))) play(one);
       else uncover();
@@ -339,6 +342,7 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
       rules,
       fingers: true,
       listens: way !== "keys",
+      midi: way === "piano",
       child: id,
       coat,
       kept,
@@ -459,7 +463,7 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
   function choose(way: Way): void {
     hideCard();
     // Nobody can play at a piano which we do not know.
-    if (way === "piano" && loadPiano(storage) === undefined) return sayHello("piano", () => uncover());
+    if (way === "piano" && loadPiano(storage) === undefined && loadMidi(storage) === undefined) return sayHello("piano", () => uncover());
     saveWay(storage, way);
     back = undefined;
     show();

@@ -21,7 +21,7 @@ How to use it: [JUDGE.md](JUDGE.md#the-time). Works are cited in full in [REFERE
 
 **Which note?** (`src/judge/assign.ts`). Where the next note is closer than twice the tolerance, a strike may be in time for two notes. Then we wait until it is known what followed, and compare all ways to give the strikes to the notes in their order, as Needleman and Wunsch (1970) compare two sequences. A missing note or a strike too many costs 1, a strike in time up to 1, more the later it is, and one at the wrong moment 1.5. So one mistake stays one mistake. Only strikes which are really unclear wait, up to a quarter of a second longer.
 
-**The constant delay** (`src/judge/timekeeper.ts`) is that of the loudspeaker, the microphone or the keys, and the habit of the child, for claps, the piano, the keys of the computer and the screen each on its own.
+**The constant delay** (`src/judge/timekeeper.ts`) is that of the loudspeaker, the microphone or the keys, and the habit of the child, for claps, the piano, a digital piano on a cable, the keys of the computer and the screen each on its own.
 
 * **It is the median** of the last 24 strikes, so single mistakes hardly move it (Hampel, 1974). At first, what we assume counts as four strikes, then less and less.
 * **It changes only between two tries.**
@@ -30,7 +30,7 @@ How to use it: [JUDGE.md](JUDGE.md#the-time). Works are cited in full in [REFERE
 * **It learns nothing** from notes closer than 0.39 s to another one, from wrong keys, or from a phrase in which more than a third of the verdicts belong to no strike in its place.
 * **It learns nothing from the first late tone on for which the beat waited** ([JUDGE.md](JUDGE.md#hesitating)): from there, the beat follows the child.
 * **What the device measured the last time** with this microphone is where it starts, if there is something (`remindOfDevice`, kept by `src/sound/delaystore.ts`). It may be another loudspeaker today, so the first tries are still judged as kindly as without it, until the game has heard its own ticks again.
-* **Else, at the start,** it assumes 60 ms for the microphone, 50 for the screen and 30 for the keys of the computer. **These are guesses.** Phones took 35 to 140 ms for touch and picture together (Nicosia et al., 2023).
+* **Else, at the start,** it assumes 60 ms for the microphone, 50 for the screen and 30 for the keys of the computer and a digital piano. **These are guesses.** Phones took 35 to 140 ms for touch and picture together (Nicosia et al., 2023).
 
 People tap a little ahead of a beat (Repp, 2005). Children of 6 and 7 years were on average 19 ms early, but with a standard deviation of 61 ms between the children (Nave et al., 2024). So the habit of the single child matters more than the average, it can go both ways, and the delay may be negative.
 

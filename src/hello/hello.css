@@ -144,6 +144,11 @@
   font-size: 0.8rem;
 }
 
+.hello-adult button {
+  margin: 0.2rem 0 0.1rem;
+  padding: 0.25rem 0.8rem;
+}
+
 .hello-loading {
   width: min(100%, 34rem);
 }

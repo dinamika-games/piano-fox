@@ -151,7 +151,7 @@ describe("the call and the answer", () => {
     expect(one.parts.at(-1)?.progress).toEqual({ won: 13, of: 14 });
   });
 
-  it.each(["computer keys", "screen"] as const)("%s: an answer during the call counts, but not one before it can be recognized", (source) => {
+  it.each(["computer keys", "screen", "midi"] as const)("%s: an answer during the call counts, but not one before it can be recognized", (source) => {
     const early = open({ source, plays: (key) => [{ key, after: -0.4 * TONE }] });
     early.run(60);
     expect(early.hows().length).toBeGreaterThan(8);

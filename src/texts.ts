@@ -470,6 +470,7 @@ export const DECISION_TEXTS = {
   },
   heard: {
     microphone: "{key} {certainty}%",
+    midi: "{key} (digital piano)",
     "computer keys": "{key} (key of the computer)",
     screen: "{key} (on the screen)",
   },
@@ -525,6 +526,8 @@ export const HELLO_TEXTS = {
         "further right": "I heard another key. This one is further to the right.",
       },
       nobody: "Look at the little piano: the arrow shows where the key is.",
+      /** A digital piano on a cable. */
+      gone: "I cannot hear your piano. Is it switched on?",
       confirm: "I want to ask an adult something.",
       failed: "My ears are not so good today. You did nothing wrong!",
       loading: "Thank you! My ears are still growing. Play something, and I will hop!",
@@ -610,6 +613,21 @@ export const HELLO_TEXTS = {
     softClaps: "But the claps are hard to hear beside the noise of the room. Closer to the device, the fox hears better.",
     loudClaps: "But the claps are too loud for the microphone. A little further away, the fox hears better.",
   },
+  /** A digital piano on a cable, where the browser can do it: docs/MIDI.md. */
+  midi: {
+    offer: "🎹 A digital piano with a USB cable? Connect it here",
+    asks: "The browser asks for MIDI devices: that is your digital piano. Please choose “Allow”. Firefox calls it an add-on for this page. Then neither a microphone nor a download is needed.",
+    /** Nothing is connected, or it was not allowed. */
+    steps: [
+      "Connect the piano with this device by a USB cable: from the socket “USB to host” of the piano, on a phone or tablet with an adapter. Switch the piano on.",
+      "As soon as it is there, we go on by ourselves. If not: close other music programs, and then tap “Once more”. Firefox may have to be restarted after the piano was switched on.",
+      "If MIDI devices were blocked for this page, allow them in the settings beside its address, and load the page anew.",
+    ],
+    high: "All these keys came {semitones} semitones higher than asked for.",
+    low: "All these keys came {semitones} semitones lower than asked for.",
+    question: "A digital piano can be set so, with “Octave” or “Transpose”; 12 semitones are an octave. Or the child played other keys. The first one is the middle C, near the middle of the piano. Were these the right keys? Then the fox gets used to it. If you do not know, choose “Once more”.",
+    done: "The fox hears the piano over the cable ({name}), without the microphone. In the games for clapping, the child taps any key.",
+  },
   network: "What the fox needs to hear a piano could not be loaded. Is the internet connection working? Clapping, and playing on this device, work without it.",
 } as const;
 
@@ -637,9 +655,15 @@ export const GAME_TEXTS = {
   back: "Back",
   noMicrophone: "I cannot hear anything: {reason}",
   withKeys: "Play on the keys of the computer",
+  /** A digital piano on a cable is switched off or unplugged. The same words as in "Hello, piano!". */
+  noPiano: HELLO_TEXTS.says.piano.gone,
+  noPianoHint: "For an adult: the digital piano is not connected any more. As soon as it is there, we go on by ourselves, and nothing is lost.",
+  connect: "Connect the piano anew, or use the microphone",
   tryAgain: "Try again",
   failed: "Something is missing: {reason}",
   ready: "Clap once, and we go on.",
+  /** On a digital piano. */
+  readyByKey: "Play any key, and we go on.",
 } as const;
 
 /** The screen of the level, `src/level/`. What the fox says there stands in `says`, whole sentences without gaps, to be spoken later. */
@@ -880,6 +904,8 @@ export const STONES_TEXTS = {
 /** The game "Hurdles", `src/games/hurdles.ts`. Nothing is said while the child claps. */
 export const HURDLES_TEXTS = {
   begin: "Read and clap each note!",
+  /** On a digital piano, as nobody hears claps then. */
+  beginByKey: "Read each note, and play it on any key you like!",
   watch: "Listen, and look at the notes. This is how it goes.",
   countAlong: "Now you! Count along!",
   /** The first mistake of a try, then `again`. */

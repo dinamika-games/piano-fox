@@ -6,6 +6,8 @@ import { addTo } from "../dom.ts";
 import { PageClock } from "../input/clock.ts";
 import { Keys } from "../input/keys.ts";
 import { attachKeys } from "../input/pagekeys.ts";
+import { mayUseMidi, MidiKeys } from "../input/midi.ts";
+import { loadMidi } from "../input/midistore.ts";
 import type { Mode, Played } from "../input/played.ts";
 import type { Beat } from "../judge/beat.ts";
 import type { Passage } from "../judge/passage.ts";
@@ -18,6 +20,7 @@ import type { Strike } from "../sound/strike.ts";
 import { fill, GAME_TEXTS as TEXTS, HELP_TEXTS, TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS, VOICE_TEXTS } from "../texts.ts";
 import type { Coat } from "./coat.ts";
 import { loadFox } from "./foxpictures.ts";
+import { gameStorage } from "../hearing/pianostore.ts";
 import { loadThings } from "./things.ts";
 import { Frame, type Status } from "./frame.ts";
 import type { GameKind } from "./game.ts";
@@ -43,6 +46,8 @@ export interface GameOptions extends Keeping {
   fingers: boolean;
   /** With the microphone; otherwise only the keys and the screen. */
   listens: boolean;
+  /** If `listens`: a digital piano which was connected in "Hello, piano!" is heard instead of the microphone. Not for who claps without a piano. */
+  midi?: boolean;
   /** Of the fox of this child. */
   coat?: Coat;
   /** Who plays, for the loudness of its claps: the `id` of its session. */
@@ -68,6 +73,8 @@ const KNOCK_KEY = 67;
  * processor for them, and that belongs to the hearing (docs/GAMES.md). The fox has only 15 to 24 pictures a second anyway.
  */
 const REST = 25;
+/** In seconds: less than `LATE` in `frame.ts`, as a digital piano is never heard too late. */
+const MOST_BEHIND = 0.95;
 /** In seconds: the same words again at every try would only be a noise, see docs/VOICE.md. */
 const VOICE_RESTS = 60;
 /** In seconds: what comes later than this is not said, as the child has gone on. */
@@ -95,6 +102,11 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   let isPausedByTurn = false;
   let isClosed = false;
   let hello: { close(): void } | undefined;
+  /** The digital piano, if it is the one we hear; without `keys`, the browser does not allow it any more. */
+  let midi: { name: string; keys: MidiKeys | undefined } | undefined;
+  let mayBeMidi = options.midi === true;
+  let isGoneShown = false;
+  let drawnAt = -Infinity;
   /** The next picture is planned: by a timer, and then by the browser. */
   let isDrawing = false;
   let timer = 0;
@@ -225,6 +237,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   const keys = new Keys((timeStamp) => clock.secondsAt(timeStamp), { onPlayed: hear, onChange() {} });
   const isEar = choice.kind === "ear";
   const screenKeys = asked.length === 0 ? undefined : createScreenKeys(asked, keys);
+  const isPianoGone = () => midi !== undefined && midi.keys?.names.includes(midi.name) !== true;
   const isPlaying = () => frame?.status.is === "playing" || frame?.status.is === "between";
   const isDrawn = () => isPlaying() || frame?.status.is === "late";
   const endKeys = attachKeys(keys, isPlaying);
@@ -271,9 +284,26 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   /** The browser may have stopped the sound meanwhile, e.g., for a call. As long as it holds it, the pause stays, and the next tap tries again. */
   function goOn(): void {
     if (sound === undefined) return;
+    if (isPianoGone()) return showGone();
     startSound(sound.context).then(() => {
       if (!isClosed && !isTurned && !document.hidden) frame?.resume();
     }, () => {});
+  }
+
+  /** Switched off or unplugged. The try was given up, so nothing counts, and it begins again as soon as the piano is there. */
+  function showGone(): void {
+    isGoneShown = true;
+    show(TEXTS.noPiano, TEXTS.noPianoHint, [[TEXTS.connect, sayHello], [TEXTS.withKeys, playByKeys], [TEXTS.leave, () => leave(false)]]);
+    speaker.follow(TEXTS.noPiano);
+  }
+
+  /** Something was plugged in or out. That the piano has gone, `draw` sees. */
+  function onMidiChange(): void {
+    if (!isGoneShown || isPianoGone() || frame?.status.is !== "paused") return;
+    isGoneShown = false;
+    // If the browser does not let us go on by ourselves.
+    showPause();
+    goOn();
   }
 
   /** What the game itself plays: tones, or knocks. */
@@ -289,13 +319,16 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   }
 
   function onStatus(status: Status): void {
+    // What we knew before a pause is no sign that anything is late after it.
+    if (midi !== undefined && !isDrawn()) frame?.setHeardUntil(undefined);
     pauseButton.hidden = status.is !== "playing" && status.is !== "between";
     if (status.is === "playing") {
       card.hidden = true;
       tellHelp(status.part);
     }
     if (status.is === "paused") {
-      if (looksAtHelp) show(HELP_TEXTS.title, "", [[TEXTS.goOn, goOn]], help.card());
+      if (isPianoGone()) showGone();
+      else if (looksAtHelp) show(HELP_TEXTS.title, "", [[TEXTS.goOn, goOn]], help.card());
       else showPause();
       looksAtHelp = false;
     }
@@ -323,7 +356,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   function tellHelp(part: Part): void {
     // These texts are about the microphone.
     const trouble = sound?.listens === true ? part.trouble : undefined;
-    stage.sayBehind(part.do === "ready" ? TEXTS.ready : trouble !== undefined ? TROUBLE_TEXTS[trouble] : part.showKeys && helps.piano ? (stage.helpPlan.keys === undefined ? HELP_TEXTS.showButton : HELP_TEXTS.showKeys) : "");
+    stage.sayBehind(part.do === "ready" ? (midi === undefined ? TEXTS.ready : TEXTS.readyByKey) : trouble !== undefined ? TROUBLE_TEXTS[trouble] : part.showKeys && helps.piano ? (stage.helpPlan.keys === undefined ? HELP_TEXTS.showButton : HELP_TEXTS.showKeys) : "");
   }
 
   /** NOTE: Only while it is played. In a pause, and while the child reads a question, the processor rests. */
@@ -337,8 +370,16 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     if (!isDrawn()) return;
     // During a call, the browser holds the sound.
     if (sound?.context.state !== "running") return frame?.pause();
+    const isOnlyHeard = frame?.status.is === "playing" && frame.status.part.do === "hear";
+    if (isPianoGone() && !isOnlyHeard) return frame?.pause();
     plan(REST);
     clock.sample();
+    if (midi !== undefined) {
+      // NOTE: If the page itself has just hung, the last strikes still wait behind this picture. All before the last picture were told.
+      const now = clock.now();
+      frame?.setHeardUntil(Math.max(drawnAt, now - MOST_BEHIND));
+      drawnAt = now;
+    }
     frame?.update();
   }
 
@@ -347,11 +388,13 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     const began = performance.now();
     const mode: Mode = isClapped ? "clapping" : "piano";
     const names = [...new Set([...USUAL_MOVEMENTS, ...(kind.movements ?? [])])];
+    const stored = listens && mayBeMidi && !isListened ? loadMidi(gameStorage()) : undefined;
     let opened: GameSound;
+    let access: MIDIAccess | undefined;
     try {
-      const [foxes, ready] = await Promise.all([
+      const [foxes, ready, allowed] = await Promise.all([
         Promise.all(names.map(async (name) => [name, await loadFox(name, (kind.large?.movements.includes(name) ? 2 : 1) * stage.foxPixels, coat)] as const)),
-        openGameSound(listens && !isListened ? mode : undefined, {
+        openGameSound(listens && !isListened && stored === undefined ? mode : undefined, {
           onPlayed: hear,
           onUnclear(seconds) {
             screen.used();
@@ -371,12 +414,14 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
             if (range === "keys") frame?.addOnset(seconds);
           },
           onFailure: (error) => fail(error, listens),
-        }, child),
+        }, child, stored !== undefined),
+        stored && mayUseMidi(),
         loadThings(kind.things ?? [], stage.foxSize),
         loadThings(kind.large?.things ?? [], 2 * stage.foxSize),
       ]);
       stage.setFoxes(new Map(foxes));
       opened = ready;
+      access = allowed;
     } catch (error) {
       if (!isClosed) fail(error instanceof Error ? error : new Error(String(error)), listens);
       return;
@@ -384,8 +429,18 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     if (isClosed) return opened.close();
     sound = opened;
     if (opened.delay !== undefined) keeper.remindOfDevice(opened.delay);
-    stage.showKeys(opened.listens && !isEar ? undefined : screenKeys);
-    corner = new HeardCorner({ by: opened.listens ? "microphone" : isClapped ? "claps" : "keys", now: () => clock.now(), listens: listensNow });
+    if (stored !== undefined) {
+      const own = access && new MidiKeys(access, (timeStamp) => clock.secondsAt(timeStamp), {
+        onPlayed(played) {
+          if (isPlaying()) hear(played);
+        },
+        onChange: onMidiChange,
+      }, stored.shift);
+      midi = { name: stored.name, keys: own };
+    }
+    stage.isByMidi = midi !== undefined;
+    stage.showKeys((opened.listens || midi !== undefined) && !isEar ? undefined : screenKeys);
+    corner = new HeardCorner({ by: opened.listens ? "microphone" : midi !== undefined ? "keys" : isClapped ? "claps" : "keys", now: () => clock.now(), listens: listensNow });
     stage.heard.replaceChildren(corner.element);
     clock.follow(opened.context);
     frame = new Frame({
@@ -434,24 +489,31 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     speaker.stop();
     sound?.close();
     sound = undefined;
+    midi?.keys?.stop();
+    midi = undefined;
+    isGoneShown = false;
     frame = undefined;
   }
 
   /** "Hello, piano!" or "Hello, hands!" once more, and then back to the same place. */
   function sayHello(): void {
     frame?.answer("again");
+    const isAboutMidi = midi !== undefined;
     endSound();
     hello = openHello(parent, {
-      what: isClapped ? "hands" : "piano",
+      what: isClapped && !isAboutMidi ? "hands" : "piano",
       coat,
       child,
       onClose(by) {
         hello = undefined;
-        if (by !== undefined) onWay?.(by);
+        if (by !== undefined) {
+          mayBeMidi = by === "piano";
+          onWay?.(by);
+        }
         // The screen behind it knows what can be played without a piano.
         if (by === "claps" && !isClapped && onWay !== undefined) return leave(false);
         // Only by clapping, nobody can play this one.
-        void load(by === undefined || by === (isClapped ? "claps" : "piano"));
+        void load(by === undefined || by === "piano" || (by === "claps" && isClapped));
       },
     });
   }
@@ -485,6 +547,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     ended.abort();
     endKeys();
     screen.stop();
+    midi?.keys?.stop();
     if (frame === undefined) stage.end();
     else frame.stop();
     sound?.close();

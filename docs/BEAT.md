@@ -81,7 +81,7 @@ In the browser, only the claps could be tried in this way: the computer was too 
 
 They cannot hear the game, so no span concerns them. But a child who presses a key while the fox still plays has not waited for their turn. `quietAt` is the moment when the last tone has left the loudspeaker; before it, `Echo` counts nothing, whatever the input. The microphone's extra time (delay of the room and of the microphone) is not asked of them.
 
-**In ear games, a key counts earlier:** from 0.15 s after the beginning of the last tone on (`early` of `Echo`). Who recognizes the call at once has done nothing wrong, and a key cannot be the echo of the game.
+**In ear games, a key counts earlier:** from 0.15 s after the beginning of the last tone on (`early` of `Echo`). Who recognizes the call at once has done nothing wrong, and a key cannot be the echo of the game. So it is for a digital piano, too ([MIDI.md](MIDI.md)).
 
 **The microphone cannot do that**, as the tone of the child and that of the game would be mixed. But it notices that something was struck: `Frame.addOnset` takes an onset which comes later than the call itself can, and the call then comes again a second after it is over, once. These games have no ticks, so `Air.add` learns the delay from the tones of the game.
 

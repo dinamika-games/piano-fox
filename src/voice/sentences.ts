@@ -29,6 +29,8 @@ const ALL: { readonly [name: string]: Texts } = {
     offer: GAME_TEXTS.offer,
     late: GAME_TEXTS.late,
     ready: GAME_TEXTS.ready,
+    readyByKey: GAME_TEXTS.readyByKey,
+    noPiano: GAME_TEXTS.noPiano,
     turn: GAME_TEXTS.turn,
     asksAgain: GAME_TEXTS.asksAgain,
     done: GAME_TEXTS.done,

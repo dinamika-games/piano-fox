@@ -236,6 +236,9 @@ export class Stage implements Game {
     for (const one of note.notes) this.sheet?.mark(one, name, on);
   }
 
+  /** The child plays on a digital piano over a cable, so nobody hears claps. */
+  isByMidi = false;
+
   /** Keys for the fingers, over the meadow. */
   showKeys(keys: HTMLElement | undefined): void {
     this.keys.replaceChildren(...(keys === undefined ? [] : [keys]));

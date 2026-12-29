@@ -2,12 +2,12 @@
 
 What the fox says is shown and spoken, so that a child who cannot read can play. The language is English for now, and the voice is provisional; German, Croatian/Bosnian/Serbian and the final voices come in step 5 of [TODO.md](../TODO.md).
 
-**The user listened to a sample of 19 texts and finds the voice ok** (2026-12-29); nobody has listened to all 182 files yet. What is measured here was measured by programs, on the same day, with the first 178 files. The four about [who is playing](SESSIONS.md) came later, and nobody has listened to them.
+**The user listened to a sample of 19 texts and finds the voice ok** (2026-12-29); nobody has listened to all 185 files yet. What is measured here was measured by programs, on the same day, with the first 178 files. The four about [who is playing](SESSIONS.md) came later, as did three for a [digital piano](MIDI.md), and nobody has listened to them.
 
 ## In short
 
 * The sentences are files, spoken beforehand by a program on our own computer. The browser's own speech differs from device to device, some browsers send the text to a server, and nobody can tell beforehand how long a sentence will last.
-* 182 files, 7.9 minutes, 2.5 MB together, 14 kB each on average. A game loads only what it may say, in the background, and never waits for it.
+* 185 files, 8.1 minutes, 2.5 MB together, 14 kB each on average. A game loads only what it may say, in the background, and never waits for it.
 * The fox never speaks while the child plays in time, nor while the game sounds. Whoever knows already what to do just plays, claps or taps, and the fox is silent.
 * If a file cannot be loaded, the words are only shown, as before.
 

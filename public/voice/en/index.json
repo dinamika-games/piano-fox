@@ -167,6 +167,11 @@
    "seconds": 3.036,
    "sha256": "3ed213958a46bdd9087e742f509584574ac3311b7f3818aa6d3b245e18e36091"
   },
+  "hello.piano.gone": {
+   "text": "I cannot hear your piano. Is it switched on?",
+   "seconds": 2.941,
+   "sha256": "01d7679ddb04afcebbe0ae2dab650ff5bcf58b67db8ee86dd82cf813fb858f03"
+  },
   "hello.piano.confirm": {
    "text": "I want to ask an adult something.",
    "seconds": 2.328,
@@ -502,6 +507,11 @@
    "seconds": 1.808,
    "sha256": "ca6f6c5f365c8a09527fbdca3a98c07cc09412ab6d7119178fba371d15918e44"
   },
+  "hurdles.begin-by-key": {
+   "text": "Read each note, and play it on any key you like!",
+   "seconds": 2.766,
+   "sha256": "ac2b38976845e4ca6e392b4a5271bea92fc965eb65697406761de4e638fff3f2"
+  },
   "hurdles.count-along": {
    "text": "Now you! Count along!",
    "seconds": 2.037,
@@ -616,6 +626,11 @@
    "text": "Clap once, and we go on.",
    "seconds": 1.865,
    "sha256": "dbec7799003e1c9f66c2ee549fd4bdf883746d0878c5ce099947819ed6ee3826"
+  },
+  "card.ready-by-key": {
+   "text": "Play any key, and we go on.",
+   "seconds": 2.272,
+   "sha256": "d9291f7cfdfc874601fe11193fccd937b2982a721b56583fb0608b0e4a4af6af"
   },
   "card.turn": {
    "text": "Please turn the phone sideways. The notes need the room.",

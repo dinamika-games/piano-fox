@@ -10,7 +10,7 @@ import { LastHeard, type Shown } from "./lastheard.ts";
 import "./heardcorner.css";
 
 export interface HeardOptions {
-  /** How the child plays: it decides which picture waits there. */
+  /** How the child plays, "keys" also for a digital piano on a cable: it decides which picture waits there. */
   by: "microphone" | "keys" | "claps";
   now(): number;
   /** Whether we would hear something now. */

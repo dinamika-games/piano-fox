@@ -21,7 +21,7 @@ const key = (asked: number, cents = 0, level = -32) => ({ key: asked, cents, cer
 function start(what: What, isOpen = true) {
   const seen: Scene[] = [];
   const ways: { scene: string; choices: readonly Choice[] }[] = [];
-  const kept: { tuning?: PianoTuning; level?: number | "forgotten"; key?: number } = {};
+  const kept: { tuning?: PianoTuning; level?: number | "forgotten"; key?: number; shift?: number } = {};
   const flow: HelloFlow = new HelloFlow(what, {
     onChange() {
       if (seen.at(-1) !== flow.scene) seen.push(flow.scene);
@@ -30,6 +30,7 @@ function start(what: What, isOpen = true) {
     onKey: (one) => (kept.key = one),
     onTuning: (tuning) => (kept.tuning = tuning),
     onLevel: (level) => (kept.level = level?.level ?? "forgotten"),
+    onMidi: (shift) => (kept.shift = shift),
   });
   if (isOpen) {
     flow.ask();
@@ -241,6 +242,83 @@ describe("Hello, piano!", () => {
     flow.ask();
     expect(flow.keysDone).toEqual([]);
     expect(flow.scene).toEqual({ is: "asks" });
+  });
+});
+
+describe("Hello, piano! with a digital piano on a cable", () => {
+  function connect() {
+    const one = start("piano", false);
+    one.flow.askForMidi();
+    one.flow.plugged();
+    one.flow.setHeardUntil(0);
+    return one;
+  }
+
+  it("asks for the five keys, and needs no network and no tuning", () => {
+    const { flow, seen, kept } = connect();
+    for (const one of ASKED_KEYS) {
+      expect(flow.scene).toMatchObject({ is: "key", key: one });
+      flow.addKey(one);
+    }
+    expect(seen.map(({ is }) => is)).toEqual(["asks", "key", "key", "key", "key", "key", "done"]);
+    expect(kept).toEqual({ shift: 0 });
+    expect(flow.isByMidi).toBe(true);
+  });
+
+  it("shows where the right key is, and does not take single wrong keys for a setting of the piano", () => {
+    const { flow } = connect();
+    for (const heard of [62, 72, 72, 48, 64]) {
+      flow.addKey(heard);
+      expect(flow.scene).toEqual({ is: "key", key: 60, isGlad: false, again: heard > 60 ? "further left" : "further right", heard });
+    }
+    expect(flow.choices).toEqual(["claps", "keys"]);
+    flow.addKey(60);
+    expect(flow.scene).toEqual({ is: "key", key: 62, isGlad: true });
+  });
+
+  it.each([12, -12, 24, 3])("asks an adult if all comes %i semitones higher, and keeps it only if they say yes", (semitones) => {
+    const { flow, kept } = connect();
+    const again = () => [1, 2, 3].forEach(() => flow.addKey(60 + semitones));
+    again();
+    expect(flow.scene).toEqual({ is: "confirm", semitones });
+    flow.measureAgain();
+    expect(flow.scene).toEqual({ is: "key", key: 60, isGlad: false });
+    expect(kept.shift).toBeUndefined();
+    again();
+    flow.confirm();
+    expect(kept.shift).toBe(semitones);
+    expect(flow.scene).toEqual({ is: "done" });
+  });
+
+  it("waits until it is switched on, and goes on after it was unplugged", () => {
+    const { flow, kept } = start("piano", false);
+    flow.askForMidi();
+    flow.unplugged();
+    expect(flow.scene).toEqual({ is: "trouble", problem: "midi" });
+    expect(flow.choices).toEqual(["again", "listen", "keys"]);
+    flow.plugged();
+    for (const one of [60, 62]) flow.addKey(one);
+    flow.setHeardUntil(100);
+    flow.unplugged();
+    flow.addKey(64);
+    flow.plugged();
+    flow.setHeardUntil(200);
+    expect([flow.scene, flow.notice]).toEqual([{ is: "key", key: 64, isGlad: false }, undefined]);
+    // With the microphone, all is as before.
+    flow.ask();
+    expect(flow.isByMidi).toBe(false);
+    flow.plugged();
+    flow.addKey(60);
+    expect(flow.scene).toEqual({ is: "asks" });
+    expect(kept).toEqual({});
+  });
+
+  it("helps if nobody plays", () => {
+    const { flow } = connect();
+    flow.setHeardUntil(NOBODY);
+    expect(flow.notice).toBe("nobody");
+    flow.setHeardUntil(NOBODY_FOR_LONG);
+    expect(flow.choices).toEqual(["claps", "keys"]);
   });
 });
 

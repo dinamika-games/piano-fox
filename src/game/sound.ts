@@ -53,11 +53,11 @@ export interface GameSound {
 
 /**
  * Fails if the microphone was asked for and cannot be had, or the network cannot be loaded; then nothing stays open.
- * `child`: whose claps are to be heard, as in `Clapping`.
+ * `child`: whose claps are to be heard, as in `Clapping`. `isTuned`: a digital piano plays, which is always in tune, whatever the microphone has once measured.
  */
-export async function openGameSound(listensFor: Mode | undefined, handlers: GameSoundHandlers, child = ""): Promise<GameSound> {
+export async function openGameSound(listensFor: Mode | undefined, handlers: GameSoundHandlers, child = "", isTuned = false): Promise<GameSound> {
   const storage = gameStorage();
-  const piano = loadPiano(storage);
+  const piano = isTuned ? undefined : loadPiano(storage);
   const evidence = new Evidence({ onPlayed: handlers.onPlayed, onUnclear: handlers.onUnclear, onLost: handlers.onLost, onComplete: handlers.onHeardUntil });
   let air: Air | undefined;
   let delay: DeviceDelay | undefined;

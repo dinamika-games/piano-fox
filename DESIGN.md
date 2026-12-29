@@ -332,7 +332,7 @@ What the loudspeaker plays, the microphone hears. Therefore:
 | Input | For | Notes |
 |---|---|---|
 | **Microphone** | Any piano | The main case |
-| **MIDI** (USB) | Digital pianos | Exact and immediate; preferred when present. In Chrome, Edge and desktop Firefox, also on Android; not on an iPhone or iPad |
+| **MIDI** (USB) | Digital pianos | Exact and immediate, without a microphone or a download; once an adult has connected it in "Hello, piano!", it is used instead of the microphone, and rhythms are played on any key. In Chrome, Edge and desktop Firefox, also in Chrome on Android; not on an iPhone or iPad: [docs/MIDI.md](docs/MIDI.md) |
 | **Clapping**, through the microphone | The rhythm games | Any device, no piano needed |
 | **Keys of the computer, or touch** | Trying it out, testing, and the rhythm games if clapping is not heard | Not for the stars of reading and songs |
 

@@ -5,7 +5,7 @@ Works are cited in full in [REFERENCES.md](REFERENCES.md).
 
 ## How it works
 
-1. **Evidence** (`src/hearing/evidence.ts`). For each key which the network believes to be struck, also if only a little (from 10% on), one event `{ what, seconds, certainty, source }` (`src/input/played.ts`). The keys of the computer and of the screen give the same with a certainty of 1, as MIDI will, and need no evidence.
+1. **Evidence** (`src/hearing/evidence.ts`). For each key which the network believes to be struck, also if only a little (from 10% on), one event `{ what, seconds, certainty, source }` (`src/input/played.ts`). The keys of the computer and of the screen give the same with a certainty of 1, as a digital piano on a cable does ([MIDI.md](MIDI.md)), and need no evidence.
 2. **Decision** (`src/hearing/decision.ts`). It compares these events with the expected keys, by **two thresholds**: a relaxed one for the expected keys, and a strict one for all others. That is the idea of Benetos, Klapuri and Dixon (2012).
 
 ### The certainty of a strike

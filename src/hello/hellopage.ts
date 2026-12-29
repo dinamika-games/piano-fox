@@ -18,6 +18,8 @@ import { createThing } from "../game/things.ts";
 import { forgetClaps, loadClaps, saveClaps } from "../hearing/clapstore.ts";
 import { gameStorage, loadPiano, savePiano } from "../hearing/pianostore.ts";
 import { ASKED_KEYS } from "../hearing/tuning.ts";
+import { askForMidi, canUseMidi, MidiKeys } from "../input/midi.ts";
+import { forgetMidi, loadMidi, saveMidi } from "../input/midistore.ts";
 import { describeProblem, platformOf } from "../input/problems.ts";
 import { keepScreenOnWhileUsed } from "../screen.ts";
 import { saveDelay } from "../sound/delaystore.ts";
@@ -51,6 +53,7 @@ const nameOf = (what: What, child: string) => (what === "piano" ? what : `${what
 export function needsHello(what: What, child = ""): boolean {
   if (seen.has(nameOf(what, child))) return false;
   const storage = gameStorage();
+  if (what === "piano" && loadMidi(storage) !== undefined) return false;
   return (what === "piano" ? loadPiano(storage) : loadClaps(storage, { child })) === undefined;
 }
 
@@ -82,6 +85,9 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   const now = () => performance.now() / 1000;
   let flow: HelloFlow;
   let ears: Ears | undefined;
+  /** Instead of `ears`: the digital piano on its cable, and its name. */
+  let midi: MidiKeys | undefined;
+  let midiName = "";
   /** Counts how often the microphone was opened, as an earlier one may still be on its way. */
   let turn = 0;
   let isClosed = false;
@@ -257,12 +263,16 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         say(says[what].welcome);
         const { place, placeForHands, permission, privacy, download } = TEXTS.before;
         // For who cannot read: what the fox talks about.
-        if (isNew) put(isPiano ? keys : clapping, adult([isPiano ? place : placeForHands, permission, privacy, ...(isPiano ? [download] : [])]));
+        if (!isNew) break;
+        const box = adult([isPiano ? place : placeForHands, permission, privacy, ...(isPiano ? [download] : [])]);
+        // Where the browser cannot do it, nothing is said about it.
+        if (isPiano && canUseMidi()) addTo(box, "button", TEXTS.midi.offer).addEventListener("click", () => void connect());
+        put(isPiano ? keys : clapping, box);
         break;
       }
       case "asks":
         say(says.asks);
-        if (isNew) put(adult([TEXTS.asks, TEXTS.before.privacy]));
+        if (isNew) put(adult(flow.isByMidi ? [TEXTS.midi.asks] : [TEXTS.asks, TEXTS.before.privacy]));
         break;
       case "opening":
         say(says.opening);
@@ -308,6 +318,11 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
       }
       case "confirm": {
         say(says.piano.confirm);
+        if ("semitones" in current) {
+          const { semitones } = current;
+          if (isNew) put(adult([fill(semitones < 0 ? TEXTS.midi.low : TEXTS.midi.high, { semitones: Math.abs(semitones) }), TEXTS.midi.question]));
+          break;
+        }
         const cents = Math.abs(Math.round(current.cents));
         if (isNew) put(adult([fill(current.cents < 0 ? TEXTS.confirm.flat : TEXTS.confirm.sharp, { cents }), TEXTS.confirm.question]));
         break;
@@ -322,7 +337,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         put(loadingBox, ...silence());
         break;
       case "done": {
-        say(current.cents === undefined && isPiano ? says.goOn : says[what].done);
+        say(current.cents === undefined && isPiano && !flow.isByMidi ? says.goOn : says[what].done);
         if (!isNew) break;
         act("cheer");
         keepDelay();
@@ -330,8 +345,14 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         break;
       }
       case "trouble": {
-        say(says.trouble);
+        say(current.problem === "midi" ? says.piano.gone : says.trouble);
         if (!isNew) break;
+        if (current.problem === "midi") {
+          const box = adult(TEXTS.midi.steps, true);
+          if (details !== "") addTo(box, "p", details, "hello-details");
+          put(box);
+          break;
+        }
         if (current.problem === "network") put(adult([TEXTS.network]));
         else {
           const { title, steps } = describeProblem(current.problem, platformOf(navigator));
@@ -357,6 +378,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   function resultOf({ cents, but }: Extract<Scene, { is: "done" }>): string[] {
     const { done } = TEXTS;
     const texts: string[] = [];
+    if (flow.isByMidi) texts.push(fill(TEXTS.midi.done, { name: midiName }));
     if (cents !== undefined) {
       const size = Math.abs(Math.round(cents));
       texts.push(size < IN_TUNE ? done.inTune : fill(cents < 0 ? done.flat : done.sharp, { cents: size }));
@@ -379,7 +401,8 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
 
   function choose(choice: Choice): void {
     const { is } = flow.scene;
-    if (choice === "listen" || (choice === "again" && (is === "trouble" || is === "key" || is === "claps"))) void listen();
+    if (choice === "again" && is === "trouble" && flow.isByMidi) void connect();
+    else if (choice === "listen" || (choice === "again" && (is === "trouble" || is === "key" || is === "claps"))) void listen();
     else if (choice === "again") flow.measureAgain();
     else if (choice === "yes") flow.confirm();
     else if (choice === "keys") leave("keys");
@@ -406,6 +429,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         if (level === undefined) forgetClaps(storage, child);
         else saveClaps(storage, { child, microphone: ears?.microphone ?? "" }, { level: level.level, measuredAt: Date.now() });
       },
+      onMidi: (shift) => saveMidi(storage, { name: midiName, shift }),
     });
     element.dataset.what = what;
     draw();
@@ -462,6 +486,41 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
     }
   }
 
+  /** An adult has chosen the digital piano. Whenever it is plugged in or switched on, it goes on by itself. */
+  async function connect(): Promise<void> {
+    endEars();
+    details = "";
+    const mine = turn;
+    const own = flow;
+    own.askForMidi();
+    try {
+      const access = await askForMidi();
+      if (isClosed || mine !== turn) return;
+      const look = () => {
+        if (keysOfIt.names.length > 0) own.plugged();
+        else own.unplugged();
+      };
+      const keysOfIt = new MidiKeys(access, (timeStamp) => timeStamp / 1000, {
+        onPlayed({ what }, name) {
+          if (document.hidden || what === "clap") return;
+          screen.used();
+          // Whoever plays knows already what to do.
+          speaker.stop();
+          midiName = name;
+          own.addKey(what);
+        },
+        onChange: look,
+      });
+      midi = keysOfIt;
+      look();
+    } catch (error) {
+      if (isClosed || mine !== turn) return;
+      console.warn(error);
+      details = String(error);
+      own.unplugged();
+    }
+  }
+
   function fail(problem: Parameters<HelloFlow["fail"]>[0], error: unknown): void {
     console.error(error);
     details = String(error);
@@ -506,6 +565,8 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
     keepDelay();
     ears?.stop();
     ears = undefined;
+    midi?.stop();
+    midi = undefined;
   }
 
   let heldSince: number | undefined;
@@ -513,6 +574,8 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   /** With each picture. */
   function update(): void {
     ears?.update();
+    // Nobody has to answer before the fox has finished.
+    if (midi !== undefined && !document.hidden && !speaker.isSpeaking) flow.setHeardUntil(now());
     if (!isShowing()) speaker.follow(words.text);
     if (toShow !== undefined && !speaker.isSpeaking) {
       const then = toShow;
@@ -613,6 +676,8 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   }
   function leave(by: Way | undefined): void {
     if (isClosed) return;
+    // From now on, the microphone hears the piano.
+    if (by === "piano" && !flow.isByMidi) forgetMidi(storage);
     close();
     onClose(by);
   }

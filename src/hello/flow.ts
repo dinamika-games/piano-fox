@@ -13,12 +13,13 @@ import { gainFor, MOST_CENTS, type PianoTuning, type TuningProblem } from "../he
 import type { NetworkState } from "../hearing/worker.ts";
 import type { Problem } from "../input/problems.ts";
 import type { SoundState } from "../live/sound.ts";
+import { HelloMidi, type HelloMidiState } from "./hellomidi.ts";
 
 export type What = "piano" | "hands";
 
 /** How the child can play now. */
 export type Way =
-  /** At the piano, with the microphone; what was learnt of it is kept. */
+  /** At the piano, with the microphone or a cable; what was learnt of it is kept. */
   | "piano"
   /** By clapping, with the microphone. */
   | "claps"
@@ -33,7 +34,7 @@ export type Again = "soft" | "unclear" | "disagrees" | "further left" | "further
 export type Scene =
   /** Before the browser asks, an adult reads what for. */
   | { is: "welcome" }
-  /** The browser asks for the microphone. */
+  /** The browser asks for the microphone, or for the digital piano. */
   | { is: "asks" }
   | { is: "opening" }
   /** The game shows what to do: it plays the five keys, or claps. */
@@ -50,12 +51,14 @@ export type Scene =
   | { is: "claps"; claps: number; again?: HandsProblem }
   /** Half a semitone or more: only an adult can tell whether these were the right keys. */
   | { is: "confirm"; cents: number }
+  /** The same with a digital piano, which sends all keys so many semitones too high. */
+  | { is: "confirm"; semitones: number }
   | { is: "failed"; problem: TuningProblem | HandsProblem }
   /** All is measured, but the network is not here yet. */
   | { is: "loading" }
   | { is: "done"; cents?: number; but?: "soft" | "loud" }
-  /** The microphone cannot be had, or not any more; or the network cannot. */
-  | { is: "trouble"; problem: Problem | "network" };
+  /** The microphone cannot be had, or not any more; or the network cannot, or no digital piano is there. */
+  | { is: "trouble"; problem: Problem | "network" | "midi" };
 
 /** Lies over the scene, and goes away by itself. */
 export type Notice =
@@ -75,6 +78,8 @@ export interface HelloHandlers {
   onTuning(tuning: PianoTuning): void;
   /** To be kept; `undefined`: to be forgotten, as an old level may be wrong as well. */
   onLevel(level: HandsLevel | undefined): void;
+  /** To be kept: the digital piano sends so many semitones too high. */
+  onMidi(shift: number): void;
 }
 
 /** In seconds without a key or a clap. */
@@ -93,6 +98,8 @@ export class HelloFlow {
   private readonly handlers: HelloHandlers;
   private piano = new HelloPiano();
   private hands = new HelloHands();
+  /** Instead of `piano`, if it is a digital one on a cable. */
+  private midi: HelloMidi | undefined;
   private current: Scene = { is: "welcome" };
   private toConfirm: PianoTuning | undefined;
   private network: NetworkState | undefined;
@@ -120,6 +127,11 @@ export class HelloFlow {
 
   get scene(): Scene {
     return this.current;
+  }
+
+  /** The piano is a digital one on a cable. */
+  get isByMidi(): boolean {
+    return this.midi !== undefined;
   }
 
   get notice(): Notice | undefined {
@@ -171,7 +183,7 @@ export class HelloFlow {
       case "done":
         return ["go on"];
       case "trouble":
-        return current.problem === "network" ? ["again", ...others] : ["again", "keys"];
+        return current.problem === "network" ? ["again", ...others] : current.problem === "midi" ? ["again", "listen", "keys"] : ["again", "keys"];
     }
   }
 
@@ -182,6 +194,42 @@ export class HelloFlow {
 
   /** The browser is going to ask. */
   ask(): void {
+    this.midi = undefined;
+    this.begin();
+  }
+
+  /** An adult has chosen the digital piano, and the browser is going to ask for it. */
+  askForMidi(): void {
+    this.midi = new HelloMidi();
+    this.begin();
+  }
+
+  /** It is there; perhaps again. */
+  plugged(): void {
+    const { is } = this.current;
+    if (this.midi === undefined || (is !== "asks" && is !== "trouble")) return;
+    this.busyAt = this.clearAt = undefined;
+    this.followMidi(this.midi.state);
+  }
+
+  /** It cannot be had, or not any more. What was played until then still counts. */
+  unplugged(): void {
+    if (this.midi !== undefined && this.current.is !== "done") this.show({ is: "trouble", problem: "midi" });
+  }
+
+  /** Of the digital piano. */
+  addKey(key: number): void {
+    if (this.midi === undefined || this.current.is !== "key") return;
+    const asked = this.current.key;
+    this.busyAt = this.now;
+    if (key === asked) {
+      this.clear.add(key);
+      this.clearAt = this.now;
+    } else this.tries++;
+    this.followMidi(this.midi.add(key), key === asked);
+  }
+
+  private begin(): void {
     this.piano = new HelloPiano();
     this.hands = new HelloHands();
     this.toConfirm = this.busyAt = this.clearAt = this.network = undefined;
@@ -296,17 +344,22 @@ export class HelloFlow {
     this.wasTooLoud = false;
     this.tries = 0;
     this.clear.clear();
-    if (this.what === "piano") this.followPiano(this.piano.state);
+    if (this.midi !== undefined) {
+      this.midi = new HelloMidi();
+      this.followMidi(this.midi.state);
+    } else if (this.what === "piano") this.followPiano(this.piano.state);
     else this.show({ is: "claps", claps: 0 });
   }
 
   /** An adult says that these were the right keys. */
   confirm(): void {
-    if (this.toConfirm !== undefined) this.use(this.toConfirm);
+    if (this.current.is === "confirm" && "semitones" in this.current) this.useMidi(this.current.semitones);
+    else if (this.toConfirm !== undefined) this.use(this.toConfirm);
   }
 
   /** On without what we wanted to know. */
   goOn(): void {
+    if (this.midi !== undefined) return this.useMidi(0);
     this.result = {};
     this.finish();
   }
@@ -330,6 +383,19 @@ export class HelloFlow {
     } else this.use(state.tuning);
   }
 
+  private followMidi(state: HelloMidiState, isGlad = false): void {
+    if (state.state === "done") return this.useMidi(0);
+    if (state.state === "shifted") return this.show({ is: "confirm", semitones: state.semitones });
+    const { key, heard } = state;
+    this.show({ is: "key", key, isGlad, ...(heard === undefined ? {} : { again: heard > key ? "further left" : "further right", heard }) });
+  }
+
+  private useMidi(shift: number): void {
+    this.handlers.onMidi(shift);
+    this.result = {};
+    this.finish();
+  }
+
   private use(tuning: PianoTuning): void {
     this.handlers.onTuning(tuning);
     const isSoft = tuning.level + 20 * Math.log10(gainFor(tuning.level)) < SOFTEST - STILL_SOFT;
@@ -339,7 +405,7 @@ export class HelloFlow {
   }
 
   private finish(): void {
-    const isReady = this.what === "hands" || this.network?.state === "ready";
+    const isReady = this.what === "hands" || this.midi !== undefined || this.network?.state === "ready";
     this.show(isReady ? { is: "done", ...this.result } : { is: "loading" });
   }
 

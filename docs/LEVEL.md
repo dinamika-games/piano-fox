@@ -50,6 +50,7 @@ The button in the upper right corner shows it, and changes it: at the piano, onl
 
 * **At first, it is the piano.** *Listen* needs no microphone, so the first question for it comes at the second sublevel, by "Hello, piano!". "Hello, hands!" comes at *Hurdles*. Each opens by itself only if it is needed (`needsHello`), and can be repeated in the same place, under *For an adult*.
 * **What the child chooses there**, or in the midst of a game, holds from then on, for one sitting of two hours, as the loudness of its claps. The next day it may be back at the piano.
+* **A digital piano on a cable** is also "at the piano". Then nobody has to clap: the clapping games are played on any key ([MIDI.md](MIDI.md)).
 * **What was learnt goes on:** the tuning, the loudness and the delay of the device are in the browser ([GAMES.md](GAMES.md#hello-piano-and-hello-hands)), and `time`, how late this child is, is kept here and given to each game. So the concert knows it from the run.
 
 ## Pause
@@ -135,6 +136,8 @@ It plays the whole level as a child does, once without a browser and once in Chr
 |---|---|
 | Without mistakes; hesitates; strikes wrong keys; leaves notes out; never quite exact; too fast; too slow; gives up and comes back another day; plays right, but is not heard at 7 of 100 strikes and unclearly at 3 | All six sublevels, ★★, and ★★★ on another day |
 | Without mistakes, on the keys of the computer | All six, without a star |
+| On a digital piano, whose cable is pulled out several times in the midst of a try | All six, ★★ and ★★★, without a mistake, an offer or any help |
+| Wrong keys and wrong moments, on a digital piano | All six, ★★ and ★★★ |
 | Only claps | *Listen* and *Hurdles*, then it needs a piano |
 | Nonsense: silence, always C, always E, any keys, up and down the keys, claps on and on, claps now and then | *Listen*, and nothing in any later game within four minutes each |
 
@@ -184,7 +187,7 @@ npm run robot                  # builds the page, and plays the level twice, sid
 npm run robot -- --seed 2      # with other mistakes
 ```
 
-It plays once without mistakes and once with wrong keys, notes left out and notes too late, on the keys of the computer. It leaves each game in the midst of it and comes back, answers the offers, and tells of each right strike which was called a mistake. On that first run there was none. With a recorded piano: `node tools/game/level.mjs piano`.
+It plays once without mistakes and once with wrong keys, notes left out and notes too late, on the keys of the computer. It leaves each game in the midst of it and comes back, answers the offers, and tells of each right strike which was called a mistake. On that first run there was none. With a recorded piano: `node tools/game/level.mjs piano`; with a made-up digital one: `midi` and `midi-mistakes`.
 
 **CI does not run it**, not even a short version:
 

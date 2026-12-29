@@ -395,9 +395,9 @@ export class Frame {
     return this.options.rules.kind === "ear" && this.current.is === "playing" && this.current.part.do === "find" && !this.awaitsQuiet;
   }
 
-  /** Whoever plays without a piano has to hear the tone, too. Returns whether it is an answer. */
+  /** Whoever plays without a piano has to hear the tone, too; a digital piano sounds by itself. Returns whether it is an answer. */
   private hearTouch({ what, source }: Played): boolean {
-    if (source === "microphone") return true;
+    if (source === "microphone" || source === "midi") return true;
     // No tone, but the largest key of the computer.
     if (what === "clap") {
       this.again();
