@@ -188,7 +188,7 @@ node tools/sounds/round.mjs                 # whole rounds: the fox, the count-i
 
 ### The games
 
-`games.html` has the first real games. **Stepping stones**: play the note on the next stone, and the fox jumps there. With *Microphone*, it listens to the piano; without, play on the keys of the computer (A S D F G are C D E F G) or on those on the screen. **Hurdles** is the second one: clap each note when it is due; without a microphone, the space bar or a tap anywhere is a clap. **Hide and seek** is the third one: an animal calls with a tone, play the same one; the round button or the space bar lets it call again. **The run** is the fourth one: play a phrase in time, on the piano, the keys of the computer or those on the screen; it also works on a phone held upright.
+`games.html` has the first real games. **Stepping stones**: play the note on the next stone, and the fox jumps there. With *Microphone*, it listens to the piano; without, play on the keys of the computer (A S D F G are C D E F G) or on those on the screen. **Hurdles** is the second one: clap each note when it is due; without a microphone, the space bar or a tap anywhere is a clap. **Hide and seek** is the third one: an animal calls with a tone, play the same one; the round button or the space bar lets it call again. **The run** is the fourth one: play a phrase in time, on the piano, the keys of the computer or those on the screen; it also works on a phone held upright. **Listen** and **The concert** are the first and the last sublevel of a level: in one, the game plays the whole song, and there is nothing to do but to listen, clap or sing; in the other, the child plays the whole song, a friend comes for each phrase, and at the end they play it once more as a band.
 
 Below is a very plain game, to try out what all games have in common: the notes in the landscape with the fox on them, the rules, the beat, the pause. The computer can play by itself, with and without mistakes. [docs/GAMES.md](docs/GAMES.md) tells how to write a game. To check it by numbers, in Chrome:
 
@@ -199,6 +199,8 @@ node tools/game/listen.mjs                  # from the sound to the picture: a r
 node tools/game/hideandseek.mjs            # "Hide and seek": played by the computer, by a finger, and by a recorded piano while the game hears itself
 node tools/game/hurdles.mjs                 # "Hurdles": played by the computer, what covers what, and recorded claps as the microphone
 node tools/game/run.mjs                     # "The run": played by the computer, what covers what, and recorded pianos as the microphone; about half an hour
+node tools/game/concert.mjs                 # "Listen" and "The concert": the same as for "The run"
+node tools/game/wholesong.mjs               # recorded pianos play the whole song in exact time, without a browser; about ten minutes for all four
 node tools/decision/gaps.mjs                # the same without a browser, with pieces of the sound lost
 node tools/decision/missed.mjs              # how often a missed tone makes a right one wrong, with made-up children
 python tools/stones/make.py                 # makes public/stones/ again

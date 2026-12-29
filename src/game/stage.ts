@@ -111,6 +111,8 @@ export class Stage implements Game {
   private readonly actor: FoxActor;
   private foxes: ReadonlyMap<string, FoxPictures> = new Map();
   private foxHeight = 0;
+  private grown: number | undefined;
+  private leastGround = 0;
   private width = 0;
   private height = 0;
   private phrase = 0;
@@ -230,6 +232,21 @@ export class Stage implements Game {
   /** Keys for the fingers, over the meadow. */
   showKeys(keys: HTMLElement | undefined): void {
     this.keys.replaceChildren(...(keys === undefined ? [] : [keys]));
+    // With several lines on a phone, the lowest one would lie behind them.
+    const least = keys !== undefined && this.options.whole === true ? LEAST_KEYS : 0;
+    if (least === this.leastGround) return;
+    this.leastGround = least;
+    this.fit();
+  }
+
+  /**
+   * The fox is so high from now on, in CSS pixels, and the notes are hidden: only when nothing is to be read any more, until the
+   * next try. Name its movements in `GameKind.large`.
+   */
+  growFox(height: number): void {
+    this.grown = height;
+    this.foxHeight = height;
+    this.element.classList.add("game-over");
   }
 
   /** Only in ear games: the child wants to hear it once more. That costs nothing. */
@@ -275,7 +292,7 @@ export class Stage implements Game {
     this.height = height;
     const { song } = this;
     const { fingers, rhythm, track, room = track, upright, whole = false } = this.options;
-    const plan = (this.plan = planStage(width, height, { song, phrases: song?.phrases.map((_, i) => i) ?? [], phrase: this.phrase, whole, fingers, rhythm, room, upright }));
+    const plan = (this.plan = planStage(width, height, { song, phrases: song?.phrases.map((_, i) => i) ?? [], phrase: this.phrase, whole, fingers, rhythm, room, upright, least: this.leastGround }));
     this.element.classList.toggle("game-upright", plan.turn);
     // NOTE: The scene ends above what the device covers at the bottom, but the meadow goes on to the edge.
     const below = this.element.clientHeight - (this.scene.offsetTop + height);
@@ -307,11 +324,19 @@ export class Stage implements Game {
   }
 
   private fittingFox(seen: Sheet["seen"]): number {
+    if (this.grown !== undefined) return this.grown;
     const { track } = this.options;
     return track === undefined ? foxHeightFor(seen) : track.fox * (seen.at(0)?.lineDistance ?? 0);
   }
 
   begin(part: Part): void {
+    if (this.grown !== undefined) {
+      this.grown = undefined;
+      this.element.classList.remove("game-over");
+      this.fit();
+    }
+    // Nobody has to play, so they would only be in the way.
+    this.element.classList.toggle("game-hears", part.do === "hear");
     if (part.song !== undefined && part.song !== this.song) {
       const { foxHeight } = this;
       this.setSong(part.song);

@@ -9,8 +9,10 @@ import { attachKeys } from "../input/pagekeys.ts";
 import type { Mode } from "../input/played.ts";
 import type { Beat } from "../judge/beat.ts";
 import type { Passage } from "../judge/passage.ts";
+import type { RepetitionState } from "../judge/repetition.ts";
 import { Timekeeper, type TimekeeperState } from "../judge/timekeeper.ts";
 import type { Hand } from "../music/abc.ts";
+import type { BandNote } from "../music/band.ts";
 import { keepScreenOn } from "../screen.ts";
 import type { Strike } from "../sound/strike.ts";
 import { fill, GAME_TEXTS as TEXTS, noteName, TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS } from "../texts.ts";
@@ -22,12 +24,15 @@ import type { GameKind } from "./game.ts";
 import { type Part, type RulesChoice, rulesOf } from "./rules.ts";
 import { type GameSound, openGameSound } from "./sound.ts";
 import { createScreenKeys } from "./screenkeys.ts";
+import { type Performance, PerformanceWatcher } from "./stars.ts";
 import { Stage } from "./stage.ts";
 
 /** Plain data, to be kept with the session of the child. */
 export interface KeptGame {
   rules?: unknown;
   time?: Partial<TimekeeperState>;
+  /** For the stars. */
+  watched?: unknown;
 }
 
 export interface GameOptions {
@@ -41,6 +46,8 @@ export interface GameOptions {
   kept?: KeptGame;
   /** After each change, so that the child goes on at the same place whenever the page is closed. */
   keep?(state: KeptGame): void;
+  /** A song or the concert is won. It comes before the band plays, so nothing is lost if the child leaves then. For `starsAfter`. */
+  onWon?(performance: Performance): void;
   /** `isDone`: it was played to its end. */
   onClose(isDone: boolean): void;
 }
@@ -57,12 +64,15 @@ const REST = 25;
 
 /** `element` is that of the stage, on the page until `close`. */
 export function openGame(parent: HTMLElement, options: GameOptions): { element: HTMLElement; close(): void } {
-  const { game: kind, rules: choice, fingers, coat, kept = {}, keep, onClose } = options;
+  const { game: kind, rules: choice, fingers, coat, kept = {}, keep, onWon, onClose } = options;
   const isClapped = choice.kind === "clapping" || choice.kind === "woodpecker";
+  /** Nobody is judged, so the microphone stays off. */
+  const isListened = choice.kind === "listen";
   const own = "song" in choice ? choice.song : undefined;
   const rules = rulesOf(choice, kept.rules);
   const song = own ?? ("song" in rules.next ? rules.next.song : undefined);
   const rhythm: Hand | undefined = isClapped && song !== undefined ? ((choice as { hand?: Hand }).hand ?? song.written.hands[0].hand) : undefined;
+  const watcher = choice.kind === "song" || choice.kind === "concert" ? new PerformanceWatcher(choice.kind, choice.song, kept.watched) : undefined;
   const clock = new PageClock();
   const keeper = new Timekeeper(kept.time);
   let sound: GameSound | undefined;
@@ -82,7 +92,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     track: kind.track,
     room: kind.room,
     upright: kind.upright,
-    whole: choice.kind === "concert",
+    whole: choice.kind === "concert" || isListened,
     moment: () => frame?.moment() ?? { now: clock.now(), isWaiting: false, secondsPerBeat: 0.75 },
     pulse: () => sound?.air.pulse,
     foxHeight: kind.foxHeight,
@@ -121,7 +131,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   const isEar = choice.kind === "ear";
   // Only without the microphone: who sits at a piano needs them not. For the ear, they show which key it is, as no note does.
   const asked = "drawn" in choice ? choice.drawn.tones : (song?.phrases.flatMap(({ notes }) => notes.map(({ key }) => key)) ?? []);
-  const screenKeys = isClapped || asked.length === 0 ? undefined : createScreenKeys(asked, keys);
+  const screenKeys = isClapped || isListened || asked.length === 0 ? undefined : createScreenKeys(asked, keys);
   const isPlaying = () => frame?.status.is === "playing" || frame?.status.is === "between";
   const isDrawn = () => isPlaying() || frame?.status.is === "late";
   const endKeys = attachKeys(keys, isPlaying);
@@ -170,14 +180,15 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   }
 
   /** What the game itself plays: tones, or knocks. */
-  function play({ notes }: Passage, beat: Beat) {
+  function play({ notes }: Passage, beat: Beat, band: readonly BandNote[] = []) {
     const { piano } = sound as GameSound;
     const strikes = notes.flatMap(({ keys, start, length }): Strike[] => {
       const seconds = start * beat.length;
       if (keys === "clap") return [{ key: KNOCK_KEY, seconds, length: Math.min(0.2, (length * beat.length) / 2) }];
       return keys.map((key) => ({ key, seconds, length: length * beat.length }));
     });
-    return piano.play(strikes, beat.start);
+    const others = band.map(({ key, start, length }): Strike => ({ key, seconds: start * beat.length, length: length * beat.length }));
+    return piano.play([...strikes, ...others], beat.start);
   }
 
   function onStatus(status: Status): void {
@@ -234,8 +245,8 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     let opened: GameSound;
     try {
       const [foxes, ready] = await Promise.all([
-        Promise.all(names.map(async (name) => [name, await loadFox(name, stage.foxPixels, coat)] as const)),
-        openGameSound(listens ? mode : undefined, {
+        Promise.all(names.map(async (name) => [name, await loadFox(name, (kind.large?.movements.includes(name) ? 2 : 1) * stage.foxPixels, coat)] as const)),
+        openGameSound(listens && !isListened ? mode : undefined, {
           onPlayed: (played) => frame?.add(played),
           onUnclear: (seconds) => frame?.addUnclear(seconds),
           onLost: (from, to) => frame?.addLost(from, to),
@@ -247,6 +258,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
           onFailure: (error) => fail(error, listens),
         }),
         loadThings(kind.things ?? [], stage.foxSize),
+        loadThings(kind.large?.things ?? [], 2 * stage.foxSize),
       ]);
       stage.setFoxes(new Map(foxes));
       opened = ready;
@@ -261,12 +273,15 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     frame = new Frame({
       rules, keeper,
       air: opened.air,
-      games: [stage, game],
+      games: watcher === undefined ? [stage, game] : [stage, game, watcher],
       now: () => clock.now(),
       sound: play,
       written: song?.written,
       onStatus,
-      onChange: () => keep?.({ rules: rules.state, time: keeper.state }),
+      onChange(change) {
+        keep?.({ rules: rules.state, time: keeper.state, watched: watcher?.state });
+        if (change === "all won" && watcher !== undefined) onWon?.(watcher.resultOf((rules.state as RepetitionState).finished));
+      },
     });
     // Until the first report, the microphone has told nothing.
     if (opened.listens) frame.setHeardUntil(-Infinity);

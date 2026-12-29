@@ -4,7 +4,7 @@
 A little fox runs, jumps over hurdles, sneaks past a sleeping bear, digs, climbs, rafts and dances. It does so because the child reads a note and plays it on the piano at home, or claps a rhythm; the computer, tablet or phone listens through its microphone. Everything runs in the browser.
 There are five worlds with ten levels each, and every level is a different old, famous song. The right hand starts, then the left, then the two take turns, and finally they play together.
 
-**Status:** step 1 (section 13) has begun, and the first four games can be tried out: *Stepping stones*, *Hurdles*, *Hide and seek* and *The run* (2026-12-29). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md); the works we build on are listed in [docs/REFERENCES.md](docs/REFERENCES.md). The decisions we need from you are in section 14.
+**Status:** step 1 (section 13) has begun, and the first four games can be tried out: *Stepping stones*, *Hurdles*, *Hide and seek* and *The run*, and with them the first and the last sublevel, *Listen* and *The concert* (2026-12-29). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md); the works we build on are listed in [docs/REFERENCES.md](docs/REFERENCES.md). The decisions we need from you are in section 14.
 
 # Game design
 
@@ -45,6 +45,9 @@ It has six **sublevels**, each about two to four minutes long. Each can be repea
 * **The ear comes before the eye.** The child knows how the song sounds before reading it. Training the ear was among the few things which improved sight-reading in the meta-analysis of Mishra (2014; survey, section 3).
 * In the sublevels 2 to 4 the child **chooses between two games**, as soon as it knows two. Both use the same notes of the song, so either is fine.
 * The first level starts with the four simplest games. After that, a level introduces at most **one new game**, and never together with a difficult new note.
+
+* **Listen** plays the whole song three times: slowly, once more to clap along, and at its own tempo with a band. It judges nothing, and the microphone is off ([docs/GAMES.md](docs/GAMES.md#listen)).
+* **In the concert, a friend from the meadow comes for each finished phrase.** With the microphone, the band is silent while the child plays; when the song is won, it plays it once more as a reward (section 8, and [docs/GAMES.md](docs/GAMES.md#the-concert)). Until the animals of the solved cases are there, the band are the mouse, the hedgehog, the rabbit and the hare.
 
 ### The rules under the games
 
@@ -180,7 +183,7 @@ Each level has three stars:
 * ★★ **the beat**: the concert at the tempo of the song.
 * ★★★ **by heart or by surprise**: the concert on another day, without any help.
 
-The third star needs another day on purpose: what counts is what stays.
+The third star needs another day on purpose: what counts is what stays. What "help" is, and all else which this leaves open: [docs/GAMES.md](docs/GAMES.md#the-stars).
 
 * **The morning round.** A session starts with two or three short phrases from earlier levels, chosen by how long ago and how shaky they were. That mixes old and new: beginners on the clarinet who practised in mixed order played faster at a later test (Stambaugh, 2011).
 * **What the fox collects:** each song won brings a clue for the notebook, and its animal into the band of the world. At the end of the world, the band plays the ten songs with the child.
@@ -312,7 +315,7 @@ The list was written from memory: before a song goes in, its melody is compared 
 What the loudspeaker plays, the microphone hears. Therefore:
 
 * **The game and the child take turns.** While the fox plays, the computer does not listen. What counts is when something was struck, not when we recognize it, so a child who begins right afterwards is heard ([docs/BEAT.md](docs/BEAT.md)). In ear games, a key of the computer or the screen counts already while the last tone sounds, as it cannot be mistaken for the game; and if the microphone has noticed a strike during the call, the call soon comes again.
-* While the child plays, there is **no accompaniment**, only a visible beat and a soft tick.
+* While the child plays, there is **no accompaniment**, only a visible beat and a soft tick. Neither does the band answer in the rests of the concert: a piano is heard surely only about 0.6 s after the end of a tone of the game, and the rests of the first song last 1.1 s. It plays when the song is over.
 * A tick and a clap are both short. The tick is therefore a soft, low tone (below 1 kHz), but above A5, the highest key of the songs, as the network takes it for a key (about 960 Hz; [docs/DECISION.md](docs/DECISION.md)). And claps are looked for well above it (from 2 kHz).
 * With **headphones or a MIDI cable**, the band accompanies the child. This is an option for the set-up.
 * The tones of the game are tuned to the child's piano, since old pianos are often a little flat. They are recorded piano tones, made so that low keys can also be heard on a phone ([docs/SOUNDS.md](docs/SOUNDS.md)).
@@ -494,6 +497,8 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/sound/air.ts` | Who has the turn: when the microphone does not count, the ticks, and how late the game hears itself, which it learns from its own ticks ([docs/BEAT.md](docs/BEAT.md)) | Plain TypeScript |
 | `src/game/frame.ts`, `rules.ts`, `game.ts` | The frame of all games: joins the rules, the judge, the beat, the sound and the hearing, and tells a game what there is to draw; without a browser ([docs/GAMES.md](docs/GAMES.md)) | Plain TypeScript |
 | `src/game/stage.ts`, `stageplan.ts`, `foxactor.ts`, `foxview.ts`, `meadow.ts` | What all games show: the landscape, the staff, the fox; the shares of the screen and the way of the fox without a browser | SVG, a small 2D canvas, layers moved by CSS |
+| `src/game/listening.ts`, `stars.ts` | The game plays and nobody is judged; which stars a sublevel brings; without a browser | Plain TypeScript |
+| `src/music/band.ts` | What a band plays to any tune | Plain TypeScript |
 | `src/game/gamepage.ts`, `sound.ts` | Opens a game: the sound, the microphone, the start, the pause, the questions | The same |
 | `src/gamespage.ts`, `src/games/trial.ts` | The page `games.html`, for developers, with a very plain game | The same |
 | `src/game/beatpicture.ts`, `beatview.ts` | The visible beat: a ball which hops around a ring; the first without a browser | SVG |

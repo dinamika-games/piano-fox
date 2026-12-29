@@ -11,6 +11,7 @@ import type { Timekeeper } from "../judge/timekeeper.ts";
 import type { News, NoteVerdict } from "../judge/try.ts";
 import { Waiting } from "../judge/waiting.ts";
 import type { WrittenSong } from "../music/abc.ts";
+import type { BandNote } from "../music/band.ts";
 import type { Air, Sounding } from "../sound/air.ts";
 import type { Game, GameEvent, HeardTime, Moment } from "./game.ts";
 import type { AnyChange, Answer, Next, Part, Rules } from "./rules.ts";
@@ -70,8 +71,8 @@ export interface FrameOptions {
   air: Air;
   /** The clock of all which is played, e.g., `PageClock.now`. */
   now(): number;
-  /** Sounds the passage from `beat.secondsAt(0)` on: tones, or knocks for claps. */
-  sound(passage: Passage, beat: Beat): Sounding & { stop(): void };
+  /** Sounds the passage from `beat.secondsAt(0)` on: tones, or knocks for claps, and with them the band, if there is one. */
+  sound(passage: Passage, beat: Beat, band?: readonly BandNote[]): Sounding & { stop(): void };
   /** For the distance of a wrong tone. */
   written?: WrittenSong;
   onStatus?(status: Status): void;
@@ -222,7 +223,7 @@ export class Frame {
       if (this.behind < CAUGHT_UP) this.begin();
       return this.draw();
     }
-    if (is === "playing" && this.isLate()) {
+    if (is === "playing" && !this.onlySounds && this.isLate()) {
       this.halt();
       this.become({ is: "late" });
       return this.draw();
@@ -271,6 +272,11 @@ export class Frame {
     return this.lateSince !== undefined && now - this.lateSince >= LATE_FOR;
   }
 
+  /** The game plays, and nobody has to be heard. */
+  private get onlySounds(): boolean {
+    return this.current.is === "playing" && this.current.part.do === "hear";
+  }
+
   private begin(): void {
     const { rules, keeper, air, games, now } = this.options;
     const { next } = rules;
@@ -278,7 +284,7 @@ export class Frame {
     if (next.do === "done") return this.become({ is: "done" });
     this.lateSince = undefined;
     // Also at the start: while the network was loaded, nobody could listen.
-    if (this.behind > LATE) return this.current.is === "late" ? undefined : this.become({ is: "late" });
+    if (this.behind > LATE && next.do !== "hear") return this.current.is === "late" ? undefined : this.become({ is: "late" });
     const { measuredDelay } = air;
     if (measuredDelay !== undefined) keeper.setDevice({ microphone: measuredDelay, output: air.output });
     const one = rules.newTry(keeper.rule());
@@ -419,10 +425,11 @@ export class Frame {
     if (news.what === "play") {
       this.beat = news.beat;
       this.strikes = strikesOf(news.passage, news.beat);
-      this.sounding = sound(news.passage, news.beat);
+      const band = this.current.is === "playing" ? this.current.part.band : undefined;
+      this.sounding = sound(news.passage, news.beat, band);
       air.add(this.sounding, rules.kind === "ear" ? this.strikes : []);
       this.awaitsQuiet = true;
-      this.tell({ what: "sounds", passage: news.passage, beat: news.beat });
+      this.tell({ what: "sounds", passage: news.passage, beat: news.beat, band });
     }
     // Playing freely has no "same again": a pause is only a pause, and what was played stays.
     const change = this.isHalting && rules.kind === "free" ? undefined : rules.hear(news);

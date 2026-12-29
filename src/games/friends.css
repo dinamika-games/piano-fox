@@ -1,0 +1,73 @@
+/* The friends of the fox on the meadow, see `friends.ts`, and the petals at the end of the concert. */
+
+.friends,
+.petals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.petals {
+  overflow: hidden;
+}
+
+.friend {
+  position: absolute;
+  animation: friend-comes 0.7s ease-out;
+  transition: left 0.6s, top 0.6s;
+}
+
+.friend[hidden] {
+  display: none;
+}
+
+@keyframes friend-comes {
+  from {
+    transform: translateY(calc(1.3 * var(--tall)));
+  }
+
+  70% {
+    transform: translateY(calc(-0.2 * var(--tall)));
+  }
+}
+
+.petal {
+  position: absolute;
+  top: -2rem;
+  border-radius: 80% 10% 80% 30%;
+  background: #f6b5a6;
+  opacity: 0;
+  animation: petal-falls var(--takes) linear var(--waits) both;
+}
+
+.petal:nth-child(3n) {
+  background: #fbd9a0;
+}
+
+.petal:nth-child(4n) {
+  background: #cfdcf2;
+}
+
+@keyframes petal-falls {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(var(--drifts), 110vh) rotate(var(--turns));
+  }
+}
+
+/* Less motion: who comes is simply there, and nothing falls. */
+@media (prefers-reduced-motion: reduce) {
+  .friend {
+    animation: none;
+    transition: none;
+  }
+
+  .petals {
+    display: none;
+  }
+}

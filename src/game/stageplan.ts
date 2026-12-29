@@ -22,6 +22,8 @@ export interface StageOptions {
   room?: Room;
   /** As in `GameKind`. */
   upright?: boolean;
+  /** In CSS pixels: the notes leave so much free at the bottom, for keys on the screen. */
+  least?: number;
 }
 
 export interface StagePlan {
@@ -53,7 +55,7 @@ const LARGEST_BEAT = 132;
 const NARROW = 500;
 
 /** `width` and `height` are without what the notch covers. */
-export function planStage(width: number, height: number, { song, phrases, phrase, whole, fingers, rhythm, room, upright = false }: StageOptions): StagePlan {
+export function planStage(width: number, height: number, { song, phrases, phrase, whole, fingers, rhythm, room, upright = false, least: lowest = 0 }: StageOptions): StagePlan {
   const { device, turn, bar, music, hands } = planScreen(width, height, rhythm !== undefined || song === undefined, upright || rhythm !== undefined || song === undefined);
   /** On a phone held upright, a staff needs all the width it can get. */
   const isNarrow = upright && rhythm === undefined && width < NARROW && width < height;
@@ -63,7 +65,7 @@ export function planStage(width: number, height: number, { song, phrases, phrase
     return { device, turn: false, bar, music: { width, height: 0 }, shown: [], ground: Math.round(ONLY_GROUND * height), help: hands, beat: LARGEST_BEAT };
   }
   const layoutWith = (ground: number) => planLayout(song, { phrases: shown, fingers, rhythm, room, device, width: music.width, height: height - bar - ground });
-  const grounds = GROUNDS.map((share) => Math.round(Math.max(share * height, hands)));
+  const grounds = GROUNDS.map((share) => Math.round(Math.max(share * height, hands, lowest)));
   const least = layoutWith(grounds[grounds.length - 1]);
   const isGood = (layout: Layout) =>
     layout.ahead === least.ahead &&

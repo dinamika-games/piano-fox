@@ -249,6 +249,10 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Missing, on a quiet computer: `node tools/game/run.mjs hear --quiet 8` with the Kawai, the Yamaha, and wrong tones; other programs were too busy for it
   - 👤 Missing before the box is ticked: children at a real piano, and the Galaxy A15. Watch whether they understand without words that the flower means the key and the paw print the time, and whether they read, or only follow the fox
 - [ ] Listen, and the concert
+  - `src/games/listen.ts` and `concert.ts`, to be tried on `games.html`. What one sees and hears, why the band only plays after the song, and what we measured: [docs/GAMES.md](docs/GAMES.md#listen)
+  - For the screen of the level: `openGame` gives out what was played with `onWon`, and `starsAfter` in `src/game/stars.ts` tells the stars; [how we read the rules](docs/GAMES.md#the-stars). Open the concert with `kept.time` of an earlier sublevel, so that the delay is known
+  - 👤 Listen to the band: nobody has heard it yet
+  - 👤 Missing before the box is ticked: children at a real piano, and the Galaxy A15. Watch whether three times is too long for *Listen*, and whether the friends distract from the notes
 - [ ] The help: keyboard picture, hands with fingers, the tone heard last
 
 ### Around it

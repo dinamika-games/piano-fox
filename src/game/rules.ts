@@ -1,9 +1,10 @@
 // One form for all rules of a game, so that the frame can drive any of them: songs and the concert (`repetition.ts`),
-// clapping (`rhythm.ts`), reading and ear games (`rounds.ts`), and playing freely. It decides nothing
+// clapping (`rhythm.ts`), reading and ear games (`rounds.ts`), playing freely, and only listening. It decides nothing
 // itself. Knows no browser.
 
 import type { Hand } from "../music/abc.ts";
 import type { Song } from "../music/song.ts";
+import { type BandNote, bandOf } from "../music/band.ts";
 import type { Trouble } from "../judge/doubt.ts";
 import { DrawnCalls, type DrawnCallsOptions } from "../judge/drawncalls.ts";
 import { DrawnNotes, type DrawnNotesOptions } from "../judge/drawnnotes.ts";
@@ -16,11 +17,16 @@ import { type RoundChange, Rounds } from "../judge/rounds.ts";
 import type { TimeRule } from "../judge/timing.ts";
 import type { News, NoteVerdict, Try } from "../judge/try.ts";
 import { Waiting } from "../judge/waiting.ts";
+import { Listening } from "./listening.ts";
 
 /** Which rules a game has. All but "ear", "free" and drawn notes need a song. */
 export type RulesChoice =
   /** In time, phrase by phrase, or all of the song. */
-  | { kind: "song" | "concert"; song: Song }
+  | { kind: "song"; song: Song }
+  /** `encore`: when it is won, a band plays the song once more, and the child listens. */
+  | { kind: "concert"; song: Song; encore?: boolean }
+  /** The game plays the whole song several times, the last time with a band. Nothing is judged. */
+  | { kind: "listen"; song: Song }
   /** Each note until it is right, without a beat. `phrases`: which ones, as indices of `song.phrases`; without it, all. */
   | { kind: "reading"; song: Song; phrases?: readonly number[] }
   /** The same, but the game draws the notes by lot, and those which were wrong come more often. */
@@ -41,8 +47,9 @@ export interface Part {
    * - "find": without a beat, each note until it is right
    * - "ready": the game waits for one clap, whenever it comes, as nobody seemed to be there
    * - "free": whatever one likes
+   * - "hear": nothing, the game plays; whoever likes claps along or sings
    */
-  do: "play" | "find" | "ready" | "free";
+  do: "play" | "find" | "ready" | "free" | "hear";
   /** Of the first note of the passage, as an index of `song.phrases`; `Expected.phrase` counts on from it. */
   phrase: number;
   passage: Passage;
@@ -54,6 +61,8 @@ export interface Part {
   tempo?: number;
   /** The game sounds it first. */
   soundsFirst: boolean;
+  /** What sounds with the notes when the game plays them. */
+  band?: readonly BandNote[];
   /** If single tones were drawn by lot: which ones may come now, and which in the end, from low to high. */
   tones?: { now: readonly number[]; all: readonly number[] };
   /** Only for the ear: the child has tried so often that the right key is to be shown. */
@@ -78,8 +87,8 @@ export type Next =
   | { do: "done" };
 
 export type Answer = "game" | "break" | "again";
-/** What came of a try, or happened in the midst of it. */
-export type AnyChange = Change | RhythmChange | RoundChange;
+/** What came of a try, or happened in the midst of it. "heard": the game has played it to its end, and nothing was judged. */
+export type AnyChange = Change | RhythmChange | RoundChange | "heard";
 
 export interface Rules {
   /** The kind of `RulesChoice`. */
@@ -105,8 +114,13 @@ const PLAIN = { soundsFirst: false, showKeys: false, countAlong: false, wins: fa
 export function rulesOf(choice: RulesChoice, state?: unknown): Rules {
   switch (choice.kind) {
     case "song":
-    case "concert":
       return songRules(choice.kind, choice.song, state);
+    case "concert": {
+      const rules = songRules(choice.kind, choice.song, state);
+      return choice.encore === true ? withEncore(rules, choice.song, state) : rules;
+    }
+    case "listen":
+      return listenRules(choice.song, state);
     case "reading": {
       if ("drawn" in choice) return drawnRules(choice.drawn, state);
       const { song, phrases = song.phrases.map((_, i) => i) } = choice;
@@ -146,6 +160,77 @@ function songRules(kind: "song" | "concert", song: Song, state: unknown): Rules 
     setTooSoft() {},
     get state() {
       return repetition.state;
+    },
+  };
+}
+
+/** The whole song. NOTE: At one tempo, that of its beginning, as a `Beat` has only one. */
+function heardPart(song: Song, tempo: "slow" | "song", withBand: boolean): Part & { tempo: number } {
+  const passage = passageOf(song, song.phrases);
+  return { ...PLAIN, do: "hear", phrase: 0, passage, tempo: song.phrases[0].tempo[tempo], soundsFirst: true, ...(withBand ? { band: bandOf(passage, song.written.sharps) } : {}) };
+}
+
+/** Whether all was heard, or it was stopped. */
+const wasHeard = (news: News) => news.what === "end" && news.ending.open.length === 0;
+
+/** The song three times: slowly to listen, the same to clap along, and at its own tempo with the band. */
+function listenRules(song: Song, state: unknown): Rules {
+  const rounds = [heardPart(song, "slow", false), heardPart(song, "slow", false), heardPart(song, "song", true)];
+  const kept = (state as { heard?: unknown } | undefined)?.heard;
+  let heard = typeof kept === "number" && rounds[kept] !== undefined ? kept : 0;
+  return {
+    kind: "listen",
+    get next(): Next {
+      const part = rounds.at(heard);
+      return heard >= rounds.length || part === undefined ? { do: "done" } : { ...part, progress: { won: heard, of: rounds.length } };
+    },
+    newTry() {
+      const { next } = this;
+      return next.do === "hear" ? new Listening(next.passage, next.tempo as number) : undefined;
+    },
+    hear(news) {
+      if (news.what !== "end") return undefined;
+      if (!wasHeard(news)) return "stopped";
+      heard++;
+      return heard === rounds.length ? "all won" : "heard";
+    },
+    isExcused: () => true,
+    answer() {},
+    skip: () => void heard++,
+    setTooSoft() {},
+    get state() {
+      return { heard };
+    },
+  };
+}
+
+/** The reward: nobody needs to be heard any more, so all may sound together. Whoever leaves before gets it the next time. */
+function withEncore(rules: Rules, song: Song, state: unknown): Rules {
+  const encore = heardPart(song, "song", true);
+  let isOver = (state as { encored?: unknown } | undefined)?.encored === true;
+  const isEncore = () => !isOver && rules.next.do === "done";
+  return {
+    kind: rules.kind,
+    get next(): Next {
+      return isEncore() ? encore : rules.next;
+    },
+    newTry: (time) => (isEncore() ? new Listening(encore.passage, encore.tempo) : rules.newTry(time)),
+    hear(news) {
+      if (!isEncore()) return rules.hear(news);
+      if (news.what !== "end") return undefined;
+      if (!wasHeard(news)) return "stopped";
+      isOver = true;
+      return "heard";
+    },
+    isExcused: (verdict) => rules.isExcused(verdict),
+    answer: (answer) => rules.answer(answer),
+    skip() {
+      if (isEncore()) isOver = true;
+      else rules.skip();
+    },
+    setTooSoft: () => rules.setTooSoft(),
+    get state() {
+      return { ...(rules.state as object), encored: isOver };
     },
   };
 }

@@ -21,6 +21,7 @@ const CHOICES: Record<RulesChoice["kind"], RulesChoice> = {
   woodpecker: { kind: "woodpecker", song: SONG },
   ear: EAR,
   free: { kind: "free", seconds: 10 },
+  listen: { kind: "listen", song: SONG },
 };
 type Ask = GameEvent & { what: "ask" };
 

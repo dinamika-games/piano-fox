@@ -13,7 +13,7 @@ import type { Beat } from "../judge/beat.ts";
 import type { Distance } from "../judge/distance.ts";
 import type { Expected } from "../judge/passage.ts";
 import type { LinePlace } from "../music/sheet.ts";
-import { RUN_TEXTS as TEXTS } from "../texts.ts";
+import { RUN_TEXTS } from "../texts.ts";
 import { heardNote } from "./heardnote.ts";
 import { shape, sign, type TimeSign } from "./signs.ts";
 import { type Answer, answerOf, setsOutFor, wayTo } from "./way.ts";
@@ -44,10 +44,17 @@ export const theRun: GameKind = {
   things: ["paw-print"],
   room: { above: 0, below: ROOM },
   upright: true,
-  make,
+  make: (stage) => runOver(stage, RUN_TEXTS),
 };
 
-function make(stage: Stage): Game {
+/** What the fox says. `hear`: when the game plays all of it, for each time. */
+export type RunTexts = { readonly [Name in keyof typeof RUN_TEXTS]: (typeof RUN_TEXTS)[Name] extends string ? string : Readonly<Record<"too early" | "too late" | "missing", string>> } & {
+  readonly hear?: readonly string[];
+  readonly heard?: string;
+};
+
+/** Also for "Listen" and the concert. `keeps`: the flowers of the finished phrases stay after a mistake. */
+export function runOver(stage: Stage, TEXTS: RunTexts, keeps = false): Game {
   const { fox, behind, before } = stage;
   const flowers = layer("run-flowers");
   const answers = layer("run-answers");
@@ -59,6 +66,8 @@ function make(stage: Stage): Game {
   let beat: Beat | undefined;
   /** What was told so far in this try. */
   let told: { note: Expected; answer: Answer; distance?: Distance }[] = [];
+  /** Of the phrases which were finished before. */
+  let kept: { note: Expected; answer: Answer; distance?: Distance }[] = [];
   /** The last note to which the fox was sent; -1: it is at the start. */
   let sent = -1;
   let hasBegun = false;
@@ -76,7 +85,8 @@ function make(stage: Stage): Game {
   const startOf = (note: Expected | undefined): Found => ({
     find() {
       const line = note && stage.lineOf(note);
-      return line && { x: line.left + START * line.lineDistance, y: line.clef };
+      // Not on the buttons, if there is so little room.
+      return line && { x: line.left + START * line.lineDistance, y: Math.max(line.clef, (stage.plan?.bar ?? 0) + 0.9 * stage.foxSize) };
     },
   });
   /** On the line of this note, at its right end; as high as the note, so that the fox runs there on the level. */
@@ -116,7 +126,7 @@ function make(stage: Stage): Game {
     if (!isFirst) return void fox.jumpTo(note, due, true);
     // Lines next to each other are one way.
     const [here, there] = [last && stage.lineOf(last), stage.lineOf(note)];
-    const isOther = here !== undefined && there !== undefined && there.top !== here.top;
+    const isOther = here !== undefined && there !== undefined && !isBeside(here, there);
     const way = wayTo({
       from, to: note, due, secondsPerBeat,
       turn: isOther ? { exit: outOf(last), entry: startOf(note) } : undefined,
@@ -172,7 +182,7 @@ function make(stage: Stage): Game {
   function draw(isNew?: Expected): void {
     flowers.replaceChildren();
     answers.replaceChildren();
-    for (const { note, answer, distance } of told) {
+    for (const { note, answer, distance } of [...kept, ...told]) {
       const [head, line] = [stage.placeOf(note), stage.lineOf(note)];
       if (head === undefined || line === undefined) continue;
       const { x, y, lineDistance: d } = head;
@@ -207,6 +217,7 @@ function make(stage: Stage): Game {
       "less help": TEXTS.lessHelp,
       "other half": TEXTS.otherHalf,
       "to the phrase": TEXTS.toThePhrase,
+      heard: TEXTS.heard,
       hesitated: TEXTS.hesitated,
       "getting to know": TEXTS.gettingToKnow,
       "not sure": TEXTS.unsure,
@@ -224,6 +235,9 @@ function make(stage: Stage): Game {
 
   return {
     begin(next) {
+      const { phrase = 0 } = part ?? {};
+      // They have opened already, and stay until all is played once more.
+      if (keeps) kept = next.do === "hear" ? [] : [...kept, ...told.filter(({ note, answer }) => phrase + note.phrase < next.phrase && answer.tone === "right")];
       part = next;
       ({ notes } = next.passage);
       beat = undefined;
@@ -242,6 +256,7 @@ function make(stage: Stage): Game {
         comeIn();
       }
       if (next.do === "find") say(TEXTS.find);
+      else if (next.do === "hear") say(TEXTS.hear?.[next.progress?.won ?? 0] ?? "");
       else if (next.soundsFirst) say(TEXTS.listen);
       else say(hasBegun ? "" : TEXTS.begin);
       hasBegun = true;
@@ -251,6 +266,13 @@ function make(stage: Stage): Game {
         ({ beat } = event);
         // It shows how it goes. There is time for all of it, so each jump follows the one before.
         event.passage.notes.forEach((note, i) => after(Math.max(0, event.beat.secondsAt(i === 0 ? note.start - 1 : event.passage.notes[i - 1].start) - stage.now), () => send(note, event.beat.secondsAt(note.start), event.beat.length, true)));
+        if (part?.do === "hear") {
+          after(Math.max(0, event.beat.secondsAt(WORDS_GO) - stage.now), () => say(""));
+          for (const note of event.passage.notes) after(event.beat.secondsAt(note.start) - stage.now, () => {
+            told.push({ note, answer: { tone: "right" } });
+            draw(note);
+          });
+        }
       }
       if (event.what === "beat") {
         ({ beat } = event);
@@ -302,6 +324,9 @@ function make(stage: Stage): Game {
     },
   };
 }
+
+/** Whether these are one line, or stand side by side. Then their heights may still differ by a part of a pixel. */
+export const isBeside = (one: Pick<LinePlace, "top" | "lineDistance">, other: Pick<LinePlace, "top">): boolean => Math.abs(one.top - other.top) < one.lineDistance;
 
 /** How high the signs of the time are: below one staff, or between two; there they must not lie on what was struck. */
 function laneOf({ end, second, lineDistance: d }: LinePlace, heads: readonly { y: number }[]): number {

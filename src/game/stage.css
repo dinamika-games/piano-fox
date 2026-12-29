@@ -120,6 +120,11 @@
   .game-keys:not(:empty) ~ .game-message {
     bottom: calc(var(--keys) + 0.25rem);
   }
+
+  /* All stand there, and the place of the notes is free. */
+  .game-over .game-keys ~ .game-message {
+    inset: 30% 0 auto;
+  }
 }
 
 .game-message > span[hidden] {
@@ -140,6 +145,17 @@
 
 .game-keys > * {
   pointer-events: auto;
+}
+
+/* The game plays, and the child listens. */
+.game-hears .game-keys {
+  visibility: hidden;
+}
+
+/* Nothing is to be read any more. */
+.game-over :is(.game-sheet, .game-behind, .game-halos) {
+  opacity: 0;
+  transition: opacity 0.6s;
 }
 
 .game-help {

@@ -46,6 +46,9 @@ openGame(document.body, {
 | `reading` | Plays each note until it is right, without a beat. With `drawn` instead of `song`, the notes are drawn by lot, and each phrase is a song of its own (`part.song`) | no |
 | `ear` | Finds the tones which the game played. There are no notes on the screen. With `drawn` instead of `passages`, single tones are drawn by lot, and `part.tones` tells which ones may come | no |
 | `free` | Whatever they like; nothing is judged | – |
+| `listen` | Nothing: the game plays the whole song three times. The microphone stays off | – |
+
+With `encore`, a `concert` ends with a band which plays the song once more (`part.do` is `hear`, as in `listen`).
 
 The same game must work with and without `due`: after some mistakes, the frame also lets a child look for the notes of a `song` without the beat.
 
@@ -60,7 +63,7 @@ All parts of `Game` (`src/game/game.ts`) are optional.
   |---|---|
   | `ask` | This note comes next: here the fox goes. `due`: when it should land. With the microphone it may already be over, as the answer to the last note takes about 0.3 s; `jumpTo` manages that |
   | `verdict` | `how` is `right`, `mistake` or `unsure`. **At `unsure`, nothing may look like a mistake**: we did not hear it well. With a beat, `time` tells the time apart from the key: `in time`, `too early`, `too late`, `waited` (the beat did), or `unsure` |
-  | `sounds` | The game itself plays now, and the child listens. In ear games also once more: `why` is `again`, or `compare` after a wrong tone, with that tone and the right one |
+  | `sounds` | The game itself plays now, and the child listens. In ear games also once more: `why` is `again`, or `compare` after a wrong tone, with that tone and the right one. `band`: what sounds with the notes |
   | `beat`, `wait` | The beat runs, with a count-in; it stands still, as a note is late |
   | `at` | The reader has come to this note, by the beat or because it was played |
   | `played` | Only in `free` |
@@ -85,6 +88,7 @@ All times are those of what one **hears** now; `moment.now` is the same clock as
 * `backdrop`: between the sky and the meadow, for what belongs to the landscape, as the river of *Stepping stones*. It is as wide as the screen; `edge` tells where the coordinates of `placeOf` begin.
 * `say(text)`: a short text at the top. It goes before what the page tells there, so take it away with `say("")`.
 * `again()`: only in ear games, sounds the call once more. `press(key, event)`: a finger touched something which stands for this key.
+* `growFox(height)`: only when nothing is to be read any more. The notes disappear, and the fox is so high until the next try. Name in `large` (`GameKind`) which movements and things are shown larger, so that they are sharp.
 * `mark(note, "class")`: gives a note head a CSS class.
 * `help` (over the meadow) and `heard` (in the upper right corner) are empty: they are kept free for the keyboard, the hands, and the note heard last. On a phone, `help` has no height.
 
@@ -191,6 +195,65 @@ With two staffs, the signs of the time stand between them. The shapes differ, so
 
 **Less motion:** the fox only changes its place, on the beat, and nothing opens or fades.
 
+## Listen
+
+`src/games/listen.ts`. The first sublevel of a level: the child hears the song before it reads or plays it. Nothing is judged, and it cannot be lost.
+
+| Time | Tempo | What sounds | Who is there |
+|---|---|---|---|
+| 1 | Slow, as for the first star | The tune | The fox |
+| 2 | The same | The tune. "Clap along, if you like" | Four friends hop with each note, as if they clapped |
+| 3 | That of the song | The tune with the band. "Sing along" | Each friend hops with what it plays |
+
+* **Tune and notes belong together:** the fox lands on each note just when it sounds, and a flower opens behind the head and stays. These are the same pictures as in *The run*, so the child knows them when it plays itself. The lines stand still: when one was left, a later one takes its place.
+* **The microphone is off.** While the game sounds, it could not tell the claps from the game anyway ([BEAT.md](BEAT.md#who-has-the-turn)). So nothing is said about claps or singing, neither good nor bad, and it needs no permission and no download.
+* It takes about 80 seconds with the song of level 1. Whoever leaves goes on at the same time later.
+* If a song changes its tempo, all of it is played at the first one, as a `Beat` has only one. No song does so yet.
+
+## The concert
+
+`src/games/concert.ts`. The last sublevel: the whole song on the piano, at its own tempo. It looks as *The run* does, and is judged by the same rules; after a mistake it goes on [from the current phrase](REPETITION.md#the-concert).
+
+* **For each finished phrase, a friend comes** out of the grass, and stays whatever happens. So one sees that the phrase is safe. Its flowers stay, too. With more or less than four phrases, they come in even steps, the last one with the last phrase.
+* **When all is played, the friends are a band** and play the song once more, with the fox on the notes: the mouse plays the tune an octave higher, the hedgehog the chords, the hare the bass, and the rabbit answers in the long rests. Then the notes go, all stand large in a row, hop for joy, and petals fall.
+* What the band plays is worked out by `src/music/band.ts` for any song with one tune: for each half bar the chord (home, fifth or fourth) to which most of the tune belongs. 👤 Nobody has listened to it yet.
+
+**Why the band is silent while the child plays.** We looked at three ways:
+
+| | |
+|---|---|
+| Together with the child | The microphone hears the band as well as the child, and the network cannot tell whose tones they are. It would take the band for the child, or the child for nobody |
+| In the rests between the phrases | The rests of level 1 last 1.1 s at 108 beats a minute. A piano was heard surely only 0.6 s after the end of a tone of the game ([Hide and seek](#what-we-measured)), and the child may come a little early, so hardly anything is left for the band. The song would become less sure to be heard just where the phrases begin. Many songs have no such rests |
+| **After the song** | Chosen. Nobody has to be heard any more, so all may sound at once |
+
+With headphones or a MIDI cable, the band can play along: that is a task of step 4. Until then, the tick and the visible beat are all there is, as in the other games.
+
+**While the band plays**, nothing is judged, the keys on the screen are gone, and a hearing which is behind does not matter. The concert is won before: whoever leaves now keeps it, and the band plays the next time.
+
+**A phone:** sideways there are two lines of music, the later one always ready. With the keys on the screen they would lie on the lower line, so there it is one bar beside the next one. Upright, the bars stand below each other.
+
+**Less motion:** friends are simply there, do not hop, and nothing falls.
+
+**The delay:** if nothing is known of the device yet, a whole song may be heard as "a little early" or late. It is no mistake, but the child has to play it again. So open the concert with `kept.time` of an earlier sublevel of this child.
+
+## The stars
+
+`src/game/stars.ts` works out what a sublevel brings (DESIGN.md, [section 5](../DESIGN.md#5-stars-and-progress)); it shows and saves nothing. `openGame` calls `onWon(performance)` as soon as a `song` or a `concert` is won, before the band plays:
+
+```ts
+onWon: (performance) => (stars = starsAfter(stars, performance, dayOf(new Date()))),   // { notes?: day, beat?: day, heart?: day }
+```
+
+How we read the rules, where they leave something open:
+
+* **★** also comes with the concert: who plays all phrases at the tempo of the song can play them slowly, too.
+* **★★** the concert, however often a phrase had to be repeated and with whatever help on the way, as each phrase is only won without help and at full tempo.
+* **★★★** on another day than ★★, by the calendar of the device. "Without any help" means: never slower, never in halves, no keys shown, and the fox did not play it first. One mistake in a phrase is allowed, as the second try has no help yet. The fingers above the notes are no help for this: they belong to the music as it is written.
+* **None** if a tone which counted came from the keys of the computer or the screen, or if an adult skipped a phrase.
+* What was won stays, with the day on which it was won first.
+
+The game itself shows no stars, as it does not know those won before: that is for the screen of the level.
+
 ## Hide and seek
 
 `src/games/hideandseek.ts`; where all stands is in `burrows.ts`, without a browser. Which tones call, and what comes after a mistake: [REPETITION.md](REPETITION.md#calls-drawn-by-lot).
@@ -253,6 +316,20 @@ On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome with
     Each lost answer was heard after the call had come again, mostly 2 to 3 s later.
   * The Yamaha did not come to its end: other programs had raised the load to 21, the hearing fell behind, and the game waited and began the call again.
   * **Not tried:** children, a real loudspeaker and microphone in a room, the Galaxy A15, Firefox and Safari; and how much the page computes in this game.
+* **Listen and the concert** (2026-12-29, `node tools/game/concert.mjs`, on the built page in Chrome, load 3 to 54, as other programs were at work):
+  * **Listen** played the song three times to its end, without asking for the microphone; for each of the 51 tones a flower opened, and nothing was judged.
+  * **The concert, played on the keys of the computer,** was won without mistakes in one go. After a wrong key in the second or the third phrase, it asked for this one note, and then went on from the start of this phrase, not of the song. After two mistakes in a phrase, there was help and then the same without it. Then the band played, and all came to the front. A finger (made by Chrome's tools) played the first phrase and a half on the phone, both ways.
+  * **What covers what:** nothing in the song of level 1, on six sizes of screens, with all friends there. This also found that the fox ran out of the picture over the next notes if two lines stood side by side and Chrome had set one 0.03 pixels higher; *The run* had the same mistake. Mended. **Open:** with two staffs and quick notes (*World 3*) on the computer, the fox was over a note to come in 2 of 173 pictures. We suspect the jump to the next line, but did not look into it.
+  * **Recorded pianos in exact time** (`node tools/game/wholesong.mjs`: the real network, decision and rules, with the ticks and quiet noise in the sound, but without a browser). They played the whole song at 108 beats a minute, on the beat and up to 0.2 s before or after it, for the first time and after a song which was in time. **No right strike was called a mistake:**
+
+    | | Right strikes called a mistake | Up to 0.13 s off the beat |
+    |---|---|---|
+    | Knight, Steinway, Kawai | 0 of 633 | Won in one go in all 30 trials |
+    | Yamaha | 0 of 207 | Won in one go in 4 of 10; in the others, one tone was "not sure" and its phrase was asked for again |
+
+    0.2 s off the beat was forgiven the first time, and told as too early or too late once the game knew the child. An E instead of C was told as wrong for the first three pianos; with the Yamaha it was "not sure".
+  * **A recorded piano as the microphone of the page:** the Steinway played all 17 notes right and in time, and won (load 4; from the strike to its answer 327 ms, the median of 17). **The Knight, the Kawai and the Yamaha could not be tried so:** the load rose to 17 and more, and Chrome lost sound of the file or the game asked to wait. In one of these trials, when the file was 130 ms off, one right strike was called a mistake, and in another one as well (120 ms off). Such trials are told by the tool and do not count.
+  * **Not tried:** children, a real piano and microphone in a room, the Galaxy A15, Firefox and Safari. Nobody has listened to the band.
 * **The run** (2026-12-29, `node tools/game/run.mjs`, on the built page in Chrome, load 3 to 25, as other programs were at work):
   * **The computer played** *Hot Cross Buns* at 80 beats a minute: without mistakes, 17 of 17 notes were right and in time. A wrong key, a wrong key too early, a right one too early or late, and a missing one each showed what the table above says. A finger (made by Chrome's tools) played a phrase on the keys of the screen, on the phone both ways, with and without less motion.
   * **What covers what:** in 221 to 248 pictures each, neither the fox, also in flight, nor a sign lay over a note to come. That was on six sizes of screens, in the song, in one with eighths and in one with two staffs, where the upright phone asks to be turned. Before a note is played, the fox covers at most 5% of its head. With one staff it is 45 to 77 pixels high, with two 27 to 33.
