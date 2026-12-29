@@ -55,8 +55,10 @@ export interface Fox {
   jumpAlong(passage: Passage, beat: Beat): void;
   /** Runs there on the ground, from one moment to another. */
   runTo(where: Where, from: number, until: number): void;
-  /** "stumble", "cheer", "dig", "yawn" or "run", where it stands. Returns for how many seconds. With `loop`, until something else comes. */
+  /** "stumble", "wobble", "cheer", "dig", "yawn", "listen", "detective" or "run", where it stands. Returns for how many seconds. With `loop`, until something else comes. */
   act(movement: string, loop?: boolean): number;
+  /** Ends an `act` with `loop`; from a held pose, e.g., `listen`, it gets up calmly. Returns how many seconds that takes. */
+  rest(): number;
   /** Puts it there at once. */
   stand(where: Where): void;
   hide(): void;
@@ -126,6 +128,7 @@ export class Stage implements Game {
       jumpAlong: (passage, beat) => actor.jumpAlong(passage, beat, moment().now),
       runTo: (where, from, until) => actor.runTo(where, from, until, moment().secondsPerBeat),
       act: (movement, loop) => actor.act(movement, moment().now, { secondsPerBeat: moment().secondsPerBeat, loop }),
+      rest: () => actor.rest(moment().now),
       stand: (where) => actor.stand(where),
       hide: () => actor.hide(),
     };
@@ -149,6 +152,11 @@ export class Stage implements Game {
   /** The screen still has the size of the last `fit`. */
   get isFitted(): boolean {
     return this.width === this.scene.clientWidth && this.height === this.scene.clientHeight;
+  }
+
+  /** The height of the standing fox in CSS pixels; the things of `things.ts` are measured by it. */
+  get foxSize(): number {
+    return this.foxHeight;
   }
 
   /** The height of the fox in dots of the screen, for `loadFox`. */

@@ -1,9 +1,7 @@
-/* "Stepping stones", see `steppingstones.ts`. The pictures are in `public/stones/`, made by tools/stones/make.py. */
+/* "Stepping stones", see `steppingstones.ts`. The river and the lily are in `public/stones/`, the stone and the splash in `public/things/`. */
 
 .stones-river,
 .stones-lily,
-.stones-stone,
-.stones-splash,
 .stones-ripple,
 .stones-heard {
   position: absolute;
@@ -19,8 +17,11 @@
   display: none;
 }
 
+.stones-turned {
+  transform: scaleX(-1);
+}
+
 .stones-splash {
-  transform-origin: 50% 88%;
   animation: stones-splash 0.9s ease-out both;
 }
 

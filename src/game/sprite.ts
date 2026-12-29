@@ -12,7 +12,15 @@ export interface Frame {
   readonly duration: number;
   /** The paws on the ground, and where. None: the fox is in the air. */
   readonly paws: Partial<Readonly<Record<Paw, Place>>>;
+  /**
+   * How to change the picture when it is drawn, for the painted poses, which are single pictures: how high it is squashed
+   * or stretched (1: not at all), how much it is lifted, in heights of the standing fox, and tilted around the anchor, clockwise in degrees.
+   */
+  readonly shape?: Shape;
 }
+
+export type Shape = readonly [squash: number, lift: number, tilt: number];
+const PAINTED: Shape = [1, 0, 0];
 
 /** Where a frame lies in the picture, in pixels, and its anchor, counted from the left upper corner of the frame. */
 export type Cell = readonly [x: number, y: number, width: number, height: number, anchorX: number, anchorY: number];
@@ -54,9 +62,10 @@ export function readSprite(json: unknown): Sprite {
   if (!Number.isInteger(sprite.still) || !(sprite.still in sprite.frames)) wrong("still");
   if (Object.values(sprite.moments ?? {}).some((frame) => !Number.isInteger(frame) || !(frame in sprite.frames))) wrong("moments");
   if (sprite.travel !== undefined && !(sprite.travel > 0)) wrong("travel");
-  for (const { duration, paws } of sprite.frames) {
+  for (const { duration, paws, shape = PAINTED } of sprite.frames) {
     if (!(duration > 0)) wrong("duration");
     if (Object.keys(paws).some((paw) => !PAWS.includes(paw as Paw))) wrong("paws");
+    if (shape.length !== 3 || !shape.every(Number.isFinite) || !(shape[0] > 0)) wrong("shape");
   }
   if (!Array.isArray(sprite.sheets) || sprite.sheets.length === 0) wrong("no pictures");
   for (const { image, height, size, frames } of sprite.sheets) {
@@ -109,6 +118,23 @@ export function secondsUntil(sprite: Sprite, moment: string, secondsPerBeat: num
   return (sum(sprite.frames.slice(0, frame)) / sum(sprite.frames)) * secondsOf(sprite, secondsPerBeat);
 }
 
+/**
+ * Which frame to show of a pose which is kept for as long as a game likes, e.g., of the listening fox: it goes round between its
+ * moments `held` and `leaves`, and gets up `released` seconds after the beginning. `undefined`: it is over. Any other movement just goes round.
+ */
+export function heldAt(sprite: Sprite, seconds: number, playing: Playing, released = Infinity): number | undefined {
+  const whole = secondsOf(sprite, playing.secondsPerBeat);
+  if (sprite.moments?.held === undefined || sprite.moments.leaves === undefined) {
+    return seconds < released ? frameAt(sprite, seconds % whole, playing) : undefined;
+  }
+  const [held, leaves] = ["held", "leaves"].map((moment) => secondsUntil(sprite, moment, playing.secondsPerBeat));
+  if (seconds >= released) {
+    const own = leaves + (seconds - released);
+    return own < whole ? frameAt(sprite, own, playing) : undefined;
+  }
+  return frameAt(sprite, seconds < held ? seconds : held + ((seconds - held) % (leaves - held)), playing);
+}
+
 export interface Flight extends Playing {
   /** When the hind paws leave the ground, and when the forepaws touch it again, on the clock of `seconds`. */
   readonly takeOff: number;
@@ -148,6 +174,18 @@ export interface Rectangle {
   readonly y: number;
   readonly width: number;
   readonly height: number;
+}
+
+/** How to change the coordinates before a frame is drawn at `at`, as for `transform` of a canvas; `undefined` if it is drawn as painted. */
+export function shapeOf(sprite: Sprite, frame: number, at: Place, height: number): readonly [a: number, b: number, c: number, d: number, e: number, f: number] | undefined {
+  const { shape } = sprite.frames[frame];
+  if (shape === undefined) return undefined;
+  const [squash, lift, tilt] = shape;
+  // What it loses in height, it gains in width, by half.
+  const [across, up] = [1.5 - squash / 2, squash];
+  const [cos, sin] = [Math.cos((tilt * Math.PI) / 180), Math.sin((tilt * Math.PI) / 180)];
+  const [a, b, c, d] = [across * cos, across * sin, -up * sin, up * cos];
+  return [a, b, c, d, at[0] - a * at[0] - c * at[1], at[1] - lift * height - b * at[0] - d * at[1]];
 }
 
 /** What to copy from the picture, and where to, for a fox so high who stands at this place of the ground. */

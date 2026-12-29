@@ -9,7 +9,7 @@ import { fill, FOX_TEXTS as TEXTS } from "./texts.ts";
 import "./style.css";
 
 // Which movements there are.
-const SPRITES = ["stand", "breathe", "run", "jump", "stumble", "dig", "cheer", "yawn"];
+const SPRITES = ["stand", "breathe", "run", "jump", "stumble", "dig", "cheer", "yawn", "wobble", "listen", "detective"];
 const SIZES = [
   ["phone", 60],
   ["phone", 110],

@@ -301,7 +301,7 @@ The list was written from memory: before a song goes in, its melody is compared 
 * The two hands are at the bottom of the screen, with the finger to use (as in *Mario Teaches Typing*). They fade out as the level goes on.
 * The note heard last is always shown small in a corner. So the child sees that the computer listens, and the adult sees why something was not accepted.
 * The style is our own: a fox and calm landscapes as if drawn in ink and painted in watercolour. No characters, graphics or music from Mario.
-* **The look of the fox is `dev/fox.png`**, chosen on 2026-12-28: seen from the side and facing right, a brown outline of uneven width, washes on grainy paper, a blue and white scarf. All other pictures should match it. It is also the icon.
+* **The look of the fox is `dev/fox.png`**, chosen on 2026-12-28: seen from the side and facing right, a brown outline of uneven width, washes on grainy paper, a blue and white scarf. All other pictures should match it. It is also the icon. Things, animals and more poses of the same look came on the same day ([docs/PICTURES.md](docs/PICTURES.md)).
 * **Nothing is rendered in 3D in the game.** It shows sprites, pictures painted beforehand. The parts of the painting are moved by a skeleton, as it is hard to draw a movement truthfully in 2D. The movements follow measurements of animals where there are any ([docs/FOX.md](docs/FOX.md#the-movements)).
 * The movements follow real ones, from motion capture or as reported in the literature; where one is adapted or invented, as a cheer, we say so.
 * For people who asked their device for less motion, the fox does not move in its place.
@@ -506,6 +506,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/game/sprite.ts`, `coat.ts`, `foxpictures.ts` | The fox: which picture when, tied to the beat; the colour of its fur; loading and drawing. The first two without a browser ([docs/FOX.md](docs/FOX.md)) | Sprites in WebP, with a JSON file for each movement |
 | `src/fox.ts` | The page `fox.html`, for developers, to look at the fox | The same |
 | `tools/meadow/`, `public/meadow/` | Makes the layers of the landscape from the painted ones | Python |
+| `src/game/things.ts`, `tools/things/`, `public/things/` | The things and animals: how large they are beside the fox, where they stand, loading; made from the paintings in `dev/pictures/` ([docs/PICTURES.md](docs/PICTURES.md)) | Plain TypeScript; Python |
 | `tools/fox/`, `dev/` | Makes the sprites and the icons from the painting and the movements; for development only, never in the built page | Python; Blender only to try out actions of the 3D model |
 | `src/progress/` | Sessions, stars, the morning round (section 11) | localStorage, as *Learn by Boxing* |
 | `tools/songs/` | `npm run song`: whether a song fits its world, can be played by a child, has its rights, and fits on a phone; also in the tests ([songs/README.md](songs/README.md#what-is-checked)) | Plain TypeScript, Node.js |

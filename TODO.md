@@ -216,12 +216,15 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Limits: the fox is always seen from the side. Closed eyes and an open mouth are painted by `tools/fox/face.py`
 - [x] The movements of the fox: run, jump, stumble, dig, cheer, yawn, and a quiet breathing while it stands
   - They follow motion capture or the literature, for foxes or else dogs, and cite it (§7). The actions in the model are of unknown origin, so do not ship them
-  - Eight sprites in `public/fox/`. The run follows measured dogs, the jump and the breathing partly, stumble and yawn a little; digging and cheering are made up, as nothing was measured. The table is in [docs/FOX.md](docs/FOX.md#the-movements), with what a game has to do so that the fox lands on the beat and its paws do not slide
+  - Sprites in `public/fox/`. The run follows measured dogs, the jump and the breathing partly, the beginning of the stumble and the length of the yawn, too; digging and cheering are made up, as nothing was measured. The table is in [docs/FOX.md](docs/FOX.md#the-movements), with what a game has to do so that the fox lands on the beat and its paws do not slide
 - [x] The frame for games: a game gets the notes and the verdicts, and only draws
   - How to write a game, with an example, and what we measured: [docs/GAMES.md](docs/GAMES.md). `games.html` tries it out with a very plain game and all kinds of rules; the computer can play by itself
   - The landscape of world 1 is there, 152 kB in five files, made from the painted layers by `tools/meadow/make.py`
   - Checked in Chrome on the computer, in the sizes of all devices. Not yet seen: the Galaxy A15 itself, a real piano, Firefox and Safari
   - With two staffs, the fox is small (31 to 39 pixels), so that it covers nothing. To be looked at again for world 3
+- [x] The pictures of the user, for the game: things, animals and poses of the fox
+  - How a game shows them, with sizes and anchors: [docs/PICTURES.md](docs/PICTURES.md); the poses `listen`, `detective` and `wobble`, and the new `cheer`, `yawn` and `stumble`: [docs/FOX.md](docs/FOX.md#the-painted-poses)
+  - 👤 Look at `fox.html` and `games.html`: do the sizes of the animals beside the fox please, and the fox which wobbles at a wrong tone?
 - [ ] **Stepping stones**
   - `src/games/steppingstones.ts`, to be tried on `games.html`. What one sees, and how to exchange the pictures: [docs/GAMES.md](docs/GAMES.md#stepping-stones); which notes come: [docs/REPETITION.md](docs/REPETITION.md#notes-drawn-by-lot)
   - Without a microphone, there are keys on the screen, in all games but the clapping ones. They are provisional, until the task about the help
@@ -229,7 +232,8 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Right tones were told as wrong after a missed tone and when the computer was busy. Now rather a mistake is told late than a right tone called wrong; the price is in [docs/REPETITION.md](docs/REPETITION.md#a-tone-which-we-missed). 👤 Watch with the children: do they leave out notes, or repeat the last key, without noticing it?
   - 👤 Missing before the box is ticked: a real piano, the Galaxy A15, children
   - For the screen of the level: level 1 has only C D E in its song. Give the game the tones of the song (`drawn: { tones }`); `games.html` has both, C D E and all five of world 1
-  - 👤 Look at the pictures, which a program has painted; and decide their license: the fox and the meadow are under CC BY 4.0, for these nothing is decided, so the MIT license of the repository holds
+  - The stone and the splash are the painted ones now
+  - 👤 The river and the water lily are still painted by a program. Decide their license: all other pictures are under CC BY 4.0, for these two nothing is decided, so the MIT license of the repository holds
 - [ ] **Hurdles**
 - [ ] **Hide and seek**
 - [ ] **The run**

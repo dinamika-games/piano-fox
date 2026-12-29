@@ -4,7 +4,7 @@
 
 import type { Beat } from "../judge/beat.ts";
 import type { Expected, Passage } from "../judge/passage.ts";
-import { frameAt, jumpAt, secondsOf, secondsUntil, type Sprite } from "./sprite.ts";
+import { frameAt, heldAt, jumpAt, secondsOf, secondsUntil, type Sprite } from "./sprite.ts";
 
 /** On the grass, from 0 at the left edge of the screen to 1 at the right one; for games without notes, too. */
 export interface Spot {
@@ -37,7 +37,8 @@ interface Act {
   readonly sprite: string;
   readonly from: number;
   readonly secondsPerBeat: number;
-  readonly loop: boolean;
+  /** Until this time, if it goes on until it is told to stop. */
+  until?: number;
 }
 
 /** Each try has its own passage, but the notes of the song stay the same. */
@@ -121,7 +122,7 @@ export class FoxActor {
     this.moves.push({ how: "run", to, takeOff: start, landing: Math.max(until, start + 0.01), secondsPerBeat });
   }
 
-  /** Stumble, cheer, dig, yawn, … where it stands. Returns how many seconds it takes. With `loop`, until something else comes. */
+  /** Stumble, cheer, dig, yawn, … where it stands. Returns how many seconds it takes. With `loop`, until `rest`, or until something else comes. */
   act(sprite: string, now: number, { secondsPerBeat, loop = false }: { secondsPerBeat: number; loop?: boolean }): number {
     const known = this.spriteOf(sprite);
     if (known === undefined) return 0;
@@ -129,8 +130,18 @@ export class FoxActor {
     // It lands first.
     const from = this.moves.find(({ takeOff }) => takeOff <= now)?.landing ?? now;
     this.moves = this.moves.filter(({ takeOff }) => takeOff <= now);
-    this.action = { sprite, from, secondsPerBeat, loop };
+    this.action = { sprite, from, secondsPerBeat, ...(loop ? { until: Infinity } : {}) };
     return from - now + secondsOf(known, secondsPerBeat);
+  }
+
+  /** Ends what it does with `loop`. A pose which it holds, e.g., `listen`, it leaves calmly. Returns how many seconds that takes. */
+  rest(now: number): number {
+    const { action } = this;
+    const sprite = action && this.spriteOf(action.sprite);
+    if (action?.until !== Infinity || sprite === undefined) return 0;
+    action.until = now;
+    const leaves = sprite.moments?.leaves;
+    return leaves === undefined ? 0 : secondsOf(sprite, action.secondsPerBeat) - secondsUntil(sprite, "leaves", action.secondsPerBeat);
   }
 
   /** `undefined`: it is not there. `still`: for people who asked for less motion, it only changes its place. */
@@ -147,11 +158,11 @@ export class FoxActor {
     }
     const sprite = action === undefined ? undefined : this.spriteOf(action.sprite);
     if (action !== undefined && sprite !== undefined && now >= action.from) {
+      const { secondsPerBeat, until } = action;
       const seconds = now - action.from;
-      if (action.loop || seconds < secondsOf(sprite, action.secondsPerBeat)) {
-        const round = action.loop ? seconds % secondsOf(sprite, action.secondsPerBeat) : seconds;
-        return { ...from, sprite: action.sprite, frame: frameAt(sprite, round, { secondsPerBeat: action.secondsPerBeat, still }), mirrored: false };
-      }
+      const playing = { secondsPerBeat, still };
+      const frame = until !== undefined ? heldAt(sprite, seconds, playing, until - action.from) : seconds < secondsOf(sprite, secondsPerBeat) ? frameAt(sprite, seconds, playing) : undefined;
+      if (frame !== undefined) return { ...from, sprite: action.sprite, frame, mirrored: false };
     }
     const idle = IDLE.find((name) => this.spriteOf(name) !== undefined);
     if (idle === undefined) return undefined;

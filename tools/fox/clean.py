@@ -11,13 +11,23 @@ from scipy import ndimage
 FAINTEST = 48
 
 
-def clean(picture: np.ndarray) -> np.ndarray:
-    """RGBA in, RGBA out: the same colours inside, the ink's own colour under the soft edge."""
+# In pixels: smaller islands are dirt, larger ones are painted, e.g., the little lines beside a moving paw.
+DIRT = 60
+
+
+def clean(picture: np.ndarray, islands: bool = False) -> np.ndarray:
+    """RGBA in, RGBA out: the same colours inside, the ink's own colour under the soft edge. With `islands`, what is
+    painted beside the main thing stays, too."""
     alpha = picture[..., 3].astype(float)
-    # Only what belongs to the fox, no islands.
     parts, _ = ndimage.label(alpha > FAINTEST)
-    largest = 1 + np.argmax(np.bincount(parts.ravel())[1:])
-    alpha[parts != largest] = 0
+    if islands:
+        # NOTE: Counted where it is opaque, as dirt may be wide, but is faint.
+        opaque_pixels = np.bincount(parts.ravel(), weights=(alpha > 200).ravel())
+        kept = opaque_pixels >= DIRT
+        kept[0] = False
+        alpha[~kept[parts]] = 0
+    else:
+        alpha[parts != 1 + np.argmax(np.bincount(parts.ravel())[1:])] = 0
     alpha = np.clip((alpha - FAINTEST) / (250 - FAINTEST), 0, 1)
     # A colour is trusted only where the picture is mostly opaque; elsewhere, take that of the nearest such pixel.
     opaque = picture[..., 3] >= 128

@@ -11,15 +11,19 @@ import { wantsLessMotion } from "../game/foxpictures.ts";
 import type { Game, GameKind } from "../game/game.ts";
 import type { Part } from "../game/rules.ts";
 import type { Stage } from "../game/stage.ts";
+import { createThing, THINGS } from "../game/things.ts";
 import type { HeadPlace } from "../music/sheet.ts";
 import { STONES_TEXTS as TEXTS } from "../texts.ts";
 import { wrongToneText } from "./wrongtone.ts";
 import "./steppingstones.css";
 
-/** The pictures of `tools/stones/make.py`: the stone in distances of the lines, and where on it the note head lies. */
-const STONE = { width: 3.5, height: 3.5 * (168 / 264), x: 0.5, y: 0.42 };
-const STONES = 3;
-const SPLASH = { width: 3.4, height: 3.4 * (170 / 240) };
+/** In distances of the lines: how wide a stone is, and how far below the middle of the note head it stands in the water. */
+const STONE = { width: 4.3, below: 1.0 };
+/** They never touch: at most so much of the way to the next note is stone. */
+const STONE_SHARE = 0.92;
+/** In distances of the lines. */
+const SPLASH_WIDTH = 3;
+/** The pictures of `tools/stones/make.py`. */
 const LILY = { width: 2.6, height: 2.6 * (130 / 180) };
 /** Of the picture of the river, the grass of the far bank. */
 const BANK = 0.1;
@@ -40,7 +44,7 @@ const PATIENT = 20;
 /** The lowest line of each staff, as `lineOf` counts: E4 and G2. */
 const LOWEST_LINE = { right: 30, left: 18 } as const;
 
-export const steppingStones: GameKind = { rules: "reading", make };
+export const steppingStones: GameKind = { rules: "reading", movements: ["wobble"], things: ["stone-pale", "splash"], make };
 
 function make(stage: Stage): Game {
   const { fox, behind, before, backdrop } = stage;
@@ -77,11 +81,15 @@ function make(stage: Stage): Game {
     const first = places.find((one) => one !== undefined);
     stones.replaceChildren();
     if (first === undefined || plan === undefined) return;
+    const seen = places.filter((one) => one !== undefined);
+    const nearest = Math.min(...seen.slice(1).map((one, i) => one.x - seen[i].x).filter((gap) => gap > 0));
     places.forEach((one, i) => {
       if (one === undefined) return;
-      const stone = picture("stones-stone", `stone-${(i % STONES) + 1}`);
-      put(stone, one.x - STONE.x * STONE.width * one.lineDistance, one.y - STONE.y * STONE.height * one.lineDistance, STONE, one.lineDistance);
-      stones.append(stone);
+      const { x, y, lineDistance: d } = one;
+      const width = Math.min(STONE.width * d, STONE_SHARE * nearest);
+      const foot = { x, y: y + STONE.below * d };
+      // The same painting, but every other one turned around, so that they do not look stamped.
+      stones.append(createThing("stone-pale", foot, width / THINGS["stone-pale"].size[0], i % 2 === 0 ? "" : "stones-turned"));
     });
     // From above the staff down behind the grass of the meadow, which is the near bank.
     const top = yOf(notes[0], first, lowestLine(notes[0]) + 8) - ABOVE * first.lineDistance;
@@ -132,8 +140,8 @@ function make(stage: Stage): Game {
     const point = stage.pointOf(at);
     const d = notes[0] && stage.placeOf(notes[0])?.lineDistance;
     if (point === undefined || d === undefined) return;
-    const water = picture("stones-splash", "splash");
-    put(water, point.x - (0.62 * SPLASH.width) * d, point.y - 0.62 * SPLASH.height * d, SPLASH, d);
+    const foot = { x: point.x - 0.5 * d, y: point.y + 0.5 * d };
+    const water = createThing("splash", foot, (SPLASH_WIDTH * d) / THINGS.splash.size[0], "stones-splash");
     before.append(water);
     after(SPLASHES, () => water.remove());
   }
@@ -201,7 +209,7 @@ function make(stage: Stage): Game {
         after(landing - now, () => rings(note));
       } else if (event.how === "mistake") {
         stage.say(heard === undefined ? "" : wrongToneText(heard));
-        fox.act("stumble");
+        fox.act("wobble");
         splash();
       } else {
         // NOTE: The fox only listens. Nothing may look as if the child had done something wrong.

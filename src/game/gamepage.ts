@@ -16,6 +16,7 @@ import type { Strike } from "../sound/strike.ts";
 import { fill, GAME_TEXTS as TEXTS, noteName, TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS } from "../texts.ts";
 import type { Coat } from "./coat.ts";
 import { loadFox } from "./foxpictures.ts";
+import { loadThings } from "./things.ts";
 import { Frame, type Status } from "./frame.ts";
 import type { GameKind } from "./game.ts";
 import { type Part, type RulesChoice, rulesOf } from "./rules.ts";
@@ -231,6 +232,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
           onTooSoft: () => rules.setTooSoft(),
           onFailure: (error) => fail(error, listens),
         }),
+        loadThings(kind.things ?? [], stage.foxSize),
       ]);
       stage.setFoxes(new Map(foxes));
       opened = ready;

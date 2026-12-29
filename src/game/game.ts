@@ -8,6 +8,7 @@ import type { Ending, NoteVerdict } from "../judge/try.ts";
 import type { Played } from "../input/played.ts";
 import type { AnyChange, Part, RulesChoice } from "./rules.ts";
 import type { Stage } from "./stage.ts";
+import type { ThingName } from "./things.ts";
 
 /** NOTE: All times are in seconds on the clock of what one hears now, as `Moment.now`. */
 export type GameEvent =
@@ -62,6 +63,8 @@ export interface Game {
 export interface GameKind {
   /** The movements of the fox which it shows besides the usual ones, see docs/FOX.md. */
   movements?: readonly string[];
+  /** The things and animals which it shows, see docs/PICTURES.md. They are loaded before it begins. */
+  things?: readonly ThingName[];
   rules: RulesChoice["kind"];
   make(stage: Stage): Game;
 }

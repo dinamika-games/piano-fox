@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 MEADOW, GRASS, INK = (228, 239, 207), (154, 178, 120), (92, 48, 25)
-NAMES = ("breathe", "run", "jump", "stumble", "dig", "cheer", "yawn")
+NAMES = ("breathe", "run", "jump", "stumble", "dig", "cheer", "yawn", "wobble", "listen", "detective")
 BEAT = 60 / 80
 # GIF counts in hundredths of a second.
 STEP = 0.03
@@ -26,10 +26,19 @@ class Sprite:
         sheet = max(self.about["sheets"], key=lambda sheet: sheet["height"])
         picture = Image.open(directory / sheet["image"]).convert("RGBA")
         self.pictures = []
-        for x, y, width, tall, ax, ay in sheet["frames"]:
+        for (x, y, width, tall, ax, ay), frame in zip(sheet["frames"], self.about["frames"], strict=True):
             scale = height / sheet["height"]
-            part = picture.crop((x, y, x + width, y + tall)).resize((round(width * scale), round(tall * scale)), Image.Resampling.LANCZOS)
-            self.pictures.append((part, round(ax * scale), round(ay * scale)))
+            squash, lift, tilt = frame.get("shape", (1, 0, 0))
+            across, up = scale * (1.5 - squash / 2), scale * squash
+            part = picture.crop((x, y, x + width, y + tall)).resize((round(width * across), round(tall * up)), Image.Resampling.LANCZOS)
+            foot = (round(ax * across), round(ay * up))
+            if tilt != 0:
+                room = max(part.size)
+                around = Image.new("RGBA", (part.width + 2 * room, part.height + 2 * room))
+                around.paste(part, (room, room))
+                foot = (foot[0] + room, foot[1] + room)
+                part = around.rotate(-tilt, Image.Resampling.BICUBIC, center=foot)
+            self.pictures.append((part, foot[0], foot[1] + round(lift * height)))
         durations = [frame["duration"] for frame in self.about["frames"]]
         self.starts = [sum(durations[:i]) / sum(durations) for i in range(len(durations))]
         self.seconds = self.about["beats"] * BEAT

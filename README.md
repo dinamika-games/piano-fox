@@ -77,7 +77,7 @@ The tasks are in `src/recording/plan.ts`, and `node tools/recordings/plan.mjs` p
 It is one file of 28 MB, `public/network/piano.onnx`, and comes with Git LFS. If the page says that the file is missing, install [Git LFS](https://git-lfs.com) and run `git lfs pull`. Without it, all but the recognition of the piano works.
 **The file is not under our MIT license**, see its [notice](public/network/NOTICE.md).
 
-**The fox and the meadow** are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit "Dinamika Games": the painting and the model in `dev/`, and the pictures made from them in `public/fox/`, `public/icons/` and `public/meadow/`. See their [notice](dev/NOTICE.md).
+**The fox, the meadow, the things and the animals** are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit "Dinamika Games": the paintings and the model in `dev/`, and the pictures made from them in `public/fox/`, `public/icons/`, `public/meadow/` and `public/things/`. See their [notice](dev/NOTICE.md).
 
 You need the following only to make the file anew from the original weights, or to check it. It takes [Python](https://www.python.org) 3.14 with pip and 2 GB of space. On Windows, write `.venv\Scripts\python` instead of `.venv/bin/python`.
 
@@ -184,7 +184,7 @@ node tools/sounds/round.mjs                 # whole rounds: the fox, the count-i
 
 ### The fox
 
-`fox.html` shows the fox in the sizes of the game. It is a sprite: pictures painted beforehand from `dev/fox.png`, moved as measured in dogs where measurements exist. Nothing is rendered in 3D. How they are made, what is measured and what is made up is in [docs/FOX.md](docs/FOX.md).
+`fox.html` shows the fox in the sizes of the game. It is a sprite: pictures painted beforehand from `dev/fox.png` and the poses in `dev/pictures/`, moved as measured in dogs where measurements exist. Nothing is rendered in 3D. How they are made, what is measured and what is made up is in [docs/FOX.md](docs/FOX.md).
 
 ### The games
 
@@ -199,6 +199,7 @@ node tools/game/listen.mjs                  # from the sound to the picture: a r
 node tools/decision/gaps.mjs                # the same without a browser, with pieces of the sound lost
 node tools/decision/missed.mjs              # how often a missed tone makes a right one wrong, with made-up children
 python tools/stones/make.py                 # makes public/stones/ again
+python tools/things/make.py                 # makes public/things/ again from dev/pictures/, see docs/PICTURES.md
 python tools/meadow/make.py                 # makes public/meadow/ again from dev/meadow/
 ```
 

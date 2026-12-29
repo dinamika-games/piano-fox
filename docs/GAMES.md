@@ -77,7 +77,8 @@ All times are those of what one **hears** now; `moment.now` is the same clock as
 
 `make` gets the `Stage` (`src/game/stage.ts`). From back to front: the landscape, `behind`, the notes, `before`, `help`, the fox, and the bar with the pause, `message`, the beat, and `heard`.
 
-* `fox.jumpTo`, `jumpAlong`, `runTo`, `act`, `stand`, `hide`. A place is a note, or `{ across: 0…1 }` on the grass. It is said once; the fox then moves by itself, also after the phone was turned. Name movements other than standing, jumping, stumbling and cheering in `movements`, so that they are loaded.
+* `fox.jumpTo`, `jumpAlong`, `runTo`, `act`, `stand`, `hide`. A place is a note, or `{ across: 0…1 }` on the grass. It is said once; the fox then moves by itself, also after the phone was turned. Name movements other than standing, jumping, stumbling and cheering in `movements`, so that they are loaded: `run`, `dig`, `yawn`, `wobble`, `listen`, `detective`. `act("listen", true)` holds a pose until `rest()`.
+* Things and animals (hurdles, the burrow, the mouse, stars, …): name them in `things`, and show them with `createThing`, see [PICTURES.md](PICTURES.md).
 * `placeOf(note)`: where its head is, in CSS pixels, and how far the lines are apart. `undefined` if its line is not shown. Ask again at `placed`.
 * `behind` and `before`: append your own elements, and move them by `transform` or CSS, which costs least.
 * `backdrop`: between the sky and the meadow, for what belongs to the landscape, as the river of *Stepping stones*. It is as wide as the screen; `edge` tells where the coordinates of `placeOf` begin.
@@ -108,9 +109,9 @@ The button, Escape, a page in the background, a phone call, and a phone held upr
 
 * The stones and the river lie behind the staff, which stays as it is engraved. All of them are pale.
 * The fox starts on the near bank, stands on the last stone reached, and goes ashore on the right. For each phrase won without a mistake, a water lily opens.
-* At a wrong tone it stumbles and the water splashes. The heard note appears beside the right one as a dashed outline without a stem, with an arrow up or down, and the right one gets a ring. So nothing depends on colour. The words are chosen in `wrongtone.ts`.
+* At a wrong tone it wobbles on one leg and the water splashes. The heard note appears beside the right one as a dashed outline without a stem, with an arrow up or down, and the right one gets a ring. So nothing depends on colour. The words are chosen in `wrongtone.ts`.
 * At "unsure", the fox stands still, and there is only a dotted ring and a kind word.
-* The pictures are provisional. To exchange the stone and the splash: `python tools/stones/make.py --stone thing-stone.png --splash thing-splash.png`.
+* The stone and the splash are paintings, from `tools/things/make.py`; the stone is a paler copy, see [PICTURES.md](PICTURES.md#in-a-game). The river and the lily are still painted by a program, `tools/stones/make.py`.
 
 ## What we measured
 
@@ -123,7 +124,7 @@ On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome with
   * So we draw 30 pictures a second and not 90, and the layers of the landscape are moved by the browser itself.
   * **Not measured: the Galaxy A15**, and what its graphics processor does. Look at *Computing* on the test page there first.
 * **Hearing:** with computed tones in place of a microphone, the real network heard the first notes, and the fox went on to the next ones. No real piano has been tried with a game.
-* **Stepping stones:** black on the darkest dot, the thin outline of a stone, is about 10 : 1, usually 16 : 1. That is below the 12 : 1 which the check asks of the other scenes; for this one we lowered the limit to 9 : 1, as paler stones no longer looked like stones. The fox hid no note to come. In the size of the phone, the page computed 8% of the time while it was played, and 54% when Chrome made the processor 6 times slower (the plain game at the same time: 9% and 33%; load 6 to 11).
+* **Stepping stones:** black on the darkest dot, the thin outline of a stone, is 12.7 to 13.3 : 1, usually 16 : 1, so the 12 : 1 of the other scenes holds here, too. (With the stones painted by our program, it had been 10 : 1.) The fox hid no note to come. In the size of the phone, the page computed 8% of the time while it was played, and 54% when Chrome made the processor 6 times slower (the plain game at the same time: 9% and 33%; load 6 to 11).
 * **From the sound to the picture** (`node tools/game/listen.mjs --times 3`): recorded pianos play phrases with one wrong tone from a file as the microphone, with the loudness which "Hello, piano!" would have stored. The child plays on without looking, which is the worst case, as a tone which we miss shifts all the others. It counts how many right strikes were called wrong; "before" is the version of commit 060a92c:
 
   | Right strikes called wrong | Knight | Steinway | Kawai | Yamaha | All |

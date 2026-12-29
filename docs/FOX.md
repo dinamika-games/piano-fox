@@ -31,7 +31,8 @@ Python with the packages of `tools/fox/requirements.txt`. The files in `dev/` ar
 python -m venv ~/fox-venv && ~/fox-venv/bin/pip install -r tools/fox/requirements.txt
 
 # All sprites, and the icons.
-~/fox-venv/bin/python tools/fox/make.py stand breathe run jump stumble dig cheer yawn
+~/fox-venv/bin/python tools/fox/make.py stand breathe run jump dig
+~/fox-venv/bin/python tools/fox/stills.py listen detective wobble stumble cheer yawn
 ~/fox-venv/bin/python tools/fox/icons.py
 
 # Do the movements keep to the measurements, and do the paws stand still? Takes a second.
@@ -56,6 +57,24 @@ We tried it with the portable [Blender 4.5.18 LTS](https://download.blender.org/
 * A leg which would have to be longer than the painted one is stretched as far as it goes. The legs have three bones: down to the hock or wrist, down to the paw, and the paw.
 * What does not go round begins and ends with the painting itself.
 
+## The painted poses
+
+On 2026-12-28, 12 poses came as single pictures, `dev/pictures/fox-*.png`. A single picture cannot be moved joint by joint. So `tools/fox/stills.py` takes the whole of it, and the game squashes, lifts and tilts it a little while it draws. The standing fox goes down to 0.84 of its height, and what comes up again is the pose. So there are never two foxes to be seen, and a pose costs 57 kB instead of 500.
+
+Each pose is brought to the size and place of `dev/fox.png`: we compared head, tail and scarf, and enlarged by 0.95 to 1.05. The fur can be recoloured as before. The magnifying glass, the little lines and the yellow flashes stay.
+
+| Sprite | What we did | Why |
+|---|---|---|
+| `listen`, `detective` | New. Held as long as the game likes, breathing | We had nothing like it |
+| `wobble` | New: on one leg, to and fro, less and less. *Stepping stones* shows it at a wrong tone, instead of `stumble` | It is what the game tells: the fox nearly slips from the stone. It smiles, so it does not scold, and it covers less |
+| `cheer` | Theirs, in two leaps, instead of ours | It laughs with the whole face; ours was up on its hind legs with a small mouth |
+| `yawn` | Theirs, sitting, instead of ours | The mouth is wide open, to be seen at 60 pixels. It sits down first, and `listen` is the picture before and after it |
+| `stumble` | Both: our first five pictures, in which the paw steps into nothing, then theirs | Our fox went down with its eyes closed; theirs is startled. The paws fit together |
+| `dig` | Ours stays | Ours digs with both paws and looks into the hole. Theirs looks ahead, and is only one moment of it |
+| `stand`, `run`, `jump` | Ours stay; `fox-stand`, `-run-1`, `-run-2`, `-jump` and `-land` are not in the game | The run and the jump follow measurements, and need all their pictures |
+
+To hold a pose: `fox.act("listen", true)`, and `fox.rest()` when it is over. It then gets up, and `rest` returns how long that takes. A jump may also come at once; then it goes from the pose straight into the crouch.
+
 ## The movements
 
 Nobody seems to have published measured strides of foxes, nor how dogs or foxes move when they dig. We looked for free motion capture of dogs, too, and took none: that of [AI4Animation](https://github.com/sebastianstarke/AI4Animation) and [DigiDogs](https://cvssp.org/data/DigiDogs) is for non-commercial use only, [3DDogs](https://cvssp.org/data/3DDogs/) has only walk and trot, and for [DogMo](https://arxiv.org/abs/2510.24117) we found no license. So the movements are built from numbers and curves in papers. All works are in [REFERENCES.md](REFERENCES.md#the-movements-of-the-fox).
@@ -64,10 +83,10 @@ Nobody seems to have published measured strides of foxes, nor how dogs or foxes 
 |---|---|---|---|
 | **run**: 1 beat, 2 strides, goes round | Dogs in a rotary gallop (Catavitello et al., 2015): the order of the paws, when each lands and how long it stays, the way of the paws and how they tilt while they swing. That the back bends and stretches once in a stride (Schilling and Carrier, 2010) | The paws reach less far, as the legs are short: 0.78 heights of the fox for each stride. The middle of the way is moved, so that the legs reach the ground. Both legs of a pair use the curves of one | How much the back bends, the body nods and bobs; head, ears, scarf, tail |
 | **jump**: 1 beat | The back: 38° up at the take-off, level after 55% of the flight, 37° down at the landing; a flight of 0.45 s (Miró et al., 2020). The forepaws leave first, then the hind paws with a stretched hock (Inkilä et al., 2025). Foxes, too, come down on the forepaws when they pounce | 30° up and 25° down, as the head is large. The body flies on a parabola, but rises only 0.3 heights of the fox: foxes pounce 50 to 60 cm high (Yuk et al., 2024), more than their own height. The game can lift it `higher` | The crouching before and after it, how the legs are drawn up |
-| **stumble**: 2 beats | Only the beginning: a paw steps into nothing and is lifted out quickly (Gorassini et al., 1994), with the leg bent more than usual (Forssberg, 1979) | Both studied the hind legs of cats; ours is a forepaw. All is slower, to be seen | The comedy: down on the chest, rump and tail up, a blink, the head shaken |
+| **stumble**: 2 beats. The first fifth is ours, then a painted pose | Only the beginning: a paw steps into nothing and is lifted out quickly (Gorassini et al., 1994), with the leg bent more than usual (Forssberg, 1979) | Both studied the hind legs of cats; ours is a forepaw. All is slower, to be seen | The rest: startled, and up again |
 | **dig**: 3.5 beats, 10 strokes | Nothing. Foxes dig with the forepaws, that is all we found | | Everything else: the strokes in turn, their rate of 2 for each beat and paw, the pose |
-| **cheer**: 2 beats | Nothing | | All of it: up on the hind legs twice, laughing |
-| **yawn**: 4 beats | The mouth is open for 1.4 to 1.9 s in dogs of 5 to 9 kg; it opens slowly with the breath, strains for a moment and closes faster (Gallup et al., 2020) | 1.8 s at 80 beats a minute; longer if the beat is slower | How far the head goes back, the ears, the sleepy eyes |
+| **cheer**: 2 beats | Nothing | | All of it: a painted pose, in two leaps |
+| **yawn**: 4.4 beats | The mouth is open for 1.4 to 1.9 s in dogs of 5 to 9 kg; then it closes faster than it opened (Gallup et al., 2020) | The mouth is open for 2.4 beats: 1.8 s at 80 beats a minute | That it sits down first. The face is painted, and only stretched a little |
 | **breathe**: 8 beats, goes round | Dogs at rest breathe about 19 times a minute (Rishniw et al., 2012) | One breath in 4 beats: 20 a minute at 80 beats, 12 to 30 between 50 and 120. The chest widens more than in nature, as nobody would see it at 60 pixels | The blink, the course of the breath |
 
 "Measured" means the times and the course of a movement. This fox has other proportions than any animal, so its angles cannot be those of a dog.
@@ -100,10 +119,11 @@ For each movement, there is `public/fox/NAME.json`, and one picture for each siz
 | `loop` | It goes round. The first picture then follows the last one |
 | `beats` | How many beats one round lasts, so the paws keep to the music at any tempo |
 | `still` | The picture for people who asked their device for less motion |
-| `moments` | With which picture something begins: `takeOff` and `landing` of the jump, `digging` and `rising` |
+| `moments` | With which picture something begins: `takeOff` and `landing` of the jump, `digging` and `rising`; `held` and `leaves`, between which a pose may stay as long as one likes |
 | `travel` | How far the ground goes by in one round, in heights of the standing fox. Only for the run |
 | `frames[].duration` | The share of the time, compared with the other pictures |
-| `frames[].paws` | Which paws touch the ground, and where, counted from the anchor to the right and down; 1 is the height of the standing fox. None: it is in the air |
+| `frames[].paws` | Which paws touch the ground, and where, counted from the anchor to the right and down; 1 is the height of the standing fox. None: it is in the air, or it is a painted pose, of which we do not tell it |
+| `frames[].shape` | Only for the painted poses: how high the picture is squashed or stretched (1: not at all; it gets wider by half as much as it gets lower), how much it is lifted, in heights of the fox, and how many degrees it is tilted around the anchor, clockwise |
 | `sheets[].height` | How many pixels high the standing fox is in this picture |
 | `sheets[].frames` | For each frame: x, y, width and height in the picture, and the anchor in it. A picture which is shown several times is there only once |
 
@@ -121,8 +141,8 @@ drawFox(context, fox, frame, [x, ground], height);
 
 * **412 and 206 pixels** high. The game loads the one which is sharp enough: the small one up to 237 pixels of the screen, e.g., 180 CSS pixels on an ordinary computer screen or 90 on the Galaxy A15 (2.6 pixels for each CSS pixel); the large one above.
 * **WebP with transparency**: Chrome, Edge, Firefox, and Safari from version 14.
-* **The budget** is 3.5 MB large and 1.5 MB small. The eight sprites, 114 pictures, take **3.2 MB large and 1.3 MB small**; a device loads only one of the two.
-* In the memory, a picture takes about 0.8 MB large and 0.2 MB small, thus some 90 or 23 MB for all. So a game should load only the movements it shows.
+* **The budget** is 3.5 MB large and 1.5 MB small. The eleven sprites take **2.1 MB large and 1.1 MB small**; a device loads only one of the two.
+* In the memory, a picture takes about 0.8 MB large and 0.2 MB small, thus some 80 or 20 MB for all. So a game should load only the movements it shows.
 * No side of a file is longer than 4096 pixels, as some phones cannot show more; `make.py` refuses it.
 
 ## What we checked

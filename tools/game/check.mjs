@@ -11,9 +11,8 @@
 import { loadavg } from "node:os";
 import { DEVICES, openPage, wait } from "./browser.mjs";
 
-// NOTE: On the stones, the darkest is their thin outline, which only the lines of the staff cross; the note heads lie on the pale face.
 /** The plain game with the song which is there, and with two staffs; then the real games. */
-const SCENES = [{ name: "one staff" }, { name: "two staffs", song: "World 3" }, { name: "Stepping stones", game: "stones", contrast: 9 }];
+const SCENES = [{ name: "one staff" }, { name: "two staffs", song: "World 3" }, { name: "Stepping stones", game: "stones" }];
 /** WCAG 2.2, 1.4.3 for text and 1.4.11 for signs; for black lines on paper we want much more. */
 const LEAST_CONTRAST = 12;
 /** In seconds: so long the times are measured. */
@@ -45,7 +44,7 @@ async function problems(name) {
 
 async function contrast() {
   for (const device of Object.keys(DEVICES).filter((name) => name !== "phone-upright")) {
-    for (const { name, contrast: least = LEAST_CONTRAST, ...scene } of SCENES) {
+    for (const { name, ...scene } of SCENES) {
       await page.open(device, { ...scene, player: "you", still: true });
       await page.untilPlaying();
       // Whatever stays there while one reads, but the notes and the fox.
@@ -81,7 +80,7 @@ async function contrast() {
         const contrastOf = (light) => (light + 0.05) / 0.05;
         return { darkest: contrastOf(all[0]), usual: contrastOf(all[all.length >> 1]) };
       })()`);
-      tell(darkest >= least && gap >= 12, `contrast, ${device}, ${name}: black on the darkest dot ${darkest.toFixed(1)} : 1, usually ${usual.toFixed(1)} : 1; lines about ${gap} px apart`);
+      tell(darkest >= LEAST_CONTRAST && gap >= 12, `contrast, ${device}, ${name}: black on the darkest dot ${darkest.toFixed(1)} : 1, usually ${usual.toFixed(1)} : 1; lines about ${gap} px apart`);
       await problems(device);
     }
   }
@@ -89,7 +88,7 @@ async function contrast() {
 
 async function cover() {
   for (const device of Object.keys(DEVICES).filter((name) => name !== "phone-upright")) {
-    for (const { name, contrast: _, ...scene } of SCENES) {
+    for (const { name, ...scene } of SCENES) {
       await page.open(device, scene);
       await page.untilPlaying();
       const { places, hidden, height } = await page.run(`(async () => {

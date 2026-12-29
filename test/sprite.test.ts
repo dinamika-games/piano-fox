@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COATS, dye, furIn } from "../src/game/coat.ts";
-import { frameAt, jumpAt, PAWS, placeFrame, readSprite, secondsOf, secondsUntil, sheetFor, type Sprite } from "../src/game/sprite.ts";
+import { frameAt, heldAt, jumpAt, PAWS, placeFrame, readSprite, secondsOf, secondsUntil, shapeOf, sheetFor, type Shape, type Sprite } from "../src/game/sprite.ts";
 
 const cell = [0, 0, 10, 10, 5, 9] as const;
 function made(changes: Partial<Sprite> = {}): Sprite {
@@ -78,6 +78,41 @@ describe("a jump", () => {
   });
 });
 
+describe("a pose which is held", () => {
+  const frames = [1, 1, 1, 1, 1].map((duration) => ({ duration, paws: {} }));
+  const sheet = { image: "listen-400.webp", height: 400, size: [20, 20] as const, frames: frames.map(() => cell) };
+  const pose = made({ name: "listen", loop: false, beats: 5, still: 2, moments: { held: 1, leaves: 4 }, frames, sheets: [sheet] });
+  const at = (seconds: number, released?: number) => heldAt(pose, seconds, { secondsPerBeat: 1 }, released);
+
+  it("goes on until it is released, and then gets up", () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 100].map((seconds) => at(seconds))).toEqual([0, 1, 2, 3, 1, 2, 3, 1, 1]);
+    expect([6.9, 7, 7.9, 8].map((seconds) => at(seconds, 7))).toEqual([3, 4, 4, undefined]);
+  });
+
+  it("shows only the pose to people who asked for less motion", () => {
+    expect([0, 3, 50].map((seconds) => heldAt(pose, seconds, { secondsPerBeat: 1, still: true }))).toEqual([2, 2, 2]);
+  });
+});
+
+describe("the shape of a pose", () => {
+  const shaped = (shape: Shape) => made({ frames: [1, 1, 1].map((duration) => ({ duration, paws: {}, shape })) });
+  const where = (shape: Shape, [x, y]: readonly [number, number]) => {
+    const [a, b, c, d, e, f] = shapeOf(shaped(shape), 0, [100, 300], 80)!;
+    return [a * x + c * y + e, b * x + d * y + f].map((value) => Math.round(value * 1000) / 1000);
+  };
+
+  it("is held at the feet", () => {
+    expect(shapeOf(made(), 0, [100, 300], 80)).toBeUndefined();
+    expect(where([0.8, 0, 7], [100, 300])).toEqual([100, 300]);
+    expect(where([1, 0.25, 0], [100, 300])).toEqual([100, 280]);
+  });
+
+  it("gets lower and wider, and leans to the right", () => {
+    expect(where([0.8, 0, 0], [110, 200])).toEqual([111, 220]);
+    expect(where([1, 0, 90], [100, 200])).toEqual([200, 300]);
+  });
+});
+
 describe("the picture", () => {
   it("is the smallest one which is sharp enough", () => {
     expect([60, 229, 231, 400, 2000].map((pixels) => sheetFor(made(), pixels).height)).toEqual([200, 200, 400, 400, 400]);
@@ -93,6 +128,7 @@ describe("the picture", () => {
 describe("a sprite with a mistake", () => {
   it.each([
     ["no frames", { frames: [] }],
+    ["a shape which is none", { frames: [1, 1, 1].map((duration) => ({ duration, paws: {}, shape: [0, 0, 0] as const })) }],
     ["a duration of nothing", { frames: [{ duration: 0, paws: {} }] }],
     ["a still frame which does not exist", { still: 3 }],
     ["a picture from elsewhere", { sheets: [{ ...made().sheets[0], image: "https://example.org/a.webp" }] }],
@@ -146,11 +182,12 @@ describe("the sprites of the game", () => {
 describe("the movements", () => {
   const read = (name: string) => readSprite(JSON.parse(readFileSync(fileURLToPath(new URL(`../public/fox/${name}.json`, import.meta.url)), "utf8")));
 
-  it.each(["jump", "stumble", "dig", "cheer", "yawn"])("%s begins and ends standing", (name) => {
+  it.each(["jump", "stumble", "wobble", "dig", "cheer", "yawn", "listen", "detective"])("%s begins and ends standing", (name) => {
     const sprite = read(name);
     const [{ paws }] = read("stand").frames;
     expect(sprite.loop).toBe(false);
     expect(sprite.frames[0].paws).toEqual(paws);
+    for (const frame of [sprite.frames[0], sprite.frames.at(-1)]) expect(frame?.shape).toBeUndefined();
     expect(sprite.frames[sprite.frames.length - 1].paws).toEqual(paws);
   });
 

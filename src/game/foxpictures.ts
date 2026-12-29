@@ -1,7 +1,7 @@
 // Loads the pictures of the fox, and draws them on a 2D canvas.
 
 import { type Coat, dye } from "./coat.ts";
-import { type Place, placeFrame, readSprite, type Sheet, type Sprite, sheetFor } from "./sprite.ts";
+import { type Place, placeFrame, readSprite, shapeOf, type Sheet, type Sprite, sheetFor } from "./sprite.ts";
 
 // In `public/`, thus next to the page. The pictures are in Git LFS.
 const DIRECTORY = "fox/";
@@ -50,8 +50,12 @@ function dyed(image: HTMLImageElement, coat: Coat): HTMLCanvasElement {
 /** The fox stands with its feet at `at`, and would be `height` high when it stands, in the units of the canvas. */
 export function drawFox(context: CanvasRenderingContext2D, fox: FoxPictures, frame: number, at: Place, height: number): void {
   const { from, to } = placeFrame(fox.sheet, frame, at, height);
+  const shape = shapeOf(fox.sprite, frame, at, height);
+  context.save();
+  if (shape !== undefined) context.transform(...shape);
   context.imageSmoothingQuality = "high";
   context.drawImage(fox.picture, from.x, from.y, from.width, from.height, to.x, to.y, to.width, to.height);
+  context.restore();
 }
 
 const lessMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");

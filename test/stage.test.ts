@@ -12,7 +12,7 @@ import type { SeenNote } from "../src/music/sheet.ts";
 import { loadSong } from "../src/music/songs.ts";
 import { SONGS, TWO_HANDS } from "./game.ts";
 
-const NAMES = ["stand", "breathe", "jump", "run", "stumble", "cheer"];
+const NAMES = ["stand", "breathe", "jump", "run", "stumble", "cheer", "listen"];
 const SPRITES = new Map<string, Sprite>(NAMES.map((name) => [name, readSprite(JSON.parse(readFileSync(new URL(`../public/fox/${name}.json`, import.meta.url), "utf8")))]));
 const { notes } = passageOfKeys(60, 62, 64, 65);
 const HEIGHT = 60;
@@ -39,6 +39,25 @@ describe("the fox", () => {
     expect(flying.y).toBeLessThan(200 - (flying.x - 100) / 10);
     expect(actor.pictureAt(2, false)).toMatchObject({ ...pointOf(notes[1]), mirrored: false });
     expect(actor.pictureAt(3, false)).toMatchObject({ ...pointOf(notes[1]), sprite: "breathe" });
+  });
+
+  it("listens as long as the game plays, and then gets up", () => {
+    const actor = fox();
+    actor.stand(notes[0]);
+    actor.act("listen", 1, { secondsPerBeat: spb, loop: true });
+    const { frames, moments } = SPRITES.get("listen")!;
+    // It sits, whenever we look, and never gets up in between.
+    for (let now = 2; now < 40; now += 0.37) {
+      const { sprite, frame } = actor.pictureAt(now, false)!;
+      expect(sprite).toBe("listen");
+      expect(frame).toBeGreaterThanOrEqual(moments!.held);
+      expect(frame).toBeLessThan(moments!.leaves);
+    }
+    const seconds = actor.rest(40);
+    expect(seconds).toBeGreaterThan(0.2);
+    expect(actor.pictureAt(40 + seconds - 0.01, false)).toMatchObject({ sprite: "listen", frame: frames.length - 1 });
+    expect(actor.pictureAt(40 + seconds + 0.01, false)!.sprite).toBe("breathe");
+    expect(actor.rest(50)).toBe(0);
   });
 
   it("still flies if the answer of the microphone came late", () => {
