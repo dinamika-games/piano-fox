@@ -211,8 +211,10 @@ export class HelloFlow {
 
   addMeasured(measured: KeyMeasured): void {
     if (this.current.is !== "key" || measured.key !== this.current.key) return;
-    this.busyAt = this.now;
     this.strike = undefined;
+    // Nobody played, so what we say and wait for stays the same.
+    if ("problem" in measured && measured.problem === "nothing") return;
+    this.busyAt = this.now;
     const before = this.piano.state;
     const state = this.piano.add(measured);
     const isOther = !("problem" in measured) && Math.abs(measured.cents) > MOST_CENTS;

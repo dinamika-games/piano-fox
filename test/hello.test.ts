@@ -195,6 +195,21 @@ describe("Hello, piano!", () => {
     expect(flow.scene).toEqual({ is: "key", key: 62, isGlad: true });
   });
 
+  it("goes on waiting if it only seemed that a key was struck", () => {
+    const { flow, seen } = start("piano");
+    const before = seen.length;
+    for (let i = 1; i <= 8; i++) {
+      flow.addStrike(i);
+      flow.addMeasured({ key: 60, problem: "nothing" });
+      flow.setHeardUntil(i + 0.9);
+    }
+    expect(flow.scene).toEqual({ is: "key", key: 60, isGlad: false });
+    expect([seen.length, flow.choices]).toEqual([before, []]);
+    // And nobody has played meanwhile.
+    flow.setHeardUntil(NOBODY + 0.1);
+    expect(flow.notice).toBe("nobody");
+  });
+
   it("shows other ways after many tries, also if somebody plays all the time", () => {
     const { flow } = start("piano");
     for (let i = 0; i < 5; i++) flow.addMeasured({ key: (flow.scene as { key: number }).key, problem: "unclear" });

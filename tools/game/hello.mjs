@@ -33,7 +33,7 @@ const tell = (isGood, text) => {
   console.log(`${isGood ? "ok  " : "BAD "} ${text}`);
 };
 
-/** `cents`: how the piano is off, and `own`: how much the recorded one already is (measured on the plain recording); `level`: of its loudest tone, in dB; `off`: so many semitones beside the asked key; `end`: the scene in which it has to end. */
+/** `cents`: how the piano is off, and `own`: how much the recorded one already is (measured on the plain recording); `level`: of its loudest tone, in dB; `off`: so many semitones beside the asked key; `end`: the scene in which it has to end; `cut`: every so many seconds, the microphone gives 10 ms of zeros, as Chrome does when it is late. */
 function pianoCases() {
   const usual = { piano: "knight", cents: 0, level: -8, noise: -66, off: 0, end: "done" };
   return [
@@ -49,6 +49,8 @@ function pianoCases() {
     { name: "an octave too low", ...usual, off: -12, end: "failed" },
     { name: "the first key wrong, once", ...usual, wrongFirst: 2 },
     { name: "nobody plays", ...usual, level: -Infinity, end: "key" },
+    { name: "nobody plays, and sound is lost", ...usual, level: -Infinity, cut: 1.37, end: "key" },
+    { name: "only noise, and sound is lost", ...usual, level: -Infinity, noise: -30, cut: 1.37, end: "key" },
     { name: "only noise, 0.15 s late", ...usual, level: -Infinity, noise: -30, end: "key" },
   ];
 }
@@ -71,7 +73,7 @@ async function answerAll(what) {
     const page = await openPage({ port });
     try {
       const sounds = samples(one);
-      await prepare(page, `(${room})(${JSON.stringify({ sounds, noise: 10 ** (one.noise / 20), delay: 0.12 })})`);
+      await prepare(page, `(${room})(${JSON.stringify({ sounds, noise: 10 ** (one.noise / 20), delay: 0.12, cut: one.cut })})`);
       const { scene, seconds, scenes, words, choices } = await answer(page, what, one);
       const kept = await page.run(`Object.fromEntries(["piano", "claps", "delay"].map((name) => [name, JSON.parse(localStorage.getItem("piano-fox-" + name))]))`);
       let isGood = one.end.split(" or ").includes(scene);
@@ -179,7 +181,13 @@ async function answer(page, what, { wrongFirst = 0, off = 0, claps = 4, end, lev
     }
     return scenes;
   })()`);
-  if (end === "key") console.log(`     ${result.filter((one) => one.startsWith("key")).join(" | ")}`);
+  if (end === "key") {
+    const all = result.filter((one) => one.startsWith("key"));
+    console.log(`     ${all.join(" | ")}`);
+    // It may say that it waits, but never that it heard something, and it stays at the first key.
+    const wrong = all.filter((one) => /very soft|mixed up|once more|And now this one|another key/.test(one));
+    if (wrong.length > 0) tell(false, `nobody plays, but: ${wrong.join(" | ")}`);
+  }
   return { ...(await sceneOf(page)), seconds: (performance.now() - began) / 1000, scenes: result.map((one) => one.split(":")[0]).filter((one, i, all) => one !== all[i - 1]) };
 }
 

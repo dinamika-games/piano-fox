@@ -6,7 +6,7 @@
 // * hear: from the sound to the picture. A recorded piano (tools/decision/fetch.mjs) is the microphone, and plays the song
 //   through the real network, with and without mistakes. When does the fox land, and how long after a strike is its answer there?
 //
-// Usage: npm run build && node tools/game/run.mjs [play] [touch] [look] [hear] [--piano knight] [--quiet 8] [--tempo 80]
+// Usage: npm run build && node tools/game/run.mjs [play] [touch] [look] [hear] [--piano knight,kawai] [--trial 2] [--quiet 8] [--tempo 80]
 //          [--film DIRECTORY | --shots DIRECTORY] [--device phone] [--plan mistakes] [--song ...] [--seconds 24]
 
 import { execFileSync } from "node:child_process";
@@ -20,7 +20,7 @@ import { player, watch } from "./player.mjs";
 const text = (value) => ({ type: "string", ...(value === undefined ? {} : { default: value }) });
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { piano: text(), quiet: text("Infinity"), tempo: text("80"), film: text(), shots: text(), at: text("2,4.4,5.4,6.2"), device: text("phone"), plan: text("mistakes"), song: text("songs/1-01"), seconds: text("24"), still: { type: "boolean", default: false }, port: text("4398") },
+  options: { piano: text(), trial: text(), quiet: text("Infinity"), tempo: text("80"), film: text(), shots: text(), at: text("2,4.4,5.4,6.2"), device: text("phone"), plan: text("mistakes"), song: text("songs/1-01"), seconds: text("24"), still: { type: "boolean", default: false }, port: text("4398") },
 });
 const isPicture = values.film !== undefined || values.shots !== undefined;
 const isWanted = (name) => !isPicture && (positionals.length === 0 || positionals.includes(name));
@@ -250,9 +250,10 @@ async function hear() {
   const { helloPiano, RATE, wavOf } = await import("./pianofile.mjs");
   const { load: loadSource } = await import("../tuning/network.mjs");
   const { PIANO_STORAGE_KEY } = await loadSource("src/hearing/pianostore.ts");
-  const names = values.piano === undefined ? ["knight", "steinway", "yamaha", "kawai"] : [values.piano];
+  const names = values.piano?.split(",") ?? ["knight", "steinway", "yamaha", "kawai"];
   for (const name of names) {
     for (const [trial, slots] of TRIALS.entries()) {
+      if (values.trial !== undefined && Number(values.trial) !== trial + 1) continue;
       for (let count = 1; ; count++) {
         // `--quiet`: only begin when other programs leave the computer alone, as then no sound is lost.
         while (loadavg()[0] > Number(values.quiet)) await wait(5);
@@ -311,7 +312,9 @@ async function hearPiano(name, plan, { Piano, helloPiano, RATE, wavOf, PIANO_STO
         if (third !== undefined) return third - ${MARKS[2]};
       }
     })()`);
-    const [answers, landings, counts] = [[], [], { strikes: 0, blamed: 0, heard: 0 }];
+    const [answers, landings, counts] = [[], [], { strikes: 0, blamed: 0, heard: 0, elsewhere: 0 }];
+    // While it was loading, some is lost as well.
+    let lostBefore = await page.run("seen.lost");
     for (const { name: what, is, strikes, spb, start, goesOn, do: kind } of slots) {
       await page.run(`(async () => {
         while (seen.context.currentTime < ${goesOn + offset}) await new Promise((resolve) => setTimeout(resolve, 4));
@@ -330,11 +333,25 @@ async function hearPiano(name, plan, { Piano, helloPiano, RATE, wavOf, PIANO_STO
       if (displacedBy === undefined || Math.abs(displacedBy) > 0.05) {
         return { told, displaced: `at "${what}" the sound of the file was ${displacedBy === undefined ? "lost" : `displaced by ${(1000 * displacedBy).toFixed(0)} ms`}` };
       }
-      const { shown, moves } = await page.run("({ shown: seen.shown.splice(0), moves: seen.moves.splice(0) })");
+      const { shown, moves, lost: lostSoFar } = await page.run("({ shown: seen.shown.splice(0), moves: seen.moves.splice(0), lost: seen.lost })");
+      const lostNow = lostSoFar - lostBefore;
+      lostBefore = lostSoFar;
       const over = events.filter(({ event, how }) => event === "over" && how !== "stopped").at(-1)?.how;
       const strikeOf = (heard) => strikes.find(({ key, seconds }) => heard.some((one) => Number(one.split(" ")[0]) === key && Math.abs(Number(one.split(" ")[2]) - seconds - offset) < 0.12));
       const verdicts = events.filter(({ event }) => event === "verdict").map((one) => ({ ...one, strike: strikeOf(one.heard) }));
       const right = strikes.filter(({ isWrong }) => !isWrong);
+      // The file plays on, whatever the game asks for. If a phrase was not won, the game asks for that one again, so what comes then is no right strike.
+      // The first note tells the phrases of this song apart, as far as they differ.
+      const asked = events.find(({ event }) => event === "begin")?.keys[0];
+      const isElsewhere = asked !== undefined && !asked.includes(strikes[0].key);
+      // The file plays 2 s after the start without the beat, but later with it: then its strikes come in the midst of the count-in.
+      const isTimed = events.find(({ event }) => event === "ask")?.due !== undefined;
+      const isOther = asked !== undefined && isTimed === (kind === "find");
+      if (isElsewhere || isOther) {
+        counts.elsewhere += right.length;
+        told.push([true, `${what}: does not count, as the game was at another place: it asked for ${asked.join("+")} ${isTimed ? "with" : "without"} the beat, and the file played ${strikes[0].key} ${kind === "find" ? "without" : "with"} it`]);
+        continue;
+      }
       counts.strikes += right.length;
       counts.heard += right.filter((strike) => verdicts.some((one) => one.strike === strike)).length;
       const blamed = verdicts.filter(({ how, strike }) => how === "mistake" && strike?.isWrong !== true);
@@ -346,11 +363,11 @@ async function hearPiano(name, plan, { Piano, helloPiano, RATE, wavOf, PIANO_STO
       const offs = dues.flatMap((due) => moves.filter((at) => at > due - 0.3 && at < due + 0.15).slice(-1).map((at) => at - due));
       landings.push(...offs);
       const ms = (all) => all.map((one) => (1000 * one).toFixed(0)).join(", ");
-      told.push([is.includes(over) && blamed.length === 0, `${what}: ${over}; ${verdicts.map(({ how, result, time, why }) => [how, result, time, why].filter((one) => one !== undefined).join("/")).join(", ")}; answers after ${ms(waits)} ms; the fox lands ${ms(offs)} ms after the notes are due`]);
+      told.push([is.includes(over) && blamed.length === 0, `${what}: ${over}; ${verdicts.map(({ keys, how, result, time, why, heard }) => `${[how, result, time, why].filter((one) => one !== undefined).join("/")}${how === "right" ? "" : ` (${keys?.join("+") ?? "nothing asked"}, heard ${heard.join(" and ") || "nothing"})`}`).join(", ")}; answers after ${ms(waits)} ms; the fox lands ${ms(offs)} ms after the notes are due; ${ms([lostNow])} ms lost, the sound displaced by ${ms([displacedBy])} ms; ${load()}`]);
     }
     const range = (all) => `${(1000 * medianOf(all)).toFixed(0)} ms (median of ${all.length}; ${(1000 * Math.min(...all)).toFixed(0)} to ${(1000 * Math.max(...all)).toFixed(0)})`;
     const { behind, lost } = await page.run("seen");
-    told.push([counts.blamed === 0, `all: ${counts.blamed} of ${counts.strikes} right strikes called a mistake, ${counts.strikes - counts.heard} without an answer; from a strike to its answer ${range(answers)}; from the due moment to the landing ${range(landings)}; at most ${behind.toFixed(1)} s behind, ${(1000 * lost).toFixed(0)} ms lost; ${load()}`]);
+    told.push([counts.blamed === 0, `all: ${counts.blamed} of ${counts.strikes} right strikes called a mistake, ${counts.strikes - counts.heard} without an answer, ${counts.elsewhere} at another place; from a strike to its answer ${range(answers)}; from the due moment to the landing ${range(landings)}; at most ${behind.toFixed(1)} s behind, ${(1000 * lost).toFixed(0)} ms lost; ${load()}`]);
     const problems = await page.run("problems");
     if (problems.length > 0) told.push([false, problems.join("; ")]);
     return { told };

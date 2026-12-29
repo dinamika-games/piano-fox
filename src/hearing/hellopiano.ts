@@ -22,11 +22,14 @@ export class HelloPiano {
 
   /** Takes what was measured, and gives the new `state`. */
   add(measured: KeyMeasured): HelloPianoState {
+    const problem = "problem" in measured ? measured.problem : undefined;
+    // Nobody played.
+    if (problem === "nothing") return this.state;
     if (this.state.state !== "asking" || measured.key !== this.state.key) return this.state;
     // NOTE: Off by a semitone counts, as the whole piano may be so flat. If only
     // this key is, it will disagree with the others.
     const again =
-      "problem" in measured ? measured.problem : Math.abs(measured.cents) > MOST_CENTS ? ("other key" as const) : undefined;
+      "problem" in measured ? problem : Math.abs(measured.cents) > MOST_CENTS ? ("other key" as const) : undefined;
     if (again !== undefined && ++this.tries < MOST_TRIES) {
       this.state = { state: "asking", key: measured.key, again };
       return this.state;

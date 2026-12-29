@@ -15,6 +15,12 @@ const LAST = 8;
 /** At least so many must agree, and such a part of all. */
 const ENOUGH = 4;
 const MOST_AGREE = 0.75;
+/**
+ * In seconds. If nobody hears the ticks, as with headphones, but a child strikes evenly and a little early, its strikes also come after
+ * the same delay each time: almost a beat after the last tick. So we believe no delay which ends so shortly before the next tick.
+ * With it, all later strikes of this child would seem far too early. Children tap up to about 0.1 s ahead (docs/TIMING.md).
+ */
+const BEFORE_NEXT = 0.15;
 /** Once it is known, notes of the child may hide some ticks. */
 const STILL_AGREE = 0.4;
 /** An onset is told at most so much later, in seconds, if the worker keeps up. */
@@ -59,11 +65,13 @@ export class RoundTrip {
       // NOTE: A single tick tells nothing: it may be the first one after a pause.
       if (share >= STILL_AGREE || this.ticks.length < ENOUGH) return;
     }
+    const gaps = this.ticks.slice(1).map((tick, i) => tick - this.ticks[i]);
+    const isOfChild = (delay: number) => 2 * gaps.filter((gap) => delay < gap && delay > gap - BEFORE_NEXT).length >= gaps.length;
     let best: { delay: number; share: number } | undefined;
     for (const tick of this.ticks) {
       for (const onset of this.onsets) {
         const about = onset - tick;
-        if (about < 0 || about > LONGEST) continue;
+        if (about < 0 || about > LONGEST || isOfChild(about)) continue;
         const { late, share } = shareOf(about);
         if (late.length < ENOUGH || share < MOST_AGREE) continue;
         const delay = median(late);

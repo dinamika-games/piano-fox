@@ -106,9 +106,10 @@ export class Piano {
     return this.tones.get(id);
   }
 
-  /** The damper falls after `held` seconds. */
-  play(target, rate, { seconds, key, layer, held, cents = 0 }) {
+  /** The damper falls after `held` seconds, at the latest where the recording ends: broken off in the midst of the tone, it would count as lost sound. */
+  play(target, rate, { seconds, key, layer, held: wanted, cents = 0 }) {
     const { tone, before } = this.tone(key, layer, rate, Math.round(cents));
+    const held = Math.min(wanted, tone.length / rate - before - 0.35);
     const first = Math.round((seconds - before) * rate);
     const length = Math.min(tone.length, Math.round((held + 0.35) * rate), target.length - first);
     for (let i = 0; i < length; i++) {

@@ -340,7 +340,10 @@ If the browser stores nothing, all this holds until the page is closed (`gameSto
 * **Claps:** as recorded, 20 dB softer and too loud, they were found, and 8 of 8 were right in the game. With much noise, with only two claps at a time and without any, nothing was kept, and the fox showed the ways on after 16 to 35 s.
 * **No microphone:** refused, missing, in use, silent, taken away, or the question of the browser not answered. Each time, *Without the microphone* led to a game which could be played with the keys. Without the network, clapping was offered.
 * **The second time, nothing is loaded:** 44.1 MB the first time, 0 bytes after loading the page again, from a server which allows the browser to keep files for ten minutes. Later, the browser asks whether they changed.
-* **Open:** while other programs kept the computer busy (a load of 14 to 25), the screen sometimes heard something though nobody played, said "very soft", and after three such times asked for the next key; and at least once a strike got no answer. Without such a load, 45 s of silence and 45 s of noise gave nothing. Probably that is the sound which a busy Chrome cuts out ([DECISION.md](DECISION.md), "Lost sound"); we did not measure it here. No tuning can come from it, and the ways on stay on the screen.
+* **Nobody plays, and yet it heard something: mended** on 2026-12-29. On a busy computer, the screen had said "very soft", and after three such times asked for the next key. The cause: when Chrome gets the sound too late, it puts in some hundredths of a second of zeros. Where the quiet noise of the room begins again, that looks like a strike; no tone is found in it, so it was "soft".
+  * Measured with computed noise in which 10 or 20 ms were zeros 41 times a minute, thus without any load: 37 to 115 onsets a minute, and 12 to 41 of them were taken for a soft or unclear key, at any noise from -66 to -30 dB.
+  * In Chrome, with such a microphone (`hello.mjs piano --only "sound is lost"`): before, it went through all five keys in 28 s and gave up. Now it waits at the first one for all 45 s, at a load of 13. Without the zeros of ours, at a load of 16 to 18, it said "very soft" once before; now nothing, at a load of 10 to 13.
+  * Now a strike without a clear tone only counts if the sound became louder by 3 dB (`src/hearing/keylistener.ts`). Without other programs it had not happened before either (45 s each of silence and of noise).
 * **Not tried:** a child, a real piano, a real loudspeaker with a real microphone, any browser but Chrome, a phone (only its size).
 
 **For the spoken words:** all which the fox says is in `HELLO_TEXTS.says`, whole sentences without gaps, and goes through `say` in `hellopage.ts`. While it speaks, the microphone must not count (`Air.add`), and the first key should be asked for only afterwards.
@@ -442,7 +445,15 @@ On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome with
     | Yamaha | 0 of 207 | Won in one go in 4 of 10; in the others, one tone was "not sure" and its phrase was asked for again |
 
     0.2 s off the beat was forgiven the first time, and told as too early or too late once the game knew the child. An E instead of C was told as wrong for the first three pianos; with the Yamaha it was "not sure".
-  * **A recorded piano as the microphone of the page:** the Steinway played all 17 notes right and in time, and won (load 4; from the strike to its answer 327 ms, the median of 17). **The Knight, the Kawai and the Yamaha could not be tried so:** the load rose to 17 and more, and Chrome lost sound of the file or the game asked to wait. In one of these trials, when the file was 130 ms off, one right strike was called a mistake, and in another one as well (120 ms off). Such trials are told by the tool and do not count.
+  * **A recorded piano as the microphone of the page:** the Steinway played all 17 notes right and in time, and won (load 4; from the strike to its answer 327 ms, the median of 17). Later, on the quiet computer (11:50 to 11:57), the others did as well; **no right strike was called a mistake:**
+
+    | | Load | Called a mistake | Without an answer | From the strike to its answer (median) | |
+    |---|---|---|---|---|---|
+    | Knight | 5.1 | 0 of 17 | 0 | 309 ms | Won, all in time |
+    | Kawai | 5.0 | 0 of 17 | 0 | 319 ms | Won, all in time |
+    | Yamaha | 3.8 | 0 of 17 | 3 | 320 ms | One E of the last phrase was not heard, so it asked for this phrase again, and the file was over |
+
+    In another trial with the Knight, the file was 86 to 90 ms too early, so all 17 notes were "too early". The game blamed nobody, and took it as getting to know the child. Earlier, on the busy computer, with the file 120 and 130 ms off, one right strike each had been called a mistake in two trials; the tool tells such trials, and they do not count.
   * **Not tried:** children, a real piano and microphone in a room, the Galaxy A15, Firefox and Safari. Nobody has listened to the band.
 * **The run** (2026-12-29, `node tools/game/run.mjs`, on the built page in Chrome, load 3 to 25, as other programs were at work):
   * **The computer played** *Hot Cross Buns* at 80 beats a minute: without mistakes, 17 of 17 notes were right and in time. A wrong key, a wrong key too early, a right one too early or late, and a missing one each showed what the table above says. A finger (made by Chrome's tools) played a phrase on the keys of the screen, on the phone both ways, with and without less motion.
@@ -456,8 +467,25 @@ On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome with
     | Knight, 6 tries | below 8, then up to 18 | 0 of 26 | 430 ms (median of 23; 322 to 716), but 320 to 370 ms in the first three tries |
 
     Of these strikes, 10 and 5 had no answer: they were not heard, the sound was lost, or the try had ended before them. The fox landed 22 and 42 ms after the notes were due (medians; at most 125; one picture is 33 ms). A late tone made the beat wait, a missing one was forgiven the first time, and a tone 0.3 s too early was told as such. An E instead of D, just after an E, was not heard as a wrong tone but forgiven.
-  * **Trials which do not count:** on the busy computer (a load of 25 to 45), Chrome lost sound of the file, and all later strikes came 0.13 to 0.28 s too early for the game. In one such trial with the Knight, before the tool noticed this, 13 strikes were called mistakes, most of them meant for another try. The tool now compares the onsets with the file, and gives such a trial up. In others, the game said that the device is too busy, and did not begin.
-  * **Open:** the Kawai and the Yamaha, and a wrong tone which is heard as such in this game. Both on a quiet computer: `node tools/game/run.mjs hear --quiet 8`.
+  * **All four pianos, on 2026-12-29 from 10:42 on** (`run.mjs hear --quiet 8`, 7 trials of six to nine tries). It was quiet at first (a load of 4 to 6, of which about 3 are our own Chrome and network), but other programs often came in between:
+
+    | | Load | Right strikes called a mistake | From the strike to its answer (median) |
+    |---|---|---|---|
+    | Knight, first trial | 5 | 0 of 26 | 325 ms |
+    | Knight, second trial, after the repair below | 5.5 to 6 | 0 of 26 | 316 ms |
+    | Steinway, both trials | 4 to 20 | 0 of 52 | 306 and 341 ms |
+    | Kawai, both trials | 7 to 17 | 0 of 52 | 343 and 350 ms |
+    | Yamaha, first trial (the second one was given up each time, at the latest in its last try, as the sound was shifted or the computer too busy; no right strike was called a mistake until then) | 5 to 6 | 0 of 9 | 321 ms |
+
+  * **A right D was called wrong, without any lost sound: a real bug, mended.** The second trial with the Knight had failed twice before, with 1 of 26 each (load 4 to 6, 0 ms lost). In the second of them, the game did not count the first E, and then took the right D for a wrong E.
+    * **Why:** the game listens for its own ticks, to learn how late the device is ([BEAT.md](BEAT.md)). A file as the microphone does not have these ticks, just as with headphones. Then the strikes of a child who plays evenly and a little early can pass for them, almost a beat late: about 0.7 s. With such a delay, the rules give exactly this verdict, and the fox lands too late, as it did from the third try on.
+    * **What is sure:** a test shows that the old rule learned such delays, and that the next right phrase was then called a mistake (`test/roundtrip.test.ts`). That it did so in this very trial was not recorded: it only fits. The trial after the repair had no mistake, and all 26 strikes got their answer, but there the old rule, which ran beside the new one, had learned nothing wrong either.
+    **C instead of D was heard as wrong** in all trials which got that far, with each piano at least once, but for one: with the Knight, the C was once too uncertain (0.61), so the game was "not sure". D 0.3 s too early was told as such with the Knight, the Steinway and the Kawai. The Yamaha stops at its loud E4, which is hardly heard ([below](#what-we-measured)): the game is not sure, and asks for the phrase again, while the file plays on.
+  * **Three mistakes of our tool, not of the game,** which had looked like it:
+    * A tone longer than its recording (1.6 s) broke off in full sound. In the slower try this gave 8.4 s of "lost sound" with each piano, at any load, and thus "not sure". The damper now falls before the end.
+    * After a phrase which was not won, the game asks for it again, but the file plays the next one. In a trial with the Yamaha this counted as "9 of 26 right strikes called a mistake", with only 10 ms of sound lost: the game had asked for E, and heard C. With or without the beat, the game and the file may be out of step as well. Such strikes are now told apart, and do not count.
+    * **Shifted sound is real, also on a quiet computer:** in 10 of the first 18 trials, all strikes came 60 to 111 ms too early for the game (once 230 ms, at a load of 18). It happens between the three tones which tell where the file is and the first try; we did not find out why. The tool gives such a trial up. Only the file is off: a child plays to the tick which it hears.
+  * **Trials which do not count:** on the busy computer (a load of 25 to 45), one such trial with the Knight called 13 strikes mistakes before the tool noticed the shift. In others, the game said that the device is too busy, and did not begin.
   * **Not tried:** children, a real piano and microphone in a room, the Galaxy A15, Firefox and Safari; and how much the page computes in this game (`check.mjs paint`).
 * **From the sound to the picture** (`node tools/game/listen.mjs --times 3`): recorded pianos play phrases with one wrong tone from a file as the microphone, with the loudness which "Hello, piano!" would have stored. The child plays on without looking, which is the worst case, as a tone which we miss shifts all the others. It counts how many right strikes were called wrong; "before" is the version of commit 060a92c:
 
@@ -482,7 +510,17 @@ On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome with
     | Yamaha | 5.8 to 13 | 6 of 24 | 1 of 3 | 0 of 3 |
 
     All 10 of the Knight belong to its first two trials, at a load of 15 to 18, in which the game needed more than 20 s to load, so the piano began before it; in the third one, it was all right. The Yamaha is the hard case below, and its third trial began too early as well. When the load was below 8, a step took 9 to 10 ms, the hearing was at most 0.1 s behind, and no sound was lost. In the second phrase of each piano, the wrong tone was not told, as it repeats the one before it, and that is excused once ([DECISION.md](DECISION.md#lost-sound)).
-  * **Open:** the same on a computer which stays quiet to the end; and whether a real microphone loses 10 or 20 ms without a sign, as Chrome's file does, above all on the Galaxy A15.
+  * **On a quiet computer to the end** (2026-12-29, 11:35 to 11:44, the same command): again **0 of 96** right strikes were called wrong.
+
+    | | Load | Not heard | Wrong tone told | Came to the end |
+    |---|---|---|---|---|
+    | Knight | 4.3 to 5.3 | 0 of 24 | 2 of 3 | 3 of 3 |
+    | Steinway | 3.9 to 4.8 | 0 of 24 | 2 of 3 | 3 of 3 |
+    | Yamaha | 4.2 to 4.6 | 5 of 24 | 1 of 3 | 1 of 3 |
+    | Kawai | 4.7 to 12 | 7 of 24 | 2 of 3 | 2 of 3 |
+
+    In the ten trials below a load of 6, a step took 9 to 10 ms, the hearing was at most 0.1 s behind, and no sound was lost. The 7 of the Kawai belong to one trial, in which other programs came in (a load of 12): 0.4 s of sound were lost, and the game said so and began again. The one wrong tone in three which was not told is again the one which repeats the tone before it.
+  * **Open:** whether a real microphone loses 10 or 20 ms without a sign, as Chrome's file does, above all on the Galaxy A15.
   * **The loud E4 of the Yamaha** is hardly heard, and so is its F4 sometimes. The phrases of this piano do not come to their end, as a file cannot answer the question to play once more. It is not clipped (its peak is at 0.4), and neither is the loudness to blame alone: that E4 is the loud G4 of the collection, moved down by three semitones, and has a certainty of 0.30 to 0.35 at any loudness. The softer recordings of E4 have 0.85 and 0.91, and E4 made from the C4 has 0.98. So it is this one recording, with the shift. We changed no threshold for it, as the Yamaha is one of the pianos held out, and keep it as a hard case.
 * **The last tone of a phrase:** it had seemed that E and D of *Hot Cross Buns* are heard, but the last C is not. `tools/decision/lasttone.mjs` played these three tones from four recorded pianos and computed ones through the network, the decision and the rules, in exact time.
   * The C was right in 29 of 30 cases in which the piano kept to the beat or came late as a whole, and the sound went on for at least 0.5 s: loud, soft, short, with and without a beat. In the other one, late on the Yamaha, the network hardly heard the first E (0.13), so the game took the D for a wrong E, and never came to the C: a false "wrong". Since then, such a note is "missing", and a missed tone does not make the next one wrong ([REPETITION.md](REPETITION.md#a-tone-which-we-missed)). So neither the key, nor the end of the phrase, nor the rest after it is to blame.

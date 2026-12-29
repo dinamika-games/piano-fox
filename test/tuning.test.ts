@@ -13,6 +13,8 @@ import {
   playbackRateFor,
   samplesNeeded,
 } from "../src/hearing/tuning.ts";
+import { OnsetDetector } from "../src/hearing/onsets.ts";
+import { SoundStream } from "../src/hearing/soundstream.ts";
 import { HighPass } from "../src/hearing/highpass.ts";
 import { addNoise, addTone, randomNumbers, silence } from "./sounds.ts";
 
@@ -162,6 +164,47 @@ describe("KeyListener", () => {
 
   it("does not measure a tone of which a part was lost", () => {
     expect(listen((listener) => listener.expect(60), RATE - (RATE % 512))).toEqual([]);
+  });
+
+  it("does not take a quiet room for a soft key when the browser leaves something out", () => {
+    // As noise of -66 to -30 dB, in which 10 ms are zeros every 1.4 s, as Chrome does on a busy computer.
+    const random = randomNumbers(1);
+    for (const level of [0.0005, 0.03]) {
+      const room = silence(12, RATE).map(() => 1.7 * level * (random() * 2 - 1));
+      for (let at = RATE; at < room.length - RATE; at += Math.round(1.4 * RATE)) room.fill(0, at, at + RATE / 100);
+      const measured: KeyMeasured[] = [];
+      let count = 0;
+      const listener = new KeyListener(RATE, (one) => measured.push(one));
+      const onsets = new OnsetDetector(RATE, (onset) => {
+        count++;
+        listener.addOnset(onset);
+      });
+      const stream = new SoundStream(RATE, {
+        onSound(samples, frame) {
+          onsets.add(samples, frame);
+          listener.addSound(samples, frame);
+        },
+        onStep() {},
+        onGap() {},
+      });
+      listener.expect(60);
+      for (let frame = 0; frame + 512 <= room.length; frame += 512) stream.accept({ frame, length: 512, samples: room.slice(frame, frame + 512) });
+      expect(count).toBeGreaterThan(5);
+      expect(measured.length).toBeGreaterThan(3);
+      expect(measured.filter((one) => !("problem" in one) || one.problem !== "nothing")).toEqual([]);
+    }
+  }, 60_000);
+
+  it("still tells that a key was too soft", () => {
+    const random = randomNumbers(1);
+    const sound = silence(2, RATE).map(() => 1e-4 * (random() * 2 - 1));
+    for (let i = RATE / 2; i < sound.length; i++) sound[i] *= 4;
+    const measured: KeyMeasured[] = [];
+    const listener = new KeyListener(RATE, (one) => measured.push(one));
+    listener.expect(60);
+    listener.addOnset({ range: "keys", seconds: 0.5, strength: 20 });
+    for (let at = 0; at < sound.length; at += 512) listener.addSound(sound.subarray(at, at + 512), at);
+    expect(measured).toEqual([{ key: 60, problem: "soft" }]);
   });
 
   it("does not take a clap for a key", () => {

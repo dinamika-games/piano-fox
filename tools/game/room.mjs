@@ -52,11 +52,18 @@ function encode(sound) {
 }
 
 /** Runs in the page before all else: a room with a child and its piano, in which the microphone also hears the game, a little later. */
-export function room({ sounds, noise: noiseLevel, delay }) {
+export function room({ sounds, noise: noiseLevel, delay, cut }) {
   const Real = AudioContext;
   const own = new Real({ sampleRate: 48000 });
   void own.resume();
-  const ear = own.createMediaStreamDestination();
+  const microphone = own.createMediaStreamDestination();
+  const ear = own.createGain();
+  ear.connect(microphone);
+  // For ten minutes.
+  if (cut !== undefined) for (let at = cut; at < 600; at += cut) {
+    ear.gain.setValueAtTime(0, at);
+    ear.gain.setValueAtTime(1, at + 0.01);
+  }
   const later = own.createDelay(1);
   later.delayTime.value = delay;
   later.connect(ear);
@@ -69,7 +76,7 @@ export function room({ sounds, noise: noiseLevel, delay }) {
   navigator.mediaDevices.getUserMedia = async () => {
     // Only now there was a tap.
     await own.resume();
-    return ear.stream.clone();
+    return microphone.stream.clone();
   };
   const buffers = Object.fromEntries(Object.entries(sounds).map(([name, text]) => {
     const samples = new Float32Array(Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0)).buffer);
