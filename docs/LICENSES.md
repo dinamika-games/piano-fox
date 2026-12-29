@@ -108,7 +108,7 @@ Added on 2026-12-29.
 
 ## The stones
 
-The river and the water lily of *Stepping stones*, in `public/stones/`, are painted by a program of ours, `tools/stones/make.py`, and are made from none of the given pictures. **The owner of Piano Fox has not decided on their license yet.** Until then, the license of the repository holds, MIT.
+The river and the water lily of *Stepping stones*, in `public/stones/`, are painted by a program of ours, `tools/stones/make.py`, and are made from none of the given pictures. **Decided on 2026-12-29 by the owner of Piano Fox:** they are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) as well, credit "Dinamika Games"; the program stays under MIT. Notice: [public/stones/NOTICE.md](../public/stones/NOTICE.md).
 
 ## The meadow
 

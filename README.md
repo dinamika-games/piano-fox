@@ -79,7 +79,7 @@ The tasks are in `src/recording/plan.ts`, and `node tools/recordings/plan.mjs` p
 It is one file of 28 MB, `public/network/piano.onnx`, and comes with Git LFS. If the page says that the file is missing, install [Git LFS](https://git-lfs.com) and run `git lfs pull`. Without it, all but the recognition of the piano works.
 **The file is not under our MIT license**, see its [notice](public/network/NOTICE.md). The voice in `public/voice/` is [CC0](public/voice/NOTICE.md).
 
-**The fox, the meadow, the things and the animals** are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit "Dinamika Games": the paintings and the model in `dev/`, and the pictures made from them in `public/fox/`, `public/icons/`, `public/meadow/` and `public/things/`. See their [notice](dev/NOTICE.md).
+**The fox, the meadow, the things and the animals** are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit "Dinamika Games": the paintings and the model in `dev/`, and the pictures made from them in `public/fox/`, `public/icons/`, `public/meadow/` and `public/things/`. See their [notice](dev/NOTICE.md). So are the river and the water lily in `public/stones/`, painted by our program.
 
 You need the following only to make the file anew from the original weights, or to check it. It takes [Python](https://www.python.org) 3.14 with pip and 2 GB of space. On Windows, write `.venv\Scripts\python` instead of `.venv/bin/python`.
 

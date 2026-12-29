@@ -232,7 +232,7 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Right tones were told as wrong after a missed tone and when the computer was busy. Now rather a mistake is told late than a right tone called wrong; the price is in [docs/REPETITION.md](docs/REPETITION.md#a-tone-which-we-missed). 👤 Watch with the children: do they leave out notes, or repeat the last key, without noticing it?
   - 👤 Missing before the box is ticked: a real piano, the Galaxy A15, children
   - The stone and the splash are the painted ones now
-  - 👤 The river and the water lily are still painted by a program. Decide their license: all other pictures are under CC BY 4.0, for these two nothing is decided, so the MIT license of the repository holds
+  - The river and the water lily are still painted by a program. **Decided:** they are under CC BY 4.0, as all other pictures
 - [ ] **Hurdles**
   - `src/games/hurdles.ts`, to be tried on `games.html`, also on a phone held upright. Where things stand and why, and what we measured: [docs/GAMES.md](docs/GAMES.md#hurdles)
   - The fox leaps by itself when the note is due, as a clap is answered only about 0.24 s later. 👤 Watch with the children: do they read, or do they only follow the fox?
