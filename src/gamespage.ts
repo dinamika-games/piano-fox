@@ -14,6 +14,7 @@ import { theRun } from "./games/therun.ts";
 import { trial } from "./games/trial.ts";
 import { tonesToCall } from "./judge/drawncalls.ts";
 import { passageOfKeys } from "./judge/passage.ts";
+import type { RepetitionState } from "./judge/repetition.ts";
 import { CLAP_CODE, PLACES } from "./input/keys.ts";
 import type { Song } from "./music/song.ts";
 import { MUSIC, openMusic } from "./notes/music.ts";
@@ -49,6 +50,7 @@ const { label, ...names } = TEXTS.rules;
 const kind = choice(label, Object.entries(names));
 const song = choice(TEXTS.song, MUSIC.map((name) => [name, name]));
 const fingers = check(TEXTS.fingers, true);
+const stuck = check(TEXTS.stuck, false);
 /** For the tools: the notes are drawn from this number, so the same ones each time; and all what a game was told is kept in `gameEvents`. */
 const seed = new URLSearchParams(location.search).get("seed");
 /** The same for the beats a minute of all games with the music of a song. */
@@ -79,6 +81,11 @@ async function rulesOf(): Promise<RulesChoice> {
   if (chosen === "ear") return { kind: chosen, passages: [passageOfKeys(64, 62), passageOfKeys(60, 64), passageOfKeys(64, 62, 60)], tempo: 80 };
   if (chosen === "free") return { kind: chosen, seconds: 20 };
   return { kind: chosen, song: await openMusic(song.value) } as RulesChoice;
+}
+
+/** What would be kept after five mistakes in a phrase of a song: the next try has all the help. In reading games, three wrong keys at one note are enough. */
+function afterFive({ kind }: RulesChoice): Partial<RepetitionState> | undefined {
+  return kind === "song" || kind === "concert" ? { mistakes: 5, stage: "fox first" } : undefined;
 }
 
 /** The C at the left end of the keys of the computer, as long as nobody moves it. */
@@ -157,7 +164,7 @@ open.addEventListener("click", async () => {
     rules,
     fingers: fingers.checked,
     listens: microphone.checked,
-    kept: kept.get(name),
+    kept: stuck.checked ? { ...kept.get(name), rules: afterFive(rules) } : kept.get(name),
     keep: (state) => kept.set(name, state),
     onWon: (performance) => events.push({ event: "won", ...performance }),
     onClose(isDone) {

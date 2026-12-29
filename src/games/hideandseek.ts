@@ -6,6 +6,7 @@
 // and after a wrong one both tones sound, with an arrow from one towards the other. See docs/REFERENCES.md.
 
 import type { Game, GameKind } from "../game/game.ts";
+import { PianoPicture } from "../game/pianopicture.ts";
 import type { Part } from "../game/rules.ts";
 import type { Stage } from "../game/stage.ts";
 import { createThing, type ThingName, THINGS } from "../game/things.ts";
@@ -41,6 +42,8 @@ function make(stage: Stage, tones: readonly number[]): Game {
   backdrop.append(hill);
   behind.append(row, slope);
   before.append(signs);
+  const piano = new PianoPicture();
+  before.append(piano.element);
   const button = document.createElement("button");
   button.className = "hide-again";
   button.setAttribute("aria-label", TEXTS.again);
@@ -78,6 +81,8 @@ function make(stage: Stage, tones: readonly number[]): Game {
     const { keys, size } = plan;
     for (const [name, value] of Object.entries(keys)) element.style.setProperty(`--keys-${name}`, `${value}px`);
     Object.assign(button.style, { left: `${plan.button.x - plan.button.size / 2}px`, top: `${plan.button.y - plan.button.size / 2}px`, width: `${plan.button.size}px`, height: `${plan.button.size}px` });
+    element.style.setProperty("--keys-bottom", `${stage.size.height - keys.top - keys.height}px`);
+    piano.draw({ piano: plan.piano, keys: { x: keys.left, y: keys.top, width: keys.width, height: keys.height }, from: tones[0], to: tones[tones.length - 1], tapped: true });
     showHill();
     slope.replaceChildren();
     burrows.clear();
@@ -167,6 +172,11 @@ function make(stage: Stage, tones: readonly number[]): Game {
     signs.append(arrow);
   }
 
+  /** On the keys and on the small piano; never the one which calls, before the game reveals it. */
+  function point(key: number | undefined): void {
+    piano.show({ now: key === undefined ? [] : [{ key }], others: [] });
+  }
+
   /** The animal looks out of the hole; `holds`: until something else comes. */
   function peek(key: number, holds = false): void {
     const hole = burrows.get(key)?.querySelector(".hide-hole");
@@ -176,6 +186,7 @@ function make(stage: Stage, tones: readonly number[]): Game {
     const animal = createThing(name, { x: box.clientWidth / 2, y: box.clientHeight }, IN_HOLE[name] * plan.size, holds ? "hide-peeks hide-holds" : "hide-peeks", stage.foxSize);
     hole.replaceChildren(animal);
     keyOf(key)?.classList.toggle("hide-shown", holds);
+    if (holds) point(key);
   }
 
   /** The burrow tells its tone: its key goes down, and the animal looks out. */
@@ -183,11 +194,13 @@ function make(stage: Stage, tones: readonly number[]): Game {
     const burrow = burrows.get(key);
     const strip = keyOf(key);
     peek(key);
+    point(key);
     burrow?.classList.add("hide-tells");
     strip?.classList.add("hide-lit");
     after(seconds, () => {
       burrow?.classList.remove("hide-tells");
       strip?.classList.remove("hide-lit");
+      point(undefined);
       burrow?.querySelector(".hide-hole")?.replaceChildren();
     });
   }
@@ -220,6 +233,7 @@ function make(stage: Stage, tones: readonly number[]): Game {
   /** What was going on is over. */
   function clear(): void {
     later = [];
+    point(undefined);
     element.classList.remove("hide-sounds", "hide-calls");
     for (const name of ["hide-lit", "hide-shown", "hide-tells"]) for (const one of element.querySelectorAll(`.${name}`)) one.classList.remove(name);
     for (const hole of slope.querySelectorAll(".hide-hole")) hole.replaceChildren();

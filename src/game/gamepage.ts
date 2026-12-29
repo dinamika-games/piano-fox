@@ -6,7 +6,7 @@ import { addTo } from "../dom.ts";
 import { PageClock } from "../input/clock.ts";
 import { Keys } from "../input/keys.ts";
 import { attachKeys } from "../input/pagekeys.ts";
-import type { Mode } from "../input/played.ts";
+import type { Mode, Played } from "../input/played.ts";
 import type { Beat } from "../judge/beat.ts";
 import type { Passage } from "../judge/passage.ts";
 import type { RepetitionState } from "../judge/repetition.ts";
@@ -15,12 +15,15 @@ import type { Hand } from "../music/abc.ts";
 import type { BandNote } from "../music/band.ts";
 import { keepScreenOn } from "../screen.ts";
 import type { Strike } from "../sound/strike.ts";
-import { fill, GAME_TEXTS as TEXTS, noteName, TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS } from "../texts.ts";
+import { fill, GAME_TEXTS as TEXTS, HELP_TEXTS, TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS } from "../texts.ts";
 import type { Coat } from "./coat.ts";
 import { loadFox } from "./foxpictures.ts";
 import { loadThings } from "./things.ts";
 import { Frame, type Status } from "./frame.ts";
 import type { GameKind } from "./game.ts";
+import { HeardCorner } from "./heardcorner.ts";
+import { Help } from "./help.ts";
+import { helpFor } from "./helpsteps.ts";
 import { type Part, type RulesChoice, rulesOf } from "./rules.ts";
 import { type GameSound, openGameSound } from "./sound.ts";
 import { createScreenKeys } from "./screenkeys.ts";
@@ -87,8 +90,13 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   let timer = 0;
   let nextPicture = 0;
 
+  // Only without the microphone: who sits at a piano needs them not. For the ear, they show which key it is, as no note does.
+  const asked = isClapped || isListened ? [] : "drawn" in choice ? choice.drawn.tones : (song?.phrases.flatMap(({ notes }) => notes.map(({ key }) => key)) ?? []);
+  const helps = helpFor(choice.kind, song, fingers);
+
   const stage = new Stage(parent, {
     song, fingers, rhythm,
+    help: { ...helps, keys: asked },
     track: kind.track,
     room: kind.room,
     upright: kind.upright,
@@ -110,6 +118,25 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   const pauseButton = addTo(stage.buttons, "button", "❚❚");
   pauseButton.setAttribute("aria-label", TEXTS.pause);
   pauseButton.addEventListener("click", () => frame?.pause());
+  /** The child wants to see the hands large, so the pause shows them. */
+  let looksAtHelp = false;
+  const help = new Help(stage, {
+    ...helps, song,
+    isConcert: choice.kind === "concert",
+    onOpen() {
+      looksAtHelp = isPlaying();
+      frame?.pause();
+    },
+  });
+  stage.listenToHelp(() => help.placed());
+  let corner: HeardCorner | undefined;
+  /** Whether we would hear something now; the keys of an ear game count also while the game sounds. */
+  function listensNow(): boolean {
+    if (sound === undefined || isListened || frame === undefined) return false;
+    const { status } = frame;
+    if (status.is === "late" || (status.is === "playing" && status.part.do === "hear")) return false;
+    return (isEar && !sound.listens) || !sound.air.isSounding;
+  }
   const card = addTo(stage.element, "div", "", "game-card");
   card.setAttribute("role", "dialog");
   // It lies over the card, whatever that says.
@@ -117,21 +144,24 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   addTo(turn, "h2", "↻ 📱");
   addTo(turn, "p", TEXTS.turn);
 
-  function show(title: string, text = "", buttons: readonly (readonly [text: string, onTap: () => void])[] = []): void {
+  function show(title: string, text = "", buttons: readonly (readonly [text: string, onTap: () => void])[] = [], picture?: HTMLElement): void {
     card.replaceChildren();
     card.setAttribute("aria-label", title);
     addTo(card, "h2", title);
     if (text !== "") addTo(card, "p", text);
+    if (picture !== undefined) card.append(picture);
     for (const [name, onTap] of buttons) addTo(card, "button", name).addEventListener("click", onTap);
     card.hidden = false;
     card.querySelector("button")?.focus();
   }
 
-  const keys = new Keys((timeStamp) => clock.secondsAt(timeStamp), { onPlayed: (played) => frame?.add(played), onChange() {} });
+  function hear(played: Played): void {
+    corner?.add(played);
+    frame?.add(played);
+  }
+  const keys = new Keys((timeStamp) => clock.secondsAt(timeStamp), { onPlayed: hear, onChange() {} });
   const isEar = choice.kind === "ear";
-  // Only without the microphone: who sits at a piano needs them not. For the ear, they show which key it is, as no note does.
-  const asked = "drawn" in choice ? choice.drawn.tones : (song?.phrases.flatMap(({ notes }) => notes.map(({ key }) => key)) ?? []);
-  const screenKeys = isClapped || isListened || asked.length === 0 ? undefined : createScreenKeys(asked, keys);
+  const screenKeys = asked.length === 0 ? undefined : createScreenKeys(asked, keys);
   const isPlaying = () => frame?.status.is === "playing" || frame?.status.is === "between";
   const isDrawn = () => isPlaying() || frame?.status.is === "late";
   const endKeys = attachKeys(keys, isPlaying);
@@ -197,7 +227,11 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       card.hidden = true;
       tellHelp(status.part);
     }
-    if (status.is === "paused") show(TEXTS.paused, "", [[TEXTS.goOn, goOn], [TEXTS.leave, () => leave(false)]]);
+    if (status.is === "paused") {
+      if (looksAtHelp) show(HELP_TEXTS.title, "", [[TEXTS.goOn, goOn]], help.card());
+      else show(TEXTS.paused, "", [[TEXTS.goOn, goOn], [TEXTS.leave, () => leave(false)]]);
+      looksAtHelp = false;
+    }
     if (status.is === "offer") {
       const { why, canPlay, trouble } = status.offer;
       const isUnsure = why === "not sure";
@@ -214,12 +248,10 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     if (!isDrawing && isDrawn()) plan(0);
   }
 
-  /** For the ear, the names of the keys would be the answer. NOTE: Provisional: the keyboard picture is a later task, and shall come into `stage.help`. */
   function tellHelp(part: Part): void {
-    const names = part.passage.notes.flatMap(({ keys }) => (keys === "clap" ? [] : keys)).map(noteName);
     // These texts are about the microphone.
     const trouble = sound?.listens === true ? part.trouble : undefined;
-    stage.sayBehind(part.do === "ready" ? TEXTS.ready : trouble !== undefined ? TROUBLE_TEXTS[trouble] : part.showKeys && !isEar ? fill(TEXTS.showKeys, { keys: [...new Set(names)].join(" ") }) : "");
+    stage.sayBehind(part.do === "ready" ? TEXTS.ready : trouble !== undefined ? TROUBLE_TEXTS[trouble] : part.showKeys && helps.piano ? (stage.helpPlan.keys === undefined ? HELP_TEXTS.showButton : HELP_TEXTS.showKeys) : "");
   }
 
   /** NOTE: Only while it is played. In a pause, and while the child reads a question, the processor rests. */
@@ -247,8 +279,11 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       const [foxes, ready] = await Promise.all([
         Promise.all(names.map(async (name) => [name, await loadFox(name, (kind.large?.movements.includes(name) ? 2 : 1) * stage.foxPixels, coat)] as const)),
         openGameSound(listens && !isListened ? mode : undefined, {
-          onPlayed: (played) => frame?.add(played),
-          onUnclear: (seconds) => frame?.addUnclear(seconds),
+          onPlayed: hear,
+          onUnclear(seconds) {
+            corner?.addUnclear(seconds);
+            frame?.addUnclear(seconds);
+          },
           onLost: (from, to) => frame?.addLost(from, to),
           onHeardUntil: (seconds) => frame?.setHeardUntil(seconds),
           onTooSoft: () => rules.setTooSoft(),
@@ -269,11 +304,13 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     if (isClosed) return opened.close();
     sound = opened;
     stage.showKeys(opened.listens && !isEar ? undefined : screenKeys);
+    corner = new HeardCorner({ by: opened.listens ? "microphone" : isClapped ? "claps" : "keys", now: () => clock.now(), listens: listensNow });
+    stage.heard.replaceChildren(corner.element);
     clock.follow(opened.context);
     frame = new Frame({
       rules, keeper,
       air: opened.air,
-      games: watcher === undefined ? [stage, game] : [stage, game, watcher],
+      games: [stage, help, game, corner, ...(watcher === undefined ? [] : [watcher])],
       now: () => clock.now(),
       sound: play,
       written: song?.written,

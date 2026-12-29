@@ -7,6 +7,7 @@
 import type { Found, Where } from "../game/foxactor.ts";
 import type { Game, GameEvent, GameKind } from "../game/game.ts";
 import type { AnyChange, Part } from "../game/rules.ts";
+import { shape } from "../game/shape.ts";
 import type { Stage } from "../game/stage.ts";
 import { createThing, THINGS } from "../game/things.ts";
 import type { Beat } from "../judge/beat.ts";
@@ -15,7 +16,7 @@ import type { Expected } from "../judge/passage.ts";
 import type { LinePlace } from "../music/sheet.ts";
 import { RUN_TEXTS } from "../texts.ts";
 import { heardNote } from "./heardnote.ts";
-import { shape, sign, type TimeSign } from "./signs.ts";
+import { sign, type TimeSign } from "./signs.ts";
 import { type Answer, answerOf, setsOutFor, wayTo } from "./way.ts";
 import { wrongToneText } from "./wrongtone.ts";
 import "./therun.css";

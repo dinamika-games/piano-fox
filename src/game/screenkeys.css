@@ -3,10 +3,10 @@
 .screen-keys {
   position: absolute;
   bottom: 0;
-  left: 50%;
-  width: min(66%, calc(var(--count) * 6rem));
-  height: min(100%, 8rem);
-  transform: translateX(-50%);
+  /* From `helpplan.ts`. */
+  left: var(--tapped-left);
+  width: var(--tapped-width);
+  height: 100%;
   touch-action: none;
 }
 
@@ -20,16 +20,12 @@
 }
 
 .screen-key-white {
-  left: calc(var(--whites) * 100% / var(--count));
-  width: calc(100% / var(--count) + 2px);
   height: 100%;
   background: #fffdf6;
 }
 
 .screen-key-black {
   z-index: 1;
-  left: calc((var(--whites) - 0.28) * 100% / var(--count));
-  width: calc(56% / var(--count));
   top: 0;
   height: 52%;
   background: #4a3222;

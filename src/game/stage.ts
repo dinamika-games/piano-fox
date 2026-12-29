@@ -17,6 +17,9 @@ import { FoxView } from "./foxview.ts";
 import type { Game, GameEvent, Moment } from "./game.ts";
 import { createMeadow } from "./meadow.ts";
 import type { Part } from "./rules.ts";
+import { type HelpPlan, HELP_WISHES, LEAST_TAPPED, planHelp } from "./helpplan.ts";
+import { groupsAround, layKeys } from "./pianokeys.ts";
+import { tappedRange } from "./screenkeys.ts";
 import { foxHeightFor, onHead, planStage, type StagePlan, type Track } from "./stageplan.ts";
 import type { Pulse } from "../judge/pulse.ts";
 import "./stage.css";
@@ -34,6 +37,8 @@ export interface StageOptions {
   /** All of the song is played without a stop, as in the concert. */
   whole?: boolean;
   fingers: boolean;
+  /** Which help there may be, and all keys which are ever asked for. */
+  help?: { piano: boolean; hands: boolean; keys: readonly number[] };
   /** The present moment, as the frame tells it. */
   moment(): Moment;
   /** The beat, once there is a sound: `Air.pulse`. */
@@ -50,8 +55,6 @@ const FOX_SHARE = 0.24;
 const LARGEST_FOX = 190;
 /** Where on the ground the fox stands on the grass, from its lower edge. */
 const GRASS = 0.42;
-/** In CSS pixels: so high the keys on the screen are at least, for a finger. */
-const LEAST_KEYS = 52;
 /** Without a beat, the landscape needs so long for a step; in seconds. */
 const STROLL = 1;
 
@@ -90,13 +93,16 @@ export class Stage implements Game {
   readonly before = layer("game-before");
   /** Between the sky and the meadow, as wide as the screen and `edge` wider than `size` on the left; for what belongs to the landscape. */
   readonly backdrop = layer("game-backdrop");
-  /** For the keyboard and the hands, over the meadow; for the note heard last, in the corner; and for a short text and the buttons. */
+  /** For the picture of the keys and the hands, over the meadow (`help.ts`); for the note heard last, in the corner; and for a short text and the buttons. */
   readonly help = layer("game-help");
   readonly heard = layer("game-heard");
   readonly message = layer("game-message");
   readonly buttons = layer("game-buttons");
   readonly fox: Fox;
   plan: StagePlan | undefined;
+  /** Where the help stands, and which part of the piano is large there. */
+  helpPlan: HelpPlan = { height: 0 };
+  helpRange: { from: number; to: number; tapped: boolean } | undefined;
 
   private readonly options: StageOptions;
   private readonly scene = layer("game-scene");
@@ -121,6 +127,7 @@ export class Stage implements Game {
   private resting: Expected["notes"] = [];
   private readonly points = new Map<Expected, Point>();
   private readonly onPlaced = new Set<() => void>();
+  private readonly onHelpPlaced = new Set<() => void>();
 
   /** `parent` must be on the page. */
   constructor(parent: HTMLElement, options: StageOptions) {
@@ -128,7 +135,7 @@ export class Stage implements Game {
     const { song } = options;
     this.element.className = "game";
     this.beat.element.classList.add("game-beat");
-    this.scene.append(this.halos, this.behind, this.sheetPlace, this.before, this.help, this.keys, this.foxView.element, this.beat.element, this.buttons, this.message, this.heard);
+    this.scene.append(this.halos, this.behind, this.sheetPlace, this.before, this.keys, this.help, this.foxView.element, this.beat.element, this.buttons, this.message, this.heard);
     this.text.setAttribute("role", "status");
     this.text.hidden = true;
     this.message.append(this.text);
@@ -233,9 +240,7 @@ export class Stage implements Game {
   showKeys(keys: HTMLElement | undefined): void {
     this.keys.replaceChildren(...(keys === undefined ? [] : [keys]));
     // With several lines on a phone, the lowest one would lie behind them.
-    const least = keys !== undefined && this.options.whole === true ? LEAST_KEYS : 0;
-    if (least === this.leastGround) return;
-    this.leastGround = least;
+    this.leastGround = keys !== undefined && this.options.whole === true ? LEAST_TAPPED : 0;
     this.fit();
   }
 
@@ -292,17 +297,13 @@ export class Stage implements Game {
     this.height = height;
     const { song } = this;
     const { fingers, rhythm, track, room = track, upright, whole = false } = this.options;
-    const plan = (this.plan = planStage(width, height, { song, phrases: song?.phrases.map((_, i) => i) ?? [], phrase: this.phrase, whole, fingers, rhythm, room, upright, least: this.leastGround }));
+    const plan = (this.plan = planStage(width, height, { song, phrases: song?.phrases.map((_, i) => i) ?? [], phrase: this.phrase, whole, fingers, rhythm, room, upright, least: this.leastGround, wishes: this.options.help?.piano === true ? HELP_WISHES : [] }));
     this.element.classList.toggle("game-upright", plan.turn);
     // NOTE: The scene ends above what the device covers at the bottom, but the meadow goes on to the edge.
     const below = this.element.clientHeight - (this.scene.offsetTop + height);
     this.meadow.setHeight(plan.ground + below);
     Object.assign(this.sheetPlace.style, { top: `${plan.bar}px`, height: `${plan.music.height}px` });
-    // Upright, the words stand between the keys and the notes, see stage.css.
-    const keys = Math.max(LEAST_KEYS, (width < height ? 0.6 : 0.9) * plan.ground);
-    this.keys.style.height = `${keys}px`;
-    this.element.style.setProperty("--keys", `${keys}px`);
-    this.help.style.height = `${plan.help}px`;
+    this.fitHelp(plan.ground);
     this.beat.element.style.width = `${plan.beat}px`;
     if (!plan.turn && this.sheet !== undefined) {
       this.sheet.fit(plan.device, plan.music.width, plan.music.height, { phrases: plan.shown });
@@ -312,6 +313,35 @@ export class Stage implements Game {
     if (this.sheet !== undefined && !plan.turn) this.foxHeight = this.fittingFox(this.sheet.seen);
     this.place();
     return !plan.turn;
+  }
+
+  /** The part of the piano which is shown large to whoever sits at a piano. */
+  get around(): { from: number; to: number } | undefined {
+    const { keys = [] } = this.options.help ?? {};
+    return keys.length === 0 ? undefined : groupsAround(keys);
+  }
+
+  private fitHelp(ground: number): void {
+    const { width, height, element } = this;
+    const { piano = false, hands = false, keys = [] } = this.options.help ?? {};
+    const tapped = this.keys.childElementCount > 0 ? tappedRange(keys) : undefined;
+    const range = tapped ?? (piano ? this.around : undefined);
+    this.helpRange = range && { ...range, tapped: tapped !== undefined };
+    const plan = planHelp({ width, height, ground, piano, hands, keys: range && { whites: layKeys(range.from, range.to).whites, tapped: tapped !== undefined } });
+    this.helpPlan = plan;
+    if (tapped !== undefined && plan.keys !== undefined) {
+      this.keys.style.height = `${plan.keys.height}px`;
+      element.style.setProperty("--tapped-left", `${plan.keys.x}px`);
+      element.style.setProperty("--tapped-width", `${plan.keys.width}px`);
+    }
+    // Upright, the words stand between the help and the notes, see stage.css.
+    element.style.setProperty("--help", `${plan.height}px`);
+    for (const tell of this.onHelpPlaced) tell();
+  }
+
+  /** Whenever the help has to stand elsewhere: only with another size, not with another line of music. */
+  listenToHelp(onPlaced: () => void): void {
+    this.onHelpPlaced.add(onPlaced);
   }
 
   /** The notes on the sheet, from the next `fit` on. */

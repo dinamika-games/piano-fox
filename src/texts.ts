@@ -520,7 +520,25 @@ export const GAME_TEXTS = {
   tryAgain: "Try again",
   failed: "Something is missing: {reason}",
   ready: "Clap once, and we go on.",
-  showKeys: "Look at the keys: {keys}",
+} as const;
+
+/** The help in all games, `src/game/help.ts`. */
+export const HELP_TEXTS = {
+  /** For the button. */
+  open: "Show me my hands",
+  title: "So your hands lie on the keys",
+  showKeys: "Look below: these are the keys.",
+  /** On a phone with two staffs, only the whole piano has room, very small. */
+  showButton: "Look below: there are the keys. The hand up there shows them large.",
+} as const;
+
+/** The corner with the tone heard last, `src/game/heardcorner.ts`, for whoever cannot see it. It tells what was heard, never whether it was right. */
+export const HEARD_TEXTS = {
+  listening: "Nothing heard yet",
+  "not listening": "The game itself sounds, so nobody listens now",
+  keys: "Heard last: {keys}",
+  clap: "Heard last: a clap",
+  "a sound": "Heard last: a sound, but not clearly which",
 } as const;
 
 /** The game "Stepping stones", `src/games/steppingstones.ts`. */
@@ -532,7 +550,7 @@ export const STONES_TEXTS = {
   unsure: "My ears were not quick enough. Once more, please!",
   won: "Across, with dry paws!",
   helped: "Across! Another river like this one comes later.",
-  lessHelp: "Across! Later once more, without the names of the keys.",
+  lessHelp: "Across! Later once more, without the picture of the keys.",
   allWon: "All rivers crossed! The water lilies are in bloom.",
 } as const;
 
@@ -654,6 +672,7 @@ export const GAMES_PAGE_TEXTS = {
   player: { label: "Who plays", you: "you", right: "the computer, all right", mistakes: "the computer, with mistakes" },
   microphone: "Microphone",
   fingers: "Fingers",
+  stuck: "As after five mistakes: with the help",
   open: "Open the game",
   back: "← To the test page",
 } as const;

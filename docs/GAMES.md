@@ -90,9 +90,9 @@ All times are those of what one **hears** now; `moment.now` is the same clock as
 * `again()`: only in ear games, sounds the call once more. `press(key, event)`: a finger touched something which stands for this key.
 * `growFox(height)`: only when nothing is to be read any more. The notes disappear, and the fox is so high until the next try. Name in `large` (`GameKind`) which movements and things are shown larger, so that they are sharp.
 * `mark(note, "class")`: gives a note head a CSS class.
-* `help` (over the meadow) and `heard` (in the upper right corner) are empty: they are kept free for the keyboard, the hands, and the note heard last. On a phone, `help` has no height.
+* `help` (over the meadow) and `heard` (in the upper right corner) belong to [the help](#the-help) and to [the tone heard last](#the-tone-heard-last). A game does nothing for them, and puts nothing there.
 
-Whoever plays without the microphone gets a few keys at the bottom of the screen (`src/game/screenkeys.ts`), without names. In ear games they are always there, as nothing else shows which key is meant, and a touched key sounds. A game without notes may tell with `foxHeight` how high the fox is.
+Whoever plays without the microphone gets a few keys to tap at the bottom of the screen (`src/game/screenkeys.ts`), without names, if 15 white ones are enough. They always look the same and never tell which one is right. In ear games they are always there, as nothing else shows which key is meant, and a touched key sounds. A game without notes may tell with `foxHeight` how high the fox is.
 
 The stage itself lets the missed note glow (with a ring, so not only by colour), puts dots around what we want to hear once more, and makes the notes pale which are not to be played now.
 
@@ -108,6 +108,47 @@ The button, Escape, a page in the background, a phone call, and a phone held upr
 * On a phone there is one phrase at a time; in the concert, and on larger screens, all of the song.
 * The fox is 3.2 distances of the lines high, or less, down to 2.2, so that it covers neither a finger nor the next note. It stands a little right of the note head, so that the stem comes out between its tail and its head.
 * The landscape moves slowly with the music, the music never. For people who asked for less motion, the landscape stands still, and the fox only changes its place.
+
+## The help
+
+`src/game/help.ts` is told the same as a game, and shows the picture of the keys and the two hands. **When help is due, only the rules say** (`showKeys` and `soundsFirst`, [REPETITION.md](REPETITION.md)). How much of it is shown is in `helpsteps.ts`, and where it stands in `helpplan.ts`, both without a browser.
+
+| Game | Picture of the keys | Hands | Tone heard last |
+|---|---|---|---|
+| *Stepping stones* | After three wrong keys at a note, without fingers | No: drawn notes have no fingers | Yes |
+| *The run*, and any other game with `kind: "song"` | From the 6th try of a phrase | Yes, if the song has fingers and `fingers` is on | Yes |
+| The concert | As in *The run* | Only together with the keys | Yes |
+| *Hide and seek*, ear games | Always, drawn by the game itself, as the keys are the game | No | Yes |
+| *Hurdles*, clapping games | No | No | Yes, a clap |
+| *Listen* | No | No | A loudspeaker: nobody listens |
+
+**A new game gets all this from its `kind`** (`helpFor`). It has nothing to call. Only an ear game draws its keys itself; it can use `PianoPicture` for the whole piano, as *Hide and seek* does.
+
+**The picture of the keys** has two parts: the whole piano with its 88 keys, small, and below it the part which is needed, large. A frame and a beam of light join them, so the child finds the place by the groups of black keys.
+
+* The key to play has a dark disc with the finger in it, and an arrow on the small piano. The other keys of the phrase have a small ring. So nothing depends on colour.
+* It goes away step by step: first the next key is shown, and the fox plays first; then only which keys the phrase needs; then nothing. Only then can the phrase be won. This fits what Winstein et al. (1994) found about guidance, see [REFERENCES.md](REFERENCES.md#learning-and-practising).
+* **Keys to tap, or a picture?** Without a microphone, the large part is the keys to tap, and the signs lie on them only while help is due. At a piano, it is a picture, comes only with the help, and takes no taps.
+
+**The hands** are seen from above, as one sees one's own. The finger to use is stretched out, orange, and has its number on a dark disc. A hand which the song does not need rests, pale. In the first third of the phrases they are clear, in the second pale, then gone; when the keys are shown, they are back. They are our own drawing, in code (`hands.ts`).
+
+**If there is little room, the notes win.** The help stands only on the ground, below the notes. On a phone it asks for a little more ground, and gets it only if no note gets smaller and no line is lost. If the hands do not fit, or only the small piano does, there is a button with a hand beside the pause. It pauses the game and shows both large, the keys only when they are due. Then the same try begins again.
+
+## The tone heard last
+
+`src/game/heardcorner.ts`; what it shows is decided in `lastheard.ts`, without a browser. It tells what was heard, and never whether it was right: always the same brown, with the same little movement.
+
+| Shown | When |
+|---|---|
+| An ear, some keys or two hands | Nothing was heard yet. The picture tells how one plays: at a piano, on the keys, by clapping |
+| The name of the key, with its octave small beside it for an adult | A key was heard; up to four struck together |
+| Two hands | A clap |
+| A wave | Something sounded, and 0.6 s later we still cannot tell which key |
+| A loudspeaker | The game sounds itself or is late, so nobody is heard now |
+
+If the rules take a soft tone for the right one, or say aloud "that was E", the corner shows the same key.
+
+To try all this, choose *As after five mistakes* on `games.html`.
 
 ## Stepping stones
 
@@ -258,7 +299,7 @@ The game itself shows no stars, as it does not know those won before: that is fo
 
 `src/games/hideandseek.ts`; where all stands is in `burrows.ts`, without a browser. Which tones call, and what comes after a mistake: [REPETITION.md](REPETITION.md#calls-drawn-by-lot).
 
-**Which burrow belongs to which key.** Each stands straight above its key on the picture of the keys, with a dotted trail between them. The higher the tone, the further right it is, and the further up the slope. When burrows are new, the animal looks out of each in turn while its tone sounds and its key goes down. Keys without a burrow are grey.
+**Which burrow belongs to which key.** Each stands straight above its key on the picture of the keys, with a dotted trail between them. The higher the tone, the further right it is, and the further up the slope. When burrows are new, the animal looks out of each in turn while its tone sounds and its key goes down. Keys without a burrow are grey. Below them is the whole piano, small, so that the child finds these keys on the real one.
 
 **Nothing tells the answer:** while it calls, the same waves come from all burrows. No text names a key.
 
@@ -285,6 +326,11 @@ The game itself shows no stars, as it does not know those won before: that is fo
 
 On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome without a window, in the sizes of a computer, a tablet both ways, and a Galaxy A15 sideways, with and without the bars of the browser.
 
+* **The help** (2026-12-29, `node tools/game/help.mjs`, on the built page in Chrome, load 14 to 22):
+  * **What covers what:** in *The run*, the concert and *Stepping stones*, with one staff, and *The run* also with two, on six sizes of screens, with the keys to tap and as at a piano, neither the keys, the hands, the buttons nor the corner lay on anything of the music, nor on each other. As the computer was too busy for the real network, a stand-in told that it is silent at the piano. So this is only about the places.
+  * **Sizes:** a hand is 119 to 123 by 150 to 155 pixels on the computer and the tablet. On a phone, the hands are behind the button. The small piano is 14 to 29 pixels high. With two staffs on a phone only the small piano fits, 3 pixels below the notes.
+  * **Steps:** from the 6th try on, played without mistakes by the computer, there was first the next key, then the keys of the phrase, then three tries without any, and the last of these won the phrase.
+  * **Not seen yet:** children, a real piano, the Galaxy A15. With World 5 on a phone with the bars of the browser, the notes themselves do not fit; this is for step 4.
 * **Contrast:** black on the darkest dot of the landscape behind the notes is at least 16 : 1, usually 19 : 1, with one staff and with two. (WCAG 2.2 asks for 4.5 : 1 for text.) The lines were 12 to 24 pixels apart.
 * **The standing fox hid** no finger and no note to come, in *Hot Cross Buns* and in a made-up song with two staffs. There it is small, 31 to 39 pixels high, instead of 67 to 77.
 * **Drawing:** in the size of the phone, the page computed 8 to 18% of the time while it was played, and 30 to 58% when Chrome made the processor 6 times slower. The laptop was busy with other work (a load of 9 to 12 on 12 threads), hence the range. In a pause it computed nothing (below 1%).

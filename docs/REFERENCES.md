@@ -143,6 +143,8 @@ For the decision *right / wrong / not sure* (§9); [DECISION.md](DECISION.md) te
   Counting aloud and clapping, always with the written rhythm (§3, §4): `countAlong` in `src/judge/rhythm.ts`. [abstract]
 * **Deja, J. A., Mayer, S., Čopič Pucihar, K., and Kljun, M. (2022).** A survey of augmented piano prototypes: Has augmentation improved learning experiences? *Proceedings of the ACM on Human-Computer Interaction* 6 (ISS), 226–253. [doi:10.1145/3567719](https://doi.org/10.1145/3567719), [arXiv:2208.09929](https://arxiv.org/abs/2208.09929)
   No falling notes; the picture of the keyboard is only a help, next to the staff (§1). [read, in parts]
+* **Winstein, C. J., Pohl, P. S., and Lewthwaite, R. (1994).** Effects of physical guidance and knowledge of results on motor learning: Support for the guidance hypothesis. *Research Quarterly for Exercise and Sport* 65(4), 316–323. [doi:10.1080/02701367.1994.10607635](https://doi.org/10.1080/02701367.1994.10607635)
+  Much guidance while practising was remembered worst. So the picture of the keys comes late, gets less, and a phrase is won only without it: `src/game/helpsteps.ts`, [GAMES.md](GAMES.md#the-help). [abstract]
 * **DiCienzo, A. (2019).** A comparison of the middle C and the mixed intervallic reading approaches on music reading among beginner piano students. Master's thesis, University of Ottawa. [doi:10.20381/ruor-24183](https://doi.org/10.20381/ruor-24183)
   Starting at middle C, and reading by distance as well: Climbing tree (§3, §6). [read, in parts]
 * **Kertész, C., and Honbolygó, F. (2023).** First school year tapping predicts children's third-grade literacy skills. *Scientific Reports* 13, 2298. [doi:10.1038/s41598-023-29367-5](https://doi.org/10.1038/s41598-023-29367-5)

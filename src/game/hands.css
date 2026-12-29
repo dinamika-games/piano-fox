@@ -1,0 +1,84 @@
+/* The hands, see `hands.ts`. */
+
+.hand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hand-left svg {
+  transform: scaleX(-1);
+}
+
+/* The song has nothing for it: it lies there and waits. */
+.hand-rests {
+  opacity: 0.4;
+}
+
+.hand-ink path {
+  fill: #5b3a26;
+  stroke: #5b3a26;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+/* A wash is darkest at its edge, where the paint dries last. */
+.hand-edge path {
+  fill: #e2a877;
+}
+
+.hand-wash {
+  fill: #f8d5b0;
+}
+
+.hand-edge .hand-used {
+  fill: #d9641c;
+}
+
+.hand-wash .hand-used {
+  fill: #f79a4b;
+}
+
+.hand-line,
+.hand-hem {
+  fill: none;
+  stroke: #5b3a26;
+  stroke-linecap: round;
+}
+
+.hand-line {
+  stroke-width: 0.9;
+  opacity: 0.55;
+}
+
+.hand-hem {
+  stroke-width: 1.6;
+}
+
+.hand-nail {
+  fill: #fdeadb;
+  stroke: #b27a55;
+  stroke-width: 0.7;
+}
+
+/* The sleeve has the stripes of the scarf of the fox. */
+.hand-cuff {
+  fill: #fbfaf5;
+}
+
+.hand-stripe {
+  fill: #2f66b0;
+}
+
+.hand-badge {
+  fill: #4a3222;
+  stroke: #fffdf6;
+  stroke-width: 2;
+}
+
+.hand-number {
+  fill: #fffdf6;
+  font: 700 17px system-ui, sans-serif;
+  text-anchor: middle;
+}

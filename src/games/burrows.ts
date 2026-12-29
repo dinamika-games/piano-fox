@@ -1,10 +1,14 @@
 // Where the burrows, the keys and the fox of "Hide and seek" are. Each burrow stands over its key, and the higher its tone, the
 // further right and the further up the slope. So one sees which key it belongs to, and which one is higher. Knows no browser.
 
+import { isBlack } from "../game/pianokeys.ts";
+
 /** All in CSS pixels, from the upper left corner of the room for the game. */
 export interface BurrowPlan {
-  /** The strip with the keys, at the bottom. */
+  /** The strip with the keys, near the bottom. */
   keys: { left: number; top: number; width: number; height: number };
+  /** The whole piano, small, below them: it tells where on a real piano these keys are. */
+  piano: { x: number; y: number; width: number; height: number };
   /** For each tone, the threshold of its burrow. */
   burrows: ReadonlyMap<number, { x: number; y: number }>;
   /** The measure of the things in the burrows, as `foxHeight` of `createThing`: so high a burrow is. */
@@ -17,14 +21,13 @@ export interface BurrowPlan {
   row: { top: number; height: number };
 }
 
-const BLACK = [1, 3, 6, 8, 10];
-const isBlack = (key: number) => BLACK.includes(key % 12);
-
 /** The bar with the pause, and below it the row with the animals. */
 const BAR = 50;
 const ROW = { least: 18, share: 0.05, largest: 40 };
 /** Of the height of the screen, and in pixels. */
 const KEYS = { share: 0.24, least: 64, largest: 128 };
+/** The whole piano: of the height of the screen, and in pixels; its largest width; and the way from it to the keys. */
+const PIANO = { share: 0.035, least: 16, largest: 30, widest: 900, gap: 8 };
 /** No white key is wider than this. */
 const WIDEST = 300;
 /** A burrow is so much wider than high, as in `things.json`. */
@@ -54,7 +57,10 @@ export function planBurrows({ width, height }: { width: number; height: number }
 
   const row = { top: BAR, height: Math.min(ROW.largest, Math.max(ROW.least, ROW.share * height)) };
   const keysHeight = Math.min(KEYS.largest, Math.max(KEYS.least, KEYS.share * height));
-  const keysTop = height - keysHeight;
+  const pianoHeight = Math.min(PIANO.largest, Math.max(PIANO.least, PIANO.share * height));
+  const keysTop = height - keysHeight - PIANO.gap - pianoHeight - 1;
+  const pianoWidth = Math.min(PIANO.widest, width);
+  const piano = { x: (width - pianoWidth) / 2, y: height - pianoHeight - 1, width: pianoWidth, height: pianoHeight };
   const ground = keysTop - GAP;
   const room = ground - row.top - row.height - GAP;
 
@@ -81,6 +87,7 @@ export function planBurrows({ width, height }: { width: number; height: number }
         const gap = (i: number) => left + (all.length > 1 ? (middles[i] + middles[i + 1]) / 2 : 0.5) * white;
         best = {
           keys: { left, top: keysTop, width: strip, height: keysHeight },
+          piano,
           burrows: new Map(all.map((key, i) => [key, { x: left + middles[i] * white, y: ground - front - i * rise * size }])),
           size, fox, row,
           rest: { x: isBeside ? Math.max(0.6 * fox, edge / 2) : Math.max(0.6 * fox, gap(0)), y: ground },
@@ -96,6 +103,7 @@ export function planBurrows({ width, height }: { width: number; height: number }
   const size = Math.max(10, Math.min((nearest * white) / BROAD, room));
   return {
     keys: { left: 0, top: keysTop, width, height: keysHeight },
+    piano,
     burrows: new Map(all.map((key, i) => [key, { x: middles[i] * white, y: ground }])),
     size, fox: Math.max(20, size), row, rest: { x: size, y: ground }, button: { x: width - 32, y: ground - 32, size: 56 },
   };

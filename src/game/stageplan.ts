@@ -24,6 +24,8 @@ export interface StageOptions {
   upright?: boolean;
   /** In CSS pixels: the notes leave so much free at the bottom, for keys on the screen. */
   least?: number;
+  /** In CSS pixels, from the most to the least: so much ground the help would like. It gets it only if this changes nothing for the notes. */
+  wishes?: readonly number[];
 }
 
 export interface StagePlan {
@@ -38,7 +40,7 @@ export interface StagePlan {
   shown: readonly number[];
   /** From the bottom of the screen up to the highest tree: here are no notes. */
   ground: number;
-  /** The place for the keyboard and the hands, at the bottom and over the meadow; 0 on a phone. */
+  /** So much of the ground is meant for the keyboard and the hands; 0 on a phone. What fits there: `helpplan.ts`. */
   help: number;
   /** The width of the visible beat, which hangs down from the top as far as nothing is there. */
   beat: number;
@@ -55,7 +57,7 @@ const LARGEST_BEAT = 132;
 const NARROW = 500;
 
 /** `width` and `height` are without what the notch covers. */
-export function planStage(width: number, height: number, { song, phrases, phrase, whole, fingers, rhythm, room, upright = false, least: lowest = 0 }: StageOptions): StagePlan {
+export function planStage(width: number, height: number, { song, phrases, phrase, whole, fingers, rhythm, room, upright = false, least: lowest = 0, wishes = [] }: StageOptions): StagePlan {
   const { device, turn, bar, music, hands } = planScreen(width, height, rhythm !== undefined || song === undefined, upright || rhythm !== undefined || song === undefined);
   /** On a phone held upright, a staff needs all the width it can get. */
   const isNarrow = upright && rhythm === undefined && width < NARROW && width < height;
@@ -73,7 +75,11 @@ export function planStage(width: number, height: number, { song, phrases, phrase
     layout.tooLarge === least.tooLarge &&
     layout.lines.length <= least.lines.length &&
     layout.lineDistance >= Math.min(least.lineDistance, Math.max(COMFORTABLE, SMALLER * least.lineDistance));
-  const found = grounds.find((ground) => isGood(layoutWith(ground))) ?? grounds[grounds.length - 1];
+  const usual = grounds.find((ground) => isGood(layoutWith(ground))) ?? grounds[grounds.length - 1];
+  const wanted = layoutWith(usual);
+  const isSame = ({ lineDistance, lines, slots, ahead, fingers, tooLarge }: Layout) =>
+    lineDistance === wanted.lineDistance && lines.length === wanted.lines.length && slots.length === wanted.slots.length && ahead === wanted.ahead && fingers === wanted.fingers && tooLarge === wanted.tooLarge;
+  const found = wishes.find((wish) => wish > usual && !wanted.tooLarge && isSame(layoutWith(wish))) ?? usual;
   const layout = layoutWith(found);
   const free = Math.max(0, layout.slots[0].y);
   return {

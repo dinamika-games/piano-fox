@@ -353,7 +353,7 @@ describe("where the burrows are", () => {
 
   it.each(cases)("$name, $tones: each over its key, the higher the further right and up, and all on the screen", ({ width, height, tones }) => {
     const plan: BurrowPlan = planBurrows({ width, height }, tones);
-    const { keys, burrows, size, fox, row, button } = plan;
+    const { keys, piano, burrows, size, fox, row, button } = plan;
     const all = tones.map((key) => burrows.get(key)!);
     expect(all.every(({ x }) => x > keys.left && x < keys.left + keys.width)).toBe(true);
     all.slice(1).forEach(({ x, y }, i) => {
@@ -365,7 +365,9 @@ describe("where the burrows are", () => {
     expect(all.at(-1)!.x + half).toBeLessThan(width + 6);
     expect(all.at(-1)!.y - 0.95 * size).toBeGreaterThanOrEqual(row.top + row.height);
     expect(all[0].y).toBeLessThan(keys.top);
-    expect(keys.top + keys.height).toBeCloseTo(height, 5);
+    // Below them is the whole piano, small.
+    expect(piano.y).toBeGreaterThan(keys.top + keys.height);
+    expect(piano.y + piano.height).toBeLessThanOrEqual(height);
     // The hole of no burrow is hidden by the next one in front, and the fox fits to it.
     all.slice(1).forEach(({ x, y }, i) => {
       const isBeside = x - 0.29 * size > all[i].x + 0.6 * size;

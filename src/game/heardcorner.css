@@ -1,0 +1,93 @@
+/* The tone heard last, see `heardcorner.ts`. Its colour never changes, as it is no verdict. */
+
+.heard {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  color: #4a3222;
+  background: rgb(255 253 246 / 0.85);
+}
+
+.heard svg {
+  display: block;
+  width: 1.9rem;
+  height: 1.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.heard .heard-full {
+  fill: currentColor;
+}
+
+.heard-waits,
+.heard > svg {
+  opacity: 0.6;
+}
+
+.heard b {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.heard sub {
+  font-size: 0.55em;
+  font-weight: 400;
+  vertical-align: -0.2em;
+}
+
+.heard-many {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.1rem 0.25rem;
+}
+
+.heard-many b {
+  font-size: 0.95rem;
+}
+
+/* It comes, and then steps back: so one sees that something new was heard, also the same key again. */
+.heard-new {
+  animation: heard-new 3s ease-out both;
+}
+
+@keyframes heard-new {
+  0% {
+    transform: scale(0.6);
+  }
+
+  6% {
+    transform: scale(1.12);
+  }
+
+  10%,
+  70% {
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heard-new {
+    animation-name: heard-new-still;
+  }
+
+  @keyframes heard-new-still {
+    70% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0.6;
+    }
+  }
+}

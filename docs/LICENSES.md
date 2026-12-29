@@ -3,7 +3,7 @@
 May we publish [online_amt](https://github.com/jdasam/online_amt), its weights and code from the port [piano-listener](https://github.com/claudeberg/piano-listener) in a free game under MIT, on GitHub Pages?
 Checked on 2026-12-27, in the repositories themselves. We are not lawyers: *Facts* can be checked by the links, *Our reading* is only our opinion.
 
-The painting and the model of the fox are [at the end](#the-fox), and so are [the things and animals](#the-things-the-animals-and-the-poses), [the stones](#the-stones) and [the meadow](#the-meadow).
+The painting and the model of the fox are [at the end](#the-fox), and so are [the things and animals](#the-things-the-animals-and-the-poses), [the stones](#the-stones), [the meadow](#the-meadow), and [the hands and the keys](#the-hands-and-the-keys).
 
 ## In short
 
@@ -117,3 +117,7 @@ Added on 2026-12-28.
 * The painting of the landscape of world 1 and its three layers, in `dev/meadow/`, were given by the owner of Piano Fox. The metadata of the whole painting (Content Credentials) says that it was made with ChatGPT; the layers have no such metadata. How far such a picture is protected at all differs from country to country, as for the fox.
 * The pictures in `public/meadow/` are made from them by `tools/meadow/make.py`.
 * **Decided on 2026-12-28 by the owner of Piano Fox:** all of them are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as the fox: name "Dinamika Games", link to the license, and say what was changed. Notices: [dev/NOTICE.md](../dev/NOTICE.md), and [public/meadow/NOTICE.md](../public/meadow/NOTICE.md), which is served with the game.
+
+## The hands and the keys
+
+Added on 2026-12-29. The two hands and the picture of the piano in the help are drawn by our own code (`src/game/hands.ts`, `pianopicture.ts`), from no other picture. They are part of the code, so under MIT.

@@ -227,7 +227,7 @@ A bare test page, no game (§9). It answers the biggest risk.
   - 👤 Look at `fox.html` and `games.html`: do the sizes of the animals beside the fox please, and the fox which wobbles at a wrong tone?
 - [ ] **Stepping stones**
   - `src/games/steppingstones.ts`, to be tried on `games.html`. What one sees, and how to exchange the pictures: [docs/GAMES.md](docs/GAMES.md#stepping-stones); which notes come: [docs/REPETITION.md](docs/REPETITION.md#notes-drawn-by-lot)
-  - Without a microphone, there are keys on the screen, in all games but the clapping ones. They are provisional, until the task about the help
+  - Without a microphone, there are keys on the screen, in all games but the clapping ones. They never tell which key is right
   - Heard from three of four recorded pianos through the real network (`tools/game/listen.mjs`); the loud E4 of the fourth is hardly recognized, which is due to that recording: [docs/GAMES.md](docs/GAMES.md#what-we-measured)
   - Right tones were told as wrong after a missed tone and when the computer was busy. Now rather a mistake is told late than a right tone called wrong; the price is in [docs/REPETITION.md](docs/REPETITION.md#a-tone-which-we-missed). 👤 Watch with the children: do they leave out notes, or repeat the last key, without noticing it?
   - 👤 Missing before the box is ticked: a real piano, the Galaxy A15, children
@@ -241,7 +241,7 @@ A bare test page, no game (§9). It answers the biggest risk.
   - 👤 Missing before the box is ticked: children who clap in a room, and the Galaxy A15
 - [ ] **Hide and seek**
   - `src/games/hideandseek.ts`, to be tried on `games.html`, also on a phone held upright. How it works and what we measured: [docs/GAMES.md](docs/GAMES.md#hide-and-seek); which tones call, and what we assumed for a level with three tones: [docs/REPETITION.md](docs/REPETITION.md#calls-drawn-by-lot)
-  - The picture shows only the keys from the lowest to the highest tone. Where they are on the real piano, the help with the picture of the keyboard has to show, see below
+  - Below the keys from the lowest to the highest tone, the whole piano is shown small, so that one finds them on the real one
   - 👤 Missing before the box is ticked: children, a real piano with a real loudspeaker and microphone, and the Galaxy A15. Watch whether they understand without reading that a burrow belongs to a key, whether a tone of 0.5 s is long enough, and whether they often play during the call
 - [ ] **The run**
   - `src/games/therun.ts`, to be tried on `games.html`, also on a phone held upright. How it shows tone and time as two things, and what we measured: [docs/GAMES.md](docs/GAMES.md#the-run)
@@ -254,6 +254,11 @@ A bare test page, no game (§9). It answers the biggest risk.
   - 👤 Listen to the band: nobody has heard it yet
   - 👤 Missing before the box is ticked: children at a real piano, and the Galaxy A15. Watch whether three times is too long for *Listen*, and whether the friends distract from the notes
 - [ ] The help: keyboard picture, hands with fingers, the tone heard last
+  - It is in all games, to be tried on `games.html` with *As after five mistakes*. Which help in which game, how a new game gets it, and what we measured: [docs/GAMES.md](docs/GAMES.md#the-help)
+  - 👤 Missing before the box is ticked: children at a real piano, and the Galaxy A15. Watch whether they find middle C on the piano by the picture, whether they understand the finger on the hand, and whether the corner distracts them
+  - Missing, on a quiet computer: the corner and the picture of the keys with the real network. Only a stand-in which hears nothing was tried
+  - Open: the fox was said to cover the finger number of the next line's first note while it waits. With *Hot Cross Buns*, on four sizes of screens, it did so only in passing, never while it stood. If you see it, note the song and the device
+  - 👤 Look at the hands: are they friendly, and do they fit the fox? They are drawn in code, `src/game/hands.ts`; a painted picture could replace them
 
 ### Around it
 

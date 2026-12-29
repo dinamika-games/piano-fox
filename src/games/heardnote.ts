@@ -3,7 +3,7 @@
 import { type Distance, lineOf } from "../judge/distance.ts";
 import type { Expected } from "../judge/passage.ts";
 import type { HeadPlace } from "../music/sheet.ts";
-import { shape } from "./signs.ts";
+import { shape } from "../game/shape.ts";
 import "./heardnote.css";
 
 /** So far right of the right note the heard one is shown, in distances of the lines. */

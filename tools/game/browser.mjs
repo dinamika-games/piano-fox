@@ -29,8 +29,8 @@ export async function openPage({ port = 4391, chrome = [] } = {}) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: dots, mobile: dots > 1 });
   }
 
-  /** Opens a game, "trial", "stones", "hurdles", "burrows", "run", "listen" or "concert": `player` is "you", "right" or "mistakes"; `song` as in the list; `tempo` only for the games with a song. */
-  async function open(device, { game = "trial", kind = "song", tones = "five", seed = 1, player = "right", song, still = false, microphone = false, tempo } = {}) {
+  /** Opens a game, "trial", "stones", "hurdles", "burrows", "run", "listen" or "concert": `player` is "you", "right" or "mistakes"; `song` as in the list; `stuck`: a song begins with the help; `tempo` only for the games with a song. */
+  async function open(device, { game = "trial", kind = "song", tones = "five", seed = 1, player = "right", song, still = false, microphone = false, stuck = false, tempo } = {}) {
     await resize(DEVICES[device]);
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: still ? "reduce" : "no-preference" }] });
     await send("Page.navigate", { url: `${address}games.html?seed=${seed}${tempo === undefined ? "" : `&tempo=${tempo}`}` });
@@ -45,6 +45,7 @@ export async function openPage({ port = 4391, chrome = [] } = {}) {
       ${song === undefined ? "" : `song.value = [...song.options].map(({ value }) => value).find((value) => value.startsWith(${JSON.stringify(song)}));`}
       if (song.value === "") throw new Error("There is no such song.");
       document.querySelector("#app input[type=checkbox]").checked = ${microphone};
+      if (${stuck}) [...document.querySelectorAll("#app input[type=checkbox]")].at(-1).checked = true;
       document.querySelector("#app button").click();
       for (let i = 0; document.querySelector(".game") === null; i++) {
         if (i > 200) throw new Error("The game does not open.");
@@ -52,11 +53,11 @@ export async function openPage({ port = 4391, chrome = [] } = {}) {
       }
     })()`);
   }
-  /** Until it is played. */
-  async function untilPlaying() {
+  /** Until it is played. With the microphone, a busy computer needs longer. */
+  async function untilPlaying(most = 10) {
     await run(`(async () => {
       for (let i = 0; !document.querySelector(".game-card").hidden; i++) {
-        if (i > 200) throw new Error("It does not begin: " + document.querySelector(".game-card").textContent);
+        if (i > ${20 * most}) throw new Error("It does not begin: " + document.querySelector(".game-card").textContent);
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
     })()`);

@@ -1,0 +1,96 @@
+/* The help, see `help.ts`. It lies over the meadow, and takes no taps. */
+
+.game-help {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The game plays, or the phone has to be turned. */
+.game-hears .game-help,
+.game-over .game-help {
+  visibility: hidden;
+}
+
+.game-help > .piano {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s, visibility 0.6s;
+}
+
+.game-help > .piano.help-shown {
+  opacity: 1;
+  visibility: inherit;
+}
+
+.game-help .hand {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+.game-help .hand[data-shows="clear"] {
+  opacity: 1;
+}
+
+.game-help .hand[data-shows="pale"] {
+  opacity: 0.45;
+}
+
+.game-help .hand-rests[data-shows="clear"] {
+  opacity: 0.35;
+}
+
+.game-help .hand-rests[data-shows="pale"] {
+  opacity: 0.18;
+}
+
+.help-button svg {
+  display: block;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.help-button[hidden] {
+  display: none;
+}
+
+/* In the pause. */
+.help-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.help-card .hands {
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  background: #fffdf6;
+}
+
+.help-card .hand {
+  height: min(11rem, 42vh);
+  aspect-ratio: 100 / 126;
+}
+
+.help-card .piano {
+  position: static;
+  width: min(26rem, 88vw);
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-help > .piano,
+  .game-help .hand {
+    transition: none;
+  }
+}

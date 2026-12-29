@@ -1,5 +1,6 @@
 // The signs for the time of a clap or a tone, the same ones in all games with a beat, see docs/GAMES.md.
 
+import { shape } from "../game/shape.ts";
 import "./signs.css";
 
 export type TimeSign = "too early" | "too late" | "missing" | "too many" | "unsure";
@@ -21,10 +22,4 @@ export function sign(what: TimeSign, { x, y }: { x: number; y: number }, d: numb
     svg.append(star(1.25 * side), shape("path", { d: `M${0.45 * side} 0H${-0.35 * side}M${0.02 * side} -0.34L${-0.35 * side} 0L${0.02 * side} 0.34` }));
   }
   return svg;
-}
-
-export function shape<Tag extends keyof SVGElementTagNameMap>(tag: Tag, attributes: Record<string, string | number>): SVGElementTagNameMap[Tag] {
-  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
-  return element;
 }

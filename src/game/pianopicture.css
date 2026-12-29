@@ -1,0 +1,97 @@
+/* The picture of the keys, see `pianopicture.ts`. */
+
+.piano {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.piano-wood {
+  fill: #b98457;
+  stroke: #4a3222;
+  stroke-width: 1.5;
+}
+
+.piano-white {
+  fill: #fffdf6;
+  stroke: #4a3222;
+}
+
+.piano-black {
+  fill: #4a3222;
+}
+
+.piano-small {
+  stroke-width: 0.6;
+}
+
+.piano-large {
+  stroke-width: 1.5;
+}
+
+/* The part which is shown large, and the way down to it. */
+.piano-part {
+  fill: none;
+  stroke: #a55a00;
+  stroke-width: 2.5;
+}
+
+.piano-beam {
+  fill: rgb(255 233 166 / 0.75);
+  stroke: #a55a00;
+  stroke-width: 1;
+}
+
+.piano-now.piano-white {
+  fill: #ffc98a;
+}
+
+.piano-small.piano-now {
+  fill: #e8701a;
+}
+
+.piano-now.piano-black {
+  fill: #a5530f;
+}
+
+.piano-small.piano-other.piano-white {
+  fill: #ffe0b5;
+}
+
+.piano-disc circle {
+  fill: #4a3222;
+  stroke: #fffdf6;
+  stroke-width: 1.5;
+}
+
+.piano-disc .piano-dot {
+  fill: #fffdf6;
+  stroke: none;
+}
+
+.piano-disc text {
+  fill: #fffdf6;
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.piano-ring {
+  fill: rgb(255 201 138 / 0.6);
+  stroke: #4a3222;
+  stroke-width: 2;
+}
+
+.piano-on-black.piano-ring {
+  stroke: #fffdf6;
+}
+
+.piano-arrow {
+  fill: #4a3222;
+  stroke: #fffdf6;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
