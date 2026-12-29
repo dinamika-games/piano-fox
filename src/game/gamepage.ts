@@ -15,6 +15,7 @@ import { Timekeeper } from "../judge/timekeeper.ts";
 import type { Hand } from "../music/abc.ts";
 import type { BandNote } from "../music/band.ts";
 import { keepScreenOnWhileUsed } from "../screen.ts";
+import { askToTurn, mayAskToTurn } from "../turning.ts";
 import { startSound } from "../sound/start.ts";
 import type { Strike } from "../sound/strike.ts";
 import { fill, GAME_TEXTS as TEXTS, HELP_TEXTS, HIDE_TEXTS, TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS, VOICE_TEXTS } from "../texts.ts";
@@ -172,6 +173,12 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   const turn = addTo(stage.element, "div", "", "game-card game-turn");
   addTo(turn, "h2", "↻ 📱");
   addTo(turn, "p", TEXTS.turn);
+  const mayTurn = addTo(turn, "button", TEXTS.mayTurn);
+  mayTurn.hidden = !mayAskToTurn();
+  mayTurn.addEventListener("click", () => {
+    // Asked once: whatever the answer is, the browser does not ask again.
+    askToTurn().catch(() => {}).finally(() => (mayTurn.hidden = true));
+  });
 
   let cardTitle = "";
   /** Only what the fox says itself has a file; the rest is for an adult. While it is played, the frame tells when it may speak. */
@@ -277,6 +284,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
 
   function fit(): void {
     const fits = stage.fit();
+    mayTurn.hidden = !mayAskToTurn();
     if (!fits && !isTurned) {
       isTurned = true;
       isPausedByTurn = isPlaying();

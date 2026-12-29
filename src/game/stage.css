@@ -4,9 +4,8 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 1;
-  /* NOTE: "svh" is the height with the bars of the browser, so nothing is drawn anew when one goes away. */
-  height: 100vh;
-  height: 100svh;
+  /* NOTE: Of the screen as we may have turned it, without the bars of the browser: see `../turning.css`. */
+  height: 100cqh;
   overflow: hidden;
   color: #111;
   touch-action: manipulation;
@@ -17,8 +16,8 @@
 /* Neither the notch nor round corners may cover anything but the landscape. */
 .game-scene {
   position: absolute;
-  inset: env(safe-area-inset-top) max(0.75rem, env(safe-area-inset-right)) env(safe-area-inset-bottom)
-    max(0.75rem, env(safe-area-inset-left));
+  inset: var(--safe-top) max(0.75rem, var(--safe-right)) var(--safe-bottom)
+    max(0.75rem, var(--safe-left));
 }
 
 /* It lies in the meadow, between the sky and the hills. */
@@ -105,13 +104,13 @@
   align-items: center;
   justify-content: center;
   height: 2.75rem;
-  font-size: clamp(1rem, 0.6rem + 1vw, 1.5rem);
+  font-size: clamp(1rem, 0.6rem + 1cqw, 1.5rem);
   line-height: 1.2;
   text-align: center;
 }
 
 /* Upright, the buttons and the beat leave no room for words beside them: they go to the meadow. */
-@media (max-width: 500px) and (orientation: portrait) {
+@container screen (max-width: 500px) and (orientation: portrait) {
   .game-message {
     /* Above the keys and the help. */
     inset: auto 0 calc(var(--help) + 0.4rem);
@@ -248,7 +247,7 @@
   background: #4a3222;
 }
 
-@media (max-width: 500px) {
+@container screen (max-width: 500px) {
   .game-choices {
     gap: 0.6rem;
   }

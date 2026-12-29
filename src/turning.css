@@ -1,0 +1,64 @@
+/*
+ * The page turned by us, see `turning.ts`. `<body>` is the screen for all which is in it: whatever is "fixed" stands in it, and
+ * sizes and conditions of the screen are asked of it, by "cqw", "cqh" and "@container". So no style there may use "vw", "vh",
+ * "@media (orientation)", "@media (max-width)" or "env(safe-area-inset-...)": they tell how the screen is, not how we have turned it.
+ */
+
+:root {
+  --edge-top: env(safe-area-inset-top, 0px);
+  --edge-right: env(safe-area-inset-right, 0px);
+  --edge-bottom: env(safe-area-inset-bottom, 0px);
+  --edge-left: env(safe-area-inset-left, 0px);
+}
+
+body.turning {
+  /* What the device covers. */
+  --safe-top: var(--edge-top);
+  --safe-right: var(--edge-right);
+  --safe-bottom: var(--edge-bottom);
+  --safe-left: var(--edge-left);
+  container: screen / size;
+  height: 100vh;
+  height: 100svh;
+  overflow: auto;
+}
+
+body.turning[data-turn] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+body.turning:is([data-turn="90"], [data-turn="270"]) {
+  width: 100vh;
+  width: 100svh;
+  height: 100vw;
+}
+
+body.turning[data-turn="90"] {
+  --safe-top: var(--edge-right);
+  --safe-right: var(--edge-bottom);
+  --safe-bottom: var(--edge-left);
+  --safe-left: var(--edge-top);
+  transform: translateX(100vw) rotate(90deg);
+}
+
+body.turning[data-turn="180"] {
+  --safe-top: var(--edge-bottom);
+  --safe-right: var(--edge-left);
+  --safe-bottom: var(--edge-top);
+  --safe-left: var(--edge-right);
+  width: 100vw;
+  transform: translate(100vw, 100vh) rotate(180deg);
+  transform: translate(100vw, 100svh) rotate(180deg);
+}
+
+body.turning[data-turn="270"] {
+  --safe-top: var(--edge-left);
+  --safe-right: var(--edge-top);
+  --safe-bottom: var(--edge-right);
+  --safe-left: var(--edge-bottom);
+  transform: translateY(100vh) rotate(-90deg);
+  transform: translateY(100svh) rotate(-90deg);
+}

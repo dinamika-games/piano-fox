@@ -78,13 +78,13 @@
 }
 
 .help-card .hand {
-  height: min(11rem, 42vh);
+  height: min(11rem, 42cqh);
   aspect-ratio: 100 / 126;
 }
 
 .help-card .piano {
   position: static;
-  width: min(26rem, 88vw);
+  width: min(26rem, 88cqw);
   height: auto;
 }
 

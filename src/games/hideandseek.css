@@ -113,7 +113,7 @@
 }
 
 /* Upright, there is no room beside the buttons. */
-@media (max-width: 500px) and (orientation: portrait) {
+@container screen (max-width: 500px) and (orientation: portrait) {
   .hide .game-message {
     inset: 4.5rem 0 auto;
   }

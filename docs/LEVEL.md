@@ -94,6 +94,20 @@ A game closes by itself at its end. Whoever leaves while the game still cheers, 
 
 **Not tried:** a phone, a real call, a real screen which turns off, Safari and Firefox. What we say of them is from their documents and their code.
 
+## Turning the phone
+
+**The page follows the phone also if its automatic rotation is off** (`src/turning.ts`, `turning.css`), in everything a child opens: this screen, the games, the Hellos, who is playing, the backup.
+
+* **Why by ourselves:** no page may change that setting. A browser lets a page turn the screen at most in full screen or as an installed app ([Screen Orientation](https://www.w3.org/TR/screen-orientation/)), and Safari on an iPhone not at all. So we ask the sensor where down is ([Device Orientation and Motion](https://www.w3.org/TR/orientation-event/)), and turn `<body>` by CSS.
+* **When:** the phone has been held within 30° of the new side for 0.8 seconds. Lying flat (less than 25°), it stays as it was. A phone which turns the screen itself is faster; only what is missing is turned, so never twice. These numbers are our choice.
+* **On an iPhone,** a page may feel this only if somebody allows it, after a tap. So the card "Turn the phone!" has the button "It does not turn?" there. Until then, and without a sensor, all is as before.
+* **While something is typed,** the page stands as the phone thinks, as its keyboard does.
+* Only with a touchscreen as the main input: a laptop may have such a sensor, too.
+
+**For whoever writes styles or pages:** `<body>` is the screen. So use `cqw`, `cqh`, `@container screen (…)` and `var(--safe-top)`, never `vw`, `vh`, `@media (orientation)` or `env(safe-area-inset-top)`; `test/turning.test.ts` watches over it. Measure by `clientWidth` and `offsetLeft`, as `getBoundingClientRect` and `clientX` tell places on the glass. `touch-action` means the directions of the glass, too.
+
+`node tools/game/turning.mjs` tries it on the built page in Chrome, with a sensor, a notch and a finger which Chrome makes up. **Not tried:** a real phone, Safari and Firefox.
+
 ## What is kept
 
 In `localStorage`, under `piano-fox`, after each change:

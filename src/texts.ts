@@ -653,6 +653,8 @@ export const GAME_TEXTS = {
   /** Something is won already. */
   asksAgain: SAYS.anew,
   turn: "Turn the phone!",
+  /** On an iPhone, which asks before it tells how it is held. */
+  mayTurn: "It does not turn?",
   late: "One moment …",
   lateHint: "This device is too busy: please close other apps.",
   offer: SAYS.offer,

@@ -56,7 +56,7 @@
 
   to {
     opacity: 1;
-    transform: translate(var(--drifts), 110vh) rotate(var(--turns));
+    transform: translate(var(--drifts), 110cqh) rotate(var(--turns));
   }
 }
 

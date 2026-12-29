@@ -100,7 +100,7 @@ The stage itself lets the missed note glow (with a ring, so not only by colour),
 
 ## Pause
 
-The button, Escape, a page in the background, a phone call, and a phone held upright (if the game does not say `upright`, or the notes do not fit) all pause: nothing counts, all sound stops, and the same try begins again with its count-in. Only the turned phone goes on by itself. The card shows large pictures: go on, from the beginning (with `onAgain`), and out of the game.
+The button, Escape, a page in the background, a phone call, and a phone held upright (if the game does not say `upright`, or the notes do not fit) all pause: nothing counts, all sound stops, and the same try begins again with its count-in. Only the turned phone goes on by itself; it is noticed also if its automatic rotation is off ([LEVEL.md](LEVEL.md#turning-the-phone)). The card shows large pictures: go on, from the beginning (with `onAgain`), and out of the game.
 
 ## While it loads
 

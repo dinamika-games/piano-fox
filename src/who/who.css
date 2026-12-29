@@ -10,7 +10,7 @@
   margin: 0.5rem 0 0.25rem;
   padding: 0.3rem 1.1rem;
   border-radius: 0.75rem;
-  font-size: clamp(1.05rem, 0.75rem + 1vw, 1.6rem);
+  font-size: clamp(1.05rem, 0.75rem + 1cqw, 1.6rem);
   font-weight: 600;
   line-height: 1.3;
   text-align: center;
@@ -23,7 +23,8 @@
   align-content: safe center;
   overflow: hidden auto;
   color: #4a3222;
-  touch-action: pan-y;
+  /* NOTE: Both, as it means the directions of the screen, and the page may be turned on it (`../turning.css`). */
+  touch-action: pan-x pan-y;
 }
 
 .who button {
@@ -290,7 +291,7 @@
 }
 
 /* In the corner of the screen, beside the words. */
-@media (orientation: landscape) {
+@container screen (orientation: landscape) {
   .who-dress {
     position: static;
   }
@@ -365,7 +366,7 @@
   color: #666;
 }
 
-@media (max-height: 420px) {
+@container screen (max-height: 420px) {
   .who-delete {
     grid-template-columns: auto auto;
     max-width: 46rem;

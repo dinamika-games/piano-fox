@@ -174,6 +174,10 @@ For *Hide and seek*, `src/games/hideandseek.ts` and `src/judge/drawncalls.ts`. C
 
 Checked on 2026-12-29. What we take from each: [LEVEL.md](LEVEL.md#the-screen-and-the-sound).
 
+* **W3C (2026).** Device Orientation and Motion. W3C Candidate Recommendation Draft, 21 December 2026. [w3.org](https://www.w3.org/TR/orientation-event/)
+  How the angles of the sensor are counted, and that a page may have to ask for them: `src/turning.ts`. [read, in parts]
+* **W3C (2026).** Screen Orientation. W3C Working Draft, 30 November 2026. [w3.org](https://www.w3.org/TR/screen-orientation/)
+  How the angle of the screen is counted, and when a page may turn it: `src/turning.ts`. [read, in parts]
 * **WHATWG (2026).** HTML Standard, section "Tracking user activation". [html.spec.whatwg.org](https://html.spec.whatwg.org/multipage/interaction.html#tracking-user-activation)
   Which events count as a tap: `src/sound/start.ts`. [read, in parts]
 * **Cáceres, M. (ed.) (2026).** Screen Wake Lock API. W3C Working Draft, 24 December 2026. [w3.org](https://www.w3.org/TR/screen-wake-lock/)

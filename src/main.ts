@@ -4,7 +4,10 @@ import { watchGames } from "./game/watched.ts";
 import { gameStorage } from "./hearing/pianostore.ts";
 import { openLevel } from "./level/levelpage.ts";
 import { browserMirror, mirrored, recover } from "./progress/mirror.ts";
+import { followTurning } from "./turning.ts";
 import "./style.css";
+
+followTurning();
 
 // For the tools, see `tools/game/level.mjs`.
 if (new URLSearchParams(location.search).has("watch")) watchGames();

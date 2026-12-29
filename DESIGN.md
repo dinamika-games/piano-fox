@@ -298,6 +298,7 @@ The list was written from memory: before a song goes in, its melody is compared 
   | Phone sideways | One phrase at a time, two bars at once if need be; less landscape, the hands hidden behind a button |
   | Phone upright | The menus, the ear games and the clapping games; for the staff, the game asks to turn the phone. Only *The run* can also be played upright, with one staff: the phrase then takes several lines, and all of them are to be seen |
 
+* **The page follows the phone** also if its automatic rotation is off ([docs/LEVEL.md](docs/LEVEL.md#turning-the-phone)).
 * **The lines of the staff are at least 12 CSS pixels apart**, about 2.2 mm on the Galaxy A15, to be legible from 60 cm. If the music does not fit, there are fewer bars, never smaller notes ([docs/ENGRAVING.md](docs/ENGRAVING.md#on-each-screen)).
 * **No line of music ever moves.** When the child has left a line, the next one to come takes its place, so one can always look ahead. For both hands on a phone there is often room for one line only: there, the music has to wait at the end of the line.
 
@@ -502,6 +503,7 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 | `src/sound/air.ts` | Who has the turn: when the microphone does not count, the ticks, and how late the game hears itself, which it learns from its own ticks ([docs/BEAT.md](docs/BEAT.md)) | Plain TypeScript |
 | `src/game/frame.ts`, `rules.ts`, `game.ts` | The frame of all games: joins the rules, the judge, the beat, the sound and the hearing, and tells a game what there is to draw; without a browser ([docs/GAMES.md](docs/GAMES.md)) | Plain TypeScript |
 | `src/game/stage.ts`, `stageplan.ts`, `foxactor.ts`, `foxview.ts`, `meadow.ts` | What all games show: the landscape, the staff, the fox; the shares of the screen and the way of the fox without a browser | SVG, a small 2D canvas, layers moved by CSS |
+| `src/turning.ts` | Turns the page with the phone if its automatic rotation is off; how it is held is told without a browser ([docs/LEVEL.md](docs/LEVEL.md#turning-the-phone)) | Device Orientation, CSS |
 | `src/game/waiting.ts` | What the page is doing while one waits: a ring that turns, and tiny words ([docs/GAMES.md](docs/GAMES.md#while-it-loads)) | CSS |
 | `src/game/help.ts`, `helpsteps.ts`, `helpplan.ts`, `pianopicture.ts`, `hands.ts` | The help: how much of it, where it stands, the picture of the keys, the two hands; the second and third without a browser ([docs/GAMES.md](docs/GAMES.md#the-help)) | SVG, drawn in code |
 | `src/game/heardcorner.ts`, `lastheard.ts` | The tone heard last; the second without a browser | SVG |

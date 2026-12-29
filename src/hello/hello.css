@@ -22,7 +22,7 @@
   margin: 0;
   padding: 0.35rem 1.1rem;
   border-radius: 0.75rem;
-  font-size: clamp(1.15rem, 0.6rem + 1.9vw, 2rem);
+  font-size: clamp(1.15rem, 0.6rem + 1.9cqw, 2rem);
   line-height: 1.25;
   text-align: center;
   background: rgb(255 253 246 / 0.9);
@@ -249,7 +249,7 @@
   opacity: 0.35;
 }
 
-@media (orientation: portrait) {
+@container screen (orientation: portrait) {
   .hello .game-scene {
     grid-template: "words" auto "middle" 1fr "foot" auto "fox" auto / 1fr;
   }
@@ -276,7 +276,7 @@
 }
 
 /* A phone lying: little height, much width. */
-@media (max-height: 480px) and (orientation: landscape) {
+@container screen (max-height: 480px) and (orientation: landscape) {
   .hello .game-scene {
     grid-template: "words words" auto "fox middle" 1fr "fox foot" auto / calc(1.75 * var(--fox)) 1fr;
     gap: 0.3rem;

@@ -22,7 +22,10 @@ import { CLAP_CODE, PLACES } from "./input/keys.ts";
 import type { Song } from "./music/song.ts";
 import { MUSIC, openMusic } from "./notes/music.ts";
 import { GAMES_PAGE_TEXTS as TEXTS } from "./texts.ts";
+import { followTurning } from "./turning.ts";
 import "./style.css";
+
+followTurning();
 
 const app = document.querySelector<HTMLElement>("#app")!;
 addTo(app, "h1", TEXTS.title);

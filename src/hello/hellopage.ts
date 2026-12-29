@@ -650,8 +650,8 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
     meadow.setHeight(0.24 * clientHeight);
     foxHeight = Math.round(Math.min(230, 0.3 * clientHeight, 0.3 * clientWidth));
     element.style.setProperty("--fox", `${foxHeight}px`);
-    const [box, around] = [place.getBoundingClientRect(), scene.getBoundingClientRect()];
-    home = { x: box.left - around.left + 0.62 * foxHeight, y: box.bottom - around.top - 0.03 * clientHeight };
+    // NOTE: Not `getBoundingClientRect`, which tells places on the screen, not on the page as we may have turned it. The scene is the `offsetParent`.
+    home = { x: place.offsetLeft + 0.62 * foxHeight, y: place.offsetTop + place.offsetHeight - 0.03 * clientHeight };
     if (keys.isConnected) placeKeys();
   }
 
