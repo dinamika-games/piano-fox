@@ -1,0 +1,589 @@
+// The screens "Hello, piano!" and "Hello, hands!" over the whole page, in the look of the games: the fox listens, and shows by
+// pictures what to do. When which scene comes is in `flow.ts`, where things stand in `helloplan.ts`. How to open them: docs/GAMES.md.
+
+import { addTo, setText } from "../dom.ts";
+import type { Coat } from "../game/coat.ts";
+import { FoxActor, type Found } from "../game/foxactor.ts";
+import { type FoxPictures, loadFox, wantsLessMotion } from "../game/foxpictures.ts";
+import { FoxView } from "../game/foxview.ts";
+import { type HandPicture, createHand } from "../game/hands.ts";
+import { createMeadow } from "../game/meadow.ts";
+import { PianoPicture } from "../game/pianopicture.ts";
+import { shape } from "../game/shape.ts";
+import { createThing } from "../game/things.ts";
+import { forgetClaps, loadClaps, saveClaps } from "../hearing/clapstore.ts";
+import { gameStorage, loadPiano, savePiano } from "../hearing/pianostore.ts";
+import { ASKED_KEYS } from "../hearing/tuning.ts";
+import { describeProblem, platformOf } from "../input/problems.ts";
+import { keepScreenOn } from "../screen.ts";
+import { saveDelay } from "../sound/delaystore.ts";
+import { fill, HELLO_TEXTS as TEXTS, keyName } from "../texts.ts";
+import { type Ears, openEars, problemIn } from "./ears.ts";
+import { type Choice, HelloFlow, type Scene, type Way, type What } from "./flow.ts";
+import { arrowFrom, KEYS_SHOWN, planPiano } from "./helloplan.ts";
+import "../game/stage.css";
+import "./hello.css";
+
+export type { Way, What } from "./flow.ts";
+
+export interface HelloOptions {
+  what: What;
+  coat?: Coat;
+  /** Whose claps these are, as in `Clapping`; empty as long as there are no sessions. */
+  child?: string;
+  /**
+   * How the child can play now: `openGame` with `listens: by !== "keys"`; with "claps", only the clapping games. `undefined`: they
+   * left. What was learnt is kept already, and the games find it by themselves.
+   */
+  onClose(by: Way | undefined): void;
+}
+
+/** Since the page was loaded. Whoever has just seen it, or left it, is not asked again by itself. */
+const seen = new Set<What>();
+
+/** Whether to open it by itself before a game with the microphone. It can be repeated at any time, whatever this says. */
+export function needsHello(what: What, child = ""): boolean {
+  if (seen.has(what)) return false;
+  const storage = gameStorage();
+  return (what === "piano" ? loadPiano(storage) : loadClaps(storage, { child })) === undefined;
+}
+
+const MOVEMENTS = ["stand", "breathe", "jump", "cheer", "listen"];
+/** As in the games. */
+const REST = 25;
+const SECONDS_PER_BEAT = 0.55;
+/** In seconds: what the game shows first. */
+const KEY_EVERY = 0.5;
+const CLAP_EVERY = 0.6;
+const CLAPS = 4;
+/** A clap of the game sounds as this key, struck shortly, as the knocks of the clapping games. */
+const KNOCK_KEY = 67;
+/** In seconds: nobody has to touch the screen at the end. */
+const DONE_FOR = 7;
+/** In seconds, without a tap, before we ask for one. */
+const HELD_FOR = 0.7;
+const MEGABYTE = 1e6;
+/** Less than this is not worth a word, in cents. */
+const IN_TUNE = 5;
+
+/** `element` is on the page until `close`. */
+export function openHello(parent: HTMLElement, options: HelloOptions): { element: HTMLElement; close(): void } {
+  const { coat, child = "", onClose } = options;
+  const storage = gameStorage();
+  const now = () => performance.now() / 1000;
+  let flow: HelloFlow;
+  let ears: Ears | undefined;
+  /** Counts how often the microphone was opened, as an earlier one may still be on its way. */
+  let turn = 0;
+  let isClosed = false;
+  let timer = 0;
+  let nextPicture = 0;
+
+  const element = addTo(parent, "div", "", "game hello");
+  element.setAttribute("role", "dialog");
+  const meadow = createMeadow(wantsLessMotion);
+  element.append(meadow.element);
+  const scene = addTo(element, "div", "", "game-scene");
+  const words = addTo(scene, "h2", "", "hello-words");
+  words.setAttribute("role", "status");
+  const middle = addTo(scene, "div", "", "hello-middle");
+  const place = addTo(scene, "div", "", "hello-fox");
+  const foot = addTo(scene, "div", "", "hello-foot");
+  const paws = addTo(foot, "div", "", "hello-paws");
+  const choices = addTo(foot, "div", "", "hello-choices");
+  const leaveButton = addTo(addTo(scene, "div", "", "game-buttons"), "button", "✕");
+  leaveButton.setAttribute("aria-label", TEXTS.leave);
+  leaveButton.addEventListener("click", () => leave(undefined));
+
+  /** What the fox says. For the spoken words: `line` is always one of `HELLO_TEXTS.says`. */
+  const say = (line: string) => setText(words, line);
+
+  // The fox.
+  let foxes: ReadonlyMap<string, FoxPictures> = new Map();
+  let foxHeight = 100;
+  let home = { x: 0, y: 0 };
+  /** It hops to and fro between these two. */
+  const spots: Found[] = [0, 0.55].map((by) => ({ find: () => ({ x: home.x + by * foxHeight, y: home.y }) }));
+  let spot = 0;
+  let mood: "listen" | undefined;
+  let busyUntil = 0;
+  const actor = new FoxActor((where) => (where as Found).find(), (name) => foxes.get(name)?.sprite, () => foxHeight);
+  actor.stand(spots[0]);
+  const view = new FoxView();
+  scene.append(view.element);
+  function act(name: string): void {
+    busyUntil = now() + actor.act(name, now(), { secondsPerBeat: SECONDS_PER_BEAT });
+    isPosing = false;
+  }
+  function hop(): void {
+    // One after the other: a hop which comes too early would only look nervous.
+    if (now() < busyUntil) return;
+    spot = 1 - spot;
+    busyUntil = actor.jumpTo(spots[spot], now(), { secondsPerBeat: 0.45 }) + 0.08;
+    isPosing = false;
+  }
+  let isPosing = false;
+  function pose(): void {
+    if (mood !== undefined && !isPosing && now() >= busyUntil) {
+      actor.act(mood, now(), { secondsPerBeat: 0.75, loop: true });
+      isPosing = true;
+    } else if (mood === undefined && isPosing) {
+      actor.rest(now());
+      isPosing = false;
+    }
+  }
+
+  // The pictures, made only once: so they do not blink from scene to scene.
+  const keys = document.createElement("div");
+  keys.className = "hello-keys";
+  keys.setAttribute("role", "img");
+  const piano = new PianoPicture();
+  const arrow = shape("path", { class: "hello-arrow" });
+  const finger = createHand("right");
+  keys.append(piano.element, finger.element);
+  let plan = planPiano(1, 1);
+
+  const clapping = document.createElement("div");
+  clapping.className = "hello-clapping";
+  clapping.setAttribute("role", "img");
+  const both: Record<"left" | "right", HandPicture> = { left: createHand("left"), right: createHand("right") };
+  const rays = shape("svg", { class: "hello-rays", viewBox: "-50 -30 100 30", "aria-hidden": "true" });
+  rays.append(shape("path", { d: "M-34 -4L-46 -9M-20 -14L-28 -25M0 -17V-30M20 -14L28 -25M34 -4L46 -9" }));
+  clapping.append(both.left.element, both.right.element, rays);
+  /** So many claps the hands still show without a sound, and when. */
+  let invites: number[] = [];
+  function clapOnce(): void {
+    if (!wantsLessMotion()) {
+      for (const [hand, side] of [[both.left, -1], [both.right, 1]] as const) {
+        const at = (part: number) => `translateX(${side * part}%) rotate(${side * -16}deg)`;
+        hand.element.animate([{ transform: at(30) }, { transform: at(-38), offset: 0.3 }, { transform: at(-38), offset: 0.45 }, { transform: at(30) }], { duration: 420, easing: "ease-in-out" });
+      }
+    }
+    rays.animate([{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], { duration: 560 });
+  }
+
+  /** What the game plays first, and what of it was already seen. */
+  let shown: { times: readonly number[]; next: number } | undefined;
+
+  function adult(texts: readonly string[], isList = false): HTMLElement {
+    const box = document.createElement("section");
+    box.className = "hello-adult";
+    addTo(box, "h3", TEXTS.adult);
+    const inner = isList ? addTo(box, "ol") : box;
+    for (const text of texts) addTo(inner, isList ? "li" : "p", text);
+    return box;
+  }
+
+  const bar = document.createElement("progress");
+  bar.max = 1;
+  const loaded = document.createElement("p");
+  const loadingBox = document.createElement("section");
+  loadingBox.className = "hello-adult hello-loading";
+  addTo(loadingBox, "h3", TEXTS.adult);
+  loadingBox.append(bar, loaded);
+
+  function tellProgress(): void {
+    const { progress } = flow;
+    if (progress === undefined) return;
+    const { loaded: here, total } = progress;
+    const numbers = { loaded: Math.floor(here / MEGABYTE), total: Math.ceil((total ?? 0) / MEGABYTE) };
+    // NOTE: Without a value, the browser shows that something goes on, but not how far it is.
+    if (total === undefined || here >= total) bar.removeAttribute("value");
+    else bar.value = here / total;
+    setText(loaded, total === undefined ? fill(TEXTS.loading.unknown, numbers) : here >= total ? TEXTS.loading.ready : fill(TEXTS.loading.some, numbers));
+  }
+
+  function showKey(key: number | undefined, heard?: number): void {
+    const number = ASKED_KEYS.findIndex((one) => one === key) + 1;
+    piano.show({ now: key === undefined ? [] : [{ key, finger: number }], others: [] });
+    finger.point(key === undefined ? [] : [number]);
+    arrow.remove();
+    if (key === undefined) return;
+    keys.setAttribute("aria-label", fill(TEXTS.key, { number, key: keyName(key) }));
+    if (heard === undefined) return;
+    arrow.setAttribute("d", arrowFrom(heard, key, plan.keys));
+    piano.element.append(arrow);
+  }
+
+  function showPaws(count: number, all: number): void {
+    if (paws.childElementCount !== all) {
+      paws.replaceChildren(...Array.from({ length: all }, () => {
+        const print = createThing("paw-print", { x: 0, y: 0 }, 150);
+        print.removeAttribute("style");
+        return print;
+      }));
+    }
+    [...paws.children].forEach((print, i) => print.classList.toggle("hello-done", i < count));
+  }
+
+  let drawn: Scene | undefined;
+  /** What the browser said, for a bug report. */
+  let details = "";
+
+  function draw(): void {
+    const { scene: current, what } = flow;
+    const { says } = TEXTS;
+    const isNew = current !== drawn;
+    drawn = current;
+    element.dataset.scene = current.is;
+    const isPiano = what === "piano";
+    element.setAttribute("aria-label", says[what].welcome);
+    const put = (...parts: Element[]) => {
+      if (parts.length !== middle.childElementCount || parts.some((part, i) => part !== middle.children[i])) middle.replaceChildren(...parts);
+    };
+    mood = undefined;
+    paws.hidden = !(current.is === "key" || current.is === "claps" || current.is === "shows");
+    if (isPiano) showPaws(flow.keysDone.length, ASKED_KEYS.length);
+    else showPaws(current.is === "claps" ? current.claps : 0, CLAPS);
+
+    switch (current.is) {
+      case "welcome": {
+        say(says[what].welcome);
+        const { place, placeForHands, permission, privacy, download } = TEXTS.before;
+        // For who cannot read: what the fox talks about.
+        if (isNew) put(isPiano ? keys : clapping, adult([isPiano ? place : placeForHands, permission, privacy, ...(isPiano ? [download] : [])]));
+        break;
+      }
+      case "asks":
+        say(says.asks);
+        if (isNew) put(adult([TEXTS.asks, TEXTS.before.privacy]));
+        break;
+      case "opening":
+        say(says.opening);
+        mood = "listen";
+        put(isPiano ? keys : clapping);
+        if (isNew && isPiano) showKey(undefined);
+        break;
+      case "shows":
+        say(says[what].shows);
+        put(isPiano ? keys : clapping);
+        break;
+      case "key": {
+        mood = "listen";
+        const { key, again, isGlad, heard } = current;
+        const { piano: own } = says;
+        const { notice } = flow;
+        if (notice === "silent") say(says.silent);
+        else if (notice === "nobody for long") say(says.nobodyForLong);
+        else if (notice === "nobody") say(own.nobody);
+        else if (again !== undefined) say(own.again[again]);
+        else say(isGlad ? own.nextKey : key === ASKED_KEYS[0] ? own.firstKey : own.anotherKey);
+        put(keys, ...silence());
+        // The arrow on the small piano nods.
+        keys.classList.toggle("hello-look", notice === "nobody" || notice === "nobody for long");
+        if (!isNew) break;
+        showKey(key, heard);
+        if (isGlad) act("cheer");
+        break;
+      }
+      case "claps": {
+        mood = "listen";
+        const { claps, again } = current;
+        const { hands: own } = says;
+        say(flow.notice === "silent" ? says.silent : claps > 0 ? own.heard : again !== undefined ? own.again[again] : own.clap);
+        put(clapping, ...silence());
+        clapping.setAttribute("aria-label", fill(TEXTS.claps, { claps }));
+        if (!isNew) break;
+        if (claps > 0) {
+          invites = [];
+          clapOnce();
+        } else invite(1.2);
+        break;
+      }
+      case "confirm": {
+        say(says.piano.confirm);
+        const cents = Math.abs(Math.round(current.cents));
+        if (isNew) put(adult([fill(current.cents < 0 ? TEXTS.confirm.flat : TEXTS.confirm.sharp, { cents }), TEXTS.confirm.question]));
+        break;
+      }
+      case "failed":
+        say(says[what].failed);
+        if (isNew) put(adult([TEXTS.failed[current.problem], ...(isPiano ? [] : [TEXTS.anyway])]));
+        break;
+      case "loading":
+        say(flow.notice === "silent" ? says.silent : says.piano.loading);
+        mood = "listen";
+        put(loadingBox, ...silence());
+        break;
+      case "done": {
+        say(current.cents === undefined && isPiano ? says.goOn : says[what].done);
+        if (!isNew) break;
+        act("cheer");
+        keepDelay();
+        put(adult(resultOf(current)));
+        break;
+      }
+      case "trouble": {
+        say(says.trouble);
+        if (!isNew) break;
+        if (current.problem === "network") put(adult([TEXTS.network]));
+        else {
+          const { title, steps } = describeProblem(current.problem, platformOf(navigator));
+          const box = adult(steps, true);
+          box.querySelector("h3")!.after(Object.assign(document.createElement("p"), { textContent: title }));
+          if (current.problem === "unknown" || current.problem === "broken") addTo(box, "p", details, "hello-details");
+          put(box);
+        }
+      }
+    }
+    tellProgress();
+    offer(flow.choices);
+    if (element.classList.contains("hello-held")) say(says.stopped);
+  }
+
+  let silenceBox: HTMLElement | undefined;
+  function silence(): HTMLElement[] {
+    if (flow.notice !== "silent") return [];
+    silenceBox ??= adult(describeProblem("silent", platformOf(navigator)).steps, true);
+    return [silenceBox];
+  }
+
+  function resultOf({ cents, but }: Extract<Scene, { is: "done" }>): string[] {
+    const { done } = TEXTS;
+    const texts: string[] = [];
+    if (cents !== undefined) {
+      const size = Math.abs(Math.round(cents));
+      texts.push(size < IN_TUNE ? done.inTune : fill(cents < 0 ? done.flat : done.sharp, { cents: size }));
+    }
+    if (but !== undefined) texts.push(flow.what === "piano" ? done[but] : but === "soft" ? done.softClaps : done.loudClaps);
+    texts.push(storage.isKept ? done.kept : done.notKept);
+    return texts;
+  }
+
+  let offered = "";
+  function offer(all: readonly Choice[]): void {
+    if (all.join() === offered) return;
+    offered = all.join();
+    choices.replaceChildren();
+    for (const one of all) addTo(choices, "button", TEXTS.choices[one]).addEventListener("click", () => choose(one));
+    const main = all[0];
+    // NOTE: Not in the midst of playing: there, the space bar should do nothing.
+    if (main !== undefined && flow.scene.is !== "key" && flow.scene.is !== "claps") choices.querySelector("button")?.focus({ preventScroll: true });
+  }
+
+  function choose(choice: Choice): void {
+    const { is } = flow.scene;
+    if (choice === "listen" || (choice === "again" && (is === "trouble" || is === "key" || is === "claps"))) void listen();
+    else if (choice === "again") flow.measureAgain();
+    else if (choice === "yes") flow.confirm();
+    else if (choice === "keys") leave("keys");
+    else if (choice === "claps") {
+      const wasOpen = ears !== undefined;
+      endEars();
+      begin("hands");
+      if (wasOpen) void listen();
+    } else if (is === "done") leave(flow.what === "piano" ? "piano" : "claps");
+    else flow.goOn();
+  }
+
+  function begin(what: What): void {
+    seen.add(what);
+    drawn = shown = undefined;
+    invites = [];
+    flow = new HelloFlow(what, {
+      onChange: draw,
+      onKey: (key) => ears?.measureKey(key),
+      onTuning({ cents, certainty, level }) {
+        savePiano(storage, { cents, certainty, level, measuredAt: Date.now() });
+      },
+      onLevel(level) {
+        if (level === undefined) forgetClaps(storage);
+        else saveClaps(storage, { child, microphone: ears?.microphone ?? "" }, { level: level.level, measuredAt: Date.now() });
+      },
+    });
+    element.dataset.what = what;
+    draw();
+  }
+
+  async function listen(): Promise<void> {
+    endEars();
+    const mine = ++turn;
+    const own = flow;
+    const isMine = () => !isClosed && mine === turn;
+    /** What comes while the page is in the background is not meant for us. */
+    const heard = <All extends unknown[]>(then: (...all: All) => void) => (...all: All) => {
+      if (isMine() && !document.hidden) then(...all);
+    };
+    own.ask();
+    try {
+      const opened = await openEars(own.what, {
+        onMeasured: heard((measured) => own.addMeasured(measured)),
+        onSound: heard((sound) => own.addSound(sound)),
+        onStrike: heard((seconds) => {
+          own.addStrike(seconds);
+          if (own.scene.is === "loading") hop();
+        }),
+        onHeardUntil: heard((seconds) => own.setHeardUntil(seconds)),
+        onNetwork(network) {
+          if (network.state === "broken") details = network.message;
+          if (isMine()) own.setNetwork(network);
+        },
+        onSoundState: heard((state) => own.setSound(state)),
+        onMuted: heard((isMuted) => own.setSilent(isMuted)),
+        onFailure(problem, error) {
+          if (isMine()) fail(problem, error);
+        },
+      }, () => {
+        if (!isMine()) return false;
+        own.allowed();
+        return true;
+      });
+      if (opened === undefined) return;
+      if (!isMine() || own.scene.is === "trouble") return opened.stop();
+      ears = opened;
+      show();
+    } catch (error) {
+      if (isMine()) fail(problemIn(error), error);
+    }
+  }
+
+  function fail(problem: Parameters<HelloFlow["fail"]>[0], error: unknown): void {
+    console.error(error);
+    details = String(error);
+    endEars();
+    flow.fail(problem);
+  }
+
+  /** The game shows it first. That also tells how late the device hears itself. */
+  function show(): void {
+    if (ears === undefined) return;
+    const isPiano = flow.what === "piano";
+    const strikes = isPiano
+      ? ASKED_KEYS.map((key, i) => ({ key, seconds: i * KEY_EVERY, length: 0.8 * KEY_EVERY }))
+      : Array.from({ length: CLAPS }, (_, i) => ({ key: KNOCK_KEY, seconds: i * CLAP_EVERY, length: 0.15 }));
+    const { start } = ears.play(strikes);
+    shown = { times: strikes.map(({ seconds }) => start + seconds), next: 0 };
+    flow.shows();
+  }
+
+  /** The hands clap four times without a sound, as often as nobody else does. */
+  function invite(after: number): void {
+    invites = Array.from({ length: CLAPS }, (_, i) => now() + after + i * CLAP_EVERY);
+  }
+
+  function keepDelay(): void {
+    const delay = ears?.delay;
+    if (ears !== undefined && delay !== undefined) saveDelay(storage, ears.microphone, delay);
+  }
+
+  function endEars(): void {
+    turn++;
+    shown = undefined;
+    keepDelay();
+    ears?.stop();
+    ears = undefined;
+  }
+
+  let heldSince: number | undefined;
+  let doneAt: number | undefined;
+  /** With each picture. */
+  function update(): void {
+    ears?.update();
+    const isHeld = ears?.isHeld ?? false;
+    heldSince = isHeld ? (heldSince ?? now()) : undefined;
+    const asksForTap = heldSince !== undefined && now() - heldSince > HELD_FOR;
+    if (asksForTap !== element.classList.contains("hello-held")) {
+      element.classList.toggle("hello-held", asksForTap);
+      if (asksForTap) say(TEXTS.says.stopped);
+      else draw();
+    }
+    const { scene: current } = flow;
+    if (ears !== undefined && shown !== undefined && !isHeld) {
+      const { times } = shown;
+      while (shown.next < times.length && ears.audible >= times[shown.next]) {
+        if (flow.what === "piano") showKey(ASKED_KEYS[shown.next]);
+        else clapOnce();
+        hop();
+        shown.next++;
+      }
+      if (shown.next === times.length && !ears.isSounding) {
+        shown = undefined;
+        flow.listens();
+      }
+    }
+    if (current.is === "claps" && current.claps === 0) {
+      while (invites.length > 0 && now() >= invites[0]) {
+        invites.shift();
+        clapOnce();
+        if (invites.length === 0) invite(2.4);
+      }
+    }
+    doneAt = current.is === "done" ? (doneAt ?? now()) : undefined;
+    if (doneAt !== undefined && now() - doneAt > DONE_FOR) return leave(flow.what === "piano" ? "piano" : "claps");
+    pose();
+    view.show(actor.pictureAt(now(), wantsLessMotion()), foxes, foxHeight);
+  }
+
+  // NOTE: Not in each `requestAnimationFrame`, see `../game/gamepage.ts`.
+  function planPicture(): void {
+    timer = window.setTimeout(() => (nextPicture = requestAnimationFrame(() => {
+      if (isClosed) return;
+      planPicture();
+      update();
+    })), REST);
+  }
+
+  function fit(): void {
+    const { clientWidth, clientHeight } = element;
+    meadow.setHeight(0.24 * clientHeight);
+    foxHeight = Math.round(Math.min(230, 0.3 * clientHeight, 0.3 * clientWidth));
+    element.style.setProperty("--fox", `${foxHeight}px`);
+    const [box, around] = [place.getBoundingClientRect(), scene.getBoundingClientRect()];
+    home = { x: box.left - around.left + 0.62 * foxHeight, y: box.bottom - around.top - 0.03 * clientHeight };
+    if (keys.isConnected) placeKeys();
+  }
+
+  function placeKeys(): void {
+    const { clientWidth, clientHeight } = keys;
+    keys.classList.toggle("hello-too-low", clientHeight < 90);
+    if (clientWidth === 0 || clientHeight === 0) return;
+    plan = planPiano(clientWidth, clientHeight);
+    piano.draw({ ...plan, ...KEYS_SHOWN, tapped: false });
+    const { hand } = plan;
+    finger.element.hidden = hand === undefined;
+    if (hand !== undefined) Object.assign(finger.element.style, { left: `${hand.x}px`, top: `${hand.y}px`, width: `${hand.width}px`, height: `${hand.height}px` });
+    const { scene: current } = flow;
+    if (current.is === "key") showKey(current.key, current.heard);
+    else showKey(undefined);
+  }
+
+  const observer = new ResizeObserver(fit);
+  const ended = new AbortController();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) flow.wake();
+  }, { signal: ended.signal });
+  window.addEventListener("keydown", ({ code, repeat }) => {
+    if (code === "Escape" && !repeat) leave(undefined);
+  }, { signal: ended.signal });
+  const letScreenOff = keepScreenOn();
+
+  function close(): void {
+    if (isClosed) return;
+    isClosed = true;
+    clearTimeout(timer);
+    cancelAnimationFrame(nextPicture);
+    endEars();
+    observer.disconnect();
+    ended.abort();
+    letScreenOff();
+    element.remove();
+  }
+  function leave(by: Way | undefined): void {
+    if (isClosed) return;
+    close();
+    onClose(by);
+  }
+
+  begin(options.what);
+  observer.observe(element);
+  observer.observe(place);
+  observer.observe(keys);
+  fit();
+  planPicture();
+  // NOTE: Without the fox, all the rest still works.
+  Promise.all(MOVEMENTS.map(async (name) => [name, await loadFox(name, foxHeight * devicePixelRatio, coat)] as const)).then(
+    (all) => (foxes = new Map(all)),
+    (error: unknown) => console.error(error),
+  );
+  return { element, close };
+}

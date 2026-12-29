@@ -1,0 +1,316 @@
+/* "Hello, piano!" and "Hello, hands!", see `hellopage.ts`. The look is that of the games, `../game/stage.css`. */
+
+.hello .game-scene {
+  display: grid;
+  grid-template: "words words" auto "middle middle" 1fr "fox foot" auto / calc(1.75 * var(--fox)) 1fr;
+  gap: 0.5rem;
+  padding: 2px 0 0.5rem;
+}
+
+.hello .game-fox {
+  z-index: 1;
+}
+
+.hello .game-buttons {
+  z-index: 2;
+}
+
+.hello-words {
+  grid-area: words;
+  justify-self: center;
+  max-width: calc(100% - 7.5rem);
+  margin: 0;
+  padding: 0.35rem 1.1rem;
+  border-radius: 0.75rem;
+  font-size: clamp(1.15rem, 0.6rem + 1.9vw, 2rem);
+  line-height: 1.25;
+  text-align: center;
+  background: rgb(255 253 246 / 0.9);
+}
+
+.hello-middle {
+  grid-area: middle;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  gap: 1rem;
+  min-height: 0;
+}
+
+.hello-fox {
+  grid-area: fox;
+  height: calc(1.02 * var(--fox));
+  pointer-events: none;
+}
+
+.hello-foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-self: end;
+  gap: 0.5rem 1.5rem;
+  min-height: 3.75rem;
+}
+
+.hello-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.hello-choices:empty {
+  display: none;
+}
+
+.hello-choices button {
+  min-height: 3.25rem;
+  padding: 0.4rem 1rem;
+  border-color: #4a3222;
+  color: #4a3222;
+  background: #fffdf6;
+}
+
+.hello-choices button:first-child {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* What the fox would like best. */
+:is([data-scene="welcome"], [data-scene="confirm"], [data-scene="failed"], [data-scene="done"], [data-scene="trouble"]) .hello-choices button:first-child {
+  color: #fffdf6;
+  background: #4a3222;
+}
+
+.hello-paws {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.35rem 1rem;
+  border-radius: 2rem;
+  background: rgb(255 253 246 / 0.75);
+}
+
+.hello-paws[hidden] {
+  display: none;
+}
+
+.hello-paws img {
+  width: 2.5rem;
+  opacity: 0.2;
+}
+
+.hello-paws .hello-done {
+  opacity: 1;
+  animation: hello-print 0.4s ease-out;
+}
+
+@keyframes hello-print {
+  0% {
+    transform: scale(1.7);
+  }
+}
+
+/* For an adult: smaller, and apart from what the fox says. */
+.hello-adult {
+  max-width: 44rem;
+  max-height: 100%;
+  padding: 0.6rem 1.1rem;
+  overflow: auto;
+  border-left: 0.3rem solid #2f66b0;
+  border-radius: 0.5rem;
+  background: rgb(255 253 246 / 0.92);
+}
+
+.hello-adult h3 {
+  margin: 0 0 0.2rem;
+  color: #2f66b0;
+  font-size: 0.9rem;
+}
+
+.hello-adult p,
+.hello-adult ol {
+  margin: 0.3rem 0;
+}
+
+.hello-adult ol {
+  padding-left: 1.4rem;
+}
+
+.hello-details {
+  font-size: 0.8rem;
+}
+
+.hello-loading {
+  width: min(100%, 34rem);
+}
+
+.hello-loading progress {
+  width: 100%;
+  height: 1.4rem;
+  accent-color: #d9641c;
+}
+
+.hello-keys {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.hello-keys .hand {
+  position: absolute;
+}
+
+/* Then only the words, or one would see nothing but stripes. */
+.hello-too-low {
+  visibility: hidden;
+}
+
+.hello-arrow {
+  fill: none;
+  stroke: #2f66b0;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hello-look .piano-arrow {
+  animation: hello-nod 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes hello-nod {
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+.hello-clapping {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: min(100%, 18rem);
+  max-width: 100%;
+  aspect-ratio: 1.8;
+  padding-top: 2rem;
+}
+
+.hello-clapping .hand {
+  width: 33%;
+  aspect-ratio: 100 / 126;
+}
+
+.hello-clapping .hand-left {
+  transform: translateX(-30%) rotate(16deg);
+}
+
+.hello-clapping .hand-right {
+  transform: translateX(30%) rotate(-16deg);
+}
+
+.hello-rays {
+  position: absolute;
+  top: 0;
+  left: 30%;
+  width: 40%;
+  opacity: 0;
+  fill: none;
+  stroke: #d9641c;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* The picture above, and the words below. */
+[data-scene="welcome"] .hello-middle {
+  grid-auto-flow: row;
+  grid-auto-rows: auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+[data-scene="welcome"] .hello-keys {
+  max-width: 34rem;
+}
+
+[data-scene="welcome"] .hello-clapping {
+  height: min(100%, 13rem);
+}
+
+/* The browser wants a tap: then only that matters. */
+.hello-held .hello-middle,
+.hello-held .hello-foot {
+  opacity: 0.35;
+}
+
+@media (orientation: portrait) {
+  .hello .game-scene {
+    grid-template: "words" auto "middle" 1fr "foot" auto "fox" auto / 1fr;
+  }
+
+  .hello-words {
+    max-width: 100%;
+    margin-top: 3.25rem;
+  }
+
+  .hello-middle {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .hello-fox {
+    height: calc(1.45 * var(--fox));
+  }
+
+  /* Here it only stands, and the adult needs the place for reading. */
+  .hello[data-scene="welcome"] .hello-fox {
+    height: calc(1.15 * var(--fox));
+  }
+}
+
+/* A phone lying: little height, much width. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hello .game-scene {
+    grid-template: "words words" auto "fox middle" 1fr "fox foot" auto / calc(1.75 * var(--fox)) 1fr;
+    gap: 0.3rem;
+  }
+
+  .hello-fox {
+    align-self: end;
+  }
+
+  .hello-words {
+    font-size: 1.3rem;
+  }
+
+  /* The words need the room. */
+  [data-scene="welcome"] :is(.hello-keys, .hello-clapping) {
+    display: none;
+  }
+
+  [data-scene="welcome"] .hello-middle {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .hello-adult {
+    font-size: 0.85rem;
+    line-height: 1.3;
+  }
+
+  .hello-choices button {
+    min-height: 2.75rem;
+  }
+
+  .hello-choices button:first-child {
+    font-size: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hello-paws .hello-done,
+  .hello-look .piano-arrow {
+    animation: none;
+  }
+}

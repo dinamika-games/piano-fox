@@ -1,5 +1,5 @@
 // The part of the page which measures how far the piano is out of tune. Only to
-// try it out: in the game, the fox asks for the keys ("Hello, piano!", a task of step 1).
+// try it out: in the game, the fox asks for the keys, see `src/hello/`.
 
 import { HelloPiano, type HelloPianoState } from "./hearing/hellopiano.ts";
 import type { KeyMeasured } from "./hearing/keylistener.ts";

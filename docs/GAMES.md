@@ -277,6 +277,72 @@ With headphones or a MIDI cable, the band can play along: that is a task of step
 
 **The delay:** if nothing is known of the device yet, a whole song may be heard as "a little early" or late. It is no mistake, but the child has to play it again. So open the concert with `kept.time` of an earlier sublevel of this child.
 
+## "Hello, piano!" and "Hello, hands!"
+
+The two screens before the first game with the microphone. `src/hello/`: when what is shown is in `flow.ts`, where it stands in `helloplan.ts`, both without a browser. What is measured, and how, is in [TUNING.md](TUNING.md) and [CLAPS.md](CLAPS.md). To try them: the two buttons on `games.html`.
+
+```ts
+if (needsHello("piano")) {                    // or "hands"; false once it is known, or was shown since the page was loaded
+  openHello(document.body, {
+    what: "piano",
+    onClose(by) { … },                        // "piano", "claps", "keys", or undefined: they left
+  });
+}
+```
+
+* **`by` tells how the child can play now.** Open the games with `listens: by !== "keys"`. After "claps", there is a microphone but no piano, so only the clapping games make sense with it.
+* **Nothing has to be passed on.** What was learnt is in the browser, and `openGame` finds it.
+* **To repeat it**, just call `openHello` again. A game with a beat also offers it by itself when it was not sure three times in a row, and goes on at the same place afterwards.
+* Best opened by a tap, as `openGame`. As soon as there are sessions, give it the `child` and the `coat`.
+
+**What happens**
+
+| Scene | What one sees | On by |
+|---|---|---|
+| `welcome` | The fox asks whether it may listen. An adult reads where to put the device, what the browser will ask, that no sound is saved or sent, and how much is loaded | a tap |
+| `asks` | Where the question of the browser is | the answer |
+| `shows` | The game plays the five keys while they light up, or knocks while two hands clap. Now the device also hears how late it hears itself | itself |
+| `key` | The key, where it is on the whole piano, and the finger. The fox listens; a paw print for each clear key. After another key, an arrow leads from it to the right one | playing |
+| `claps` | Two hands clap four times without a sound, again and again, until somebody claps; then a paw print for each clap | clapping |
+| `confirm` | An adult is asked, if the piano is half a semitone or more off | a tap |
+| `loading` | How much of the network is here. Whatever is played lets the fox hop | itself |
+| `done`, `failed`, `trouble` | What came of it, and which ways on there are | `done` closes itself after 7 s |
+
+* **The network is loaded meanwhile**, from the moment the microphone is open, as the five keys are measured without it. The bar counts the bytes which came; the moment in which the network is made ready has no length which we know, so the bar then only moves.
+* **There is a way on from each scene**, and nobody is blamed: play the clapping games, or on the keys of the computer and the screen, or simply go on. If nobody plays, the fox first points at the key (after 9 s) and then shows these ways (24 s after the last clear key, whatever noise there was).
+* **If the browser holds the sound**, as during a call, the fox asks for a tap.
+
+**What is kept,** all in `localStorage` of this device, never any sound:
+
+| | For whom | How long |
+|---|---|---|
+| Tuning and loudness of the piano (`src/hearing/pianostore.ts`) | The device | Until it is measured again |
+| Loudness of the claps (`src/hearing/clapstore.ts`) | The child, this microphone | Two hours |
+| How late the device hears itself (`src/sound/delaystore.ts`) | This microphone | Until the next game measures it from its own ticks, which each one does |
+
+If the browser stores nothing, all this holds until the page is closed (`gameStorage`).
+
+**What we measured** with `tools/game/hello.mjs`, on the built page in Chrome on a computer. A recorded piano or recorded claps (dry, of one person) answered what the screen asked for, in a virtual room in which the microphone also hears the game, 0.12 s later. After it, *Stepping stones* or *Hurdles* was played with what was kept: 8 notes each.
+
+| The piano | Kept, in cents (it was) | Then in the game |
+|---|---|---|
+| In tune; 35 cents flat; 21 sharp | 1; −37; 21 | 8 of 8 right, each |
+| A semitone flat | −99, after an adult said yes | 8 of 8 |
+| 30 dB softer; 50 dB softer and 20 cents flat | 1; −19 | 8 of 8, each |
+| With noise 30 dB below the loudest tone | 1 | 8 of 8 |
+| Far too loud, so clipped by the microphone | 2, and an adult is told | 7 of 8, once "not sure" |
+| The first key wrong, once | 1 | 8 of 8 |
+| Two semitones flat; an octave too low | Nothing, and the ways on | |
+| Nobody plays; only noise | Nothing, and the ways on | |
+
+* **Claps:** as recorded, 20 dB softer and too loud, they were found, and 8 of 8 were right in the game. With much noise, with only two claps at a time and without any, nothing was kept, and the fox showed the ways on after 16 to 35 s.
+* **No microphone:** refused, missing, in use, silent, taken away, or the question of the browser not answered. Each time, *Without the microphone* led to a game which could be played with the keys. Without the network, clapping was offered.
+* **The second time, nothing is loaded:** 44.1 MB the first time, 0 bytes after loading the page again, from a server which allows the browser to keep files for ten minutes. Later, the browser asks whether they changed.
+* **Open:** while other programs kept the computer busy (a load of 14 to 25), the screen sometimes heard something though nobody played, said "very soft", and after three such times asked for the next key; and at least once a strike got no answer. Without such a load, 45 s of silence and 45 s of noise gave nothing. Probably that is the sound which a busy Chrome cuts out ([DECISION.md](DECISION.md), "Lost sound"); we did not measure it here. No tuning can come from it, and the ways on stay on the screen.
+* **Not tried:** a child, a real piano, a real loudspeaker with a real microphone, any browser but Chrome, a phone (only its size).
+
+**For the spoken words:** all which the fox says is in `HELLO_TEXTS.says`, whole sentences without gaps, and goes through `say` in `hellopage.ts`. While it speaks, the microphone must not count (`Air.add`), and the first key should be asked for only afterwards.
+
 ## The stars
 
 `src/game/stars.ts` works out what a sublevel brings (DESIGN.md, [section 5](../DESIGN.md#5-stars-and-progress)); it shows and saves nothing. `openGame` calls `onWon(performance)` as soon as a `song` or a `concert` is won, before the band plays:

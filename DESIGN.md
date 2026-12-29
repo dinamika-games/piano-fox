@@ -416,6 +416,8 @@ Before the first game, the child plays **five keys**, led by the fox. This takes
 They are C, D, E, F and G from the middle C on. An unclear or wrong key is asked for again. If the keys disagree, the game takes the piano for tuned, and if they say half a semitone or more, an adult has to confirm it.
 One value corrects the whole piano. A key which is far from the others stays harder to hear.
 It is kept for the device, not for the child, and is offered again when the recognition gets unsure (another room, another piano).
+In both screens the game first shows what to do, with a sound. From this it learns how late the device hears itself, and keeps that for this microphone as a start for the games, which measure it again.
+Without a piano or without a microphone there is always another way: clapping, or the keys of the computer and the screen ([docs/GAMES.md](docs/GAMES.md#hello-piano-and-hello-hands)).
 
 ### What the microphone cannot do
 
@@ -473,7 +475,7 @@ We chose the web over Godot because one page serves all these devices, and becau
 
 **The slowest device we test is a Samsung Galaxy A15**, an inexpensive phone. The network must handle 32 ms of sound in clearly less than 32 ms there. The figure of 6–8 ms was measured on a computer, so this is the first thing to measure in step 0. If it is too slow, phones use a smaller network or plan B; clapping needs no network and is not affected.
 
-The network is downloaded once, when the first game with a piano and the microphone starts, with a progress bar; afterwards it comes from the cache. With MIDI, and for clapping, it is never needed.
+The network is downloaded once, during "Hello, piano!", or when the first game with a piano and the microphone starts, with a progress bar; afterwards it comes from the cache. With MIDI, and for clapping, it is never needed.
 
 | Part | Contents | Built with |
 |---|---|---|
@@ -483,8 +485,8 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/detailspanel.ts` | All numbers of the recognition, folded away, for developers | |
 | `src/decisionpanel.ts` | Tries out the decision: choose the expected keys, and see the verdict | The same recognition |
 | `src/keyspanel.ts` | Tries out the keys of the computer and of the screen, and the place to clap | Pointer events |
-| `src/tuningpanel.ts` | Tries out the measurement of the tuning, until the fox asks for the five keys | The same recognition |
-| `src/handspanel.ts` | Tries out "Hello, hands!", until the fox asks for the four claps | The same onset detector and classifier |
+| `src/tuningpanel.ts` | Tries out the measurement of the tuning, with its numbers | The same recognition |
+| `src/handspanel.ts` | Tries out the measurement of the claps, with its numbers | The same onset detector and classifier |
 | `src/speed/` | Measures whether a device is fast enough for the network | The same network in a web worker of its own |
 | `src/record.ts`, `src/recording/` | The page `record.html`, where an adult records what the page asks for, to measure the goals of section 9 | The same capture, a web worker of its own, the private files of the browser |
 | `tools/evaluate/` | `npm run evaluate`: the goals of section 9 on the recordings, with the recognition of the game ([docs/RECORDINGS.md](docs/RECORDINGS.md#the-evaluation)) | Node.js, the same network |
@@ -502,6 +504,7 @@ The network is downloaded once, when the first game with a piano and the microph
 | `src/game/listening.ts`, `stars.ts` | The game plays and nobody is judged; which stars a sublevel brings; without a browser | Plain TypeScript |
 | `src/music/band.ts` | What a band plays to any tune | Plain TypeScript |
 | `src/game/gamepage.ts`, `sound.ts` | Opens a game: the sound, the microphone, the start, the pause, the questions | The same |
+| `src/hello/` | "Hello, piano!" and "Hello, hands!": the scenes and the ways on, where things stand, both without a browser; the microphone; the page ([docs/GAMES.md](docs/GAMES.md#hello-piano-and-hello-hands)) | As the games |
 | `src/gamespage.ts`, `src/games/trial.ts` | The page `games.html`, for developers, with a very plain game | The same |
 | `src/game/beatpicture.ts`, `beatview.ts` | The visible beat: a ball which hops around a ring; the first without a browser | SVG |
 | `src/beat.ts` | The page `beat.html`, for developers, to try out all of this | The same |

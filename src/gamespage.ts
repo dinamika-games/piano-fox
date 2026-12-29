@@ -12,6 +12,7 @@ import { listen } from "./games/listen.ts";
 import { steppingStones } from "./games/steppingstones.ts";
 import { theRun } from "./games/therun.ts";
 import { trial } from "./games/trial.ts";
+import { openHello } from "./hello/hellopage.ts";
 import { tonesToCall } from "./judge/drawncalls.ts";
 import { passageOfKeys } from "./judge/passage.ts";
 import type { RepetitionState } from "./judge/repetition.ts";
@@ -44,6 +45,21 @@ const tones = choice(TEXTS.tones.label, [["five", TEXTS.tones.five], ["three", T
 const player = choice(TEXTS.player.label, [["you", TEXTS.player.you], ["right", TEXTS.player.right], ["mistakes", TEXTS.player.mistakes]]);
 const microphone = check(TEXTS.microphone, false);
 const open = addTo(addTo(app, "p"), "button", TEXTS.open);
+// As the screen of a level will do it.
+const hello = addTo(app, "p");
+for (const what of ["piano", "hands"] as const) {
+  addTo(hello, "button", TEXTS.hello[what]).addEventListener("click", () => {
+    openHello(document.body, {
+      what,
+      onClose(by) {
+        events.push({ event: "hello", what, by });
+        if (by !== undefined) microphone.checked = by !== "keys";
+        if (by === "claps") game.value = "hurdles";
+      },
+    });
+  });
+  hello.append(" ");
+}
 addTo(app, "h2", TEXTS.frame);
 setting = addTo(app, "p");
 const { label, ...names } = TEXTS.rules;

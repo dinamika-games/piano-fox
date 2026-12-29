@@ -27,6 +27,50 @@ export function deviceStorage(): DeviceStorage | undefined {
   }
 }
 
+/** What the browser did not keep, as long as the page is open. */
+const memory = new Map<string, string>();
+
+/**
+ * For the game: as `deviceStorage`, but what the browser refuses to store holds at least until the page is closed.
+ * `isKept` tells which of the two it was the last time.
+ */
+export function gameStorage(device = deviceStorage()): DeviceStorage & { readonly isKept: boolean } {
+  let isKept = device !== undefined;
+  return {
+    get isKept() {
+      return isKept;
+    },
+    getItem(key) {
+      const own = memory.get(key);
+      if (own !== undefined) return own;
+      try {
+        return device?.getItem(key) ?? null;
+      } catch {
+        return null;
+      }
+    },
+    setItem(key, value) {
+      memory.delete(key);
+      try {
+        if (device === undefined) throw new Error("There is no storage.");
+        device.setItem(key, value);
+        isKept = true;
+      } catch {
+        memory.set(key, value);
+        isKept = false;
+      }
+    },
+    removeItem(key) {
+      memory.delete(key);
+      try {
+        device?.removeItem(key);
+      } catch {
+        // It was not stored, either.
+      }
+    },
+  };
+}
+
 /** Undefined if nothing is stored, or nothing which makes sense: the piano then counts as tuned. */
 export function loadPiano(storage: DeviceStorage | undefined): StoredPiano | undefined {
   try {

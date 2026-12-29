@@ -25,6 +25,7 @@ import { HeardCorner } from "./heardcorner.ts";
 import { Help } from "./help.ts";
 import { helpFor } from "./helpsteps.ts";
 import { type Part, type RulesChoice, rulesOf } from "./rules.ts";
+import { openHello } from "../hello/hellopage.ts";
 import { type GameSound, openGameSound } from "./sound.ts";
 import { createScreenKeys } from "./screenkeys.ts";
 import { type Performance, PerformanceWatcher } from "./stars.ts";
@@ -85,6 +86,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   /** It was only that which paused the game. */
   let isPausedByTurn = false;
   let isClosed = false;
+  let hello: { close(): void } | undefined;
   /** The next picture is planned: by a timer, and then by the browser. */
   let isDrawing = false;
   let timer = 0;
@@ -239,6 +241,8 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       show(isUnsure ? TROUBLE_OFFER_TEXTS.title : TEXTS.offer, texts, [
         ...(canPlay ? [[TEXTS.choices.game, () => frame?.answer("game")] as const] : []),
         [TEXTS.choices.again, () => frame?.answer("again")],
+        // Perhaps it is another piano, or the child sits elsewhere.
+        ...(isUnsure && sound?.listens === true ? [[isClapped ? TROUBLE_OFFER_TEXTS.helloHands : TROUBLE_OFFER_TEXTS.helloPiano, sayHello] as const] : []),
         [TEXTS.choices.break, () => frame?.answer("break")],
       ]);
     }
@@ -272,6 +276,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
 
   async function load(listens: boolean): Promise<void> {
     show(TEXTS.loading);
+    const began = performance.now();
     const mode: Mode = isClapped ? "clapping" : "piano";
     const names = [...new Set([...USUAL_MOVEMENTS, ...(kind.movements ?? [])])];
     let opened: GameSound;
@@ -287,6 +292,11 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
           onLost: (from, to) => frame?.addLost(from, to),
           onHeardUntil: (seconds) => frame?.setHeardUntil(seconds),
           onTooSoft: () => rules.setTooSoft(),
+          onLoading({ loaded, total }) {
+            // From the cache, it is here at once, and nobody could read it.
+            if (card.hidden || isClosed || total === undefined || loaded >= total || performance.now() - began < 1500) return;
+            show(TEXTS.loading, fill(TEXTS.loaded, { loaded: Math.floor(loaded / 1e6), total: Math.ceil(total / 1e6) }));
+          },
           onOnset: ({ range, seconds }) => {
             if (range === "keys") frame?.addOnset(seconds);
           },
@@ -303,6 +313,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     }
     if (isClosed) return opened.close();
     sound = opened;
+    if (opened.delay !== undefined) keeper.remindOfDevice(opened.delay);
     stage.showKeys(opened.listens && !isEar ? undefined : screenKeys);
     corner = new HeardCorner({ by: opened.listens ? "microphone" : isClapped ? "claps" : "keys", now: () => clock.now(), listens: listensNow });
     stage.heard.replaceChildren(corner.element);
@@ -316,6 +327,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       written: song?.written,
       onStatus,
       onChange(change) {
+        opened.keepDelay();
         keep?.({ rules: rules.state, time: keeper.state, watched: watcher?.state });
         if (change === "all won" && watcher !== undefined) onWon?.(watcher.resultOf((rules.state as RepetitionState).finished));
       },
@@ -344,6 +356,21 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     frame = undefined;
   }
 
+  /** "Hello, piano!" or "Hello, hands!" once more, and then back to the same place. */
+  function sayHello(): void {
+    frame?.answer("again");
+    endSound();
+    hello = openHello(parent, {
+      what: isClapped ? "hands" : "piano",
+      coat,
+      onClose(by) {
+        hello = undefined;
+        // Only by clapping, nobody can play this one.
+        void load(by === undefined || by === (isClapped ? "claps" : "piano"));
+      },
+    });
+  }
+
   /** The place is kept in `rules`, so the same goes on with another way to play. */
   function reload(listens: boolean): void {
     endSound();
@@ -367,6 +394,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     clearTimeout(timer);
     cancelAnimationFrame(nextPicture);
     observer.disconnect();
+    hello?.close();
     ended.abort();
     endKeys();
     letScreenOff();

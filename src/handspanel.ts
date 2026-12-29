@@ -1,5 +1,5 @@
 // The part of the page which finds out how loud the child claps. Only to try it out: in the
-// game, the fox asks for the four claps ("Hello, hands!", a task of step 1).
+// game, the fox asks for the four claps, see `src/hello/`.
 
 import { type ClapLevel, SOFTER, type SoundHeard } from "./hearing/clapfinder.ts";
 import { type Clapping, forgetClaps, loadClaps, saveClaps, type StoredClaps } from "./hearing/clapstore.ts";

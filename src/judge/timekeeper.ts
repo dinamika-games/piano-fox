@@ -99,7 +99,17 @@ export class Timekeeper {
    * Between two tries, whenever `Air` knows it. Then we learn only what is left: the keys, and the habit of the child. So also
    * a loudspeaker over Bluetooth, which is later than what we would believe of a child, is fair from the first try on.
    */
-  setDevice({ microphone, output }: DeviceDelay): void {
+  setDevice(device: DeviceDelay): void {
+    this.take(device);
+    this.isMeasuredNow = true;
+  }
+
+  /** What was measured in an earlier sitting or before the game (`src/sound/delaystore.ts`): a good guess, until `setDevice` knows it. */
+  remindOfDevice(device: DeviceDelay): void {
+    if (!this.isMeasuredNow) this.take(device);
+  }
+
+  private take({ microphone, output }: DeviceDelay): void {
     for (const way of WAYS) {
       const isHeard = way === "claps" || way === "piano";
       const before = isHeard ? this.device.microphone : this.device.output;
@@ -110,7 +120,6 @@ export class Timekeeper {
       this.doubted[way] = undefined;
     }
     this.device = { microphone, output };
-    this.isMeasuredNow = true;
   }
 
   /** What is measured of the device for this way, or `undefined`. */
