@@ -16,7 +16,10 @@ export interface StoredPiano {
 export const PIANO_STORAGE_KEY = "piano-fox-piano";
 const VERSION = 1;
 
-export type DeviceStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+/** With `length` and `key`, one can also find what is stored under names which one does not know. */
+export type DeviceStorage = Pick<Storage, "getItem" | "setItem" | "removeItem"> & Partial<Pick<Storage, "length" | "key">>;
+
+export const namesIn = (storage: DeviceStorage): string[] => Array.from({ length: storage.length ?? 0 }, (_, i) => storage.key?.(i) ?? "");
 
 /** Undefined where the browser forbids to store: then even asking for it throws. */
 export function deviceStorage(): DeviceStorage | undefined {
@@ -37,6 +40,8 @@ const TRIAL_KEY = "piano-fox-trial";
 export interface GameStorage extends DeviceStorage {
   /** Whether the browser stores all we gave it, and would store more. */
   readonly isKept: boolean;
+  /** Of all that is stored, also by other pages of this site. */
+  names(): string[];
   /** What is stored there cannot be put aside, so from now on nothing is written over it, and what is new holds until the page is closed. */
   protect(key: string): void;
 }
@@ -52,6 +57,13 @@ export function gameStorage(device = deviceStorage()): GameStorage {
         return true;
       } catch {
         return false;
+      }
+    },
+    names() {
+      try {
+        return [...new Set([...memory.keys(), ...(device === undefined ? [] : namesIn(device))])];
+      } catch {
+        return [...memory.keys()];
       }
     },
     protect(key) {

@@ -3,7 +3,7 @@
 // lost. IndexedDB writes at once. What was measured: docs/SESSIONS.md.
 
 import { type DeviceStorage, type GameStorage, isNumber } from "../hearing/pianostore.ts";
-import { isReadable, PROGRESS_STORAGE_KEY, ProgressStore } from "./store.ts";
+import { forgetAside, isReadable, PROGRESS_STORAGE_KEY, ProgressStore } from "./store.ts";
 
 /** When the progress was kept last, in milliseconds since 1970, but always later than before. It is stored apart, so that the progress keeps its form. */
 export const STAMP_STORAGE_KEY = "piano-fox-kept-at";
@@ -43,6 +43,7 @@ export function mirrored(storage: GameStorage, mirror: Mirror, now: () => number
     getItem: (key) => storage.getItem(key),
     removeItem: (key) => storage.removeItem(key),
     protect: (key) => storage.protect(key),
+    names: () => storage.names(),
     setItem(key, value) {
       storage.setItem(key, value);
       if (key !== PROGRESS_STORAGE_KEY) return;
@@ -58,9 +59,12 @@ export async function recover(storage: GameStorage, mirror: Mirror): Promise<voi
   const copy = await mirror.read();
   if (copy === undefined || copy.at <= stampOf(storage) || !isReadable(copy.text)) return;
   // What is there and cannot be read is put aside first.
-  void new ProgressStore(storage).children;
+  const before = new ProgressStore(storage).children;
   storage.setItem(PROGRESS_STORAGE_KEY, copy.text);
   storage.setItem(STAMP_STORAGE_KEY, String(copy.at));
+  // Whoever was deleted just before the browser was ended is back in what was put aside, as that is only in `storage`.
+  const left = new Set(new ProgressStore(storage).children.map(({ id }) => id));
+  for (const child of before) if (!left.has(child.id)) forgetAside(storage, child);
 }
 
 const DATABASE = "piano-fox";

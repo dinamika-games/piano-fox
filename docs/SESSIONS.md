@@ -20,7 +20,9 @@ Each child has a session of its own, and finds it by its fox ([DESIGN.md](../DES
 
 ### Deleting
 
-Behind the pencil, in the box *For an adult*. It asks once more, with the picture of this fox, what will be lost, and a sum such as 7 × 8. The button works only when the sum is right, and after a wrong answer there is another one. The large button is *Do not delete*, and the fox says: "Stop! Please fetch a grown-up." Deleted is deleted; there is no copy until the backup is built.
+Behind the pencil, in the box *For an adult*. It asks once more, with the picture of this fox, what will be lost, and a sum such as 7 × 8. The button works only when the sum is right, and after a wrong answer there is another one. The large button is *Do not delete*, and the fox says: "Stop! Please fetch a grown-up." Deleted is deleted.
+
+**Nothing of the child stays**, neither its name nor what it had won: not in the second copy ([below](#nothing-which-was-won-gets-lost)), and not in what was damaged and put aside. If that is too damaged to take one child out of it, it is deleted as a whole. Tried on 2026-12-29 in Chrome with `node tools/game/sessions.mjs gone`: opened anew, killed 0.1 s after the deletion, and with only `localStorage` cleared. When killed, `localStorage` still had the child, and what was put aside came back at first; now it is cleaned again when the page opens. How long the browser keeps old bytes in its own files on the disk is up to it.
 
 ## What belongs to whom
 

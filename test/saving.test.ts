@@ -30,6 +30,10 @@ function shelf(start: Record<string, string> = {}, room = Infinity): DeviceStora
       all.set(key, value);
     },
     removeItem: (key) => void all.delete(key),
+    get length() {
+      return all.size;
+    },
+    key: (i) => [...all.keys()][i] ?? null,
   };
 }
 /** What a module keeps as long as the page is open, for a page of its own. */
@@ -95,6 +99,26 @@ describe("the storage", () => {
       expect(later.wasDamaged).toBe(false);
       expect(storage.all.size).toBe(2);
     }
+  });
+
+  it("forgets a deleted child also in what was put aside, and keeps the others there", async () => {
+    const page = await newPage();
+    const [ana, ivo] = [{ ...whole, name: "Ana" }, { ...whole, id: "b", name: "Ivo" }];
+    // A damaged one of the same name, one which we cannot take apart, one without her, and one of a later version.
+    const aside = {
+      1: damaged([ana, { ...ivo, played: "?" }, { ...ana, id: 5 }]), 2: '{ "name": "Ana", "id":', 3: damaged([ivo, 7]),
+      4: JSON.stringify({ app: "piano-fox", version: 9, last: "a", sessions: [ana] }), 5: damaged([{ ...ana, id: "c" }, ana]),
+    };
+    const device = shelf({ [PROGRESS_STORAGE_KEY]: damaged([ana, ivo]), other: '"Ana"', ...Object.fromEntries(Object.entries(aside).map(([at, text]) => [`${PROGRESS_STORAGE_KEY}-unreadable-${at}`, text])) });
+    new ProgressStore(page(device)).remove("a");
+    const left = (at: number) => device.all.get(`${PROGRESS_STORAGE_KEY}-unreadable-${at}`);
+    expect(JSON.parse(left(1)!).sessions).toEqual([{ ...ivo, played: "?" }]);
+    expect([left(2), left(4)]).toEqual([undefined, undefined]);
+    expect(JSON.parse(left(3)!)).toEqual({ ...JSON.parse(aside[3]), last: "" });
+    // Another child of the same name stays.
+    expect(JSON.parse(left(5)!).sessions).toEqual([{ ...ana, id: "c" }]);
+    expect(device.all.get("other")).toBe('"Ana"');
+    expect(new ProgressStore(device).children.map(({ name }) => name)).toEqual(["Ivo"]);
   });
 
   it("wipes out nothing damaged if there is no room to put it aside, and the game goes on", async () => {
@@ -189,6 +213,32 @@ describe("the copy", () => {
     await recover(page(device), mirror);
     expect(doneIn(device)).toEqual(["listen"]);
     expect([...device.all.keys()].some((key) => key.startsWith(`${PROGRESS_STORAGE_KEY}-unreadable-`))).toBe(true);
+  });
+
+  it("does not bring back a child which was deleted, whatever is lost", async () => {
+    const page = await newPage();
+    const mirror = copyOf();
+    // Something of her was put aside, and that has no copy.
+    const device = shelf({ [`${PROGRESS_STORAGE_KEY}-unreadable-1`]: '{ "name": "Ana"' });
+    const store = new ProgressStore(mirrored(page(device), mirror));
+    store.add({ name: "Ana" });
+    store.changeLevel(LEVEL, ({ done }) => void (done.listen = TODAY));
+    store.add({ name: "Ivo" });
+    const before = Object.fromEntries(device.all);
+    store.remove(store.children[0].id);
+    expect(mirror.copy?.text).not.toContain("Ana");
+    // Killed before the browser had written; only `localStorage` was cleared; opened as usual.
+    for (const start of [before, {}, Object.fromEntries(device.all)]) {
+      const later = shelf(start);
+      await recover(page(later), mirror);
+      expect(new ProgressStore(later).children.map(({ name }) => name)).toEqual(["Ivo"]);
+      expect(JSON.stringify([...later.all])).not.toContain("Ana");
+    }
+    // The last one, too.
+    store.remove(store.children[0].id);
+    const empty = shelf();
+    await recover(page(empty), mirror);
+    expect(new ProgressStore(empty).children).toEqual([]);
   });
 
   it("keeps all by itself where the other one is full", async () => {

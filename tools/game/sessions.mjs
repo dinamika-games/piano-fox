@@ -2,12 +2,13 @@
 //
 // * turns: what the first version had stored is the first child's; a second one comes, both play in turn with other claps and another fox,
 //   the page is opened anew, one is deleted. The microphone is not tried here: only whose loudness is found
+// * gone: a deleted child stays away: opened anew, Chrome killed right after it, only localStorage cleared. And nothing of it is left in either copy
 // * look: is anything covered, outside or too small, on all devices? With one to nine children
 //
-// Usage: npm run build && node tools/game/sessions.mjs [turns] [look] [--port 4395] [--device phone] [--pictures DIRECTORY]
+// Usage: npm run build && node tools/game/sessions.mjs [turns] [gone] [look] [--port 4395] [--device phone] [--pictures DIRECTORY]
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import { loadavg } from "node:os";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { loadavg, tmpdir } from "node:os";
 import { join } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { DEVICES, openPage, wait } from "./browser.mjs";
@@ -23,8 +24,11 @@ const tell = (isGood, text) => {
   console.log(`${isGood ? "ok  " : "BAD "} ${text}; load ${loadavg()[0].toFixed(1)}`);
 };
 
-const page = await openPage({ port: Number(values.port) });
-const { run, send } = page;
+const profile = mkdtempSync(join(tmpdir(), "piano-fox-sessions-"));
+const start = () => openPage({ port: Number(values.port), chrome: [`--user-data-dir=${profile}`] });
+let page = await start();
+const run = (...what) => page.run(...what);
+const send = (...what) => page.send(...what);
 let device = "computer";
 
 async function use(name) {
@@ -240,6 +244,57 @@ async function turns() {
   tell((await run(isLevel)) && (await next()) === "beat", "with one child left, nobody is asked any more");
 }
 
+/** All of both copies, and of what was put aside. */
+const allKept = () => run(`(async () => {
+  const database = await new Promise((resolve, reject) => {
+    const asked = indexedDB.open("piano-fox");
+    asked.onsuccess = () => resolve(asked.result);
+    asked.onerror = reject;
+  });
+  const copy = await new Promise((resolve) => {
+    const asked = database.transaction("progress").objectStore("progress").getAll();
+    asked.onsuccess = () => resolve(asked.result);
+  });
+  database.close();
+  return JSON.stringify([{ ...localStorage }, copy]);
+})()`);
+
+async function gone() {
+  const { sessions: [mia, other] } = sessions(2)["piano-fox"];
+  const text = JSON.stringify({ app: "piano-fox", version: 1, last: "c0", sessions: [mia, other, { ...mia, id: 5 }] });
+  for (const how of ["opened anew", "killed", "localStorage cleared"]) {
+    await use(values.device ?? "computer");
+    await open({});
+    await run(`localStorage.setItem("piano-fox", ${JSON.stringify(text)})`);
+    await open();
+    // So that both copies know her, and Chrome has written the first one.
+    await tap(".who-fox[data-id=c1]");
+    await tap(".level-who");
+    await wait(7);
+    tell(/Mia/.test(JSON.parse(await allKept())[1][0]?.text) && /unreadable/.test(await allKept()), `${how}: before, she is in both copies, and in what was put aside`);
+    await tap(".who-card:nth-child(1) .who-change");
+    await tap(".who .level-adult button");
+    await tap(".who-sum input");
+    await write(String(await run(`(() => { const [a, b] = document.querySelector(".who-sum").textContent.match(/\\d+/g); return a * b; })()`)));
+    // In the page itself, as each question from outside takes its time.
+    await run(`(async () => { document.querySelector(".who-really").click(); await new Promise((resolve) => setTimeout(resolve, 100)); })()`);
+    if (how === "killed") {
+      page.kill();
+      await page.close();
+      page = await start();
+      await use(values.device ?? "computer");
+      await run(`(location.href = "sounds.html", 0)`);
+      await wait(1);
+      console.log(`     localStorage alone, after killing: ${/Mia/.test(await run(`localStorage.getItem("piano-fox")`)) ? "she is still there" : "she is gone"}`);
+    }
+    if (how === "localStorage cleared") await run("localStorage.clear()");
+    await open();
+    const { sessions: left } = await stored();
+    const kept = await allKept();
+    tell(left.length === 1 && left[0].id === "c1" && !/Mia|"c0"|c0/.test(kept), `${how}: only the other child is there, and nothing of her in either copy${/Mia|c0/.test(kept) ? `: ${kept}` : ""}`);
+  }
+}
+
 const COATS = [undefined, ["silver", "red"], ["night", "yellow"], ["gold", "green"], ["brown", "pink"], ["orange", "red"], ["silver", "green"], ["gold", "blue"], ["night", "pink"]];
 const CALLED = ["Mia", undefined, "Ana Marija", "Maximilian-Alexander", undefined, "Jo", "Leo", undefined, "Eva"];
 const sessions = (count) => ({
@@ -314,10 +369,12 @@ try {
     await use(values.device ?? "computer");
     await turns();
   }
+  if (isWanted("gone")) await gone();
   if (isWanted("look")) await look();
   const problems = await run("problems");
   tell(problems.length === 0, `no errors in the page: ${problems.join("; ")}`);
 } finally {
   await page.close();
+  rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 }
 process.exitCode = failed > 0 ? 1 : 0;

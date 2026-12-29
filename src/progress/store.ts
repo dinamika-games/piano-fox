@@ -10,6 +10,8 @@ import type { TimekeeperState } from "../judge/timekeeper.ts";
 import { type GameName, type Reached, type SublevelName, SUBLEVELS } from "./sublevels.ts";
 
 export const PROGRESS_STORAGE_KEY = "piano-fox";
+/** With the time behind it: what could not be read. */
+const ASIDE = `${PROGRESS_STORAGE_KEY}-unreadable-`;
 const APP = "piano-fox";
 const VERSION = 1;
 
@@ -214,13 +216,15 @@ export class ProgressStore {
     this.save(progress);
   }
 
-  /** For good, with all it has reached. */
+  /** For good, with all it has reached, also from what was damaged and put aside. */
   remove(id: string): void {
     const progress = this.load(true);
+    const gone = progress.sessions.filter((one) => one.id === id);
     progress.sessions = progress.sessions.filter((one) => one.id !== id);
     if (progress.last === id) progress.last = "";
     if (this.child === id && progress.sessions.length === 0) this.child = undefined;
     this.save(progress);
+    for (const child of gone) forgetAside(this.storage, child);
   }
 
   /** What was reached by playing. */
@@ -288,12 +292,40 @@ export class ProgressStore {
   /** What we cannot read is not lost: perhaps a later version can. */
   private putAside(text: string): void {
     this.hasDamage = true;
-    const aside = `${PROGRESS_STORAGE_KEY}-unreadable-${this.now()}`;
+    const aside = `${ASIDE}${this.now()}`;
     this.storage.setItem(aside, text);
     if (this.storage.isKept !== false) return;
     // There is no room for it, so it stays where it is.
     this.storage.removeItem(aside);
     this.storage.protect?.(PROGRESS_STORAGE_KEY);
+  }
+}
+
+/** A child which was deleted is not kept in what was put aside, either: neither its name nor what it has won. */
+export function forgetAside(storage: DeviceStorage & Partial<GameStorage>, child: Session): void {
+  for (const key of storage.names?.() ?? []) {
+    if (!key.startsWith(ASIDE)) continue;
+    const text = storage.getItem(key);
+    if (text === null) continue;
+    const rest = withoutChild(text, child);
+    if (rest === undefined) storage.removeItem(key);
+    else if (rest !== text) storage.setItem(key, rest);
+  }
+}
+
+/** What was put aside, without this child; `undefined` if nothing else is in it, or if it is so damaged that we cannot take the child out. */
+function withoutChild(text: string, { id, name }: Session): string | undefined {
+  const isIn = (one: string) => one.includes(JSON.stringify(id)) || (name !== undefined && one.includes(JSON.stringify(name)));
+  if (!isIn(text)) return text;
+  try {
+    const data: unknown = JSON.parse(text);
+    if (!isObject(data) || !Array.isArray(data.sessions)) return undefined;
+    // NOTE: Another child may have the same name. If it can be told apart by its `id`, it stays.
+    const sessions = data.sessions.filter((one: unknown) => !isObject(one) || (typeof one.id === "string" ? one.id !== id : !isIn(JSON.stringify(one))));
+    const rest = JSON.stringify({ ...data, ...(data.last === id ? { last: "" } : {}), sessions });
+    return sessions.length === 0 || rest.includes(JSON.stringify(id)) ? undefined : rest;
+  } catch {
+    return undefined;
   }
 }
 
