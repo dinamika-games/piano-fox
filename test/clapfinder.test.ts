@@ -38,7 +38,7 @@ const EIGHT = [0.6, 0.85, 0.975, 1.1, 1.35, 1.475, 1.6, 2.1];
 
 // NOTE: Computed sounds, which only show that the parts fit together. How well real claps are
 // told from real voices is measured by tools/claps/, see docs/CLAPS.md.
-describe("ClapFinder", { timeout: 60_000 }, () => {
+describe("ClapFinder", () => {
   it("hears each clap of a fast phrase once, in a room and in time", () => {
     const sound = inRoom(phrase(EIGHT), RATE, 0.5, 0.7, randomNumbers(3));
     addNoise(sound, 0.0003, randomNumbers(4));

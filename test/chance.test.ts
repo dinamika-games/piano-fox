@@ -6,7 +6,7 @@ import type { Expected } from "../src/judge/passage.ts";
 import { DELAY_AT_START, Timekeeper } from "../src/judge/timekeeper.ts";
 import type { TimeRule } from "../src/judge/timing.ts";
 import { byChance, child, type Fault, FAULTS, pick, type Random, triesToWin } from "./children.ts";
-import { type Child, clapsHeard, Game, GAMES, go, hasNoBeat, isClapped, isTry, LONG, play, playedInOrder, playedInTime, type Sound } from "./game.ts";
+import { type Child, clapsHeard, Game, GAMES, go, hasNoBeat, isClapped, isTry, play, playedInOrder, playedInTime, type Sound } from "./game.ts";
 import { randomNumbers } from "./sounds.ts";
 
 describe("whoever plays by chance", () => {
@@ -82,7 +82,7 @@ describe("whoever plays by chance", () => {
     // Otherwise, it would show nothing.
     expect(wins).toBeGreaterThan(5);
     expect(failed).toBeGreaterThan(5);
-  }, LONG);
+  });
 
   /** In each try, something is wrong at one or two notes of the first phrase in it. */
   const neverRight = (random: Random): Child => ({
@@ -111,7 +111,7 @@ describe("whoever plays by chance", () => {
         go(game, one, i);
       }
     }
-  }, LONG);
+  });
 });
 
 describe("whoever does not play", () => {
@@ -142,7 +142,7 @@ describe("whoever does not play", () => {
       if (!hasNoBeat(game)) expect(counted).toBe(1);
       expect(game.state).toMatchObject(hasNoBeat(game) ? { helped: [0, 0, 0] } : { mistakes: 0 });
     }
-  }, LONG);
+  });
 });
 
 describe("whoever only presses keys or claps on", () => {
@@ -171,7 +171,7 @@ describe("whoever only presses keys or claps on", () => {
         expect(game.won, name).toEqual([]);
       }
     }
-  }, LONG);
+  });
 });
 
 describe("whoever plays all right", () => {
@@ -200,5 +200,5 @@ describe("whoever plays all right", () => {
         expect(steps).toEqual(game.kind === "concert" ? ["all won"] : [...game.phrases.slice(1).map(() => (hasNoBeat(game) ? "won" : "phrase won")), "all won"]);
       }
     }
-  }, LONG);
+  });
 });

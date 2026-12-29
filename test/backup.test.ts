@@ -90,7 +90,7 @@ describe(`merging, with ${PAIRS} made-up pairs of devices`, () => {
 
   it("gives the same in either order", () => {
     for (const [a, b] of pairs) expect(mergeChildren(a, b)).toEqual(mergeChildren(b, a));
-  }, 60_000);
+  });
 
   it("never has less than either side", () => {
     for (const [seed, [a, b]] of pairs.entries()) {
@@ -100,7 +100,7 @@ describe(`merging, with ${PAIRS} made-up pairs of devices`, () => {
       }
       expect(new Set(both.map(({ id }) => id)).size).toBe(both.length);
     }
-  }, 60_000);
+  });
 
   it("invents nothing: whatever is there comes from one of the sides", () => {
     for (const [a, b] of pairs) {
@@ -114,7 +114,7 @@ describe(`merging, with ${PAIRS} made-up pairs of devices`, () => {
         }
       }
     }
-  }, 60_000);
+  });
 
   it("changes nothing the second time, and nothing with the same children", () => {
     for (const [a, b] of pairs) {
@@ -123,7 +123,7 @@ describe(`merging, with ${PAIRS} made-up pairs of devices`, () => {
       expect(mergeChildren(a, both)).toEqual(both);
       expect(mergeChildren(both, both)).toEqual(both);
     }
-  }, 60_000);
+  });
 
   it("gives the same child from three devices in any order", () => {
     for (let seed = 0; seed < PAIRS; seed++) {
@@ -133,7 +133,7 @@ describe(`merging, with ${PAIRS} made-up pairs of devices`, () => {
       const looksAt = ({ time: _time, ...rest }: Session) => rest;
       expect(looksAt(mergeChild(mergeChild(a, b), c)), `seed ${seed}`).toEqual(looksAt(mergeChild(a, mergeChild(b, c))));
     }
-  }, 60_000);
+  });
 
   it("gives no two children of two devices the same fox", () => {
     for (const [a, b] of pairs) {
@@ -146,7 +146,7 @@ describe(`merging, with ${PAIRS} made-up pairs of devices`, () => {
         }
       }
     }
-  }, 60_000);
+  });
 });
 
 const child = (id: string, more: Partial<Session> = {}): Session => ({ id, created: 1, updated: 2, played: 2, levels: { [LEVEL]: { stars: {}, done: { listen: DAY }, begun: {} } }, ...more });
@@ -241,7 +241,7 @@ describe("from one device to another", () => {
       store.restore(there.children, "add");
       expect(store.children).toEqual(both);
     }
-  }, 60_000);
+  });
 
   it("replaces all only then, and forgets who is not in the file", () => {
     const storage = shelf();
@@ -397,5 +397,5 @@ describe("a file which is not what it should be", () => {
       }
     }
     expect(count).toBeGreaterThan(1000);
-  }, 60_000);
+  });
 });

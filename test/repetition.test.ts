@@ -479,7 +479,7 @@ describe("every state", () => {
       most = Math.max(most, one.winPhrase());
     }
     expect(most).toBe(6);
-  }, 60_000);
+  });
 
   it.each([false, true])("moves on only if each tone was clearly right, also if not all was clear at once (concert: %s)", (concert) => {
     const numbers = new Map(passageOf(song, song.phrases).notes.map(({ notes: [note] }, i) => [note, i]));
@@ -540,7 +540,7 @@ describe("every state", () => {
       if (one.step.do !== "done") expect(one.winPhrase()).toBeLessThanOrEqual(6);
     }
     expect(seen).toEqual(new Set(["play", "notes", "offer", "game", "mistakes", "not sure", "not all at once"]));
-  }, 60_000);
+  });
 
   it("is mended if it was damaged", () => {
     const { step } = new Repetition(song);
@@ -581,7 +581,7 @@ describe("made-up children", () => {
       else never.go((note, step) => (step.do === "play" && note.keys[0] === D ? undefined : {}));
       expect(never.step.phrase).toBe(0);
     }
-  }, 60_000);
+  });
 
   it("who went away find the same note waiting, without a mistake", () => {
     const one = lesson();

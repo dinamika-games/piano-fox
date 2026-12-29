@@ -144,7 +144,7 @@ describe("ClapLevelFollower", () => {
 });
 
 // NOTE: Computed sounds, which only show that the parts fit together, see docs/CLAPS.md.
-describe("all together", { timeout: 60_000 }, () => {
+describe("all together", () => {
   const RATE = 48000;
   /** All that the finder tells; the peaks are of the claps, one each half a second. */
   function heard(peaks: number[], level?: number): SoundHeard[] {

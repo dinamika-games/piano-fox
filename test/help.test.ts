@@ -77,7 +77,7 @@ describe("where the help stands", () => {
     }
     // Else nothing would be tested.
     expect(more).toBeGreaterThan(0);
-  }, 60000);
+  });
 });
 
 describe("how much help is shown", () => {

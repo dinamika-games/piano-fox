@@ -58,7 +58,7 @@ function expectClose(a: ClapFeatures, b: ClapFeatures, within: Partial<ClapFeatu
 }
 
 // NOTE: Some take seconds on a busy computer.
-describe("ClapListener", { timeout: 60_000 }, () => {
+describe("ClapListener", () => {
   it("does not depend on the sample rate", () => {
     for (const rate of [16000, 44100, 96000]) expectClose(featuresOf(clap(rate), rate), featuresOf(clap()));
   });

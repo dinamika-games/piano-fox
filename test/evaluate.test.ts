@@ -23,7 +23,6 @@ import { judgeGoal } from "../tools/evaluate/table.ts";
 import { type MadeUp, makeUp, save, type Wish } from "./madeup.ts";
 import { addClap, addTone, randomNumbers } from "./sounds.ts";
 
-const LONG = { timeout: 60_000 };
 const file = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const MODEL = file("public/network/piano.onnx");
 const PUBLISHED = file("test/recordings");
@@ -114,7 +113,7 @@ describe("what one may say about a goal", () => {
 });
 
 describe("the evaluation of keys", () => {
-  it("finds no error where there is none, however late somebody plays", LONG, async () => {
+  it("finds no error where there is none, however late somebody plays", async () => {
     for (const late of [() => -0.2, () => 0.3, (i: number) => 0.1 * Math.sin(5 * i)]) {
       const { judged } = await judgeScale({ late });
       expect(numbers(judged, "rightWrong")).toEqual([0, 8, 0]);
@@ -124,7 +123,7 @@ describe("the evaluation of keys", () => {
     }
   });
 
-  it("finds the tones which are misheard, not heard, or heard too often", LONG, async () => {
+  it("finds the tones which are misheard, not heard, or heard too often", async () => {
     const { judged, strikes } = await judgeScale({}, (heard) => {
       heard[1].key = 63;
       heard[3].certainty = 0;
@@ -137,7 +136,7 @@ describe("the evaluation of keys", () => {
     expect(numbers(judged, "rightWrong")).toEqual([2, 8, 0]);
   });
 
-  it("judges mistakes which were asked for: another tone, one left out, one too many", LONG, async () => {
+  it("judges mistakes which were asked for: another tone, one left out, one too many", async () => {
     const cues = [cue([60]), cue([63], [62]), cue([64]), cue([], [65]), cue([67]), cue([69], []), cue([65]), cue([64])];
     const good = await judgeScale({}, undefined, cues);
     expect(numbers(good.judged, "mistakeAccepted")).toEqual([0, 3, 0]);
@@ -151,7 +150,7 @@ describe("the evaluation of keys", () => {
     expect(wentWrong(judged, "mistakeAccepted")[0].text).toContain("D♯4 played, D4 expected: accepted");
   });
 
-  it("judges two hands", LONG, async () => {
+  it("judges two hands", async () => {
     const cues = [cue([48, 64]), cue([48, 67]), cue([55, 62]), cue([55], [55, 62])];
     const { judged } = await judgeScale({}, (heard) => void (heard[2].certainty = 0), cues);
     expect(numbers(judged, "handsUnsure")).toEqual([1, 3, 0]);
@@ -161,14 +160,14 @@ describe("the evaluation of keys", () => {
     expect(numbers(judged, "rightWrong")[1]).toBe(0);
   });
 
-  it("leaves out what cannot be assigned to a light, and says so", LONG, async () => {
+  it("leaves out what cannot be assigned to a light, and says so", async () => {
     // After the light of the next one.
     const { judged } = await judgeScale({ late: (i) => (i === 7 ? 1.2 : 0.05) }, undefined, [...SCALE.map((key) => cue([key])), cue([]), cue([])]);
     expect(numbers(judged, "rightWrong")).toEqual([0, 7, 1]);
     expect(judged.leftOut).toMatchObject([{ reason: expect.stringContaining("too early or too late") }]);
   });
 
-  it("leaves out tones next to holes of zeros and lost sound", LONG, async () => {
+  it("leaves out tones next to holes of zeros and lost sound", async () => {
     const zeros = await judgeScale({ change: (sound, rate) => void sound.fill(0, 4.7 * rate, 4.71 * rate) });
     expect(numbers(zeros.judged, "rightWrong")).toEqual([0, 6, 0]);
     // The next one, too: what the hole does to the network may come into its time.
@@ -183,18 +182,18 @@ describe("the evaluation of keys", () => {
     expect(judgeRecording(recordingOf(lost), heard).leftOut).toMatchObject(["E4", "F4"].map((key) => ({ reason: `${key}: sound was lost there` })));
   });
 
-  it("leaves out the last tone if the recording broke off", LONG, async () => {
+  it("leaves out the last tone if the recording broke off", async () => {
     const { judged } = await judgeScale({ label: { ending: "broken off", sound: null } });
     expect(numbers(judged, "rightWrong")).toEqual([0, 7, 0]);
   });
 
-  it("tells what is heard while nobody plays", LONG, async () => {
+  it("tells what is heard while nobody plays", async () => {
     const { judged } = await judgeScale({}, (heard) => void heard.push({ seconds: 5, key: 60 }), [cue([], [], 8)]);
     expect(judged.alone).toMatchObject({ what: "silence", wrong: expect.any(Number) });
     expect(judged.counts.size).toBe(0);
   });
 
-  it("finds the tuning from the five keys", LONG, () => {
+  it("finds the tuning from the five keys", () => {
     const five = tune([60, 62, 64, 65, 67].map((key) => cue([key])), { id: "five-keys", beat: 2.4 });
     const flat: Wish["play"] = (sound, rate, seconds, key) => addTone(sound, rate, seconds, (key as number) - 0.2, 0.2, 1.2);
     const piano = helloPiano(recordingOf(makeUp(five, { play: flat, late: () => -0.2 })));
@@ -204,7 +203,7 @@ describe("the evaluation of keys", () => {
 });
 
 describe("the evaluation of claps", () => {
-  it("finds claps which are missing, and those too many", LONG, async () => {
+  it("finds claps which are missing, and those too many", async () => {
     const { judged, strikes } = await judgeClaps(claps(16, { voice: "counting" }), {
       played: (play, i) => (i === 7 ? [] : play),
       change: (sound, rate) => addClap(sound, rate, 3 + 12.5 * 0.6 + 0.05, 0.3, randomNumbers(5)),
@@ -216,20 +215,20 @@ describe("the evaluation of claps", () => {
     expect(wentWrong(judged, "falseClap")[0].seconds).toBeCloseTo(3 + 12.5 * 0.6 + 0.05, 1);
   });
 
-  it("does not judge a clap which is as far from its light as from the next", LONG, async () => {
+  it("does not judge a clap which is as far from its light as from the next", async () => {
     const { judged } = await judgeClaps(claps(12), { late: (i) => (i === 5 ? 0.42 : 0.05) });
     expect(numbers(judged, "clapMissed")).toEqual([0, 11, 1]);
     expect(judged.counts.get("falseClapQuiet")).toMatchObject({ errors: 0, unclear: 1 });
     expect(judged.leftOut).toHaveLength(1);
   });
 
-  it("finds the level from the four claps", LONG, () => {
+  it("finds the level from the four claps", () => {
     const four = claps(4, { id: "four-claps", beat: 1 });
     expect(helloHands(recordingOf(makeUp(four)))).toMatchObject({ level: expect.any(Number) });
     expect(helloHands(recordingOf(makeUp(four, { played: () => [] })))).toBe("nothing");
   });
 
-  it("measures the onsets against marks by hand", LONG, async () => {
+  it("measures the onsets against marks by hand", async () => {
     const made = makeUp(claps(8));
     const marks = made.strikes.map((seconds, i) => ({ seconds: seconds + (i === 2 ? 0.04 : i === 4 ? 0.2 : 0), what: "clap" as const }));
     const recording = { ...recordingOf(made), marks };
@@ -261,7 +260,7 @@ describe("the whole evaluation", () => {
     expect(print(await evaluate([folder]), "x")).toMatch(/none of what is in x can be used[^]*a\.json: is a damaged label/);
   });
 
-  it("leaves out what is broken or not as asked, and goes on", LONG, async () => {
+  it("leaves out what is broken or not as asked, and goes on", async () => {
     const good = makeUp(claps(4), { at: at(0) });
     save(folder, good);
     save(folder, makeUp(claps(4), { at: at(1), noise: 0.0003, label: { asAsked: false, note: "the dog" } }));
@@ -295,7 +294,7 @@ describe("the whole evaluation", () => {
     expect(text).not.toMatch(/ met\b/);
   });
 
-  it("reads archives without unpacking them, and counts copies once", LONG, async () => {
+  it("reads archives without unpacking them, and counts copies once", async () => {
     const four = makeUp(claps(4, { id: "four-claps", beat: 1 }), { at: at(0) });
     const eight = makeUp(claps(8), { at: at(1), played: (play, i) => (i === 3 ? [] : play) });
     const entries = [four, eight].flatMap(({ label, wav }) => [
@@ -326,7 +325,7 @@ describe("the whole evaluation", () => {
     expect((await evaluate([folder])).found.unreadable).toMatchObject([{ reason: expect.stringContaining("checksum") }]);
   });
 
-  it("keeps the devices and the voices apart", LONG, async () => {
+  it("keeps the devices and the voices apart", async () => {
     save(folder, makeUp(claps(6), { at: at(0) }));
     save(folder, makeUp(claps(6, { voice: "counting" }), { at: at(1), noise: 0.0003, label: { device: "Chrome 159.0.1; Linux; " } }));
     const text = print(await evaluate([folder]), folder);
@@ -335,7 +334,7 @@ describe("the whole evaluation", () => {
     expect(deviceOf({ device: "Chrome 160.1; Android 17; Pixel 9" })).toBe("Chrome; Android; Pixel 9");
   });
 
-  it("does not ask the network twice", LONG, async () => {
+  it("does not ask the network twice", async () => {
     save(folder, makeUp(tune([cue([60]), cue([62])])));
     const calls: number[] = [];
     const network = {
@@ -355,7 +354,7 @@ describe("the whole evaluation", () => {
     expect(calls).toHaveLength(2 * length);
   });
 
-  it("tells the piano was not judged if the network is missing", LONG, async () => {
+  it("tells the piano was not judged if the network is missing", async () => {
     save(folder, makeUp(tune([cue([60]), cue([62])])));
     expect(print(await evaluate([folder]), folder)).toMatch(/THE PIANO WAS NOT JUDGED[^]*A right tone called wrong +below 1 in 200 \(0\.5%\) +– +0 +– +too few/);
   });

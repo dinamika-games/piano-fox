@@ -5,13 +5,13 @@
 
 import { describe, expect, it } from "vitest";
 import { SUBLEVELS } from "../src/progress/sublevels.ts";
-import { LONG } from "./game.ts";
 import { playLevel, type Report, type Robot } from "./robot.ts";
 import { AT_THE_PIANO, BY_KEYS, GIVES_UP, HARDLY_HEARD, NONSENSE, ONLY_CLAPS, PERFECT, WRONG_KEYS } from "./robots.ts";
 
 const COUNT = Number(process.env.ROBOT_SEEDS ?? 2);
 const SEEDS = Array.from({ length: COUNT }, (_, i) => i + 1);
-const LIMIT = LONG + 5000 * COUNT;
+/** In milliseconds: more seeds need longer than the general limit in `vite.config.ts`. */
+const LIMIT = 60_000 + 5000 * COUNT;
 const ALL = SUBLEVELS.map(({ name }) => name);
 /** Until the concert is won: whoever needs much longer has got lost in the help. The children here err often, see `robots.ts`. */
 const MOST_MINUTES = 50;

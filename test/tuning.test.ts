@@ -193,7 +193,7 @@ describe("KeyListener", () => {
       expect(measured.length).toBeGreaterThan(3);
       expect(measured.filter((one) => !("problem" in one) || one.problem !== "nothing")).toEqual([]);
     }
-  }, 60_000);
+  });
 
   it("still tells that a key was too soft", () => {
     const random = randomNumbers(1);

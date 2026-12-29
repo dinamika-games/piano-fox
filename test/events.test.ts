@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { PLAIN_TIME } from "../src/judge/timing.ts";
 import { byChance, type Random, replay, RIGHT } from "./children.ts";
-import { Game, GAMES, go, LONG, ONE_KEY, play, rhythm, type Sound, type Way, type Went } from "./game.ts";
+import { Game, GAMES, go, ONE_KEY, play, rhythm, type Sound, type Way, type Went } from "./game.ts";
 import { randomNumbers } from "./sounds.ts";
 
 describe("the same events", () => {
@@ -58,7 +58,7 @@ describe("the same events", () => {
       }
     }
     expect(count).toBeGreaterThan(10);
-  }, LONG);
+  });
 
   it("of a pause are no mistake, and lose no place; whenever it comes", () => {
     for (const [name, start] of GAMES) {
@@ -76,7 +76,7 @@ describe("the same events", () => {
         expect(game.step.do).toBe("done");
       }
     }
-  }, LONG);
+  });
 });
 
 describe("strikes on the border between two notes", () => {
@@ -99,5 +99,5 @@ describe("strikes on the border between two notes", () => {
       }
     }
     expect(tries).toBe(1360);
-  }, LONG);
+  });
 });

@@ -316,7 +316,7 @@ describe("the state", () => {
       expect(steps).toBeLessThanOrEqual(6);
     }
     expect(seen).toEqual(new Set([...RHYTHM_STAGES, "play", "ready", "offer"]));
-  }, 60_000);
+  });
 
   it("is mended if it was damaged", () => {
     const { step } = new Lesson([QUARTERS]);
@@ -340,5 +340,5 @@ describe("a child who always makes the same mistake", () => {
       if (one.step.do === "done") wins++;
     }
     expect(wins).toBeLessThanOrEqual(6);
-  }, 60_000);
+  });
 });

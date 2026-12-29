@@ -347,7 +347,7 @@ describe("made-up children who hesitate", () => {
       expect(child.repetition.step.do).toBe("done");
       expect(child.results.flat()).not.toContain("wrong");
     }
-  }, 60_000);
+  });
 
   it("are not caught in a loop if they never get quicker: they get more help, and the offer, but no win", () => {
     const child = new Child(new Repetition(song), ({ index }) => (index === 1 ? 4 : 0.2), PLAIN_TIME);
@@ -363,7 +363,7 @@ describe("made-up children who hesitate", () => {
     expect(child.changes.filter((change) => change === "hesitated")).toHaveLength(2);
     expect(offers).toBeGreaterThan(1);
     expect(stages).toContain("fox first");
-  }, 60_000);
+  });
 
   it("never get past a tone which they leave out", () => {
     for (const left of [0, 1, 2]) {
@@ -373,5 +373,5 @@ describe("made-up children who hesitate", () => {
         expect(child.repetition.step.phrase).toBe(0);
       }
     }
-  }, 60_000);
+  });
 });

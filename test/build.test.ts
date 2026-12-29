@@ -20,7 +20,7 @@ describe.each(["index.html", "test.html", "record.html", "notes.html", "sounds.h
     const page = result.output.find((file) => file.fileName === name);
     if (page?.type !== "asset") throw new Error(`There is no ${name} in the build.`);
     html = String(page.source).replaceAll("&#39;", "'");
-  }, 60000);
+  });
 
   it("allows only its own scripts and connections, before anything is loaded", () => {
     const policy = html.indexOf('http-equiv="Content-Security-Policy"');

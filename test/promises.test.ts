@@ -9,7 +9,7 @@ import { type Expected, type Passage, passageOf } from "../src/judge/passage.ts"
 import type { NoteVerdict } from "../src/judge/try.ts";
 import { Waiting } from "../src/judge/waiting.ts";
 import { child, type Fault, FAULTS, ONE_HAND, type Random, RIGHT, triesToWin } from "./children.ts";
-import { type Child, Game, GAMES, go, hasNoBeat, isClapped, isTry, LONG, play, SONGS, type Sound, TONES, TWO_HANDS } from "./game.ts";
+import { type Child, Game, GAMES, go, hasNoBeat, isClapped, isTry, play, SONGS, type Sound, TONES, TWO_HANDS } from "./game.ts";
 import { randomNumbers } from "./sounds.ts";
 
 describe("a tone which was not played", () => {
@@ -49,7 +49,7 @@ describe("a tone which was not played", () => {
         }
       }
     });
-  }, LONG);
+  });
 
   it.each(GAMES.filter(([, start]) => !hasNoBeat(start())))("has to be played clearly later, also if it was excused; %s", (_, start) => {
     const { notes } = start().phrases[0];
@@ -72,7 +72,7 @@ describe("a tone which was not played", () => {
         expect(triesToWin(game)).toBeLessThanOrEqual(isRepeated ? 2 : 1);
       }
     }
-  }, LONG);
+  });
 
   it.each(["clapping", "woodpecker"] as const)("is any clap which is left out, or one too many, each time another one; %s", (kind) => {
     const { notes, length } = new Game(kind).phrases[0];
@@ -101,7 +101,7 @@ describe("a tone which was not played", () => {
       // The microphone may be the reason once or twice, but not each time.
       expect((game.state as { mistakes: number }).mistakes).toBeGreaterThan(0);
     }
-  }, LONG);
+  });
 
   it.each(GAMES.filter(([, start]) => !hasNoBeat(start()) && !isClapped(start())))("is not made up for by another one: a clear key too many never wins, whenever it comes; %s", (_, start) => {
     const random = randomNumbers(5);
@@ -116,7 +116,7 @@ describe("a tone which was not played", () => {
       });
       expect(game.won).toEqual([]);
     }
-  }, LONG);
+  });
 });
 
 // The most important promise to a child (DESIGN.md, sections 4 and 9). What we do not hear must not make it wrong, neither the
@@ -165,7 +165,7 @@ describe("a tone which was played right is never called wrong", () => {
         expect(isWon, where).toBe(false);
       }
     }
-  }, LONG);
+  });
 
   it("without a beat, if sound was lost, however long", () => {
     for (const passage of [...drawn, ...TONES]) {
@@ -177,7 +177,7 @@ describe("a tone which was played right is never called wrong", () => {
         }
       }
     }
-  }, LONG);
+  });
 
   it("without a beat, if it is struck again before the fox could answer", () => {
     for (const passage of drawn) {
@@ -213,7 +213,7 @@ describe("a tone which was played right is never called wrong", () => {
         }
       }
     }
-  }, LONG);
+  });
 
   it.each(GAMES.filter(([, start]) => !hasNoBeat(start()) && !isClapped(start())))("nor with a beat, if it rings on until the next note is due; %s", (_, start) => {
     const { notes } = start().step.passage!;
@@ -234,7 +234,7 @@ describe("a tone which was played right is never called wrong", () => {
         expect(results.filter((result) => result !== "right"), `note ${i}, ${part}: ${results.join(", ")}`).toEqual([]);
       }
     });
-  }, LONG);
+  });
 
   it("but a real mistake is told, at the latest when it is made again", () => {
     for (const passage of drawn) {
@@ -268,7 +268,7 @@ describe("a tone which was played right is never called wrong", () => {
       }
     }
     expect(doubts).toBeGreaterThan(5);
-  }, LONG);
+  });
 });
 
 // These are no promises. They say what the rules do today, so that nobody is surprised, and whoever

@@ -309,9 +309,6 @@ export function clapsHeard({ notes, length }: Passage, sounds: readonly Sound[],
   return count;
 }
 
-/** They play through many tries, and this computer may be busy: the longest time for a test, in milliseconds. */
-export const LONG = 60_000;
-
 /** All kinds of rules, with all the music above. */
 export const GAMES: readonly [name: string, start: () => Game][] = [
   ...Object.entries({ ...SONGS, "two hands": TWO_HANDS }).flatMap(([name, song]): [string, () => Game][] => [

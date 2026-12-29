@@ -71,5 +71,7 @@ export default defineConfig({
   define: { __APP__: JSON.stringify(app) },
   // Its files are loaded by their address, see `src/hearing/runtime.ts`.
   optimizeDeps: { exclude: ["onnxruntime-web"] },
-  test: { include: ["test/**/*.test.ts"] },
+  // NOTE: The 5 s of Vitest are too short when the computer is busy with other work. A test which hangs still fails. Only what is known to need longer,
+  // as the network, has a limit of its own.
+  test: { include: ["test/**/*.test.ts"], testTimeout: 60_000, hookTimeout: 60_000 },
 });
