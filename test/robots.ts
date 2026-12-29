@@ -27,6 +27,11 @@ export const WRONG_KEYS: Robot = {
     return [{ what: stillErrs(asked, 0.3) ? what + pick(asked.random, [-2, -1, 1, 2, 4]) : what, late: steady(asked.random) }];
   },
 };
+/** Any key of the octave in *Hide and seek*, also after a wrong one; else without mistakes. */
+export const GUESSES: Robot = {
+  name: "only guesses who calls",
+  strikes: (asked) => [asked.sublevel === "ear" ? { what: pick(asked.random, [60, 62, 64, 65, 67, 69, 71]) } : { ...right(asked), late: steady(asked.random) }],
+};
 export const LEAVES_OUT: Robot = {
   name: "leaves notes out",
   strikes: (asked) => (asked.beat !== undefined && stillErrs(asked, 0.3) ? [] : [{ ...right(asked), late: steady(asked.random) }]),
@@ -49,7 +54,7 @@ export const HARDLY_HEARD: Robot = { name: "plays right, but is often not heard"
 export const ERRS_BY_MIDI: Robot = { name: "errs on a digital piano", midi: true, strikes: (asked) => (asked.beat !== undefined && asked.random() < 0.3 ? HESITATES : WRONG_KEYS).strikes!(asked) };
 
 /** Whoever comes to the end of the level with a piano. */
-export const AT_THE_PIANO: readonly Robot[] = [PERFECT, HESITATES, WRONG_KEYS, LEAVES_OUT, UNSTEADY, TOO_FAST, TOO_SLOW, GIVES_UP, HARDLY_HEARD, BY_MIDI, ERRS_BY_MIDI];
+export const AT_THE_PIANO: readonly Robot[] = [PERFECT, HESITATES, WRONG_KEYS, GUESSES, LEAVES_OUT, UNSTEADY, TOO_FAST, TOO_SLOW, GIVES_UP, HARDLY_HEARD, BY_MIDI, ERRS_BY_MIDI];
 
 const always = (name: string, every: number, strike: (random: Random, count: number) => number | "clap" | undefined): Robot => ({ name, nonsense: { every, strike } });
 /** They never listen nor look. */

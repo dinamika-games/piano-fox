@@ -75,8 +75,8 @@ describe("the robot plays the whole level", () => {
   }, LIMIT);
 
   it("with wrong keys: all the help is seen on the way", () => {
-    const { slower, halves, keys, foxFirst } = levelOf(WRONG_KEYS, 1).help;
-    expect(Math.min(slower, halves, keys, foxFirst)).toBeGreaterThan(0);
+    const seen = SEEDS.map((seed) => levelOf(WRONG_KEYS, seed).help);
+    for (const what of ["slower", "halves", "keys", "foxFirst"] as const) expect(seen.reduce((all, one) => all + one[what], 0), what).toBeGreaterThan(0);
   }, LIMIT);
 
   it("on a digital piano whose cable is loose: nothing is called a mistake, and no help is seen", () => {
@@ -114,13 +114,17 @@ describe("the robot plays the whole level", () => {
   }, LIMIT);
 });
 
+/** In *Hide and seek*, the child may guess, so also whoever strikes any keys gets to its end. It brings no star. */
+const STRIKES_KEYS = NONSENSE.filter(({ name }) => !/silent|claps/.test(name));
+
 describe("nobody wins by nonsense", () => {
-  it.each(NONSENSE.map((robot) => [robot.name, robot] as const))("whoever %s gets no further than to listen, and wins nothing in the later games either", (name, robot) => {
+  it.each(NONSENSE.map((robot) => [robot.name, robot] as const))("whoever %s gets no further than to guess, and wins nothing in the later games either", (name, robot) => {
     for (const seed of SEEDS) {
-      const report = playLevel(robot, seed, { minutes: 4 });
-      expect(report, by(name, seed)).toMatchObject({ problems: [], done: ["listen"], stars: {}, next: "ear" });
+      const report = playLevel(robot, seed, { minutes: 5 });
+      const guesses = STRIKES_KEYS.includes(robot);
+      expect(report, by(name, seed)).toMatchObject({ problems: [], done: guesses ? ["listen", "ear"] : ["listen"], stars: {}, next: guesses ? "eye" : "ear" });
       for (const [i, only] of ALL.entries()) {
-        if (only === "listen") continue;
+        if (only === "listen" || (guesses && only === "ear")) continue;
         const won = ALL.slice(0, i);
         const later = playLevel(robot, seed, { won, only, minutes: 4 });
         expect(later, `${by(name, seed)}, ${only}`).toMatchObject({ problems: [], done: won, stars: {} });

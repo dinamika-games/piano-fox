@@ -2,12 +2,13 @@
 
 What the fox says is shown and spoken, so that a child who cannot read can play. The language is English for now, and the voice is provisional; German, Croatian/Bosnian/Serbian and the final voices come in step 5 of [TODO.md](../TODO.md).
 
-**The user listened to a sample of 19 texts and finds the voice ok** (2026-12-29); nobody has listened to all 185 files yet. What is measured here was measured by programs, on the same day, with the first 178 files. The four about [who is playing](SESSIONS.md) came later, as did three for a [digital piano](MIDI.md), and nobody has listened to them.
+**The user listened to a sample of 19 texts and finds the voice ok** (2026-12-29); nobody has listened to all 179 files yet. What is measured here was measured by programs, on the same day, with the first 178 files. The four about [who is playing](SESSIONS.md) came later, as did three for a [digital piano](MIDI.md), and the four phrases of *Hide and seek*, and nobody has listened to them.
+**The user finds long texts again and again annoying for a child** (2026-12-29), and wants three or four phrases of about two words. So far, only *Hide and seek* is so: "Who's calling?", "Not here!", "Found it!", "All found!", each once in a game at most.
 
 ## In short
 
 * The sentences are files, spoken beforehand by a program on our own computer. The browser's own speech differs from device to device, some browsers send the text to a server, and nobody can tell beforehand how long a sentence will last.
-* 185 files, 8.1 minutes, 2.5 MB together, 14 kB each on average. A game loads only what it may say, in the background, and never waits for it.
+* 179 files, 7.7 minutes, 2.4 MB together, 14 kB each on average. A game loads only what it may say, in the background, and never waits for it.
 * The fox never speaks while the child plays in time, nor while the game sounds. Whoever knows already what to do just plays, claps or taps, and the fox is silent.
 * If a file cannot be loaded, the words are only shown, as before.
 
@@ -102,7 +103,7 @@ With `node tools/game/level.mjs`, on the built page in Chrome, with its Content 
   | Game | Voice | False keys or claps |
   |---|---|---|
   | *Stepping stones* | 63 s | 0 |
-  | *Hide and seek* | 62 s | 0 |
+  | *Hide and seek*, with its former long sentences | 62 s | 0 |
   | *Hurdles* | 53 s | 0 |
   | *The run* | 55 s | 0 from the voice; 1 or 2 from the ticks of the count-in, B♭5 or B5, which are above all keys of the songs. They come with the voice switched off, too |
 

@@ -11,7 +11,7 @@ import { InTime, type InTimeOptions } from "./intime.ts";
 import type { Passage } from "./passage.ts";
 import { endingOf, type Tell, type Try } from "./try.ts";
 import { wayOf } from "./timing.ts";
-import { Waiting } from "./waiting.ts";
+import { type Guessing, Waiting } from "./waiting.ts";
 
 export interface EchoOptions {
   sounds: Passage;
@@ -26,6 +26,8 @@ export interface EchoOptions {
    * cannot be mistaken for the game, and who knows the answer at once has not done anything wrong.
    */
   early?: boolean;
+  /** Without a beat: as in `Waiting`. */
+  guessing?: Guessing;
 }
 
 /** In seconds after the last tone began: whoever strikes before did not answer it. */
@@ -77,9 +79,9 @@ export class Echo implements Try {
 
   setQuiet(seconds: number): void {
     if (this.answer !== undefined || this.ended) return;
-    const { answer: passage, answered, tempo, time, stopsAt } = this.options;
+    const { answer: passage, answered, tempo, time, stopsAt, guessing } = this.options;
     if (answered === "waiting") {
-      this.answer = new Waiting(passage);
+      this.answer = new Waiting(passage, guessing);
       this.answer.start(seconds, this.tell);
     } else {
       const { from, countIn } = this.nextBar(seconds);

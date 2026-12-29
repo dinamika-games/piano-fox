@@ -3,7 +3,7 @@
 import { THRESHOLDS, type Verdict } from "../hearing/decision.ts";
 import type { Played } from "../input/played.ts";
 import { Answers } from "./answers.ts";
-import { countOf, isOnly, whyOf } from "./doubt.ts";
+import { countOf, isLost, isOnly, whyOf } from "./doubt.ts";
 import type { Passage } from "./passage.ts";
 import { endingOf, type NoteVerdict, type Tell, type Try } from "./try.ts";
 import { Whereabouts } from "./whereabouts.ts";
@@ -20,9 +20,16 @@ const AGAIN = 0.8;
  */
 const RINGS = 1;
 
+/** For who only guesses, as in *Hide and seek*. */
+export interface Guessing {
+  /** After so many wrong keys, the try ends by itself, and the note stays open. */
+  mostWrong: number;
+}
+
 export class Waiting implements Try {
   readonly kind = "waiting";
   readonly passage: Passage;
+  private readonly guessing: Guessing | undefined;
   private readonly answers: Answers;
   private readonly verdicts: NoteVerdict[] = [];
   private readonly whereabouts: Whereabouts;
@@ -36,8 +43,9 @@ export class Waiting implements Try {
   private excused: { keys: readonly number[]; seconds: number } | undefined;
   private lastRight: { keys: readonly number[]; seconds: number; mayRing: boolean } | undefined;
 
-  constructor(passage: Passage) {
+  constructor(passage: Passage, guessing?: Guessing) {
     this.passage = passage;
+    this.guessing = guessing;
     this.whereabouts = new Whereabouts(passage.notes);
     this.answers = new Answers(passage.notes.every(({ keys }) => keys === "clap"), (answer) => this.onAnswer(answer));
   }
@@ -84,8 +92,10 @@ export class Waiting implements Try {
     if (!this.ended) this.answers.ask(note.keys, this.since);
   }
 
-  private onAnswer({ result, played, seconds, until }: Verdict): void {
+  private onAnswer(answer: Verdict): void {
     if (this.ended) return;
+    const { played, seconds, until } = answer;
+    const result = this.guessing === undefined ? answer.result : this.amongOctaves(answer);
     const note = this.passage.notes[this.index];
     this.since = until;
     const keysFrom = (least: number) => played.flatMap(({ what, certainty }) => (what !== "clap" && certainty >= least ? [what] : []));
@@ -109,8 +119,28 @@ export class Waiting implements Try {
     this.tell({ what: "verdict", verdict });
     // NOTE: After "not sure", the question of the decision stays open.
     if (this.ended) return;
+    if (this.verdicts.filter((one) => one.result === "wrong").length >= (this.guessing?.mostWrong ?? Infinity)) return this.end();
     if (result !== "not sure") this.ask();
-    else if (verdict.doubt?.why === "missed one") this.answers.ask(note.keys, this.since);
+    else if (verdict.doubt?.why === "missed one" || answer.result === "right") this.answers.ask(note.keys, this.since);
+  }
+
+  /**
+   * Only for who guesses, as there the two Cs are two burrows. The decision takes the octave of the asked key for a partial, which it mostly is.
+   * Measured with `tools/game/octave.mjs` (docs/GAMES.md, "Hide and seek"):
+   *
+   * - The octave alone, clearly heard: another key. A right key was never heard so.
+   * - The octave below, beside the asked key: then the lower one was struck, as partials are only above a key. If it is not clear, we are not sure.
+   */
+  private amongOctaves({ result, played, seconds, until }: Verdict): Verdict["result"] {
+    const { keys } = this.passage.notes[this.index];
+    if (keys === "clap") return result;
+    const certaintyOf = (isMeant: (key: number) => boolean) => Math.max(0, ...played.map(({ what, certainty }) => (what !== "clap" && isMeant(what) ? certainty : 0)));
+    if (result === "right") {
+      const below = certaintyOf((key) => keys.includes(key + 12));
+      return below >= THRESHOLDS.other ? "wrong" : below >= THRESHOLDS.expected ? "not sure" : result;
+    }
+    if (result === "wrong" || this.answers.doubtful(keys, seconds, until).some(isLost)) return result;
+    return certaintyOf((key) => !keys.includes(key)) >= THRESHOLDS.other && certaintyOf((key) => keys.includes(key)) < THRESHOLDS.expected ? "wrong" : result;
   }
 
   /** The key which was right before, struck too soon to be an answer. */

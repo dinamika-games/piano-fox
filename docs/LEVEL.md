@@ -139,12 +139,14 @@ It plays the whole level as a child does, once without a browser and once in Chr
 | On a digital piano, whose cable is pulled out several times in the midst of a try | All six, ★★ and ★★★, without a mistake, an offer or any help |
 | Wrong keys and wrong moments, on a digital piano | All six, ★★ and ★★★ |
 | Only claps | *Listen* and *Hurdles*, then it needs a piano |
-| Nonsense: silence, always C, always E, any keys, up and down the keys, claps on and on, claps now and then | *Listen*, and nothing in any later game within four minutes each |
+| Only guesses in *Hide and seek*, else without mistakes | All six, ★★ and ★★★ |
+| Nonsense: silence, claps on and on, claps now and then | *Listen*, and nothing in any later game within four minutes each |
+| Nonsense with keys: always C, always E, any keys, up and down the keys | *Listen* and *Hide and seek*, which one may win by guessing; nothing in any other game within four minutes each, and no star |
 
 **What it watches on the way**, with its own notes of what was really struck:
 
 * As long as the child itself has made no mistake in a try, nothing it plays is called one, and nothing is right which was not played.
-* A phrase is won only by whoever played each of its notes in time, without help. A wrong key does not move on, and in a song the music stops.
+* A phrase is won only by whoever played each of its notes in time, without help. A wrong key does not move on (but for the eighth one at a call of *Hide and seek*), and in a song the music stops.
 * The help comes and goes as in the table of DESIGN.md, section 4, and so does the offer of a break.
 * Whatever was won, begun or earned is there when the page is opened again, whether the child left by the button or the battery was empty.
 * Nobody gets stuck, and at most 70 tries go into one phrase and 50 minutes into the way to the end of the concert.

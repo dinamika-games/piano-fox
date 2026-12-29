@@ -83,7 +83,7 @@ const OF_GAMES: Readonly<Record<string, readonly Part[]>> = {
   concert: ["concert", "run", "help", "tone", "trouble"],
   listen: ["listen"],
   reading: ["stones", "help", "tone", "trouble"],
-  ear: ["hide", "trouble"],
+  ear: ["hide"],
   clapping: ["hurdles", "trouble"],
 };
 

@@ -157,11 +157,7 @@ For *Hide and seek*, `src/games/hideandseek.ts` and `src/judge/drawncalls.ts`. C
 * **Hair, H. I. (1977).** Discrimination of tonal direction on verbal and nonverbal tasks by first grade children. *Journal of Research in Music Education* 25(3), 197–210. [doi:10.2307/3345304](https://doi.org/10.2307/3345304)
   Many children could play in which direction tones go, but not say it. So the child answers with a key, and nothing has to be named. [abstract]
 * **Webster, P. R., and Schlentrich, K. (1982).** Discrimination of pitch direction by preschool children with verbal and nonverbal tasks. *Journal of Research in Music Education* 30(3), 151–161. [doi:10.2307/3345082](https://doi.org/10.2307/3345082)
-  The same for 107 children of four and five: playing is their most natural answer. A third did not get beyond chance, hence the help after some mistakes. [abstract]
-* **Stalinski, S. M., Schellenberg, E. G., and Trehub, S. E. (2008).** Developmental changes in the perception of pitch contour: distinguishing up from down. *The Journal of the Acoustical Society of America* 124(3), 1759–1763. [doi:10.1121/1.2956470](https://doi.org/10.1121/1.2956470)
-  Five-year-olds tell up from down also for a semitone and less, and the larger the distance, the better. So the outer tones come first, and one step is not too small later on. Their tones lasted 1 s, ours 0.5 s. [abstract]
-* **Costa-Giomi, E., and Descombes, V. (1996).** Pitch labels with single and multiple meanings: a study with French-speaking children. *Journal of Research in Music Education* 44(3), 204–214. [doi:10.2307/3345594](https://doi.org/10.2307/3345594)
-  Words like "high" and "low", which also mean other things, are harder for children. So an arrow, the place and the sound tell it, too. [abstract]
+  The same for 107 children of four and five: playing is their most natural answer. A third did not get beyond chance, so whoever only guesses gets to the end, too. [abstract]
 
 ## The tick and the visible beat
 

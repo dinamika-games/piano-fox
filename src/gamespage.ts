@@ -15,7 +15,7 @@ import { theRun } from "./games/therun.ts";
 import { trial } from "./games/trial.ts";
 import { watched, watchGames } from "./game/watched.ts";
 import { openHello } from "./hello/hellopage.ts";
-import { tonesToCall } from "./judge/drawncalls.ts";
+import { OCTAVE } from "./judge/drawncalls.ts";
 import { passageOfKeys } from "./judge/passage.ts";
 import type { RepetitionState } from "./judge/repetition.ts";
 import { CLAP_CODE, PLACES } from "./input/keys.ts";
@@ -79,7 +79,7 @@ const events = watchGames();
 /** As a session will do it later: whoever leaves the game goes on at the same place. */
 const kept = new Map<string, KeptGame>();
 
-const chosenTones = () => tonesToCall(tones.value === "three" ? [60, 62, 64] : [60, 62, 64, 65, 67]);
+const chosenTones = () => (tones.value === "three" ? [60, 62, 64] : [60, 62, 64, 65, 67]);
 
 async function rulesOf(): Promise<RulesChoice> {
   if (game.value === "stones") {
@@ -88,7 +88,7 @@ async function rulesOf(): Promise<RulesChoice> {
   }
   if (game.value === "burrows") {
     const random = seed === null ? undefined : randomNumbers(Number(seed));
-    return { kind: "ear", drawn: { tones: chosenTones(), random }, tempo: 80 };
+    return { kind: "ear", drawn: { tones: OCTAVE, random }, tempo: 80 };
   }
   if (game.value === "hurdles") return { kind: "clapping", song: atTempo(await openMusic(song.value)) };
   if (game.value === "run") return { kind: "song", song: atTempo(await openMusic(song.value)) };
@@ -146,8 +146,8 @@ function playedByItself(kind: GameKind, withMistakes: boolean): GameKind {
 open.addEventListener("click", async () => {
   open.disabled = true;
   const rules = await rulesOf();
-  const name = game.value === "stones" || game.value === "burrows" ? `${game.value} ${tones.value}` : ["listen", "hurdles", "run", "concert"].includes(game.value) ? `${game.value} ${song.value}` : `${kind.value} ${song.value}`;
-  const chosen = watched(game.value === "stones" ? steppingStones : game.value === "hurdles" ? hurdles : game.value === "burrows" ? hideAndSeek(chosenTones()) : game.value === "run" ? theRun : game.value === "listen" ? listen : game.value === "concert" && rules.kind === "concert" ? concert(rules.song.phrases.length) : trial(rules.kind));
+  const name = game.value === "stones" ? `${game.value} ${tones.value}` : ["burrows", "listen", "hurdles", "run", "concert"].includes(game.value) ? `${game.value} ${song.value}` : `${kind.value} ${song.value}`;
+  const chosen = watched(game.value === "stones" ? steppingStones : game.value === "hurdles" ? hurdles : game.value === "burrows" ? hideAndSeek : game.value === "run" ? theRun : game.value === "listen" ? listen : game.value === "concert" && rules.kind === "concert" ? concert(rules.song.phrases.length) : trial(rules.kind));
   openGame(document.body, {
     game: player.value === "you" ? chosen : playedByItself(chosen, player.value === "mistakes"),
     rules,

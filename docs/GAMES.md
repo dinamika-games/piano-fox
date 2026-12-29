@@ -65,7 +65,7 @@ All parts of `Game` (`src/game/game.ts`) are optional.
   |---|---|
   | `ask` | This note comes next: here the fox goes. `due`: when it should land. With the microphone it may already be over, as the answer to the last note takes about 0.3 s; `jumpTo` manages that |
   | `verdict` | `how` is `right`, `mistake` or `unsure`. **At `unsure`, nothing may look like a mistake**: we did not hear it well. With a beat, `time` tells the time apart from the key: `in time`, `too early`, `too late`, `waited` (the beat did), or `unsure` |
-  | `sounds` | The game itself plays now, and the child listens. In ear games also once more: `why` is `again`, or `compare` after a wrong tone, with that tone and the right one. `band`: what sounds with the notes |
+  | `sounds` | The game itself plays now, and the child listens. In ear games also once more, then `why` is `again`. `band`: what sounds with the notes |
   | `beat`, `wait` | The beat runs, with a count-in; it stands still, as a note is late |
   | `at` | The reader has come to this note, by the beat or because it was played |
   | `played` | Only in `free` |
@@ -120,11 +120,11 @@ The button, Escape, a page in the background, a phone call, and a phone held upr
 | *Stepping stones* | After three wrong keys at a note, without fingers | No: drawn notes have no fingers | Yes |
 | *The run*, and any other game with `kind: "song"` | From the 6th try of a phrase | Yes, if the song has fingers and `fingers` is on | Yes |
 | The concert | As in *The run* | Only together with the keys | Yes |
-| *Hide and seek*, ear games | Always, drawn by the game itself, as the keys are the game | No | Yes |
+| *Hide and seek* | The keys to tap, always and without signs, also with a piano | No | No: the fox runs to it |
 | *Hurdles*, clapping games | No | No | Yes, a clap |
 | *Listen* | No | No | A loudspeaker: nobody listens |
 
-**A new game gets all this from its `kind`** (`helpFor`). It has nothing to call. Only an ear game draws its keys itself; it can use `PianoPicture` for the whole piano, as *Hide and seek* does.
+**A new game gets all this from its `kind`** (`helpFor`). It has nothing to call. Only an ear game puts its keys to their place itself.
 
 **The picture of the keys** has two parts: the whole piano with its 88 keys, small, and below it the part which is needed, large. A frame and a beam of light join them, so the child finds the place by the groups of black keys.
 
@@ -377,28 +377,39 @@ The game itself shows no stars, as it does not know those won before: that does 
 
 `src/games/hideandseek.ts`; where all stands is in `burrows.ts`, without a browser. Which tones call, and what comes after a mistake: [REPETITION.md](REPETITION.md#calls-drawn-by-lot).
 
-**Which burrow belongs to which key.** Each stands straight above its key on the picture of the keys, with a dotted trail between them. The higher the tone, the further right it is, and the further up the slope. When burrows are new, the animal looks out of each in turn while its tone sounds and its key goes down. Keys without a burrow are grey. Below them is the whole piano, small, so that the child finds these keys on the real one.
+The first version, with more and more burrows, help and long sentences, was too chaotic for the user, who asked for this one (2026-12-29).
 
-**Nothing tells the answer:** while it calls, the same waves come from all burrows. No text names a key.
+**Eight burrows in a row**, all of one size, always the same: one for each white key from middle C to the C above it, each straight over its key at the bottom of the screen. Besides them there are only the fox, the pause and the round button.
 
-**One call:**
+**Nothing tells where the tone comes from:** no waves, no key, no text. The child guesses:
 
-| | What happens |
+| The child plays | What happens |
 |---|---|
-| The call | One tone of 0.5 s. The fox sits and listens, the round button is pale |
-| The child's turn | The button is dark. A key, a finger on the picture of the key or on the burrow itself, and the real piano count alike |
-| Right | The fox jumps there and digs, the animal comes out, and sits down in the row at the top |
-| Wrong | The fox looks into that burrow, and nobody is there. After 0.6 s, the played tone and the call sound one after the other, and an arrow goes from the played key up to the right, or down to the left. It is always equally long, so with more than two burrows it does not tell which one it is |
-| Three times wrong | The animal looks out, and its key is marked |
-| Not sure | A kind word, the fox goes on listening, and the call comes again |
+| The right key | The fox runs there, and the animal comes out. It stays in front of its burrow, so one sees how far one is, and where nobody has to look any more |
+| Another key of the octave | The fox runs there with its magnifying glass, and nobody is there. It comes back, and the same tone sounds again, 1.2 s after the key. Who tries the next key at once does not have to wait for it |
+| A black key | The same, between its two burrows |
+| A key below or above the octave | An arrow over the outer burrow points back to the others: the only sign of the game |
+| Something we are not sure of | The fox goes on listening, and the tone comes again |
 
-**To hear it again:** the round button with the note, or the space bar, as often as one likes. If nobody answers for 7 s, the call comes again by itself, at most three times. None of this is a mistake.
+**The two Cs are two burrows,** and the other C is a wrong key like any other. The other games take a key an octave off for a partial of the right one, and are "not sure". Here (`Guessing` in `src/judge/waiting.ts`):
 
-**Why no words are needed:** many six-year-olds can play which tone is higher, but cannot say it (Hair, 1977), and four- and five-year-olds answer best by playing (Webster and Schlentrich, 1982). There, a third did not get beyond chance in any way, so there has to be help. "High" and "low" also mean places and loudness, and children label tones better by words with only one meaning (Costa-Giomi and Descombes, 1996). So the text says "further to the right", too, and the arrow and the slope show it. See [REFERENCES.md](REFERENCES.md#training-the-ear).
+* An octave alone, clearly heard, is another key. The fox runs there, or the arrow comes, about 0.6 s later than usual.
+* If the key an octave below the right one was heard as well, the lower one was struck, as partials are only above a key.
+* What is not clear remains "not sure", and never looks like a mistake.
 
-**During the call** the microphone does not count, so the call is never taken for an answer. What was struck meanwhile is lost, but the game notices it and soon calls again. After a wrong tone, it waits 0.6 s before it sounds, so that who corrects itself at once is heard. Keys and the screen count already during the call: [BEAT.md](BEAT.md#keys-the-screen-and-midi).
+**The fox says four things,** each once in a game at most: "Who's calling?" at the start, "Not here!" at the first empty burrow, "Found it!" at the first animal, and "All found!". After that, the picture tells it. The words stand there for 2 s.
 
-**Less motion:** nothing pops up or flies, the fox only changes its place.
+**To hear it again:** the round button with the note, or the space bar, as often as one likes. If nobody answers for 7 s, the tone comes again by itself, at most three times.
+
+**Keys:** on the computer, A S D F G H J K are the eight, O and what follows are too high, and the left arrow of the keyboard moves all of them an octave down.
+
+**What this game does not show:** the corner with the [tone heard last](#the-tone-heard-last), as the fox runs to it; the advice after three unclear tones, as it is long; and the trees of the meadow. If a piano is hardly heard, an adult notices it by the fox who does not move.
+
+**Why the answer is a key:** many six-year-olds can play which tone is higher, but cannot say it (Hair, 1977), and four- and five-year-olds answer best by playing (Webster and Schlentrich, 1982). See [REFERENCES.md](REFERENCES.md#training-the-ear).
+
+**During the tone** the microphone does not count, so the game never takes it for an answer. What was struck meanwhile is lost, but the game notices it and soon calls again. Keys and the screen count already during the tone: [BEAT.md](BEAT.md#keys-the-screen-and-midi).
+
+**Less motion:** the fox only changes its place.
 
 ## What we measured
 
@@ -424,22 +435,11 @@ On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome with
   * **Sizes:** the fox is 51 to 59 pixels high with the song of level 1, on a phone held upright 45. With many eighths, it is only 34 there. Black on the darkest dot behind the notes is at least 17.9 : 1.
   * **Drawing:** in the size of the phone, the page computed 25% of the time, and 87% when Chrome made the processor 6 times slower, at a load of about 17 (*Stepping stones* at the same time: 16% and 86%; the plain game slowed down: 51%). This is more than on the quieter computer above, so do not compare them. The fox runs all the time, so there is always something to draw, but the network does not run in clapping games.
   * **Not tried:** children, a real microphone in a room, the Galaxy A15, Firefox and Safari.
-* **Hide and seek** (2026-12-29, `node tools/game/hideandseek.mjs`, on the built page in Chrome, load 9 to 21):
-  * **The computer played** the 14 calls with C, D and E on its keys: without mistakes in 79 s, and with some in 106 s, to the end.
-  * **A finger** (made by Chrome's tools) on the key, on the burrow and on the button did what it should. On six sizes of screens, with three and with five tones, with and without less motion, all keys and burrows were on the screen, no key and no button was covered, and nothing told the answer.
-  * **The game hears itself:** its sound was led back into its microphone, a little louder than the piano, and 0.05 to 0.2 s later than our own way back already takes. Recorded pianos answered, and the real network listened: 12 calls each with the Steinway, the Kawai and the Knight, and 9 with the Yamaha, 45 in all. **The call was never taken for an answer, and no answer was called wrong.** 4.5 s of silence after a call gave no verdict and no needless second call (Steinway, Kawai, Knight).
-  * **How soon the child may play,** counted from the moment when the key of the call is let go:
-
-    | Answer after | Heard at once |
-    |---|---|
-    | 1.2 s | 7 of 7 |
-    | 0.6 s | 7 of 7 |
-    | 0.3 s | 5 of 8: not with the sound 0.2 s late, and once not on the overloaded computer |
-    | 0.15 s, 0.02 s, or 0.15 s before | 0 of 23 |
-
-    Each lost answer was heard after the call had come again, mostly 2 to 3 s later.
-  * The Yamaha did not come to its end: other programs had raised the load to 21, the hearing fell behind, and the game waited and began the call again.
-  * **Not tried:** children, a real loudspeaker and microphone in a room, the Galaxy A15, Firefox and Safari; and how much the page computes in this game.
+* **Hide and seek** (2026-12-29, `node tools/game/hideandseek.mjs`, on the built page in Chrome; load 6 to 29):
+  * **From the beginning to the end,** with the keys of the computer, 1 s after each tone: 29 s for who knows, 123 s for who guesses without remembering where the fox has just looked (37 keys), 192 s for who always strikes middle C. Each phrase was said once at most.
+  * **A recorded piano** through a microphone which also hears the game, played by who guesses: 96 s (Steinway) and 95 s (Kawai), 27 strikes each, of which 3 and 2 were "not sure".
+  * **A finger** on the key, on the burrow and on the button did what it should. On six sizes of screens, with and without less motion, all eight burrows and keys were on the screen, each burrow over its key, nothing was covered, and nothing told the answer.
+  * **The two Cs** (`node tools/game/octave.mjs`: four recorded pianos, all loudnesses, a quiet and a noisy room, 104 strikes of each C). A right C was never called wrong, 200 of 208 were right, and the rest was not clear. With the other C, 154 of 208 were empty, 51 "not sure", 3 not heard, and none was taken for the right one. Before the rule for the lower octave, 16 were, nearly all on the Kawai: middle C was heard as both.
 * **Listen and the concert** (2026-12-29, `node tools/game/concert.mjs`, on the built page in Chrome, load 3 to 54, as other programs were at work):
   * **Listen** played the song three times to its end, without asking for the microphone; for each of the 51 tones a flower opened, and nothing was judged.
   * **The concert, played on the keys of the computer,** was won without mistakes in one go. After a wrong key in the second or the third phrase, it asked for this one note, and then went on from the start of this phrase, not of the song. After two mistakes in a phrase, there was help and then the same without it. Then the band played, and all came to the front. A finger (made by Chrome's tools) played the first phrase and a half on the phone, both ways.

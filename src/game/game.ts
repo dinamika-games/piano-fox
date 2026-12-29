@@ -16,13 +16,12 @@ import type { Room } from "../music/layout.ts";
 /** NOTE: All times are in seconds on the clock of what one hears now, as `Moment.now`. */
 export type GameEvent =
   /**
-   * The game sounds this now; the child listens. Only in ear games, also while it is the child's turn:
-   * - "again": the same once more, as the child asked for it, or has not answered for a while
-   * - "compare": what the child played, and then what was called
+   * The game sounds this now; the child listens. `band`: what sounds with it.
    *
-   * `band`: what sounds with it.
+   * "again", only in ear games, also while it is the child's turn: the same once more, as the child asked for it, has played another key, or has
+   * not answered for a while.
    */
-  | { what: "sounds"; passage: Passage; beat: Beat; why?: "again" | "compare"; band?: readonly BandNote[] }
+  | { what: "sounds"; passage: Passage; beat: Beat; why?: "again"; band?: readonly BandNote[] }
   /** The beat runs: at first with so many beats of count-in, and again after it had to wait. */
   | { what: "beat"; beat: Beat; countIn: number }
   /** The beat stands still at this note, as it is late. */

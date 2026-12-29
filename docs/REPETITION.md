@@ -7,7 +7,7 @@ What happens when a tone is missed ([DESIGN.md](../DESIGN.md), section 4), above
 | Songs, phrase by phrase, and the concert | `Repetition` | `src/judge/repetition.ts` |
 | The games of the beat, clapped | `RhythmRepetition` | `src/judge/rhythm.ts` |
 | What these two have in common: the stages, the halves, the offers | `Ladder` | `src/judge/ladder.ts` |
-| Reading and ear games | `Rounds` | `src/judge/rounds.ts` |
+| Reading and ear games | `Rounds` | `src/judge/rounds.ts`; for *Hide and seek* [`drawncalls.ts`](#calls-drawn-by-lot) |
 | Why we are not sure, for the advice | `doubt.ts`: `whyOf`, `Trouble`; the words in `TROUBLE_TEXTS` | `src/judge/doubt.ts`, `src/texts.ts` |
 | "That was E. We need D, one step down" | `distanceOf(verdict, song.written)` | `src/judge/distance.ts` |
 
@@ -462,15 +462,15 @@ In *Stepping stones*, `DrawnNotes` in `src/judge/drawnnotes.ts` draws the notes 
 
 ### Calls drawn by lot
 
-In *Hide and seek*, `DrawnCalls` in `src/judge/drawncalls.ts` draws one tone at a time. The design says "at first two burrows, later five"; the rest are our choices:
+In *Hide and seek*, `DrawnCalls` in `src/judge/drawncalls.ts` gives one tone after the other. The user asked for "as many holes as the tones in an octave", one tone, and a guess (2026-12-29). The rest are our choices:
 
-* **Which tones:** only those of the song, at most five; if it has more, the most frequent ones. Level 1 has C, D and E, so there are never more than three burrows. We add no other tone, as the ear shall learn the song.
-* **How they grow:** first the lowest and the highest one, then three, then all. The further apart two tones are, the easier children tell which is higher (Stalinski et al., 2008). So level 1 has C and E, then C, D and E; a song with C to G has C and G, then E as well, then all five.
-* **How many:** 6 calls with two burrows, 8 with three, 10 with more. More burrows come only when all calls before are won. Level 1 thus has 14; the computer, which answers after 0.8 s, needs 80 s for them.
-* **A new burrow tells its tone.** At the first call with new burrows, all sound once from low to high, and then comes the call. Without that, nobody without absolute pitch could know the first one. They do so again after a break.
-* **A call with a mistake comes again**, as a phrase does above, but another tone may be drawn, or one would remember the answer. A missed tone counts three times as much in the lot. The same tone comes at most twice in a row, with two burrows three times.
-* **The help** is another one than for reading, as to show the key would be the answer: after two calls with a mistake in the same place, the burrows tell their tones before the call. Only a call without this help wins. After three wrong tones in a row, the animal looks out and its key is marked.
-* **Who only guesses** between two burrows is right every second time, so guessing leads through in the end, but takes about twice as long. We do not try to stop that.
+* **Which tones:** the eight white keys from middle C to the C above it, in each level. Each calls once, in an order drawn by lot, so none comes twice, and eight calls are a game.
+* **It gets easier by itself:** where an animal was found, nobody has to look any more. The last one is known without listening.
+* **A wrong key costs nothing.** What was found with wrong keys is found, and does not come again. So `Rounds`, "helped" and the offer of a break are not used here, and there is no help.
+* **Nobody gets stuck:** after eight wrong keys at one call, the animal comes out by itself and counts as found (`MOST_WRONG`). So also a child who always strikes the same key gets to the end. "Not sure" never counts as wrong.
+* **The sublevel is won when all eight are out,** however they were found: whoever only guesses wins it, too. It brings no star. That is the price of a game which a child without a trained ear can finish.
+* **How long it takes,** computed for a child at the microphone who strikes a key 1 s after each tone, 100 games each (`test/hideandseek.test.ts`): who knows the tones 31 s; who looks at each burrow once, and not where an animal is, 79 s in the middle and 109 s at most; who strikes any of the eight blindly 144 s in the middle and 193 s at most.
+* **A game kept by the first version** (up to 2026-12-29) begins anew. Whoever had won the sublevel has won it.
 
 ## What holds for any input
 

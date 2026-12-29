@@ -418,7 +418,9 @@ async function silent(page) {
   const device = values.device ?? "computer";
   await openRoom(page);
   if (values.mute) await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `if (location.protocol !== "about:") localStorage.setItem("piano-fox-voice", "off")` });
-  for (const name of ["eye", "ear", "beat", "phrases"].slice(["eye", "ear", "beat", "phrases"].indexOf(values.from === "listen" ? "eye" : values.from))) {
+  // NOTE: Not "ear": there, the fox says four very short phrases, and each only once.
+  const names = ["eye", "beat", "phrases"];
+  for (const name of names.slice(names.indexOf(values.from === "listen" ? "eye" : values.from))) {
     await openGame(page, name, device);
     await page.run("spoken.length = 0; gameEvents.length = 0");
     // NOTE: A click by the page itself, as the words may be gone just then.

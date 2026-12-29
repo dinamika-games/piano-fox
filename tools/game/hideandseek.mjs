@@ -1,18 +1,21 @@
 // Tries "Hide and seek" on the built page in Chrome:
 //
-// * play: the computer plays on its keys, without and with mistakes, to the end
+// * play: a child on the keys of the computer, one who knows every tone, one who guesses, and one who always strikes the same key: how long does
+//   it take to the end, and what does the fox say meanwhile?
+// * wrong: another burrow, a black key, and keys below and above the octave: what is to be seen?
 // * touch: a finger on the keys of the screen, on a burrow, and on the button which calls again
-// * look: whether all is on the screen, the buttons can be reached, and nothing tells beforehand which burrow it is
+// * look: whether all is on the screen, the buttons can be reached, and nothing tells which burrow it is
 // * hear: a recorded piano answers through the microphone, which also hears the game itself. The real network listens. Is the
 //   call ever taken for an answer, and how soon after it may the child play?
+// * guess: the same piano, played by a child who guesses, to the end
 //
-// Usage: npm run build && node tools/game/hideandseek.mjs [play] [touch] [look] [hear]
-//          [--piano knight] [--echo 0.12] [--calls 12] [--film DIRECTORY] [--pictures DIRECTORY]
-//   --echo      only for "hear": how much later than the page the microphone hears the game, in seconds
+// Usage: npm run build && node tools/game/hideandseek.mjs [play] [wrong] [touch] [look] [hear] [guess]
+//          [--piano knight] [--echo 0.12] [--film DIRECTORY] [--pictures DIRECTORY]
+//   --echo      only for "hear" and "guess": how much later than the page the microphone hears the game, in seconds
 //   --lane      another number for each one which runs beside this one
-//   --film      only: pictures of a game with one mistake on a phone, for a film (needs ffmpeg)
-//   --pictures  only: one picture for each device, for people; with --device phone-upright only that one
-// "hear" needs the tones of tools/decision/fetch.mjs. NOTE: Look at the load which is told: on a busy computer, the browser loses sound.
+//   --film      only: pictures of a whole game with some wrong keys on a phone, for a film (needs ffmpeg)
+//   --pictures  only: one picture for each device, for people
+// "hear" and "guess" need the tones of tools/decision/fetch.mjs. NOTE: Look at the load which is told: on a busy computer, the browser loses sound.
 
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -23,13 +26,14 @@ import { DEVICES, openPage, wait } from "./browser.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { piano: { type: "string", default: "knight" }, echo: { type: "string", default: "0.12" }, calls: { type: "string", default: "12" }, lane: { type: "string", default: "0" }, film: { type: "string" }, device: { type: "string" }, pictures: { type: "string" } },
+  options: { piano: { type: "string", default: "knight" }, echo: { type: "string", default: "0.12" }, lane: { type: "string", default: "0" }, film: { type: "string" }, pictures: { type: "string" } },
 });
 const isOnlyPictures = values.film !== undefined || values.pictures !== undefined;
 const isWanted = (name) => !isOnlyPictures && (positionals.length === 0 || positionals.includes(name));
-const CODES = { 60: "KeyA", 62: "KeyS", 64: "KeyD", 65: "KeyF", 67: "KeyG" };
+const OCTAVE = [60, 62, 64, 65, 67, 69, 71, 72];
+const CODES = Object.fromEntries("KeyA KeyW KeyS KeyE KeyD KeyF KeyT KeyG KeyY KeyH KeyU KeyJ KeyK KeyO KeyL".split(" ").map((code, i) => [60 + i, code]));
 /** The answers of the child, in seconds after the end of the call. */
-const AFTER = [0.02, 0.15, 0.3, 0.6, 1.2, -0.15];
+const AFTER = [0.02, 0.15, 0.3, 0.6, 1.2, -0.15, 0.6];
 let failed = 0;
 const tell = (isGood, text) => {
   if (!isGood) failed++;
@@ -43,10 +47,12 @@ const count = (event, more = "true") => `gameEvents.filter((one) => one.event ==
 const callNow = () => page.run(`gameEvents.filter(({ event }) => event === "begin").at(-1).keys[0][0]`);
 const press = (key) => page.run(`for (const type of ["keydown", "keyup"]) window.dispatchEvent(new KeyboardEvent(type, { code: ${JSON.stringify(CODES[key] ?? key)}, timeStamp: performance.now() }))`);
 try {
-  if (isWanted("play")) for (const player of ["right", "mistakes"]) await play(player);
+  if (isWanted("play")) for (const who of ["knows", "guesses", "same"]) await play(who);
+  if (isWanted("wrong")) await wrong();
   if (isWanted("touch")) await touch();
-  if (isWanted("look")) for (const device of Object.keys(DEVICES)) for (const tones of ["three", "five"]) await look(device, tones);
-  if (isWanted("hear")) await hear();
+  if (isWanted("look")) for (const device of Object.keys(DEVICES)) for (const still of [false, true]) await look(device, still);
+  if (isWanted("hear")) await hear(false);
+  if (isWanted("guess")) await hear(true);
   if (values.film !== undefined) await film(values.film);
   if (values.pictures !== undefined) await pictures(values.pictures);
 } finally {
@@ -54,56 +60,128 @@ try {
 }
 process.exitCode = failed > 0 ? 1 : 0;
 
+/**
+ * Runs in the page: a child which strikes a key `thinks` seconds after each call. "guesses": any key where no animal is seen yet, as it does not
+ * remember where the fox has just looked. `via`: on the keys of the computer, or on the recorded piano.
+ */
+function child(who, via, codes, octave, thinks) {
+  let next = 0;
+  let key;
+  let found = [];
+  window.struck = 0;
+  window.shownWords = [];
+  setInterval(() => {
+    const words = document.querySelector(".game .words:not([hidden])")?.textContent.trim();
+    if (words && words !== shownWords.at(-1)?.words) shownWords.push({ words });
+    else if (!words && shownWords.at(-1)?.words) shownWords.push({});
+    for (const { event, keys, how, end, at } of gameEvents.slice(next)) {
+      next++;
+      if (event === "begin") [[key]] = keys;
+      if (event === "over" && how === "won") found.push(key);
+      if (event !== "sounds") continue;
+      const any = octave.filter((one) => !found.includes(one));
+      const chosen = who === "knows" ? key : who === "same" ? 60 : any[Math.floor(Math.random() * any.length)];
+      struck++;
+      if (via === "piano") strikeAt(chosen, end + thinks);
+      else setTimeout(() => { for (const type of ["keydown", "keyup"]) dispatchEvent(new KeyboardEvent(type, { code: codes[chosen] })); }, 1000 * (end - at + thinks));
+    }
+  }, 20);
+}
+async function letPlay(who, via, thinks) {
+  await page.run(`(${child})(${JSON.stringify(who)}, ${JSON.stringify(via)}, ${JSON.stringify(CODES)}, ${JSON.stringify(OCTAVE)}, ${thinks})`);
+}
+
+/** What came of a game which a child has played, and what was to be read. */
+async function outcome() {
+  const events = await page.run("gameEvents");
+  const words = (await page.run("shownWords")).flatMap(({ words }) => words ?? []);
+  const hows = (event) => events.filter((one) => one.event === event).map(({ how }) => how);
+  return { seconds: (events.filter(({ event }) => event === "over").at(-1)?.at ?? NaN) - events[0].at, struck: await page.run("struck"), hows: hows("verdict"), overs: hows("over"), words };
+}
+
 async function problems() {
   const all = await page.run("problems");
   return all.length === 0 ? "" : `; ${all.join("; ")}`;
 }
 
-async function play(player) {
-  await page.open("computer", { game: "burrows", tones: "three", player });
+async function play(who) {
+  await page.open("computer", { game: "burrows", player: "you" });
   await page.untilPlaying();
-  const isDone = await until(count("over", `one.how === "all won"`), 240);
-  const events = await page.run("gameEvents");
-  const overs = events.filter(({ event }) => event === "over").map(({ how }) => how);
-  const mistakes = events.filter(({ how }) => how === "mistake").length;
-  const [from, to] = [events[0].at, events.at(-1).at];
+  await letPlay(who, "keys", 1);
+  const isDone = await until(count("over", `one.how === "all won"`), 260);
+  await wait(0.8);
+  const { seconds, struck, hows, overs, words } = await outcome();
   const more = await problems();
-  tell(isDone && more === "" && (player === "right" ? overs.length === 14 && mistakes === 0 : mistakes > 0), `play, ${player}: ${overs.length} calls, ${mistakes} mistakes, ${isDone ? "all found" : "not to the end"} in ${(to - from).toFixed(0)} s${more}`);
+  // Each phrase once at most.
+  const isShort = words.length <= 4 && new Set(words).size === words.length;
+  tell(isDone && isShort && overs.length === OCTAVE.length && (who !== "knows" || !hows.includes("mistake")) && more === "", `play, ${who}: ${struck} keys, ${overs.length} calls, ${isDone ? "all found" : "not to the end"} ${seconds.toFixed(0)} s after the beginning; the fox said ${words.join(" ")}${more}`);
+}
+
+async function wrong() {
+  await page.open("computer", { game: "burrows", player: "you" });
+  await page.untilPlaying();
+  await until(count("ask"));
+  const call = await callNow();
+  /** What is to be seen: whether there is an arrow and where it points, and over which part of the keys the fox stands. */
+  const seen = () => page.run(`(() => {
+    const arrow = document.querySelector(".hide-arrow");
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const keys = box(".screen-keys");
+    const fox = box(".game-fox");
+    return { arrow: arrow.hidden ? "none" : arrow.getBoundingClientRect().x < innerWidth / 2 ? "left" : "right", fox: ((fox.x + fox.width / 2 - keys.x) / keys.width) * 8, animals: document.querySelectorAll(".hide-row img").length - 8, sign: document.querySelectorAll(".hide-lit, .hide-shown, .hide-played").length };
+  })()`);
+  const other = OCTAVE.find((key) => key !== call);
+  const cases = [[other, "none"], [61, "none"], [74, "right"]];
+  // The arrows of the keyboard move the keys by an octave: from there, the lowest one is an octave too low.
+  for (const [key, arrow] of [...cases, ["low", "left"]]) {
+    const before = await page.run(count("sounds"));
+    if (key === "low") await press("ArrowLeft");
+    await press(key === "low" ? CODES[62] : key);
+    // The octave of the asked key is known only when nothing else came for 0.6 s.
+    await until(`${count("verdict")} > ${cases.findIndex(([one]) => one === key) < 0 ? cases.length : cases.findIndex(([one]) => one === key)}`, 3);
+    await wait(0.8);
+    const now = await seen();
+    const isThere = arrow !== "none" ? now.fox < 0 : Math.abs(now.fox - (key === 61 ? 1 : OCTAVE.indexOf(key) + 0.5)) < 0.8;
+    const isAgain = await until(`${count("sounds")} > ${before}`, 4);
+    tell(now.arrow === arrow && isThere && now.animals === 0 && now.sign === 0 && isAgain, `wrong, ${key}: arrow ${now.arrow}, the fox at ${now.fox.toFixed(1)} keys, ${now.animals} animals, the call ${isAgain ? "comes again" : "does not come again"}`);
+    await wait(1.5);
+  }
+  await press("ArrowRight");
+  await press(call);
+  tell(await until(count("over", `one.how === "won"`), 3), `wrong: and then the right one is found${await problems()}`);
 }
 
 async function touch() {
-  await page.open("phone", { game: "burrows", tones: "three", player: "you" });
+  await page.open("phone", { game: "burrows", player: "you" });
   await page.untilPlaying();
   await page.send("Emulation.setTouchEmulationEnabled", { enabled: true });
-  const tap = async (selector) => {
-    const { x, y } = await page.run(`(() => { const box = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: box.x + box.width / 2, y: box.y + 0.8 * box.height }; })()`);
+  const tapAt = async ({ x, y }) => {
     await page.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
     await wait(0.08);
     await page.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   };
+  const middleOf = (selector, i = 0) => page.run(`(() => { const box = document.querySelectorAll(${JSON.stringify(selector)})[${i}].getBoundingClientRect(); return { x: box.x + box.width / 2, y: box.y + 0.8 * box.height }; })()`);
   await until(count("ask"));
-  await tap(".hide-again");
+  await tapAt(await middleOf(".hide-again"));
   const isAgain = await until(count("sounds", `one.why === "again"`), 3);
   await wait(1.2);
   await press("Space");
   const isAgainBySpace = await until(`${count("sounds", `one.why === "again"`)} === 2`, 3);
   tell(isAgain && isAgainBySpace && (await page.run(count("verdict"))) === 0, `touch: the button and the space bar call again, and nothing counts`);
   await wait(1.2);
-  await tap(`[data-key="${await callNow()}"]`);
+  await tapAt(await middleOf(`[data-key="${await callNow()}"]`));
   tell(await until(count("over", `one.how === "won"`), 3), "touch: a finger on the right key finds it");
   await until(`${count("ask")} > 1`);
-  // A burrow stands for its key. The burrows lie from the highest to the lowest.
-  const call = await callNow();
-  await tap(`.hide-burrow:nth-of-type(${call === 64 ? 2 : 4}) .hide-touch`);
+  await tapAt(await middleOf(".hide-touch", OCTAVE.indexOf(await callNow())));
   const isFound = await until(count("over") + " > 1", 3);
   tell(isFound && (await problems()) === "", `touch: a finger on the right burrow finds it${await problems()}`);
   await page.send("Emulation.setTouchEmulationEnabled", { enabled: false });
 }
 
-async function look(device, tones) {
-  await page.open(device, { game: "burrows", tones, player: "you", still: tones === "five" });
+async function look(device, still) {
+  await page.open(device, { game: "burrows", player: "you", still });
   await page.untilPlaying();
-  await until(count("ask"));
+  const isSounding = await until(`document.querySelector(".hide-sounds") !== null`);
   const bad = await page.run(`(() => {
     const bad = [];
     const { innerWidth: width, innerHeight: height } = window;
@@ -114,28 +192,30 @@ async function look(device, tones) {
       if (box.left < -1 || box.right > width + 1 || box.top < 0 || box.bottom > height + 1) bad.push(name + " is not on the screen");
       const hit = document.elementFromPoint(box.x + box.width / 2, box.y + 0.8 * box.height);
       if (!one.contains(hit)) bad.push(name + " is covered");
-      if (box.width < 40 && (name === "the button" || one.classList.contains("hide-key"))) bad.push(name + " is narrow: " + box.width.toFixed(0));
+      if (box.width < 40 && !one.classList.contains("screen-key-black")) bad.push(name + " is narrow: " + box.width.toFixed(0));
     }
-    const burrows = [...document.querySelectorAll(".hide-burrow > img")].map((one) => one.getBoundingClientRect());
-    for (const box of burrows) if (box.left < -1 || box.right > width + 1 || box.top < 40) bad.push("a burrow is not on the screen");
-    const fox = document.querySelector(".game-fox").getBoundingClientRect();
-    if (fox.width === 0) bad.push("no fox");
-    if (document.querySelector(".hide-hole > *, .hide-shown, .hide-lit, .hide-arrow") !== null) bad.push("something tells the answer");
+    if (Object.keys(seen).length !== 14) bad.push("not 13 keys");
+    const burrows = [...document.querySelectorAll(".hide-row img")].map((one) => one.getBoundingClientRect());
+    if (burrows.length !== 8 || new Set(burrows.map(({ top, width }) => top.toFixed(0) + " " + width.toFixed(0))).size !== 1) bad.push("not eight equal burrows in a row");
+    const whites = [...document.querySelectorAll(".screen-key-white")].map((one) => one.getBoundingClientRect());
+    burrows.forEach((box, i) => {
+      if (Math.abs(box.x + box.width / 2 - whites[i].x - whites[i].width / 2) > 3) bad.push("burrow " + i + " is not over its key");
+    });
+    const words = document.querySelector(".game-message > span");
+    if (words !== null && !words.hidden) {
+      const [a, b] = [words, document.querySelector(".hide-again")].map((one) => one.getBoundingClientRect());
+      if (a.right > width || (a.right > b.left && a.bottom > b.top && a.top < b.bottom)) bad.push("the words do not fit");
+    }
+    if (!document.querySelector(".hide-arrow").hidden || document.querySelector(".hide-lit, .hide-shown") !== null) bad.push("something tells the answer");
     return bad;
   })()`);
-  // The same moment of a wrong tone: the arrow, and no animal.
-  const call = await callNow();
-  await press(call === 60 ? 64 : 60);
-  const isTold = await until(`document.querySelector(".hide-arrow") !== null && document.querySelector(".hide-hole > *") === null`, 3);
-  const isCompared = await until(count("sounds", `one.why === "compare"`), 4);
-  if (!isTold || !isCompared) bad.push("a wrong tone is not explained");
-  const words = await page.run(`(() => { const box = document.querySelector(".game-message > span").getBoundingClientRect(); return box.right <= innerWidth && box.bottom <= innerHeight && box.height < 60; })()`);
-  if (!words) bad.push("the words do not fit");
+  if (!isSounding) bad.push("no call");
+  // On a turned device, the places are others, and all is still there.
   const more = await problems();
-  tell(bad.length === 0 && more === "", `look, ${device}, ${tones}${tones === "five" ? ", with less motion" : ""}: ${bad.length === 0 ? "all is in its place" : bad.join(", ")}${more}`);
+  tell(bad.length === 0 && more === "", `look, ${device}${still ? ", with less motion" : ""}: ${bad.length === 0 ? "all is in its place" : bad.join(", ")}${more}`);
 }
 
-async function hear() {
+async function hear(guesses) {
   const { Piano } = await import("../decision/tones.mjs");
   const { load: loadCode } = await import("../tuning/network.mjs");
   const { PIANO_STORAGE_KEY } = await loadCode("src/hearing/pianostore.ts");
@@ -148,15 +228,24 @@ async function hear() {
     piano.play(sound, RATE, { seconds: at, key, layer, held: 0.7 });
     return sound;
   };
-  const tones = Object.fromEntries([60, 62, 64].map((key) => [key, play(key, 1.6, 0)]));
+  const tones = Object.fromEntries(OCTAVE.map((key) => [key, play(key, 1.6, 0)]));
   const gain = 0.4 / Math.max(...Object.values(tones).map((sound) => sound.reduce((most, value) => Math.max(most, Math.abs(value)), 0)));
   const levels = [60, 62, 64, 65, 67].map((key) => measureKey(play(key, samplesNeeded(RATE) / RATE, 0.005).map((value) => value * gain), RATE, key).level);
   const stored = { version: 1, cents: 0, certainty: 1, level: median(levels.filter((level) => level !== undefined)), measuredAt: 0 };
   const texts = Object.fromEntries(Object.entries(tones).map(([key, sound]) => [key, Buffer.from(sound.map((value) => value * gain).buffer).toString("base64")]));
   const { identifier } = await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${loopBack})(${JSON.stringify(PIANO_STORAGE_KEY)}, ${JSON.stringify(stored)}, ${JSON.stringify(texts)}, ${Number(values.echo)})` });
-  await page.open("computer", { game: "burrows", tones: "three", player: "you", microphone: true });
+  await page.open("computer", { game: "burrows", player: "you", microphone: true });
   await until(`gameEvents.length > 0`, 60);
-  const wanted = Number(values.calls);
+  if (guesses) {
+    await letPlay("guesses", "piano", 1);
+    const isDone = await until(count("over", `one.how === "all won"`), 260);
+    await wait(0.8);
+    const { seconds, struck, hows, words } = await outcome();
+    await page.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+    const of = (how) => hows.filter((one) => one === how).length;
+    return tell(isDone && words.length <= 4, `guess, ${values.piano}: ${struck} strikes, ${of("mistake")} empty, ${of("right")} found, ${of("unsure")} not sure, ${isDone ? "all found" : "not to the end"} after ${seconds.toFixed(0)} s; the fox said ${words.join(" ")}; ${load()}${await problems()}`);
+  }
+  const wanted = OCTAVE.length;
   const results = [];
   for (let i = 0; i < wanted; i++) {
     const after = AFTER[i % AFTER.length];
@@ -185,11 +274,6 @@ async function hear() {
     results.push({ after, ...result });
     console.log(`     answer ${after} s after the end of the call ${result.key}: ${result.over}, after ${result.calls} call${result.calls === 1 ? "" : "s"}; ${result.verdicts.join(", ")}; ${load()}`);
   }
-  // Nobody answers for a while: nothing counts, and it does not call again because of its own sound.
-  await until(`${count("begin")} > ${wanted} && gameEvents.at(-1).event === "ask"`, 30);
-  await wait(4.5);
-  const silent = await page.run(`gameEvents.slice(gameEvents.findLastIndex(({ event }) => event === "begin")).map(({ event }) => event).join()`);
-  tell(silent === "begin,sounds,ask", `hear, ${values.piano}: 4.5 s without an answer: ${silent}`);
   const heard = await page.run("({ ...looped, delay: undefined })");
   await page.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
   const blamed = results.filter(({ hows }) => hows.includes("mistake")).length;
@@ -263,16 +347,15 @@ function loopBack(storageKey, stored, texts, delay) {
   };
 }
 
-/** The first call is missed once, and the next one found: with all what a child sees. */
+/** A whole game: some wrong keys at the first calls, then all are found. */
 async function film(directory) {
   mkdirSync(directory, { recursive: true });
-  await page.open("phone", { game: "burrows", tones: "three", player: "you", seed: 2 });
-  const { width, height } = DEVICES.phone;
-  await page.resize({ width, height, dots: 1.5 });
+  await page.open("phone", { game: "burrows", player: "you", seed: 2 });
+  await page.resize({ ...DEVICES.phone, dots: 1.5 });
   await page.untilPlaying();
   const list = [];
   const began = performance.now();
-  // Beside the pictures, by itself, a child plays.
+  // Beside the pictures, by itself, a child plays: another burrow, a key which is too high, a black one.
   await page.run(`void (async () => {
     const own = () => gameEvents.slice(gameEvents.findLastIndex(({ event }) => event === "begin"));
     const codes = ${JSON.stringify(CODES)};
@@ -283,15 +366,16 @@ async function film(directory) {
       await new Promise((resolve) => setTimeout(resolve, 50));
       const [begin] = own();
       const sounds = own().filter(({ event }) => event === "sounds").at(-1);
-      if (sounds === undefined || sounds === answered || own().some(({ event }) => event === "over")) continue;
-      if (!own().some(({ event }) => event === "ask")) continue;
+      if (sounds === undefined || sounds === answered || !own().some(({ event }) => event === "ask") || own().some(({ event }) => event === "over")) continue;
       answered = sounds;
-      await new Promise((resolve) => setTimeout(resolve, sounds.why === undefined ? 900 : 2600));
+      await new Promise((resolve) => setTimeout(resolve, 900));
       const [[key]] = begin.keys;
-      press(calls++ === 0 ? (key === 60 ? 64 : 60) : key);
+      press({ 0: key === 67 ? 62 : 67, 2: 74, 4: 63 }[calls++] ?? key);
     }
   })()`);
-  while (performance.now() - began < 24_000) {
+  let endsAt = 60_000;
+  while (performance.now() - began < endsAt) {
+    if (endsAt === 60_000 && (await page.run(count("over", `one.how === "all won"`))) > 0) endsAt = performance.now() - began + 3000;
     const name = `${String(list.length).padStart(4, "0")}.jpg`;
     const at = performance.now();
     const { data } = await page.send("Page.captureScreenshot", { format: "jpeg", quality: 90, optimizeForSpeed: true });
@@ -300,33 +384,27 @@ async function film(directory) {
   }
   writeFileSync(join(directory, "list.txt"), `${list.map(({ name, at }, i) => `file '${name}'\nduration ${(((list[i + 1]?.at ?? at + 100) - at) / 1000).toFixed(4)}`).join("\n")}\n`);
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-i", join(directory, "list.txt"), "-vf", "fps=25", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "34", "-deadline", "good", "-cpu-used", "4", join(directory, "film.webm")]);
-  console.log(`${list.length} pictures in 24 s, ${load()}: ${join(directory, "film.webm")}`);
+  console.log(`${list.length} pictures in ${((performance.now() - began) / 1000).toFixed(0)} s, ${load()}: ${join(directory, "film.webm")}`);
 }
 
-/** The computer: a burrow tells its tone. The phone sideways: after a wrong tone. Upright: found. */
+/** The computer: the call sounds. The phone sideways: a key too high. Upright: found. Before, some animals were found. */
 async function pictures(directory) {
   mkdirSync(directory, { recursive: true });
-  const save = async (name) => writeFileSync(join(directory, `${name}.png`), await page.picture());
-  const all = values.device !== undefined ? [[values.device, "three"]] : [["computer", "five"], ["phone", "three"], ["phone-upright", "three"]];
-  for (const [device, tones] of all) {
-    // To the last burrows.
-    await page.open(device, { game: "burrows", tones, player: "right", seed: 4 });
+  for (const [device, found] of [["computer", 2], ["phone", 3], ["phone-upright", 4]]) {
+    await page.open(device, { game: "burrows", player: "you", seed: 4 });
     await page.untilPlaying();
-    const stages = tones === "five" ? 14 : 6;
-    await until(`${count("over")} >= ${stages} && gameEvents.at(-1).event !== "over"`, 200);
-    if (device === "computer") await until(`document.querySelectorAll(".hide-tells").length > 0 && document.querySelector(".hide-tells") === document.querySelectorAll(".hide-burrow")[1]`, 10);
-    if (device === "phone-upright") {
-      await until(`document.querySelector(".hide-out") !== null`, 20);
-      await wait(0.5);
+    for (let i = 0; i < found; i++) {
+      await until(`${count("ask")} > ${i}`);
+      await press(await callNow());
+      await until(`${count("over")} > ${i}`);
     }
-    if (device === "phone") {
-      await page.open(device, { game: "burrows", tones, player: "you", seed: 4 });
-      await page.untilPlaying();
-      await until(count("ask"));
-      await press((await callNow()) === 60 ? 64 : 60);
-      await until(`document.querySelector(".hide-calls") !== null`, 6);
-      await wait(0.2);
+    if (device === "computer") await until(`document.querySelector(".hide-sounds") !== null && ${count("begin")} > ${found}`);
+    else if (device === "phone") {
+      await until(`${count("ask")} > ${found}`);
+      await wait(1.5);
+      await press(74);
     }
-    await save(device);
+    await wait(0.9);
+    writeFileSync(join(directory, `${device}.png`), await page.picture());
   }
 }

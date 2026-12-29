@@ -239,9 +239,9 @@ A bare test page, no game (§9). It answers the biggest risk.
   - The song of level 1 has no eighths. For the small hurdles, choose *World 3* as the music
   - 👤 Missing before the box is ticked: children who clap in a room, and the Galaxy A15
 - [ ] **Hide and seek**
-  - `src/games/hideandseek.ts`, to be tried on `games.html`, also on a phone held upright. How it works and what we measured: [docs/GAMES.md](docs/GAMES.md#hide-and-seek); which tones call, and what we assumed for a level with three tones: [docs/REPETITION.md](docs/REPETITION.md#calls-drawn-by-lot)
-  - Below the keys from the lowest to the highest tone, the whole piano is shown small, so that one finds them on the real one
-  - 👤 Missing before the box is ticked: children, a real piano with a real loudspeaker and microphone, and the Galaxy A15. Watch whether they understand without reading that a burrow belongs to a key, whether a tone of 0.5 s is long enough, and whether they often play during the call
+  - `src/games/hideandseek.ts`, to be tried on `games.html`, also on a phone held upright. How it works and what we measured: [docs/GAMES.md](docs/GAMES.md#hide-and-seek); which tones call, and who wins: [docs/REPETITION.md](docs/REPETITION.md#calls-drawn-by-lot)
+  - Made anew and much simpler on 2026-12-29, as the user found the first version too chaotic: eight burrows, one tone, a guess, four short phrases
+  - 👤 Missing before the box is ticked: children, a real piano with a real loudspeaker and microphone, and the Galaxy A15. Watch whether they understand without reading that a burrow belongs to a key, whether they find the octave on a real piano by the arrow alone, whether guessing among eight is fun or too long, and whether a tone of 0.5 s is long enough
 - [ ] **The run**
   - `src/games/therun.ts`, to be tried on `games.html`, also on a phone held upright. How it shows tone and time as two things, and what we measured: [docs/GAMES.md](docs/GAMES.md#the-run)
   - The song of level 1 has no eighths. For quick notes and two staffs, choose *World 3* as the music

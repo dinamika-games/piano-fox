@@ -220,7 +220,5 @@ async function corner() {
   await wait(3);
   await press("KeyS");
   await wait(0.3);
-  const called = await shown();
-  const colour = await page.run(`(() => { const { color, backgroundColor } = getComputedStyle(document.querySelector(".heard")); return color + backgroundColor; })()`);
-  tell(called.corner === "Heard last: D4" && colour === colours, `corner, Hide and seek: ${called.corner}, in the same colour as always`);
+  tell(await page.run(`!document.querySelector(".heard").checkVisibility()`), "corner, Hide and seek: there is none, as the fox runs to the key which was heard");
 }

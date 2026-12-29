@@ -1,26 +1,25 @@
-// "Hide and seek": which tones call, when an answer counts, when the call comes again, and where the burrows are.
+// "Hide and seek": which tone calls, when an answer counts, when the call comes again, that everybody reaches the end, and where the burrows are.
 
 import { describe, expect, it } from "vitest";
 import { Frame, type Status } from "../src/game/frame.ts";
 import type { Game, GameEvent } from "../src/game/game.ts";
 import { type Part, rulesOf } from "../src/game/rules.ts";
-import { type BurrowPlan, planBurrows } from "../src/games/burrows.ts";
+import { placeOf, planBurrows } from "../src/games/burrows.ts";
 import { randomNumbers } from "../src/games/seed.ts";
 import type { Played, Source } from "../src/input/played.ts";
-import { callPassage, DrawnCalls, stagesOf, tonesToCall } from "../src/judge/drawncalls.ts";
-import { passageOfKeys } from "../src/judge/passage.ts";
+import { DrawnCalls, MOST_WRONG, OCTAVE } from "../src/judge/drawncalls.ts";
 import { Timekeeper } from "../src/judge/timekeeper.ts";
 import { Air } from "../src/sound/air.ts";
 
-const THREE = [60, 62, 64];
-const FIVE = [60, 62, 64, 65, 67];
 /** In seconds, at the 80 beats a minute of the game: one tone. */
-const TONE = 0.75;
+const TONE = 0.525;
+/** As in the game: until the next call, one sees who was found. */
+const SEEN = 1.7;
 
 type Sounds = GameEvent & { what: "sounds" };
 
 /** A made-up child, who only sees what a game is told: `plays` is asked at each turn, and gives what it strikes, and how long after the end of the last tone. */
-function open({ tones = THREE, seed = 1, source = "computer keys" as Source, plays = (() => []) as (call: number, sounds: Sounds, count: number) => { key: number | "clap"; after: number }[], state = undefined as unknown } = {}) {
+function open({ seed = 1, source = "computer keys" as Source, plays = (() => []) as (call: number, sounds: Sounds, count: number) => { key: number | "clap"; after: number }[], state = undefined as unknown } = {}) {
   const clock = { currentTime: 0, state: "running" as AudioContextState, outputLatency: 0 };
   const parts: Part[] = [];
   const events: { at: number; event: GameEvent }[] = [];
@@ -32,7 +31,7 @@ function open({ tones = THREE, seed = 1, source = "computer keys" as Source, pla
   let status: Status["is"] = "waiting";
   let turns = 0;
   const air = new Air(clock, () => () => {}, { onDeaf: (all) => (spans = all), onTick() {}, onTicking() {} });
-  const rules = rulesOf({ kind: "ear", drawn: { tones, random: randomNumbers(seed) }, tempo: 80 }, state);
+  const rules = rulesOf({ kind: "ear", drawn: { tones: OCTAVE, random: randomNumbers(seed) }, tempo: 80 }, state);
   const strike = (key: Played["what"], seconds: number) => coming.push({ what: key, seconds, certainty: 1, source });
   const game: Game = {
     begin(part) {
@@ -48,7 +47,7 @@ function open({ tones = THREE, seed = 1, source = "computer keys" as Source, pla
     },
     over(change) {
       changes.push(change);
-      return 1;
+      return SEEN;
     },
   };
   const frame = new Frame({
@@ -89,77 +88,45 @@ function open({ tones = THREE, seed = 1, source = "computer keys" as Source, pla
 }
 const callIn = (part: Part) => (part.passage.notes[0].keys as number[])[0];
 const right = (call: number) => [{ key: call, after: 0.5 }];
+const wrongOf = (call: number) => (call === 60 ? 64 : 60);
 
-describe("which tones call", () => {
-  it("takes the tones of the song, at most five, from low to high", () => {
-    expect(tonesToCall([64, 62, 60, 64, 62, 60, 60])).toEqual(THREE);
-    expect(tonesToCall([60, 60, 62, 62, 64, 64, 65, 65, 67, 67, 72])).toEqual(FIVE);
-  });
-
-  it("begins with the lowest and the highest one, and ends with all", () => {
-    expect(stagesOf([60])).toEqual([[60]]);
-    expect(stagesOf([60, 62])).toEqual([[60, 62]]);
-    expect(stagesOf(THREE)).toEqual([[60, 64], THREE]);
-    expect(stagesOf([60, 62, 64, 65])).toEqual([[60, 65], [60, 64, 65], [60, 62, 64, 65]]);
-    expect(stagesOf(FIVE)).toEqual([[60, 67], [60, 64, 67], FIVE]);
-  });
-
-  it.each([1, 2, 3, 4, 5])("never calls one without a burrow, nor the same one again and again (seed %i)", (seed) => {
-    const one = open({ tones: FIVE, seed, plays: right });
-    one.run(600, () => one.status === "done");
+describe("which tone calls", () => {
+  it.each([1, 2, 3, 4, 5])("each of the eight, once, in an order drawn by lot (seed %i)", (seed) => {
+    const one = open({ seed, plays: right });
+    one.run(100, () => one.status === "done");
     expect(one.status).toBe("done");
-    for (const part of one.parts) expect(part.tones?.now).toContain(callIn(part));
-    const stages = [2, 3, 5].map((count) => one.parts.filter(({ tones }) => tones?.now.length === count));
-    expect(stages.map((parts) => parts.length)).toEqual([6, 8, 10]);
-    for (const parts of stages) {
-      const calls = parts.map(callIn);
-      const most = parts[0].tones!.now.length === 2 ? 3 : 2;
-      expect(calls.some((key, i) => i >= most && calls.slice(i - most, i).every((other) => other === key))).toBe(false);
+    const calls = one.parts.map(callIn);
+    expect([...calls].sort()).toEqual(OCTAVE);
+    expect(calls).not.toEqual(OCTAVE);
+    expect(one.parts.map(({ found }) => found)).toEqual(calls.map((_, i) => calls.slice(0, i).sort()));
+    expect(one.changes).toEqual([...Array(7).fill("won"), "all won"]);
+    expect(one.parts.at(-1)?.progress).toEqual({ won: 7, of: 8 });
+  });
+
+  it("begins anew if what was kept is damaged, or from the first version of the game", () => {
+    const first = { stage: 1, rounds: { open: [3, 4, 5], helped: [0, 0, 0, 1, 0, 0, 0, 0], keys: Array(8).fill(false), offer: true }, keys: [60, 64], missed: [0, 1, 0] };
+    for (const state of [null, 3, first, { open: [61] }, { open: [60, 60] }, { open: "60" }]) {
+      const { passage, progress } = new DrawnCalls({ tones: OCTAVE }, state);
+      expect(passage).toBeDefined();
+      expect(progress).toEqual({ won: 0, of: 8 });
     }
   });
 
-  it("calls a missed tone more often", () => {
-    const calls = new DrawnCalls({ tones: THREE, random: randomNumbers(5) }, { stage: 1, rounds: undefined, keys: [60], missed: [0, 3, 0] });
-    let count = 0;
-    for (let i = 0; i < 300; i++) {
-      const [key] = calls.step.do === "ask" ? (calls.step.passage.notes[0].keys as number[]) : [];
-      if (key === 62) count++;
-      calls.hear({ what: "end", ending: { won: false, verdicts: [], mistakes: [], open: [], played: [], until: 0 } });
-      if (calls.step.do === "offer") calls.goOn();
-    }
-    expect(count).toBeGreaterThan(120);
-  });
-
-  it("begins anew if what was kept is damaged", () => {
-    for (const state of [null, 3, { stage: 7 }, { stage: 1, keys: [61], missed: ["a"], rounds: {} }, { stage: -1 }]) {
-      const { step, tones, progress } = new DrawnCalls({ tones: THREE }, state);
-      expect(step.do).toBe("ask");
-      expect(tones.length).toBeGreaterThan(1);
-      expect(progress.of).toBe(14);
-    }
+  it("goes on from what was kept", () => {
+    const one = open({ plays: right });
+    one.run(100, () => one.changes.length === 3);
+    const again = open({ plays: right, state: one.states.at(-1), seed: 9 });
+    expect(again.parts[0].progress).toEqual({ won: 3, of: 8 });
+    again.run(100, () => again.status === "done");
+    expect([...one.parts.slice(0, 3), ...again.parts].map(callIn).sort()).toEqual(OCTAVE);
   });
 });
 
 describe("the call and the answer", () => {
-  it("each burrow tells its tone when it is new, and then there is only the call", () => {
-    const one = open({ plays: right });
-    one.run(400, () => one.status === "done");
-    const told = one.calls().map(({ passage }) => passage.notes.length);
-    expect(told).toEqual([3, 1, 1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1, 1]);
-    expect(one.calls()[0].passage.notes.map(({ keys }) => keys)).toEqual([[60], [64], [callIn(one.parts[0])]]);
-    expect(one.changes.every((change) => change === "won" || change === "all won")).toBe(true);
-    expect(one.parts.at(-1)?.progress).toEqual({ won: 13, of: 14 });
-  });
-
-  it.each(["computer keys", "screen", "midi"] as const)("%s: an answer during the call counts, but not one before it can be recognized", (source) => {
+  it.each(["computer keys", "screen", "midi"] as const)("%s: an answer during the call counts", (source) => {
     const early = open({ source, plays: (key) => [{ key, after: -0.4 * TONE }] });
-    early.run(60);
-    expect(early.hows().length).toBeGreaterThan(8);
-    expect(new Set(early.hows())).toEqual(new Set(["right"]));
-    // While the burrows tell their tones, one may play along.
-    const along = open({ source, plays: (_, { passage }) => (passage.notes.length > 1 ? [{ key: 60, after: -3.2 * TONE }, { key: 64, after: -2.2 * TONE }] : []) });
-    along.run(6);
-    expect(along.hows()).toEqual([]);
+    early.run(60, () => early.status === "done");
+    expect(early.hows()).toEqual(Array(8).fill("right"));
   });
 
   it("the microphone: the call is never the answer, an answer right after it counts, and one during it costs nothing", () => {
@@ -168,10 +135,9 @@ describe("the call and the answer", () => {
     itself.run(6);
     expect(itself.hows()).toEqual([]);
     const after = open({ source: "microphone", plays: (key) => [{ key, after: 0.3 }] });
-    after.run(60);
-    expect(after.hows().length).toBeGreaterThan(6);
-    expect(new Set(after.hows())).toEqual(new Set(["right"]));
-    // It was lost, so the call comes again by itself, and the phrase is won all the same.
+    after.run(60, () => after.status === "done");
+    expect(after.hows()).toEqual(Array(8).fill("right"));
+    // It was lost, so the call comes again by itself.
     const during = open({ source: "microphone", plays: (key, _, count) => [{ key, after: count === 0 ? -0.3 : 0.5 }] });
     during.run(20, () => during.changes.length > 0);
     expect(during.calls().map(({ why }) => why)).toEqual([undefined, "again"]);
@@ -181,14 +147,14 @@ describe("the call and the answer", () => {
   it("the microphone: if something was struck during the call, it soon calls again, but only once", () => {
     const one = open({ source: "microphone" });
     one.run(6, () => one.calls().length > 0);
-    // First its own tones, as late as the loudspeaker may be.
-    const [{ beat, passage }] = one.calls();
-    for (const { start } of passage.notes) one.frame.addOnset(beat.secondsAt(start) + 0.2);
+    // First its own tone, as late as the loudspeaker may be.
+    const [{ beat }] = one.calls();
+    one.frame.addOnset(beat.start + 0.2);
     one.run(6);
     expect(one.calls()).toHaveLength(1);
     const during = open({ source: "microphone" });
-    during.run(beat.secondsAt(3) + 0.4);
-    during.frame.addOnset(beat.secondsAt(3) + 0.45);
+    during.run(beat.start + 0.4);
+    during.frame.addOnset(beat.start + 0.45);
     during.run(3.5);
     expect(during.calls().map(({ why }) => why)).toEqual([undefined, "again"]);
     const [, again] = during.calls();
@@ -200,7 +166,7 @@ describe("the call and the answer", () => {
 
   it("calls again as often as one likes, by the space bar, too, and that is no mistake", () => {
     const one = open();
-    one.run(6);
+    one.run(3);
     const [first] = one.calls();
     for (let i = 0; i < 5; i++) {
       if (i % 2 === 0) one.frame.again();
@@ -211,7 +177,7 @@ describe("the call and the answer", () => {
     expect(again).toHaveLength(5);
     for (const { why, passage } of again) {
       expect(why).toBe("again");
-      expect(passage.notes.map(({ keys }) => keys)).toEqual([first.passage.notes.at(-1)?.keys]);
+      expect(passage).toEqual(first.passage);
     }
     expect(one.hows()).toEqual([]);
     one.strike(callIn(one.parts[0]), one.clock.currentTime);
@@ -221,9 +187,9 @@ describe("the call and the answer", () => {
 
   it("does not call twice at once, nor before its turn", () => {
     const one = open();
-    one.run(1);
+    one.run(0.5);
     one.frame.again();
-    one.run(4);
+    one.run(2.5);
     expect(one.calls()).toHaveLength(1);
     one.frame.again();
     one.run(0.3);
@@ -240,39 +206,24 @@ describe("the call and the answer", () => {
     expect(one.status).toBe("playing");
   });
 
-  it("after a wrong tone, sounds it and then the call, and waits a moment for who corrects itself at once", () => {
-    const wrongOf = (call: number) => (call === 60 ? 64 : 60);
-    const one = open({ plays: (call, _, count) => (count === 0 ? [{ key: wrongOf(call), after: 0.5 }] : []) });
-    one.run(8);
-    const call = callIn(one.parts[0]);
-    const [, compared] = one.calls();
-    expect(compared.why).toBe("compare");
-    expect(compared.passage.notes.map(({ keys }) => keys)).toEqual([[wrongOf(call)], [call]]);
+  it.each([["another burrow", undefined], ["a black key", 61], ["too low", 48], ["too high", 74]])("after a wrong key (%s), the same tone sounds again, and nothing else", (_, key) => {
+    const one = open({ plays: (call, __, count) => (count === 0 ? [{ key: key ?? wrongOf(call), after: 0.5 }] : count === 1 ? right(call) : []) });
+    one.run(8, () => one.changes.length > 0);
+    const [first, again] = one.calls();
+    expect(one.calls()).toHaveLength(2);
+    expect(again.passage).toEqual(first.passage);
+    expect(one.hows()).toEqual(["mistake", "right"]);
+    const [mistake] = one.events.flatMap(({ event }) => (event.what === "verdict" ? [event] : []));
+    expect(mistake.distance?.heard).toBe(key ?? wrongOf(callIn(one.parts[0])));
+    // It is found all the same, and does not come again.
+    expect(one.changes).toEqual(["won"]);
+  });
+
+  it("the microphone hears who tries the next key at once, without waiting for the tone", () => {
     const quick = open({ source: "microphone", plays: (call, _, count) => (count === 0 ? [{ key: wrongOf(call), after: 0.5 }, { key: call, after: 1.2 }] : []) });
     quick.run(6);
     expect(quick.hows()).toEqual(["mistake", "right"]);
-    expect(quick.changes).toEqual(["helped"]);
-  });
-
-  it("a call found with a mistake comes again later, with the other tones", () => {
-    const one = open({ plays: (call, _, count) => (count === 0 ? [{ key: call === 60 ? 64 : 60, after: 0.5 }] : right(call)) });
-    one.run(400, () => one.status === "done");
-    expect(one.changes.filter((change) => change === "helped")).toHaveLength(1);
-    expect(one.changes).toHaveLength(15);
-    expect(one.status).toBe("done");
-  });
-
-  it("whoever cannot find it is shown the key, and then hears the burrows first", () => {
-    const one = open({ plays: (call, { why }, count) => (count > 100 ? right(call) : [{ key: call === 60 ? 64 : 60, after: 0.5 + (why === undefined ? 0 : 0.2) }]) });
-    one.run(60, () => one.events.some(({ event }) => event.what === "changed" && event.change === "show keys"));
-    const shown = one.events.find(({ event }) => event.what === "changed")?.event as GameEvent & { what: "changed" };
-    expect(shown.part.reveals).toBe(true);
-    expect(one.hows()).toEqual(["mistake", "mistake", "mistake"]);
-    // The next call does not show it any more.
-    one.strike(callIn(one.parts[0]), one.clock.currentTime);
-    one.run(3);
-    expect(one.parts).toHaveLength(2);
-    expect(one.parts[1].reveals).toBe(false);
+    expect(quick.changes).toEqual(["won"]);
   });
 
   it("not sure: nothing is counted, and the call comes again", () => {
@@ -287,7 +238,42 @@ describe("the call and the answer", () => {
     expect(one.changes).toEqual(["won"]);
   });
 
-  it("whoever talks does not make it call on and on", () => {
+  describe("the two Cs, at the microphone", () => {
+    /** What comes of it if this is heard at one strike while this C is looked for. */
+    function answerTo(call: number, heard: [key: number, certainty: number][]) {
+      const one = open({ source: "microphone", state: { open: [call, 64] } });
+      one.run(4);
+      for (const [key, certainty] of heard) one.frame.add({ what: key, certainty, seconds: one.clock.currentTime, source: "microphone" });
+      one.run(1);
+      return one;
+    }
+
+    it("each is only its own burrow", () => {
+      expect(answerTo(60, [[60, 0.98]]).hows()).toEqual(["right"]);
+      expect(answerTo(72, [[72, 0.98]]).hows()).toEqual(["right"]);
+      expect(answerTo(60, [[72, 0.98]]).hows()).toEqual(["mistake"]);
+      expect(answerTo(72, [[60, 0.98]]).hows()).toEqual(["mistake"]);
+    });
+
+    it("the high one, heard as a partial of the lower one, is not the high one", () => {
+      expect(answerTo(72, [[60, 0.97], [72, 0.99]]).hows()).toEqual(["mistake"]);
+      expect(answerTo(60, [[60, 0.97], [72, 0.99]]).hows()).toEqual(["right"]);
+      expect(answerTo(60, [[60, 0.3], [72, 0.99]]).hows()).toEqual(["right"]);
+    });
+
+    it("in doubt, it is no mistake, and the next key counts", () => {
+      for (const [call, heard] of [[72, [[60, 0.6], [72, 0.9]]], [72, [[60, 0.7]]], [60, [[72, 0.7]]]] as [number, [number, number][]][]) {
+        const one = answerTo(call, heard);
+        expect(one.hows()).toEqual(["unsure"]);
+        one.run(4);
+        one.strike(call, one.clock.currentTime);
+        one.run(1);
+        expect(one.hows()).toEqual(["unsure", "right"]);
+      }
+    });
+  });
+
+  it("whoever talks does not make it call on and on, and finds nothing", () => {
     const one = open({ source: "microphone" });
     one.run(6);
     for (let i = 0; i < 40; i++) {
@@ -295,12 +281,13 @@ describe("the call and the answer", () => {
       one.run(1.7);
     }
     expect(one.hows()).not.toContain("mistake");
+    expect(one.changes).toEqual([]);
     expect(one.calls().length).toBeLessThan(6);
   });
 
   it("all keys at once find nothing", () => {
-    const one = open({ plays: () => [{ key: 60, after: 0.5 }, { key: 64, after: 0.5 }] });
-    one.run(8);
+    const one = open({ plays: () => OCTAVE.map((key) => ({ key, after: 0.5 })) });
+    one.run(5);
     expect(one.hows()).not.toContain("right");
   });
 
@@ -315,7 +302,7 @@ describe("the call and the answer", () => {
     expect(piano.sounded).toHaveLength(1);
   });
 
-  it("after a pause, the burrows tell their tones again, and the same one calls", () => {
+  it("after a pause, the same one calls", () => {
     const one = open({ plays: (call, _, count) => (count < 2 ? right(call) : []) });
     one.run(20);
     const call = callIn(one.parts.at(-1)!);
@@ -326,62 +313,95 @@ describe("the call and the answer", () => {
     one.frame.resume();
     one.run(1);
     expect(callIn(one.parts.at(-1)!)).toBe(call);
-    expect(one.calls().at(-1)?.passage.notes).toHaveLength(3);
     expect(one.hows()).toEqual(["right", "right"]);
   });
+});
 
-  it("goes on from what was kept", () => {
-    const one = open({ plays: right });
-    one.run(400, () => one.changes.length === 8);
-    const again = open({ plays: right, state: one.states.at(-1), seed: 9 });
-    expect(again.parts[0].progress?.won).toBe(8);
-    expect(again.parts[0].tones?.now).toEqual(THREE);
-    again.run(400, () => again.status === "done");
-    expect(again.changes).toHaveLength(6);
+describe("everybody reaches the end", () => {
+  it("who always strikes the same key: after eight wrong ones, the animal comes out by itself", () => {
+    for (const key of [60, 40, 61]) {
+      const one = open({ plays: () => [{ key, after: 1 }] });
+      one.run(300, () => one.status === "done");
+      expect(one.status).toBe("done");
+      const found = one.hows().filter((how) => how === "right").length;
+      expect(one.hows().filter((how) => how === "mistake")).toHaveLength((8 - found) * MOST_WRONG);
+      expect(one.clock.currentTime).toBeLessThan(220);
+    }
   });
 
-  it("several tones, as Echo valley will have them, can be heard again, too", () => {
-    expect(callPassage([60, 64], 62)).toMatchObject({ length: 4, notes: [{ start: 0 }, { start: 1 }, { start: 3 }] });
-    const rules = rulesOf({ kind: "ear", passages: [passageOfKeys(60, 64)], tempo: 80 });
-    expect(rules.next).toMatchObject({ do: "find", soundsFirst: true });
+  /** In seconds. `thinks`: from the end of the tone to the key. */
+  function secondsOf(source: Source, thinks: number, choose: (random: () => number, call: number, tried: readonly number[], found: readonly number[]) => number): number[] {
+    return Array.from({ length: 100 }, (_, seed) => {
+      const random = randomNumbers(1000 + seed);
+      let tried: number[] = [];
+      let last: number | undefined;
+      let found: readonly number[] = [];
+      const one = open({ seed, source, plays(call, { why }) {
+        if (why === undefined && last !== undefined) found = [...found, last];
+        if (why === undefined) tried = [];
+        last = call;
+        const key = choose(random, call, tried, found);
+        tried.push(key);
+        return [{ key, after: thinks }];
+      } });
+      one.run(600, () => one.status === "done");
+      expect(one.status).toBe("done");
+      return one.clock.currentTime;
+    }).sort((a, b) => a - b);
+  }
+
+  it("in half a minute who knows, and in about three minutes at most who only guesses", () => {
+    const pick = (random: () => number, keys: readonly number[]) => keys[Math.floor(random() * keys.length)];
+    const children = {
+      knows: secondsOf("microphone", 1, (_, call) => call),
+      "guesses, and looks where the animals are missing": secondsOf("microphone", 1, (random, _, tried, found) => pick(random, OCTAVE.filter((key) => !tried.includes(key) && !found.includes(key)))),
+      "guesses blindly": secondsOf("microphone", 1, (random) => pick(random, OCTAVE)),
+    };
+    const told = Object.entries(children).map(([name, all]) => `${name}: ${[0, 49, 94, 99].map((i) => all[i].toFixed(0)).join(", ")} s`);
+    expect(children.knows.at(-1)).toBeLessThan(35);
+    expect(children["guesses, and looks where the animals are missing"].at(-1), told.join("; ")).toBeLessThan(110);
+    expect(children["guesses blindly"][49], told.join("; ")).toBeLessThan(150);
   });
 });
 
 describe("where the burrows are", () => {
   const SIZES = { computer: [1256, 800], large: [1896, 1080], tablet: [1156, 820], "tablet, upright": [796, 1180], phone: [830, 385], "phone with bars": [786, 330], "phone, upright": [361, 760], "small phone, upright": [300, 560] };
-  const cases = Object.entries(SIZES).flatMap(([name, [width, height]]) => [THREE, FIVE, [43, 45, 46, 48, 50], [60, 67]].map((tones) => ({ name, width, height, tones })));
 
-  it.each(cases)("$name, $tones: each over its key, the higher the further right and up, and all on the screen", ({ width, height, tones }) => {
-    const plan: BurrowPlan = planBurrows({ width, height }, tones);
-    const { keys, piano, burrows, size, fox, row, button } = plan;
-    const all = tones.map((key) => burrows.get(key)!);
-    expect(all.every(({ x }) => x > keys.left && x < keys.left + keys.width)).toBe(true);
-    all.slice(1).forEach(({ x, y }, i) => {
-      expect(x).toBeGreaterThan(all[i].x);
-      expect(y).toBeLessThan(all[i].y);
-    });
-    const half = 0.94 * size;
-    expect(all[0].x - half).toBeGreaterThan(-6);
-    expect(all.at(-1)!.x + half).toBeLessThan(width + 6);
-    expect(all.at(-1)!.y - 0.95 * size).toBeGreaterThanOrEqual(row.top + row.height);
-    expect(all[0].y).toBeLessThan(keys.top);
-    // Below them is the whole piano, small.
-    expect(piano.y).toBeGreaterThan(keys.top + keys.height);
-    expect(piano.y + piano.height).toBeLessThanOrEqual(height);
-    // The hole of no burrow is hidden by the next one in front, and the fox fits to it.
-    all.slice(1).forEach(({ x, y }, i) => {
-      const isBeside = x - 0.29 * size > all[i].x + 0.6 * size;
-      expect(isBeside || y < all[i].y - 0.25 * size).toBe(true);
-    });
+  it.each(Object.entries(SIZES))("%s: eight in a row, each over its key, and nothing covers anything", (_, [width, height]) => {
+    const plan = planBurrows({ width, height });
+    const { keys, size, ground, step, fox, lane, rest, arrow, button } = plan;
+    const all = OCTAVE.map((key) => placeOf(plan, key)!);
+    all.forEach((x, i) => expect(x).toBeCloseTo(keys.left + (i + 0.5) * step));
+    expect(keys.left).toBeGreaterThanOrEqual(0);
+    expect(keys.left + keys.width).toBeLessThanOrEqual(width + 0.01);
+    expect(keys.top + keys.height).toBeLessThanOrEqual(height);
+    expect(step).toBeGreaterThan(width < 320 ? 37 : 44);
+    // From the top: the button, a burrow, the fox before it, the keys.
+    expect(ground - size).toBeGreaterThanOrEqual(50);
+    expect(lane - fox).toBeGreaterThan(ground - 0.3 * fox);
+    expect(lane).toBeLessThan(keys.top);
+    expect(rest.y).toBeLessThan(keys.top);
     expect(fox).toBeGreaterThanOrEqual(40);
-    expect(size / fox).toBeGreaterThan(0.75);
+    // The waiting fox is not at a burrow.
+    expect(rest.x < all[0] - 0.7 * step || rest.y > lane + 0.5 * fox).toBe(true);
+    // The hole of no burrow lies behind the next mound.
+    expect(0.29 * size).toBeLessThan(step - 0.94 * size + 0.35 * size);
+    expect(button.x + button.size / 2).toBeLessThanOrEqual(width);
     expect(button.size).toBeGreaterThanOrEqual(56);
-    expect(button.x + button.size / 2).toBeLessThanOrEqual(width + 6);
-    expect(button.y + button.size / 2).toBeLessThanOrEqual(keys.top + 4);
+    // The arrow on the right is not under the button.
+    expect(arrow.right + arrow.size / 2 <= button.x - button.size / 2 || arrow.y - arrow.size / 2 >= button.y + button.size / 2).toBe(true);
+    expect(arrow.left).toBeLessThan(all[2]);
+    expect(arrow.right).toBeGreaterThan(all[5]);
+  });
+
+  it("a black key lies between its two burrows, and what is not within the octave has no place", () => {
+    const plan = planBurrows({ width: 1256, height: 800 });
+    for (const [black, low, high] of [[61, 60, 62], [63, 62, 64], [66, 65, 67], [68, 67, 69], [70, 69, 71]]) expect(placeOf(plan, black)).toBeCloseTo((placeOf(plan, low)! + placeOf(plan, high)!) / 2);
+    expect([21, 48, 59, 73, 108].map((key) => placeOf(plan, key))).toEqual(Array(5).fill(undefined));
   });
 
   it("does not break in a tiny window", () => {
-    expect(planBurrows({ width: 120, height: 150 }, FIVE).burrows.size).toBe(5);
-    expect(planBurrows({ width: 800, height: 400 }, [60]).burrows.size).toBe(1);
+    const { size, fox } = planBurrows({ width: 120, height: 150 });
+    expect(Math.min(size, fox)).toBeGreaterThan(0);
   });
 });

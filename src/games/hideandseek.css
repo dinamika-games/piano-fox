@@ -1,22 +1,9 @@
 /* "Hide and seek", see `hideandseek.ts`. Where all is, `burrows.ts` works out. */
 
 .hide-hill,
-.hide-slope,
-.hide-row,
-.hide-signs {
+.hide-row {
   position: absolute;
   inset: 0;
-}
-
-.hide .game-message {
-  right: 3.25rem;
-  left: 3.25rem;
-}
-
-.hide-burrow {
-  position: absolute;
-  width: 0;
-  height: 0;
 }
 
 .hide-hill svg {
@@ -24,196 +11,60 @@
   overflow: visible;
 }
 
-/* Ours stands in their place. */
-.game-backdrop:has(.hide-hill) ~ .meadow-far {
+.hide-hill path {
+  fill: #dbe3b2;
+}
+
+/* Our meadow stands in their place, without trees, a pond or flowers where the fox runs. */
+.game-backdrop:has(.hide-hill) ~ :is(.meadow-far, .meadow-middle, .meadow-front) {
   display: none;
 }
 
-.hide-edge {
-  fill: none;
-  stroke: #a9b57c;
-  stroke-width: 2;
-}
-
-/* There is no beat; the one of the calls would only distract. */
-.hide .game-beat {
+/* There is no beat, and the fox itself runs to the key which was heard. */
+.hide .game-beat,
+.hide .game-heard {
   display: none;
 }
 
-.hide-new {
-  animation: hide-new 0.6s ease-out both;
-}
-
-@keyframes hide-new {
-  from {
-    transform: translateY(20%) scale(0.3);
-    opacity: 0;
-  }
-  70% {
-    transform: scale(1.08);
-    opacity: 1;
-  }
-}
-
-.hide-hole {
-  position: absolute;
-  overflow: hidden;
-  border-radius: 50% 50% 12% 12% / 62% 62% 8% 8%;
+.hide .game-message {
+  right: 6.5rem;
+  left: 3.25rem;
 }
 
 .hide-touch {
   position: absolute;
-  border-radius: 45% 45% 0 0;
   pointer-events: auto;
   cursor: pointer;
 }
 
-/* From the key up to its burrow. */
-.hide-trail {
-  position: absolute;
-  width: 0;
-  margin-left: -3px;
-  border-left: 6px dotted #7a4c2a;
-}
-
-.hide-peeks {
-  animation: hide-peeks 0.25s ease-out both;
-}
-
-@keyframes hide-peeks {
-  from {
-    transform: translateY(100%);
-  }
-}
-
-.hide-tells > img {
-  animation: hide-tells 0.3s ease-in-out;
-}
-
-@keyframes hide-tells {
-  50% {
-    transform: scale(1.06);
-  }
-}
-
-.hide-waves {
-  position: absolute;
-  opacity: 0;
-}
-
-.hide-waves svg,
-.hide-arrow svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.hide-waves path {
-  fill: none;
-  stroke: #4a3222;
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-.hide-calls .hide-waves,
-.hide-tells .hide-waves {
-  opacity: 1;
-}
-
-.hide-calls .hide-waves path,
-.hide-tells .hide-waves path {
-  animation: hide-waves 0.7s ease-out both;
-}
-
-.hide-waves path:nth-child(2) {
-  animation-delay: 0.1s !important;
-}
-
-.hide-waves path:nth-child(3) {
-  animation-delay: 0.2s !important;
-}
-
-/* Here the fox has looked already. */
-.hide-calls .hide-empty .hide-waves {
-  opacity: 0;
-}
-
-@keyframes hide-waves {
-  from {
-    opacity: 0;
-  }
-}
-
 .hide-out {
-  animation: hide-out 0.5s ease-out both;
+  animation: hide-out 0.4s ease-out both;
 }
 
 @keyframes hide-out {
   from {
-    transform: translate(-60%, 0) scale(0.4);
-    opacity: 0;
-  }
-  50% {
-    transform: translate(-20%, -35%) scale(1);
-    opacity: 1;
-  }
-}
-
-.hide-clod {
-  position: absolute;
-  border-radius: 45% 55% 50% 50%;
-  background: #7a4c2a;
-  animation: hide-clod 0.6s ease-out 2 both;
-}
-
-@keyframes hide-clod {
-  from {
-    transform: translate(0, 0);
-    opacity: 1;
-  }
-  60% {
-    transform: translate(var(--x), var(--y));
-    opacity: 1;
-  }
-  to {
-    transform: translate(calc(1.3 * var(--x)), 0);
+    transform: scale(0.3);
     opacity: 0;
   }
 }
 
-/* The calls which are still to come. */
-.hide-dot {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  margin: -4px;
-  border: 2px solid #7a5a40;
-  border-radius: 50%;
-  background: rgb(255 253 246 / 0.8);
-}
-
+/* The key was too low or too high. */
 .hide-arrow {
   position: absolute;
-  padding: 4px;
-  box-sizing: border-box;
-  border-radius: 0.75rem;
-  background: rgb(255 253 246 / 0.9);
 }
 
-.hide-arrow circle {
-  fill: #a55a00;
+.hide-arrow[hidden] {
+  display: none;
 }
 
 .hide-arrow path {
   fill: none;
   stroke: #a55a00;
-  stroke-width: 8;
+  stroke-width: 14;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.game-buttons ~ .hide-again,
 .hide-again {
   position: absolute;
   z-index: 1;
@@ -226,7 +77,8 @@
   cursor: pointer;
 }
 
-.hide-again svg {
+.hide-again svg,
+.hide-arrow svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -247,77 +99,28 @@
   fill: #4a3222;
 }
 
-/* While the game sounds, it is not the child's turn. */
+/* While the tone sounds, it is not the child's turn. */
 .hide-sounds .hide-again {
   opacity: 0.45;
 }
 
-/* The keys: under each burrow, in its place. */
+/* The keys: each below its burrow. */
 .hide .screen-keys {
   left: var(--keys-left);
   width: var(--keys-width);
-  bottom: var(--keys-bottom);
+  bottom: 1px;
   height: var(--keys-height);
-  transform: none;
 }
 
-.hide .screen-key-white {
-  background: #ece6d8;
-}
-
-.hide .screen-key-white.hide-key {
-  background: #fffdf6;
-}
-
-/* Here the trail of the burrow ends. */
-.hide-key::after {
-  content: "";
-  position: absolute;
-  bottom: 14%;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  margin-left: -7px;
-  border-radius: 50%;
-  background: #7a4c2a;
-}
-
-.hide .screen-key-white.hide-lit,
-.hide .screen-key-white.screen-key-held {
-  background: #ffe9a6;
-  transform: translateY(5px);
-}
-
-.hide .screen-key-black.hide-lit {
-  background: #a5733a;
-}
-
-/* The right one, after some tries. */
-.hide .hide-shown {
-  background: #ffd34d;
-  box-shadow: inset 0 0 0 5px #a55a00;
-}
-
-.hide .hide-played {
-  box-shadow: inset 0 0 0 4px #c9a27c;
-}
-
-/* Upright, there are no words beside the buttons, and at the bottom are the keys. */
+/* Upright, there is no room beside the buttons. */
 @media (max-width: 500px) and (orientation: portrait) {
   .hide .game-message {
-    inset: 2px 0 auto 3.25rem;
-    font-size: 0.95rem;
+    inset: 4.5rem 0 auto;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hide *,
-  .hide *::after {
-    animation-duration: 1ms !important;
-    animation-delay: 0s !important;
-  }
-
-  .hide-clod {
-    display: none;
+  .hide-out {
+    animation: none;
   }
 }

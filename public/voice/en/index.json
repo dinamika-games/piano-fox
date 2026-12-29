@@ -413,59 +413,24 @@
    "sha256": "90b5912884e56cce48905b186a93f52a86d35f940b4b92b0038f71ed759d6409"
   },
   "hide.listen": {
-   "text": "Listen! Who is calling?",
-   "seconds": 2.171,
-   "sha256": "2d4aec2bd876e374aaa4886a0e510fd2b4e98d46288f37cc4eea047f8a292e34"
+   "text": "Who's calling?",
+   "seconds": 1.066,
+   "sha256": "4397fa6d6d6b06ccf52c4c8c2436d6f1c78d4dc48934b814329ad9e37dea1308"
   },
-  "hide.more": {
-   "text": "Now there are more burrows. Listen to each!",
-   "seconds": 2.611,
-   "sha256": "b11792c97b86ff1038111f6564c0d1ada7172b43a9d06e533446d6118067671c"
-  },
-  "hide.find": {
-   "text": "Where is it? Play the same tone.",
-   "seconds": 2.48,
-   "sha256": "4be2728a213524e7534683112b182d7f12ce31e9f38f008f5ac282b688fd39eb"
-  },
-  "hide.higher": {
-   "text": "Nobody here. The call is higher: further to the right. Listen!",
-   "seconds": 4.545,
-   "sha256": "168bda6fffab249893878be6eb2348fd9f01cd0174609248503a7e7ae02f2aa9"
-  },
-  "hide.lower": {
-   "text": "Nobody here. The call is lower: further to the left. Listen!",
-   "seconds": 4.108,
-   "sha256": "4514cf6b1a87a4c9566ccb1442a6193a41363cb9cb5f862820e26487ee5a9868"
-  },
-  "hide.unsure": {
-   "text": "My ears were not quick enough. Once more, please!",
-   "seconds": 3.68,
-   "sha256": "08e86705da6494503a2159713e4466b61445d3169df661757a5863d9ce0d4e05"
-  },
-  "hide.reveals": {
-   "text": "There, it peeps out! Play its key.",
-   "seconds": 2.933,
-   "sha256": "9eaf3a680e4a521f2d685b5d28294c7482f3e723e62c5e747d4444ff0636db35"
+  "hide.empty": {
+   "text": "Not here!",
+   "seconds": 0.732,
+   "sha256": "73412fe2b1b9962a477fef4ebad335f50449fa8a89e5c802dcd1d224385813b0"
   },
   "hide.won": {
-   "text": "Found!",
-   "seconds": 0.847,
-   "sha256": "e4cc30130503cc30c23522432e2f1e30b562e609a9ee9960b03e29787ef06baf"
-  },
-  "hide.helped": {
-   "text": "Found! It will hide once more later.",
-   "seconds": 2.829,
-   "sha256": "25846d892b3516320c221aa3849b9b3a348c35ec1ed36e578839a1aa409f4bec"
-  },
-  "hide.less-help": {
-   "text": "Found! Later once more, only with the call.",
-   "seconds": 3.747,
-   "sha256": "6ee9a7eea8106da0f15e12cbcb1af5fa34c0a6929e15cea52570764bff319949"
+   "text": "Found it!",
+   "seconds": 0.846,
+   "sha256": "a784eeb4b04dffbffc34097b72a24612e6c750c99f82bc71fff1c0c5c233d7aa"
   },
   "hide.all-won": {
-   "text": "All found! What good ears you have!",
-   "seconds": 2.679,
-   "sha256": "b312abbe3a78cf3e5ffc79e3ee22c4f3739274d45b5e1d2c8cdaa1af478782cc"
+   "text": "All found!",
+   "seconds": 1.051,
+   "sha256": "fc74d965a657e47d9b7efdf9fc21ac6cc6401d82c17b91c37d157a651232bfa1"
   },
   "stones.begin": {
    "text": "Help the fox across! Play the note on the first stone.",
@@ -481,6 +446,11 @@
    "text": "Take your time! If you have played, I did not hear it.",
    "seconds": 3.446,
    "sha256": "b49e8262563730dd4030eab953919e62cb5a185db166a474c741ec4751b06862"
+  },
+  "stones.unsure": {
+   "text": "My ears were not quick enough. Once more, please!",
+   "seconds": 3.68,
+   "sha256": "08e86705da6494503a2159713e4466b61445d3169df661757a5863d9ce0d4e05"
   },
   "stones.won": {
    "text": "Across, with dry paws!",

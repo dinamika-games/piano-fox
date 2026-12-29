@@ -968,20 +968,12 @@ export const CONCERT_TEXTS = {
   heard: "Bravo! What a concert!",
 } as const;
 
-/** The game "Hide and seek", `src/games/hideandseek.ts`. No text names a key, as the child shall find it by ear. */
+/** The game "Hide and seek", `src/games/hideandseek.ts`. The fox says each of them once in a game, and no more. */
 export const HIDE_TEXTS = {
-  listen: "Listen! Who is calling?",
-  more: "Now there are more burrows. Listen to each!",
-  find: "Where is it? Play the same tone.",
-  higher: "Nobody here. The call is higher: further to the right. Listen!",
-  lower: "Nobody here. The call is lower: further to the left. Listen!",
-  /** Never any blame: it was our ears. */
-  unsure: "My ears were not quick enough. Once more, please!",
-  reveals: "There, it peeps out! Play its key.",
-  won: "Found!",
-  helped: "Found! It will hide once more later.",
-  lessHelp: "Found! Later once more, only with the call.",
-  allWon: "All found! What good ears you have!",
+  listen: "Who's calling?",
+  empty: "Not here!",
+  won: "Found it!",
+  allWon: "All found!",
   /** For the button. */
   again: "Hear the call again",
 } as const;
@@ -1022,7 +1014,7 @@ export const GAMES_PAGE_TEXTS = {
   games: { listen: "Listen", stones: "Stepping stones", hurdles: "Hurdles", burrows: "Hide and seek", run: "The run", concert: "The concert", trial: "only the frame, very plain" },
   tones: { label: "Notes", five: "C D E F G, all of world 1", three: "C D E, as in Hot Cross Buns" },
   frame: "For the plain game, and the music of Listen, Hurdles, The run and The concert",
-  hint: "Listen: the fox runs through the song while the game plays it, three times; there is nothing to do. Stepping stones: play the note on the next stone, and the fox jumps there. Hurdles: clap each note when it is due; the space bar, any other key of the piano, or a tap anywhere on the screen does it, too. Hide and seek: play the tone which calls, and the fox digs there; the round button, or the space bar, lets it call again. The run: play the notes of the song with the beat; the flower tells that the note was right, the paw print below that it came in time. The concert: the whole song at its own tempo; after a mistake it goes on from the same phrase, and when all is played, the band plays it once more. The plain game only tries out the frame: the fox stands on the note to be played, and jumps on. On the keys of the computer, A S D F G are C D E F G, in the other games the space bar is a clap, and Escape is the pause.",
+  hint: "Listen: the fox runs through the song while the game plays it, three times; there is nothing to do. Stepping stones: play the note on the next stone, and the fox jumps there. Hurdles: clap each note when it is due; the space bar, any other key of the piano, or a tap anywhere on the screen does it, too. Hide and seek: one tone sounds, and you guess its key, from C to the next C; the fox runs to its burrow. The round button, or the space bar, sounds the tone again. The run: play the notes of the song with the beat; the flower tells that the note was right, the paw print below that it came in time. The concert: the whole song at its own tempo; after a mistake it goes on from the same phrase, and when all is played, the band plays it once more. The plain game only tries out the frame: the fox stands on the note to be played, and jumps on. On the keys of the computer, A S D F G are C D E F G, in the other games the space bar is a clap, and Escape is the pause.",
   rules: {
     label: "Rules",
     song: "in time: phrase by phrase",
