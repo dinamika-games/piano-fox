@@ -14,6 +14,7 @@ import { createMeadow } from "../game/meadow.ts";
 import { shape } from "../game/shape.ts";
 import { dayOf, starCount } from "../game/stars.ts";
 import { createThing } from "../game/things.ts";
+import { createWaitingSign } from "../game/waiting.ts";
 import { watched } from "../game/watched.ts";
 import { loadPiano } from "../hearing/pianostore.ts";
 import { needsHello, openHello, type Way, type What } from "../hello/hellopage.ts";
@@ -91,6 +92,15 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
   const place = addTo(scene, "div", "", "level-place");
   const path = shape("svg", { class: "level-path", "aria-hidden": "true" });
   place.append(path);
+  /** Until the song and the fox are here. */
+  const waiting = createWaitingSign("song");
+  waiting.element.classList.add("level-waiting");
+  scene.append(waiting.element);
+  let isFoxComing = false;
+  function tellWaiting(): void {
+    waiting.tell(song === undefined ? "song" : "pictures");
+    waiting.element.hidden = song !== undefined ? !isFoxComing : !card.hidden;
+  }
   // NOTE: The browser allows no sound before the first tap, and it comes from the child itself. So until then, the loudspeaker beside the words
   // calls for it. A tap anywhere says them; only a tap on a picture goes on to its game at once.
   let context: AudioContext | undefined;
@@ -502,9 +512,11 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
 
   function load(): void {
     card.hidden = true;
+    tellWaiting();
     loadSong(world, level).then(
       (loaded) => {
         song = loaded;
+        tellWaiting();
         // What comes next, too, so that it is there at the tap.
         const next = nextOf(reachedOf(store.level(name)), loadWay(storage), today());
         const [game] = next === undefined ? [] : SUBLEVELS[indexOf(next)].games;
@@ -519,6 +531,7 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
         addTo(card, "p", fill(TEXTS.failed, { reason: String(error) }));
         addTo(card, "button", TEXTS.tryAgain).addEventListener("click", load);
         card.hidden = false;
+        tellWaiting();
       },
     );
   }
@@ -540,15 +553,24 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
     const { coat } = store.session;
     const mine = ++turn;
     foxes = new Map();
+    isFoxComing = true;
+    tellWaiting();
     // NOTE: Without the fox, all the rest still works.
     Promise.all(MOVEMENTS.map(async (sprite) => [sprite, await loadFox(sprite, (plan?.fox ?? 1) * devicePixelRatio, coat)] as const)).then(
       (all) => {
         // Another child was faster.
         if (mine !== turn) return;
         foxes = new Map(all);
+        isFoxComing = false;
+        tellWaiting();
         if (!isCovered) show();
       },
-      (error: unknown) => console.error(error),
+      (error: unknown) => {
+        console.error(error);
+        if (mine !== turn) return;
+        isFoxComing = false;
+        tellWaiting();
+      },
     );
   }
 }

@@ -15,6 +15,7 @@ import { GamePiano, type Playing } from "../sound/piano.ts";
 import { loadPianoSound } from "../sound/pianofile.ts";
 import { startWithTap } from "../sound/start.ts";
 import type { Strike } from "../sound/strike.ts";
+import type { Step } from "../game/waiting.ts";
 import type { What } from "./flow.ts";
 
 export interface EarsHandlers {
@@ -25,6 +26,8 @@ export interface EarsHandlers {
   /** Until when all is known which was heard, in seconds. */
   onHeardUntil(seconds: number): void;
   onNetwork(network: NetworkState): void;
+  /** What it is doing now, until all is open. */
+  onStep(step: Step): void;
   onSoundState(state: SoundState): void;
   /** The browser gives no sound from the microphone, or gives it again. */
   onMuted(isMuted: boolean): void;
@@ -64,6 +67,7 @@ export async function openEars(what: What, handlers: EarsHandlers, onAllowed: ()
     opened.stop();
     return undefined;
   }
+  handlers.onStep("microphone");
   let hearing: Hearing | undefined;
   let air: Air | undefined;
   let isStopped = false;
@@ -107,6 +111,7 @@ export async function openEars(what: What, handlers: EarsHandlers, onAllowed: ()
     const itsAir = new Air(context, () => () => {}, { onDeaf: (spans) => hearing?.setDeaf(spans), onTick() {}, onTicking() {} });
     itsAir.ticks = false;
     air = itsAir;
+    handlers.onStep("tones");
     const piano = new GamePiano(context, await loadPianoSound(context));
     return {
       microphone: opened.track.label,

@@ -12,7 +12,7 @@ import { Level } from "./level.ts";
 import { type KeysHeard, Listener } from "./listener.ts";
 import { NETWORK_DELAY } from "./network.ts";
 import { type Onset, OnsetDetector } from "./onsets.ts";
-import { type DownloadProgress, loadNetwork, NetworkMissing } from "./runtime.ts";
+import { type AfterModel, type DownloadProgress, loadNetwork, NetworkMissing } from "./runtime.ts";
 import { SoundStream, STEP_SIZE } from "./soundstream.ts";
 import { correctionOf, gainFor, type PianoTuning } from "./tuning.ts";
 
@@ -50,7 +50,7 @@ export type PageMessage =
 /** Without the network, the rest still works. */
 export type NetworkState =
   /** So much of the file is here; once it is all, the network is still made ready, which takes some seconds. */
-  | { state: "loading"; progress?: DownloadProgress }
+  | { state: "loading"; progress?: DownloadProgress; then?: AfterModel }
   | { state: "ready"; threads: number }
   /** This site does not have the file. */
   | { state: "missing" }
@@ -197,7 +197,7 @@ function start({ port, sampleRate, networkUrl, piano, mode: firstMode, clapLevel
     if (isLoaded) return;
     isLoaded = true;
     tell({ type: "network", network: { state: "loading" } });
-    const onProgress = (progress: DownloadProgress) => tell({ type: "network", network: { state: "loading", progress } });
+    const onProgress = (progress: DownloadProgress, then?: AfterModel) => tell({ type: "network", network: { state: "loading", progress, then } });
     loadNetwork(networkUrl, undefined, onProgress).then(
       ({ network, threads }) => {
         listener = new Listener(network, {

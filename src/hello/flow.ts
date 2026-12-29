@@ -8,7 +8,7 @@ import type { SoundHeard } from "../hearing/clapfinder.ts";
 import type { KeyMeasured } from "../hearing/keylistener.ts";
 import { HelloHands, type HandsLevel, type HandsProblem } from "../hearing/hellohands.ts";
 import { HelloPiano, type HelloPianoState } from "../hearing/hellopiano.ts";
-import type { DownloadProgress } from "../hearing/runtime.ts";
+import type { AfterModel, DownloadProgress } from "../hearing/runtime.ts";
 import { gainFor, MOST_CENTS, type PianoTuning, type TuningProblem } from "../hearing/tuning.ts";
 import type { NetworkState } from "../hearing/worker.ts";
 import type { Problem } from "../input/problems.ts";
@@ -148,6 +148,10 @@ export class HelloFlow {
     return [...this.clear];
   }
 
+  /** The file of the network is here, and this is going on now. */
+  get after(): AfterModel | undefined {
+    return this.network?.state === "loading" ? this.network.then : undefined;
+  }
   /** Of the network; `undefined`: nothing to be shown. */
   get progress(): DownloadProgress | undefined {
     return this.network?.state === "loading" ? (this.network.progress ?? { loaded: 0 }) : undefined;

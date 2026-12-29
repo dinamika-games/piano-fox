@@ -286,6 +286,29 @@
   box-shadow: 0 0 0 0.5rem rgb(255 211 77 / 0.6);
 }
 
+/* Small and in the corner, as the pictures can be tapped already. What comes at once, needs no sign. */
+.level-waiting {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0;
+  grid-auto-flow: column;
+  align-items: center;
+  pointer-events: none;
+  animation: level-waits 0.2s 0.4s backwards;
+}
+
+.level-waiting .waiting-ring {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-width: 0.2rem;
+}
+
+@keyframes level-waits {
+  from {
+    opacity: 0;
+  }
+}
+
 .level-words {
   justify-self: center;
   align-self: end;

@@ -12,4 +12,7 @@ const mirror = browserMirror();
 const storage = mirrored(gameStorage(), mirror);
 void recover(gameStorage(), mirror)
   .catch((error: unknown) => console.error(error))
-  .then(() => openLevel(document.querySelector<HTMLElement>("#app")!, { world: 1, level: 1, storage }));
+  .then(() => {
+    document.querySelector("#loading")?.remove();
+    openLevel(document.querySelector<HTMLElement>("#app")!, { world: 1, level: 1, storage });
+  });

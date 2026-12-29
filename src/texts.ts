@@ -600,6 +600,7 @@ export const HELLO_TEXTS = {
   loading: {
     some: "Loading what the fox needs to hear the piano: {loaded} of {total} MB. This is only needed the first time.",
     unknown: "Loading what the fox needs to hear the piano: {loaded} MB so far. This is only needed the first time.",
+    program: "The model is here. Now the program which runs it is loaded, 15 MB more. This is only needed the first time.",
     ready: "All is loaded. Getting it ready takes some more seconds.",
   },
   done: {
@@ -631,11 +632,23 @@ export const HELLO_TEXTS = {
   network: "What the fox needs to hear a piano could not be loaded. Is the internet connection working? Clapping, and playing on this device, work without it.",
 } as const;
 
+/** What the page is doing while one waits: tiny, below the ring that turns, and only written. See `src/game/waiting.ts`. */
+export const WAITING_TEXTS = {
+  microphone: "Opening the microphone",
+  model: "Loading the piano model",
+  modelSoFar: "Loading the piano model, {loaded} MB so far",
+  modelOf: "Loading the piano model, {loaded} of {total} MB",
+  /** ONNX Runtime. */
+  program: "Loading the program which runs the piano model (15 MB)",
+  start: "Starting the piano model",
+  tones: "Loading the sound of the piano",
+  pictures: "Loading the pictures",
+  song: "Loading the song",
+} as const;
+
 /** Around every game, in `src/game/gamepage.ts`. */
 export const GAME_TEXTS = {
   loading: "The fox is coming …",
-  /** While the network is loaded, which happens only the first time. */
-  loaded: "{loaded} of {total} MB are here. This is only needed the first time.",
   start: "▶ Start",
   startHint: "The first tap switches on the sound.",
   pause: "Pause",

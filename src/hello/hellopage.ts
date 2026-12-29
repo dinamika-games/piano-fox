@@ -15,6 +15,7 @@ import { createMeadow } from "../game/meadow.ts";
 import { PianoPicture } from "../game/pianopicture.ts";
 import { shape } from "../game/shape.ts";
 import { createThing } from "../game/things.ts";
+import { createWaitingSign } from "../game/waiting.ts";
 import { forgetClaps, loadClaps, saveClaps } from "../hearing/clapstore.ts";
 import { gameStorage, loadPiano, savePiano } from "../hearing/pianostore.ts";
 import { ASKED_KEYS } from "../hearing/tuning.ts";
@@ -112,6 +113,8 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   const place = addTo(scene, "div", "", "hello-fox");
   const foot = addTo(scene, "div", "", "hello-foot");
   const paws = addTo(foot, "div", "", "hello-paws");
+  const opening = createWaitingSign("microphone");
+  foot.append(opening.element);
   const choices = addTo(foot, "div", "", "hello-choices");
   const leaveButton = addTo(addTo(scene, "div", "", "game-buttons"), "button", "✕");
   leaveButton.setAttribute("aria-label", TEXTS.leave);
@@ -202,7 +205,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
   const loadingBox = document.createElement("section");
   loadingBox.className = "hello-adult hello-loading";
   addTo(loadingBox, "h3", TEXTS.adult);
-  loadingBox.append(bar, loaded);
+  loadingBox.append(bar, loaded, createWaitingSign().element);
 
   function tellProgress(): void {
     const { progress } = flow;
@@ -212,7 +215,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
     // NOTE: Without a value, the browser shows that something goes on, but not how far it is.
     if (total === undefined || here >= total) bar.removeAttribute("value");
     else bar.value = here / total;
-    setText(loaded, total === undefined ? fill(TEXTS.loading.unknown, numbers) : here >= total ? TEXTS.loading.ready : fill(TEXTS.loading.some, numbers));
+    setText(loaded, total === undefined ? fill(TEXTS.loading.unknown, numbers) : here >= total ? (flow.after === "program" ? TEXTS.loading.program : TEXTS.loading.ready) : fill(TEXTS.loading.some, numbers));
   }
 
   function showKey(key: number | undefined, heard?: number): void {
@@ -254,6 +257,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
       if (parts.length !== middle.childElementCount || parts.some((part, i) => part !== middle.children[i])) middle.replaceChildren(...parts);
     };
     mood = undefined;
+    opening.element.hidden = current.is !== "opening";
     paws.hidden = !(current.is === "key" || current.is === "claps" || current.is === "shows");
     if (isPiano) showPaws(flow.keysDone.length, ASKED_KEYS.length);
     else showPaws(current.is === "claps" ? current.claps : 0, CLAPS);
@@ -466,6 +470,9 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
           if (network.state === "loading" && isMine()) screen.used();
           if (network.state === "broken") details = network.message;
           if (isMine()) own.setNetwork(network);
+        },
+        onStep(step) {
+          if (isMine()) opening.tell(step);
         },
         onSoundState: heard((state) => own.setSound(state)),
         onMuted: heard((isMuted) => own.setSilent(isMuted)),

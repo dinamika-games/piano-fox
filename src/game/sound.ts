@@ -9,7 +9,6 @@ import { Evidence } from "../hearing/evidence.ts";
 import { type Hearing, startHearing } from "../hearing/hearing.ts";
 import { ClapLevelFollower } from "../hearing/hellohands.ts";
 import type { Onset } from "../hearing/onsets.ts";
-import type { DownloadProgress } from "../hearing/runtime.ts";
 import { openMicrophone } from "../input/microphone.ts";
 import type { Mode, Played } from "../input/played.ts";
 import type { DeviceDelay } from "../judge/timekeeper.ts";
@@ -19,6 +18,7 @@ import { GamePiano } from "../sound/piano.ts";
 import { loadPianoSound } from "../sound/pianofile.ts";
 import { startWithTap } from "../sound/start.ts";
 import { tickPlayer } from "../sound/tickplayer.ts";
+import type { Step } from "./waiting.ts";
 
 export interface GameSoundHandlers {
   onPlayed(played: Played): void;
@@ -31,8 +31,8 @@ export interface GameSoundHandlers {
   onTooSoft?(): void;
   /** The microphone or the recognition broke down in the midst of it. */
   onFailure(error: Error): void;
-  /** How much of the network is here, while it is loaded. */
-  onLoading?(progress: DownloadProgress): void;
+  /** What it is doing now, until all is open. */
+  onStep?(step: Step): void;
   /** Only to look at: all which was struck, and when the game does not listen. */
   onOnset?(onset: Onset): void;
   onDeaf?(spans: readonly Span[]): void;
@@ -86,6 +86,7 @@ export async function openGameSound(listensFor: Mode | undefined, handlers: Game
       onTick: (tick) => evidence.addTick(tick),
       onTicking: (hertz) => listening?.hearing.setTick(hertz),
     });
+    handlers.onStep?.("tones");
     return { context, air, piano: new GamePiano(context, await loadPianoSound(context), piano?.cents), listens: listening !== undefined, delay, keepDelay, close };
   } catch (error) {
     close();
@@ -102,6 +103,7 @@ async function listen(
   handlers: GameSoundHandlers,
   onOnset: (onset: Onset) => void,
 ): Promise<{ hearing: Hearing; microphone: string; stop(): void }> {
+  handlers.onStep?.("microphone");
   const opened = await openMicrophone();
   let hearing: Hearing | undefined;
   const stop = () => {
@@ -136,9 +138,8 @@ async function listen(
         },
         onNetwork(network) {
           if (network.state === "ready") ready();
-          else if (network.state === "loading") {
-            if (network.progress !== undefined) handlers.onLoading?.(network.progress);
-          } else failed(new Error(network.state === "broken" ? network.message : network.state));
+          else if (network.state === "loading") handlers.onStep?.(network);
+          else failed(new Error(network.state === "broken" ? network.message : network.state));
         },
         onHeard: (one) => evidence.add(one),
         onOnset(onset) {

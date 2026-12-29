@@ -7,7 +7,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 /** What the code in the page gave: only what JSON can tell. */
-async function connect(url) {
+async function connect(url, onEvent = () => {}) {
   const socket = new WebSocket(url);
   await new Promise((resolve, reject) => {
     socket.onopen = resolve;
@@ -17,6 +17,7 @@ async function connect(url) {
   let last = 0;
   socket.onmessage = ({ data }) => {
     const answer = JSON.parse(data);
+    if (answer.id === undefined) return onEvent(answer);
     waiting.get(answer.id)?.(answer);
     waiting.delete(answer.id);
   };
@@ -29,8 +30,8 @@ async function connect(url) {
   };
 }
 
-/** `run` takes an expression, waits for its promise, and gives its value; `close` ends the browser. Only Chrome: `send` is its DevTools protocol, `more` are further arguments, and `kill` ends it as an empty battery does. */
-export async function openBrowser(name, page, more = []) {
+/** `run` takes an expression, waits for its promise, and gives its value; `close` ends the browser. Only Chrome: `send` is its DevTools protocol, `more` are further arguments, `onEvent` gets its events, and `kill` ends it as an empty battery does. */
+export async function openBrowser(name, page, more = [], onEvent) {
   const isFirefox = name === "firefox";
   // NOTE: The Firefox of Ubuntu (a snap) cannot see our /tmp, only this folder of its own.
   const snap = join(homedir(), "snap/firefox/common");
@@ -81,7 +82,7 @@ export async function openBrowser(name, page, more = []) {
     }
     const { port } = new URL(address);
     const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
-    const send = await connect(targets.find(({ type }) => type === "page").webSocketDebuggerUrl);
+    const send = await connect(targets.find(({ type }) => type === "page").webSocketDebuggerUrl, onEvent);
     await send("Page.enable", {});
     await send("Page.navigate", { url: page });
     const run = async (expression) => {

@@ -15,6 +15,9 @@ export interface DownloadProgress {
   total?: number;
 }
 
+/** What comes when the file of the network is here: the program (ONNX Runtime) is loaded, and then the network is made ready in it. */
+export type AfterModel = "program" | "start";
+
 /** Not each of the hundreds of pieces is worth telling. */
 const TOLD_EVERY = 250_000;
 
@@ -41,7 +44,6 @@ export async function readAll(response: Response, onProgress: (progress: Downloa
     all.set(piece, at);
     at += piece.length;
   }
-  // From now on, it is only made ready.
   onProgress({ loaded, total: loaded });
   return all;
 }
@@ -49,6 +51,15 @@ export async function readAll(response: Response, onProgress: (progress: Downloa
 // Without Git LFS, there is only a small text in place of the file, see
 // https://github.com/git-lfs/git-lfs/blob/main/docs/spec.md
 const LFS_POINTER = "version https://git-lfs";
+
+/**
+ * The smallest network: `y = x`, one number. ONNX Runtime loads its program only with its first network, and does not tell when it is
+ * here. So with this one, we can load it beside our own network, and tell what is going on.
+ */
+const SMALLEST = new Uint8Array([
+  8, 8, 58, 55, 10, 16, 10, 1, 120, 18, 1, 121, 34, 8, 73, 100, 101, 110, 116, 105, 116, 121, 18, 1, 103, 90, 15, 10, 1, 120, 18, 10, 10, 8, 8, 1, 18, 4,
+  10, 2, 8, 1, 98, 15, 10, 1, 121, 18, 10, 10, 8, 8, 1, 18, 4, 10, 2, 8, 1, 66, 2, 16, 13,
+]);
 
 /**
  * `url` is that of the ONNX model. Without `threads`, ONNX Runtime chooses.
@@ -61,7 +72,7 @@ const LFS_POINTER = "version https://git-lfs";
 export async function loadNetwork(
   url: string,
   threads?: number,
-  onProgress?: (progress: DownloadProgress) => void,
+  onProgress: (progress: DownloadProgress, then?: AfterModel) => void = () => {},
 ): Promise<{ network: Network; threads: number; model: Uint8Array<ArrayBuffer> }> {
   const response = await fetch(url);
   if (response.status === 404) throw new NetworkMissing(`There is no ${url}.`);
@@ -76,6 +87,10 @@ export async function loadNetwork(
     mjs: new URL(runtimeUrl, import.meta.url).href,
     wasm: new URL(wasmUrl, import.meta.url).href,
   };
+  const all = { loaded: model.length, total: model.length };
+  onProgress(all, "program");
+  await (await InferenceSession.create(SMALLEST, { executionProviders: ["wasm"] })).release();
+  onProgress(all, "start");
   const session = await InferenceSession.create(model, { executionProviders: ["wasm"] });
   const network = new Network(session);
   // The first step is slow, as it still gets its memory.

@@ -11,8 +11,17 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/touch-180.png" />
     <!-- Before iOS 26, Safari opens an icon of the home screen as an app only with this line or a manifest (docs/KEEPING.md). -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- Until the first files are here, the ring of src/game/waiting.css. -->
+    <style>
+      #loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.5rem; margin: 0; color: #4a3222; background: #fffaec; font: 0.8rem system-ui, sans-serif; }
+      #loading i { box-sizing: border-box; width: 3rem; height: 3rem; border: 0.35rem solid rgb(217 100 28 / 0.25); border-top-color: #d9641c; border-radius: 50%; will-change: transform; animation: loading-turn 1.1s linear infinite; }
+      @keyframes loading-turn { to { transform: rotate(1turn); } }
+      @keyframes loading-breathe { 50% { opacity: 0.35; } }
+      @media (prefers-reduced-motion: reduce) { #loading i { border-color: #d9641c; will-change: opacity; animation: loading-breathe 2.4s ease-in-out infinite; } }
+    </style>
   </head>
   <body>
+    <p id="loading"><i></i>Loading the game</p>
     <main id="app"></main>
     <script type="module" src="/src/main.ts"></script>
   </body>

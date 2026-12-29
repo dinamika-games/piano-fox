@@ -1,0 +1,59 @@
+/* A sign that something goes on, see `waiting.ts`. `index.html` has a copy, for the time before any file is here. */
+
+.waiting {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.waiting[hidden] {
+  display: none;
+}
+
+/* NOTE: Animate only `transform` or `opacity`: the browser then moves it also while the page computes. */
+.waiting-ring {
+  box-sizing: border-box;
+  width: 3rem;
+  height: 3rem;
+  border: 0.35rem solid rgb(217 100 28 / 0.25);
+  border-top-color: #d9641c;
+  border-radius: 50%;
+  will-change: transform;
+  animation: waiting-turn 1.1s linear infinite;
+}
+
+.waiting p {
+  min-height: 1.2em;
+  margin: 0;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  color: #4a3222;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  background: rgb(255 253 246 / 0.85);
+}
+
+.waiting p:empty {
+  display: none;
+}
+
+@keyframes waiting-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes waiting-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* It only grows paler and darker. */
+@media (prefers-reduced-motion: reduce) {
+  .waiting-ring {
+    border-color: #d9641c;
+    will-change: opacity;
+    animation: waiting-breathe 2.4s ease-in-out infinite;
+  }
+}

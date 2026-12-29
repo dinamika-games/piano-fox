@@ -102,6 +102,12 @@ The stage itself lets the missed note glow (with a ring, so not only by colour),
 
 The button, Escape, a page in the background, a phone call, and a phone held upright (if the game does not say `upright`, or the notes do not fit) all pause: nothing counts, all sound stops, and the same try begins again with its count-in. Only the turned phone goes on by itself. The card shows large pictures: go on, from the beginning (with `onAgain`), and out of the game.
 
+## While it loads
+
+Below "The fox is coming …" a ring turns, and tiny words tell what is going on: opening the microphone, loading the piano model (how many MB of 28), loading the program which runs it, starting it, loading the sound and the pictures. They come from those who do it (`Step` in `src/game/waiting.ts`), never from a timer, and are not spoken. The ring turns by CSS alone and only by its `transform`, so it goes on while the page hangs; with less motion, it grows paler and darker. "Hello, piano!", the screen of the level and `index.html` have the same ring. Whoever adds something that takes longer than half a second uses `createWaitingSign`.
+
+`node tools/game/waiting.mjs` tries it in Chrome, also with a slow and a broken connection. On 2026-12-29, at load 7 to 11, the page was made to hang for 2 s: the ring still had 119 pictures, 33 ms apart at most.
+
 ## What is where on the screen
 
 `src/game/stageplan.ts` shares it out, and the notes come first:

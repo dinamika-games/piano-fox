@@ -39,6 +39,7 @@ import { createVoiceSwitch } from "../voice/words.ts";
 import { watchPlayed } from "./watched.ts";
 import { PerformanceWatcher } from "./stars.ts";
 import { Stage } from "./stage.ts";
+import { createWaitingSign } from "./waiting.ts";
 
 export interface GameOptions extends Keeping {
   game: GameKind;
@@ -345,7 +346,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       ]);
     }
     // It goes on by itself as soon as it can.
-    if (status.is === "late") show(TEXTS.late, TEXTS.lateHint, [[TEXTS.withKeys, playByKeys], [TEXTS.leave, () => leave(false)]]);
+    if (status.is === "late") show(TEXTS.late, TEXTS.lateHint, [[TEXTS.withKeys, playByKeys], [TEXTS.leave, () => leave(false)]], createWaitingSign().element);
     if (status.is === "done") {
       if (closes) return leave(true);
       show(TEXTS.done, "", [[TEXTS.back, () => leave(true)]]);
@@ -384,8 +385,8 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   }
 
   async function load(listens: boolean): Promise<void> {
-    show(TEXTS.loading);
-    const began = performance.now();
+    const sign = createWaitingSign("pictures");
+    show(TEXTS.loading, "", [], sign.element);
     const mode: Mode = isClapped ? "clapping" : "piano";
     const names = [...new Set([...USUAL_MOVEMENTS, ...(kind.movements ?? [])])];
     const stored = listens && mayBeMidi && !isListened ? loadMidi(gameStorage()) : undefined;
@@ -404,17 +405,19 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
           onLost: (from, to) => frame?.addLost(from, to),
           onHeardUntil: (seconds) => frame?.setHeardUntil(seconds),
           onTooSoft: () => rules.setTooSoft(),
-          onLoading({ loaded, total }) {
+          onStep(step) {
             screen.used();
-            // From the cache, it is here at once, and nobody could read it.
-            if (card.hidden || isClosed || total === undefined || loaded >= total || performance.now() - began < 1500) return;
-            show(TEXTS.loading, fill(TEXTS.loaded, { loaded: Math.floor(loaded / 1e6), total: Math.ceil(total / 1e6) }));
+            sign.tell(step);
           },
           onOnset: ({ range, seconds }) => {
             if (range === "keys") frame?.addOnset(seconds);
           },
           onFailure: (error) => fail(error, listens),
-        }, child, stored !== undefined),
+        }, child, stored !== undefined).then((one) => {
+          // They come beside it, so they are told of only if they take longer.
+          sign.tell("pictures");
+          return one;
+        }),
         stored && mayUseMidi(),
         loadThings(kind.things ?? [], stage.foxSize),
         loadThings(kind.large?.things ?? [], 2 * stage.foxSize),
