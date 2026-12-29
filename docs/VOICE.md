@@ -2,7 +2,7 @@
 
 What the fox says is shown and spoken, so that a child who cannot read can play. The language is English for now, and the voice is provisional; German, Croatian/Bosnian/Serbian and the final voices come in step 5 of [TODO.md](../TODO.md).
 
-**No person has listened to these files yet.** What is measured here was measured by programs, on 2026-12-29.
+**The user listened to a sample of 19 texts and finds the voice ok** (2026-12-29); nobody has listened to all 178 files yet. What is measured here was measured by programs, on the same day.
 
 ## In short
 
@@ -128,7 +128,7 @@ A speech recognizer (Whisper `base.en`, [Radford et al., 2022](REFERENCES.md#the
 
 ## Not known
 
-* **Nobody has listened:** whether it sounds friendly, whether each word is right and well stressed, whether the joints of the pieces are heard, whether it is too slow or too fast.
+* **Listened to by a person: only the sample of 19 texts**, which the user finds ok. Not yet for all the others: whether each sounds friendly, whether each word is right and well stressed, whether the joints of the pieces are heard, whether it is too slow or too fast.
 * **Children:** whether they understand a British voice, wait politely instead of playing, or find it annoying after a week.
 * **A real loudspeaker and microphone in a room**, and the Galaxy A15: how loud the voice is there beside the piano, and what its echo makes of the numbers above.
 * Firefox and Safari. All was tried in Chrome only.

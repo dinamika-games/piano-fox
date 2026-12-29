@@ -263,7 +263,8 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 - [ ] "Hello, piano!" with five keys (what to ask next is in `src/hearing/hellopiano.ts`), and "Hello, hands!" (what to ask next, and when to give up, is in `src/hearing/hellohands.ts`; what to keep, in `clapstore.ts`)
   - Both are there, to be tried on `games.html` with *Hello, piano!* and *Hello, hands!*. What they show, how the screen of the level opens them, and what we measured: [docs/GAMES.md](docs/GAMES.md#hello-piano-and-hello-hands)
-  - Open: with a piano 30 dB softer, "Stepping stones" once called a right tone wrong, in one of eight trials; we do not know why ([docs/GAMES.md](docs/GAMES.md#hello-piano-and-hello-hands))
+  - Not seen again: with a piano 30 dB softer, "Stepping stones" once called a right tone wrong. We still do not know why it happened
+  - Open: in one of 26 more trials with that piano, one tone was not heard at all, though struck again and again; in the other 25, all were right. `tools/game/hello.mjs` now prints what was heard if either happens ([docs/GAMES.md](docs/GAMES.md#hello-piano-and-hello-hands))
   - 👤 Missing before the box is ticked: children, a real piano and a real microphone, and the Galaxy A15. Watch whether they find the key without reading, whether they wait until the fox has played, and whether they clap when the hands clap. Try it in Firefox and Safari as well, also with the microphone refused
 - [ ] Screen of the level with its six sublevels, each repeatable; pause
   - It is what opens at `index.html`; the test page is now at `test.html`. What opens what, how the child plays, what is kept, and where the next two tasks begin: [docs/LEVEL.md](docs/LEVEL.md)
@@ -276,7 +277,8 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] Spoken instructions in one language, provisional voice
   - In English, by a program on our own computer, whose voice is in the public domain. 178 files, 2.4 MB. `npm run voice` makes them from the texts, and a test tells when they no longer fit: [docs/VOICE.md](docs/VOICE.md)
   - Whoever plays, claps or taps silences the fox; the same sentence rests for a while; it can be heard again and switched off. In the browser, the game took none of its own voice for a key or a clap of a silent child, and heard 7 of 12 keys which were struck while the fox spoke; none was called wrong
-  - 👤 Missing before the box is ticked: **somebody has to listen to it**, as so far only programs have; then children, a real loudspeaker and microphone in a room, and the Galaxy A15. Watch whether a child who cannot read finds the first tap, whether the fox is as loud as the piano, and whether it speaks too often
+  - The user listened to a sample of 19 texts and finds the voice ok (2026-12-29). The rest of the 178 files, only programs have heard
+  - 👤 Missing before the box is ticked: children, a real loudspeaker and microphone in a room, and the Galaxy A15. Watch whether a child who cannot read finds the first tap, whether the fox is as loud as the piano, and whether it speaks too often
 - [ ] Robot which plays the level, with and without mistakes, as a test
 
 ### Gate 1

@@ -96,9 +96,10 @@ async function answerAll(what) {
       more += `; the game hears itself after ${kept.delay === null ? "?" : (1000 * kept.delay.microphone).toFixed(0)} ms`;
       await keep(page, `${what}-${one.name}`);
       if (isGood && scene !== "failed" && scene !== "key") {
-        const { rights, mistakes, unsure, wrong, played } = await thenPlay(page, what, one);
+        const { rights, mistakes, unsure, wrong, played, repeats, heard } = await thenPlay(page, what, one);
         isGood &&= mistakes === 0 && rights >= 0.7 * played;
-        more += `; then the game: ${rights} of ${played} right, ${mistakes} called wrong${wrong.length === 0 ? "" : ` (${wrong.join("; ")})`}, ${unsure} not sure`;
+        more += `; then the game: ${rights} of ${played} right, ${mistakes} called wrong${wrong.length === 0 ? "" : ` (${wrong.join("; ")})`}, ${unsure} not sure, ${repeats} struck again`;
+        if (heard !== "") console.log(`     ${heard}`);
       }
       const problems = await page.run("problems");
       isGood &&= problems.length === 0;
@@ -208,10 +209,12 @@ async function thenPlay(page, what, { piano }) {
   // It loads the song first.
   await until(page, `document.querySelector(".game-card") !== null`, 20);
   await page.untilPlaying(90);
-  const played = await page.run(`(async () => {
+  const { played, repeats } = await page.run(`(async () => {
     let done = 0;
     let count = 0;
     let again = 0;
+    let struck = 0;
+    let repeats = 0;
     const until = performance.now() + 40000;
     while (performance.now() < until && count < 8) {
       await new Promise((resolve) => setTimeout(resolve, 10));
@@ -222,6 +225,13 @@ async function thenPlay(page, what, { piano }) {
         again = unsure;
         await new Promise((resolve) => setTimeout(resolve, 1200));
         playNow(asks.at(-1).keys[0]);
+        struck = performance.now();
+      }
+      if (${what === "piano"} && done > 0 && asks.length === done && performance.now() - struck > 4000) {
+        // Nothing was heard, perhaps as the fox was speaking (docs/VOICE.md), so the child strikes it once more.
+        repeats++;
+        playNow(asks.at(-1).keys[0]);
+        struck = performance.now();
       }
       if (asks.length <= done) continue;
       const { keys, due } = asks.at(-1);
@@ -229,6 +239,7 @@ async function thenPlay(page, what, { piano }) {
       if (${what === "piano"}) {
         await new Promise((resolve) => setTimeout(resolve, 500));
         playNow(keys[0]);
+        struck = performance.now();
       } else {
         // By the clock of the game; what it hears comes 0.12 s later.
         while (gameClock() < due - 0.02) await new Promise((resolve) => setTimeout(resolve, 3));
@@ -237,13 +248,15 @@ async function thenPlay(page, what, { piano }) {
       count++;
     }
     await new Promise((resolve) => setTimeout(resolve, 1500));
-    return count;
+    return { played: count, repeats };
   })()`);
   const hows = await page.run(`gameEvents.filter(({ event }) => event === "verdict").map(({ how }) => how)`);
   const mistaken = await page.run(`gameEvents.filter(({ event, how }) => event === "verdict" && how === "mistake")`);
   const wrong = mistaken.map(({ keys, result, heard }) => `${result}, asked for ${keys?.join("+")}, heard ${heard.join(" and ") || "nothing"}`);
+  // So whoever looks for the reason of a false mistake, or of a tone which is never heard, sees all of it.
+  const heard = mistaken.length === 0 && repeats < 3 ? "" : JSON.stringify(await page.run("gameEvents"));
   const count = (how) => hows.filter((one) => one === how).length;
-  return { played, rights: count("right"), mistakes: count("mistake"), unsure: count("unsure"), wrong };
+  return { played, rights: count("right"), mistakes: count("mistake"), unsure: count("unsure"), wrong, repeats, heard };
 }
 
 /** The microphone cannot be had, or gives nothing. Each time, there has to be a way on, and it has to work. */
