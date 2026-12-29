@@ -536,6 +536,28 @@ export const STONES_TEXTS = {
   allWon: "All rivers crossed! The water lilies are in bloom.",
 } as const;
 
+/** The game "Hurdles", `src/games/hurdles.ts`. Nothing is said while the child claps. */
+export const HURDLES_TEXTS = {
+  begin: "Read and clap each note!",
+  watch: "Listen, and look at the notes. This is how it goes.",
+  countAlong: "Now you! Count along: one, two, three, four.",
+  /** The first mistake of a try, then `again`. */
+  mistakes: {
+    "too early": "Oops, that clap was a little too early.",
+    "too late": "Oops, that clap was a little too late.",
+    missing: "Oops, one note had no clap.",
+    "too many": "Oops, there was a clap where no note is.",
+  },
+  again: "Once more!",
+  /** Never any blame: it was our ears. */
+  unsure: "My ears missed something. Once more, please!",
+  gettingToKnow: "Now I know how your claps sound here. Once more, please!",
+  won: "Hop, hop, hooray! That was the right rhythm.",
+  lessHelp: "Well done! Now with less help.",
+  otherHalf: "Well done! Now the other half.",
+  allWon: "All hurdles taken! What a rhythm!",
+} as const;
+
 /** What was heard instead of the right tone: `wrongToneText` in `src/games/wrongtone.ts` chooses. A step goes from a line to the next space. */
 export const WRONG_TONE_TEXTS = {
   oneUp: "That was {heard}. We need {wanted}, one step up.",
@@ -552,10 +574,10 @@ export const WRONG_TONE_TEXTS = {
 export const GAMES_PAGE_TEXTS = {
   title: "🦊 The games",
   game: "Game",
-  games: { stones: "Stepping stones", trial: "only the frame, very plain" },
+  games: { stones: "Stepping stones", hurdles: "Hurdles", trial: "only the frame, very plain" },
   tones: { label: "Notes", five: "C D E F G, all of world 1", three: "C D E, as in Hot Cross Buns" },
-  frame: "For the plain game",
-  hint: "Stepping stones: play the note on the next stone, and the fox jumps there. The plain game only tries out the frame: the fox stands on the note to be played, and jumps on. On the keys of the computer, A S D F G are C D E F G, the space bar is a clap, and Escape is the pause.",
+  frame: "For the plain game, and the music of Hurdles",
+  hint: "Stepping stones: play the note on the next stone, and the fox jumps there. Hurdles: clap each note when it is due; the space bar, any other key of the piano, or a tap anywhere on the screen does it, too. The plain game only tries out the frame: the fox stands on the note to be played, and jumps on. On the keys of the computer, A S D F G are C D E F G, the space bar is a clap, and Escape is the pause.",
   rules: {
     label: "Rules",
     song: "in time: phrase by phrase",

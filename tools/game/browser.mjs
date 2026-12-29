@@ -29,11 +29,11 @@ export async function openPage({ port = 4391, chrome = [] } = {}) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: dots, mobile: dots > 1 });
   }
 
-  /** Opens a game, "trial" or "stones": `player` is "you", "right" or "mistakes"; `song` as in the list. */
-  async function open(device, { game = "trial", kind = "song", tones = "five", seed = 1, player = "right", song, still = false, microphone = false } = {}) {
+  /** Opens a game, "trial", "stones" or "hurdles": `player` is "you", "right" or "mistakes"; `song` as in the list; `tempo` only for "hurdles". */
+  async function open(device, { game = "trial", kind = "song", tones = "five", seed = 1, player = "right", song, still = false, microphone = false, tempo } = {}) {
     await resize(DEVICES[device]);
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: still ? "reduce" : "no-preference" }] });
-    await send("Page.navigate", { url: `${address}games.html?seed=${seed}` });
+    await send("Page.navigate", { url: `${address}games.html?seed=${seed}${tempo === undefined ? "" : `&tempo=${tempo}`}` });
     await wait(0.5);
     await run(`(async () => {
       while (document.querySelector("#app button") === null) await new Promise((resolve) => setTimeout(resolve, 50));

@@ -235,6 +235,10 @@ A bare test page, no game (§9). It answers the biggest risk.
   - The stone and the splash are the painted ones now
   - 👤 The river and the water lily are still painted by a program. Decide their license: all other pictures are under CC BY 4.0, for these two nothing is decided, so the MIT license of the repository holds
 - [ ] **Hurdles**
+  - `src/games/hurdles.ts`, to be tried on `games.html`, also on a phone held upright. Where things stand and why, and what we measured: [docs/GAMES.md](docs/GAMES.md#hurdles)
+  - The fox leaps by itself when the note is due, as a clap is answered only about 0.24 s later. 👤 Watch with the children: do they read, or do they only follow the fox?
+  - The song of level 1 has no eighths. For the small hurdles, choose *World 3* as the music
+  - 👤 Missing before the box is ticked: children who clap in a room, and the Galaxy A15
 - [ ] **Hide and seek**
 - [ ] **The run**
 - [ ] Listen, and the concert

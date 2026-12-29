@@ -10,7 +10,11 @@ import { frameAt, heldAt, jumpAt, secondsOf, secondsUntil, type Sprite } from ".
 export interface Spot {
   readonly across: number;
 }
-export type Where = Expected | Spot;
+/** A place which the game works out by itself. It is asked for in each picture, so it may change with the size of the screen. */
+export interface Found {
+  readonly find: () => Point | undefined;
+}
+export type Where = Expected | Spot | Found;
 export interface Point {
   readonly x: number;
   readonly y: number;
@@ -24,9 +28,27 @@ export interface FoxPicture extends Point {
   readonly mirrored: boolean;
 }
 
-interface Move {
-  readonly how: "jump" | "run";
+/** A part of a way which is known beforehand, in seconds. */
+export interface Leg {
+  /**
+   * - "leap": a jump out of the run, without crouching before it, so that also eighths have the time for it
+   * - "appear": it is there at once, e.g., at the next line
+   */
+  readonly how: "run" | "leap" | "appear";
   readonly to: Where;
+  readonly from: number;
+  readonly until: number;
+  /** As in `jumpAt`. */
+  readonly higher?: number;
+  /** For people who asked for less motion, it stands here meanwhile. */
+  readonly still: Where;
+}
+
+interface Move {
+  readonly how: "jump" | Leg["how"];
+  readonly to: Where;
+  readonly higher?: number;
+  readonly still?: Where;
   /** In seconds. A run starts at the first and arrives at the second. */
   readonly takeOff: number;
   readonly landing: number;
@@ -43,7 +65,7 @@ interface Act {
 
 /** Each try has its own passage, but the notes of the song stay the same. */
 function isSame(one: Where | undefined, other: Where): boolean {
-  if (one === undefined || "across" in one || "across" in other) return one === other;
+  if (one === undefined || !("notes" in one) || !("notes" in other)) return one === other;
   return one === other || (one.notes.length > 0 && one.notes[0] === other.notes[0]);
 }
 
@@ -55,6 +77,8 @@ const SHORTEST_FLIGHT = 0.2;
 const SETTLES = 0.2;
 /** What it shows while nothing else happens, if it is loaded. */
 const IDLE = ["breathe", "stand"];
+/** In seconds: a shorter one would only be a flicker. */
+const SHORTEST_SLIP = 0.15;
 
 export class FoxActor {
   private readonly pointOf: (where: Where) => Point | undefined;
@@ -65,6 +89,8 @@ export class FoxActor {
   private last: Point | undefined;
   private moves: Move[] = [];
   private action: Act | undefined;
+  /** It has lost its footing, but goes on along its way. */
+  private slip: { from: number; until: number } | undefined;
 
   /** `height` is that of the standing fox, in the same units as the points. */
   constructor(pointOf: (where: Where) => Point | undefined, spriteOf: (name: string) => Sprite | undefined, height: () => number) {
@@ -82,7 +108,7 @@ export class FoxActor {
   stand(where: Where): void {
     this.base = where;
     this.moves = [];
-    this.action = undefined;
+    this.action = this.slip = undefined;
   }
 
   hide(): void {
@@ -122,6 +148,26 @@ export class FoxActor {
     this.moves.push({ how: "run", to, takeOff: start, landing: Math.max(until, start + 0.01), secondsPerBeat });
   }
 
+  /** Goes along these, one after the other, and stands between them if there is time left. */
+  follow(way: readonly Leg[], secondsPerBeat: number): void {
+    this.action = this.slip = undefined;
+    this.moves = way.map(({ from, until, ...leg }) => ({ ...leg, takeOff: from, landing: until, secondsPerBeat }));
+  }
+
+  /**
+   * The paw steps into nothing, and it slides on, startled: from now, or from the end of its leap, until this moment or
+   * the next leap. If there is hardly any time, nothing is to be seen.
+   */
+  trip(now: number, until: number): void {
+    this.settle(now);
+    const leap = this.moves.find(({ how }) => how === "leap");
+    const isFlying = leap !== undefined && leap.takeOff <= now;
+    const from = isFlying ? leap.landing : now;
+    const next = this.moves.find(({ how, takeOff }) => how === "leap" && takeOff >= from);
+    const end = Math.min(until, next?.takeOff ?? Infinity);
+    if (end - from >= SHORTEST_SLIP) this.slip = { from, until: end };
+  }
+
   /** Stumble, cheer, dig, yawn, … where it stands. Returns how many seconds it takes. With `loop`, until `rest`, or until something else comes. */
   act(sprite: string, now: number, { secondsPerBeat, loop = false }: { secondsPerBeat: number; loop?: boolean }): number {
     const known = this.spriteOf(sprite);
@@ -153,7 +199,8 @@ export class FoxActor {
     if (from === undefined) return undefined;
     const move = this.moves.at(0);
     if (move !== undefined) {
-      const picture = move.how === "jump" ? this.jump(move, from, now, still) : this.run(move, from, now, still);
+      if (still && move.still !== undefined) return { ...(this.pointOf(move.still) ?? from), ...this.standing() };
+      const picture = move.how === "jump" ? this.jump(move, from, now, still) : move.how === "leap" ? this.leap(move, from, now) : this.run(move, from, now, still);
       if (picture !== undefined) return picture;
     }
     const sprite = action === undefined ? undefined : this.spriteOf(action.sprite);
@@ -189,7 +236,7 @@ export class FoxActor {
   private settle(now: number): void {
     for (let move = this.moves.at(0); move !== undefined; move = this.moves.at(0)) {
       const following = this.moves.at(1);
-      const end = move.how === "run" ? move.landing : Math.min(move.landing + SETTLES * move.secondsPerBeat, following?.takeOff ?? Infinity);
+      const end = move.how !== "jump" ? move.landing : Math.min(move.landing + SETTLES * move.secondsPerBeat, following?.takeOff ?? Infinity);
       if (now < end) return;
       this.base = move.to;
       this.last = this.pointOf(move.to) ?? this.last;
@@ -217,6 +264,18 @@ export class FoxActor {
     };
   }
 
+  /** Only the flight. */
+  private leap({ to, takeOff, landing, higher, secondsPerBeat }: Move, from: Point, now: number): FoxPicture | undefined {
+    const sprite = this.spriteOf("jump");
+    const target = this.pointOf(to) ?? from;
+    const share = Math.min(1, (now - takeOff) / (landing - takeOff));
+    if (share < 0) return undefined;
+    const at = { x: from.x + (target.x - from.x) * share, y: from.y + (target.y - from.y) * share };
+    if (sprite === undefined) return { ...at, ...this.standing() };
+    const { frame, lift } = jumpAt(sprite, now, { takeOff, landing, higher, secondsPerBeat });
+    return { x: at.x, y: at.y - lift * this.height(), sprite: "jump", frame, mirrored: false };
+  }
+
   private run({ to, takeOff, landing, secondsPerBeat }: Move, from: Point, now: number, still: boolean): FoxPicture | undefined {
     const target = this.pointOf(to) ?? from;
     const share = Math.min(1, (now - takeOff) / (landing - takeOff));
@@ -224,6 +283,12 @@ export class FoxActor {
     const at = { x: from.x + (target.x - from.x) * share, y: from.y + (target.y - from.y) * share };
     const sprite = this.spriteOf("run");
     if (sprite === undefined || still) return { ...at, ...this.standing() };
+    const { slip } = this;
+    const slips = slip !== undefined && now >= slip.from && now < slip.until ? this.spriteOf("stumble") : undefined;
+    if (slip !== undefined && slips !== undefined) {
+      const length = slip.until - slip.from;
+      return { ...at, sprite: "stumble", frame: frameAt(slips, now - slip.from, { secondsPerBeat: length / slips.beats }), mirrored: false };
+    }
     // By the way it has gone, not by the time, so that the paws stay where they touch the ground.
     const rounds = (Math.abs(target.x - from.x) * share) / ((sprite.travel ?? 1) * this.height());
     const frame = frameAt(sprite, rounds * secondsOf(sprite, secondsPerBeat), { secondsPerBeat });

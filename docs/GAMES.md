@@ -113,6 +113,51 @@ The button, Escape, a page in the background, a phone call, and a phone held upr
 * At "unsure", the fox stands still, and there is only a dotted ring and a kind word.
 * The stone and the splash are paintings, from `tools/things/make.py`; the stone is a paler copy, see [PICTURES.md](PICTURES.md#in-a-game). The river and the lily are still painted by a program, `tools/stones/make.py`.
 
+## Hurdles
+
+`src/games/hurdles.ts`; which hurdle stands where, and when the fox runs and leaps, is in `course.ts`, without a browser. The rules are those of [clapping](REPETITION.md#clapping).
+
+**Where things are.** The rhythm stands on one line, as it is engraved. Above the stems is a path in the grass, on which the fox runs from left to right, over the notes. A hurdle stands exactly over the head of its note; a brook begins there. Below the heads are the answers to the claps. So nothing ever covers a note, and nothing lies behind one but the paper.
+
+**Why the note tells when to clap, and not the hurdle:**
+
+* Nothing comes towards the child. All hurdles of the phrase stand still from the start, as the notes do, and the child has the count-in to read them. Only the fox moves, and far behind it the meadow.
+* The fox runs by the engraving, where a half note is only about 1.4 times as wide as a quarter. So the way to the next hurdle does not tell the time; the notes and the beat do.
+* The hurdles say less than the notes: a dotted quarter has the same one as a quarter, and at a rest there is nothing at all.
+* All answers are at the note, so the eyes stay there. Nothing is said while the child claps; the words come after the phrase.
+
+| Note, in beats | What stands there | In the air |
+|---|---|---|
+| less than 1 | A small hurdle | 0.66 of the note |
+| 1 to less than 2 | A hurdle | 0.56 beats |
+| 2 and more, also a whole or a tied note | A brook. The longer the note, the wider it is | Until 0.44 beats before the next note, at most 2.4 beats |
+| a rest | Nothing: the fox runs on, and nobody claps | |
+
+There is one leap for each clap, also at a whole note. We did not put stones into its brook, as the fox would then leap on 2, 3 and 4, where nothing is to be clapped. After 2.4 beats it lands and runs on, as in a longer flight it would only hang in the air.
+
+**Time: the fox leaves the ground by itself when the note is due**, whether somebody claps or not. The game hears of a clap only later: from the clap to its answer on the screen, we measured 0.24 s (0.18 to 0.30 s). If the fox waited for that, it would always leap after the beat, and a child who follows it would clap late; between two eighths at 120 there are only 0.25 s. The same holds for keys and taps, so that the game looks the same for all, although their answer comes at once. What came of the clap, one sees afterwards:
+
+| | At the note | Above it |
+|---|---|---|
+| Right | A paw print, mostly while the fox is still in the air | |
+| Too early, too late | A little star left or right of the note, with an arrow to it | The hurdle falls, or the water splashes, and the fox slides on, startled |
+| No clap | An empty ring | The same |
+| A clap where no note is | A star, struck through, where it came | The fox slides |
+| Not sure, or forgiven | A dotted ring in blue; for a clap too many, nothing | Nothing: the hurdle stays |
+
+* A missing clap is only sure about half a beat after the note, so the hurdle falls when the fox is over it. It seems to have touched it with a hind paw.
+* The fox never stops within the phrase, as the rhythm goes on to its end. It slides for at most 0.9 beats, and is up again for the next leap.
+* After the phrase, the words tell of the first mistake. Then comes the count-in again, and the missed note glows.
+* When the game sounds the rhythm first, the fox shows it with the knocks.
+
+**Lines:** if a phrase needs several, as on a phone held upright, the fox runs out on the right and comes in on the left of the next one, one beat before its first note. There, the words are at the bottom, over the meadow.
+
+**Less motion:** the meadow stands still, and the fox stands at each note from its time on.
+
+**Without a microphone**, the space bar, any other key which is a tone, and a tap anywhere on the screen are claps.
+
+A game along a rhythm asks for its room with `track` (`GameKind`), and `fox.follow` takes a whole way of runs and leaps at once. `fox.trip` lets the fox slide on it.
+
 ## What we measured
 
 On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome without a window, in the sizes of a computer, a tablet both ways, and a Galaxy A15 sideways, with and without the bars of the browser.
@@ -125,6 +170,13 @@ On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome with
   * **Not measured: the Galaxy A15**, and what its graphics processor does. Look at *Computing* on the test page there first.
 * **Hearing:** with computed tones in place of a microphone, the real network heard the first notes, and the fox went on to the next ones. No real piano has been tried with a game.
 * **Stepping stones:** black on the darkest dot, the thin outline of a stone, is 12.7 to 13.3 : 1, usually 16 : 1, so the 12 : 1 of the other scenes holds here, too. (With the stones painted by our program, it had been 10 : 1.) The fox hid no note to come. In the size of the phone, the page computed 8% of the time while it was played, and 54% when Chrome made the processor 6 times slower (the plain game at the same time: 9% and 33%; load 6 to 11).
+* **Hurdles** (2026-12-29, `node tools/game/hurdles.mjs`, on the built page in Chrome, load 5 to 20):
+  * **The computer played** *Hot Cross Buns* with the space bar at 60, 80 and 120 beats a minute: without mistakes, 17 of 17 claps were right, and all four phrases won, at each tempo. With every sixth clap left out, the fox stumbled, and the same phrase came again.
+  * **Claps from a file as the microphone:** recorded ones of one person, 10 tries at 80 beats a minute, in exact time. All 41 right claps were taken as right. A clap in the rest and a missing one were each forgiven once and counted the second time; claps 0.3 s too early and 0.3 s too late were told as such. From a clap to its paw print: 244 ms (median of 41; 183 to 297), without the delay of the screen and of a real microphone. The fox left the ground 9 to 59 ms after the note was due (one picture is 33 ms), once 136 ms, at the very start.
+  * **What covers what:** in about 195 pictures each, on six sizes of screens, in the song and in one with eighths and ties, neither the fox nor a hurdle nor an answer lay over a head, stem, flag, beam or rest. To try the check itself, we moved the path 40 pixels down, and it told of it.
+  * **Sizes:** the fox is 51 to 59 pixels high with the song of level 1, on a phone held upright 45. With many eighths, it is only 34 there. Black on the darkest dot behind the notes is at least 17.9 : 1.
+  * **Drawing:** in the size of the phone, the page computed 25% of the time, and 87% when Chrome made the processor 6 times slower, at a load of about 17 (*Stepping stones* at the same time: 16% and 86%; the plain game slowed down: 51%). This is more than on the quieter computer above, so do not compare them. The fox runs all the time, so there is always something to draw, but the network does not run in clapping games.
+  * **Not tried:** children, a real microphone in a room, the Galaxy A15, Firefox and Safari.
 * **From the sound to the picture** (`node tools/game/listen.mjs --times 3`): recorded pianos play phrases with one wrong tone from a file as the microphone, with the loudness which "Hello, piano!" would have stored. The child plays on without looking, which is the worst case, as a tone which we miss shifts all the others. It counts how many right strikes were called wrong; "before" is the version of commit 060a92c:
 
   | Right strikes called wrong | Knight | Steinway | Kawai | Yamaha | All |

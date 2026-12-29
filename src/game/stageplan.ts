@@ -2,7 +2,7 @@
 // Legibility goes first (DESIGN.md, section 7): the landscape gets only what the notes do not need, and the fox
 // covers neither the next note nor a finger. Knows no browser.
 
-import { COMFORTABLE, type Device, type Layout, planLayout, planScreen } from "../music/layout.ts";
+import { COMFORTABLE, type Device, type Layout, planLayout, planScreen, type Room } from "../music/layout.ts";
 import type { SeenNote } from "../music/sheet.ts";
 import type { Box } from "../music/staff.ts";
 import type { Song } from "../music/song.ts";
@@ -18,6 +18,8 @@ export interface StageOptions {
   whole: boolean;
   fingers: boolean;
   rhythm?: Hand;
+  /** As in `LayoutOptions`. */
+  room?: Room;
 }
 
 export interface StagePlan {
@@ -47,14 +49,14 @@ const SMALLER = 0.85;
 const LARGEST_BEAT = 132;
 
 /** `width` and `height` are without what the notch covers. */
-export function planStage(width: number, height: number, { song, phrases, phrase, whole, fingers, rhythm }: StageOptions): StagePlan {
+export function planStage(width: number, height: number, { song, phrases, phrase, whole, fingers, rhythm, room }: StageOptions): StagePlan {
   const { device, turn, bar, music, hands } = planScreen(width, height, rhythm !== undefined || song === undefined);
   // NOTE: On larger screens the whole song stays there, so that no line changes its place when a phrase is won.
   const shown = device === "phone" && !whole ? [phrase] : phrases;
   if (song === undefined) {
     return { device, turn: false, bar, music: { width, height: 0 }, shown: [], ground: Math.round(ONLY_GROUND * height), help: hands, beat: LARGEST_BEAT };
   }
-  const layoutWith = (ground: number) => planLayout(song, { phrases: shown, fingers, rhythm, device, width: music.width, height: height - bar - ground });
+  const layoutWith = (ground: number) => planLayout(song, { phrases: shown, fingers, rhythm, room, device, width: music.width, height: height - bar - ground });
   const grounds = GROUNDS.map((share) => Math.round(Math.max(share * height, hands)));
   const least = layoutWith(grounds[grounds.length - 1]);
   const isGood = (layout: Layout) =>
@@ -123,3 +125,9 @@ const isOver = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width &&
 export const PAINTED = 190;
 /** So far, in shares of its height, each layer goes by for each beat of the music, the farthest first. */
 export const DRIFTS = { far: 0.012, middle: 0.03, front: 0.07 } as const;
+
+/** Along a rhythm, where the fox runs above the notes; all in distances of the lines. */
+export interface Track extends Room {
+  /** How high the fox is. */
+  fox: number;
+}

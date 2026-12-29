@@ -1,0 +1,98 @@
+/* "Hurdles", see `hurdles.ts`. */
+
+.hurdles-way,
+.hurdles-sign {
+  position: absolute;
+}
+
+/* A path in the grass: soft and pale, so that nobody takes it for a line of the music. */
+.hurdles-way {
+  border-radius: 50% / 40%;
+  background: linear-gradient(rgb(178 196 128 / 0), rgb(178 196 128 / 0.6) 40%, rgb(205 190 140 / 0.45) 65%, rgb(205 190 140 / 0));
+}
+
+/* It lies flat on the grass, and never hangs down into the notes. */
+.hurdles-fallen {
+  transform: skewX(-40deg) scaleY(0.5);
+}
+
+.hurdles-falls {
+  animation: hurdles-falls 0.45s ease-in both;
+}
+
+@keyframes hurdles-falls {
+  70% {
+    transform: skewX(-46deg) scaleY(0.35);
+  }
+  85% {
+    transform: skewX(-36deg) scaleY(0.6);
+  }
+  to {
+    transform: skewX(-40deg) scaleY(0.5);
+  }
+}
+
+.hurdles-splash {
+  animation: hurdles-splash 0.8s ease-out both;
+}
+
+@keyframes hurdles-splash {
+  from {
+    transform: scale(0.4, 0.2);
+    opacity: 0;
+  }
+  35% {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.15, 0.5);
+    opacity: 0;
+  }
+}
+
+.hurdles-sign {
+  fill: none;
+  stroke: #7a3b12;
+  stroke-width: 0.17;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* We did not hear it well: the friendly dots of `game-unclear`. */
+.hurdles-unsure {
+  stroke: #3b6ea5;
+}
+
+.hurdles-strike {
+  stroke-width: 0.22;
+}
+
+.hurdles-new {
+  animation: hurdles-new 0.25s ease-out;
+}
+
+@keyframes hurdles-new {
+  from {
+    transform: scale(0.3);
+  }
+}
+
+svg.hurdles-new {
+  transform-origin: center;
+}
+
+/* Less motion: things only change. */
+@media (prefers-reduced-motion: reduce) {
+  .hurdles-new {
+    animation: none;
+  }
+
+  .hurdles-falls {
+    animation-duration: 0.01s;
+  }
+
+  .hurdles-splash {
+    animation-timing-function: steps(1);
+  }
+}

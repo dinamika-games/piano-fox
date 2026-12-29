@@ -4,7 +4,7 @@
 A little fox runs, jumps over hurdles, sneaks past a sleeping bear, digs, climbs, rafts and dances. It does so because the child reads a note and plays it on the piano at home, or claps a rhythm; the computer, tablet or phone listens through its microphone. Everything runs in the browser.
 There are five worlds with ten levels each, and every level is a different old, famous song. The right hand starts, then the left, then the two take turns, and finally they play together.
 
-**Status:** step 1 (section 13) has begun, and the first game can be tried out: *Stepping stones* (2026-12-28). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md); the works we build on are listed in [docs/REFERENCES.md](docs/REFERENCES.md). The decisions we need from you are in section 14.
+**Status:** step 1 (section 13) has begun, and the first two games can be tried out: *Stepping stones* and *Hurdles* (2026-12-29). What others did, and the evidence behind the decisions, is in [docs/SURVEY.md](docs/SURVEY.md); the works we build on are listed in [docs/REFERENCES.md](docs/REFERENCES.md). The decisions we need from you are in section 14.
 
 # Game design
 
@@ -65,7 +65,7 @@ What happens after a mistake is always the same (section 4). The fox may stumble
 
 | Game | What happens | What it teaches |
 |---|---|---|
-| **Hurdles** (in time) | The fox runs by itself, at the speed of the beat. The rhythm is written on a line, and over each note stands a hurdle. **Clap, and the fox jumps.** A half note is a long jump over a brook; two eighths are two little hurdles | Reading and playing a rhythm |
+| **Hurdles** (in time) | The fox runs by itself, at the speed of the beat. The rhythm is written on a line, and over each note stands a hurdle. **Clap, and the fox jumps.** A half note is a long jump over a brook; two eighths are two little hurdles. As a clap is heard about a quarter of a second late, the fox leaves the ground by itself, on the beat; whether the clap was right, one sees right after it ([docs/GAMES.md](docs/GAMES.md#hurdles)) | Reading and playing a rhythm |
 | **Sleeping bear** (in time) | The fox sneaks through the bear's cave. It takes a step with each clap, but **at the rests it must be quite still**, or the bear grunts and turns over | Rests. Silence is played too |
 | **Woodpecker** (echo) | The woodpecker knocks a rhythm on the tree, the child claps it back. Then three written rhythms hang on the tree: which one was it? The child claps the right one | Rhythm by ear, and from the ear to the notation |
 | **Raft** (in time) | Each clap on the beat is a stroke of the paddle. Even strokes keep the raft straight. Then **fog comes up and the beat falls silent**, and the child keeps it going alone | A steady beat, also without help |

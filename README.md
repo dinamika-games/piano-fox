@@ -188,7 +188,7 @@ node tools/sounds/round.mjs                 # whole rounds: the fox, the count-i
 
 ### The games
 
-`games.html` has the first real game, **Stepping stones**: play the note on the next stone, and the fox jumps there. With *Microphone*, it listens to the piano; without, play on the keys of the computer (A S D F G are C D E F G) or on those on the screen.
+`games.html` has the first real games. **Stepping stones**: play the note on the next stone, and the fox jumps there. With *Microphone*, it listens to the piano; without, play on the keys of the computer (A S D F G are C D E F G) or on those on the screen. **Hurdles** is the second one: clap each note when it is due; without a microphone, the space bar or a tap anywhere is a clap.
 
 Below is a very plain game, to try out what all games have in common: the notes in the landscape with the fox on them, the rules, the beat, the pause. The computer can play by itself, with and without mistakes. [docs/GAMES.md](docs/GAMES.md) tells how to write a game. To check it by numbers, in Chrome:
 
@@ -196,6 +196,7 @@ Below is a very plain game, to try out what all games have in common: the notes 
 npm run build
 node tools/game/check.mjs                   # contrast, what the fox covers, the pause, the time for drawing; about three minutes
 node tools/game/listen.mjs                  # from the sound to the picture: a recorded piano plays "Stepping stones"
+node tools/game/hurdles.mjs                 # "Hurdles": played by the computer, what covers what, and recorded claps as the microphone
 node tools/decision/gaps.mjs                # the same without a browser, with pieces of the sound lost
 node tools/decision/missed.mjs              # how often a missed tone makes a right one wrong, with made-up children
 python tools/stones/make.py                 # makes public/stones/ again

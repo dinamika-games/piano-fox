@@ -79,6 +79,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
 
   const stage = new Stage(parent, {
     song, fingers, rhythm,
+    track: kind.track,
     whole: choice.kind === "concert",
     moment: () => frame?.moment() ?? { now: clock.now(), isWaiting: false, secondsPerBeat: 0.75 },
     pulse: () => sound?.air.pulse,

@@ -110,6 +110,13 @@
   text-align: center;
 }
 
+/* Upright, the buttons and the beat leave no room for words beside them: they go to the meadow. */
+@media (max-width: 500px) and (orientation: portrait) {
+  .game-message {
+    inset: auto 0 0.5rem;
+  }
+}
+
 .game-message > span[hidden] {
   display: none;
 }

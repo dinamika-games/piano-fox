@@ -12,7 +12,7 @@ import { loadavg } from "node:os";
 import { DEVICES, openPage, wait } from "./browser.mjs";
 
 /** The plain game with the song which is there, and with two staffs; then the real games. */
-const SCENES = [{ name: "one staff" }, { name: "two staffs", song: "World 3" }, { name: "Stepping stones", game: "stones" }];
+const SCENES = [{ name: "one staff" }, { name: "two staffs", song: "World 3" }, { name: "Stepping stones", game: "stones" }, { name: "Hurdles", game: "hurdles" }];
 /** WCAG 2.2, 1.4.3 for text and 1.4.11 for signs; for black lines on paper we want much more. */
 const LEAST_CONTRAST = 12;
 /** In seconds: so long the times are measured. */
@@ -80,7 +80,7 @@ async function contrast() {
         const contrastOf = (light) => (light + 0.05) / 0.05;
         return { darkest: contrastOf(all[0]), usual: contrastOf(all[all.length >> 1]) };
       })()`);
-      tell(darkest >= LEAST_CONTRAST && gap >= 12, `contrast, ${device}, ${name}: black on the darkest dot ${darkest.toFixed(1)} : 1, usually ${usual.toFixed(1)} : 1; lines about ${gap} px apart`);
+      tell(darkest >= LEAST_CONTRAST && (gap ?? Infinity) >= 12, `contrast, ${device}, ${name}: black on the darkest dot ${darkest.toFixed(1)} : 1, usually ${usual.toFixed(1)} : 1${Number.isFinite(gap) && gap !== null ? `; lines about ${gap} px apart` : ""}`);
       await problems(device);
     }
   }
@@ -88,7 +88,8 @@ async function contrast() {
 
 async function cover() {
   for (const device of Object.keys(DEVICES).filter((name) => name !== "phone-upright")) {
-    for (const { name, ...scene } of SCENES) {
+    // In "Hurdles", the fox runs above the notes: tools/game/hurdles.mjs looks at that.
+    for (const { name, ...scene } of SCENES.filter(({ game }) => game !== "hurdles")) {
       await page.open(device, scene);
       await page.untilPlaying();
       const { places, hidden, height } = await page.run(`(async () => {
@@ -164,7 +165,7 @@ async function paint() {
     const { metrics } = await page.send("Performance.getMetrics");
     return Object.fromEntries(metrics.map(({ name, value }) => [name, value]));
   };
-  for (const [game, slower] of [["trial", 1], ["trial", 6], ["stones", 1], ["stones", 6]]) {
+  for (const [game, slower] of [["trial", 1], ["trial", 6], ["stones", 1], ["stones", 6], ["hurdles", 1], ["hurdles", 6]]) {
     await page.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     await page.open("phone", { game, player: "mistakes" });
     await page.untilPlaying();

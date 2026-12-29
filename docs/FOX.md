@@ -101,7 +101,7 @@ Nobody seems to have published measured strides of foxes, nor how dogs or foxes 
 
 * **Run:** the ground has to go by at `travel` heights of the fox for each round, 1.553 for each beat; else the paws slide. The round begins when the first forepaw lands.
 * **Jump:** `jumpAt` stretches only the flight, so that the forepaws touch the ground exactly at `landing`. The fox crouches for the last 0.24 beats before `takeOff`, and needs 0.2 beats after the landing. So from quarter note to quarter note, there are 0.56 beats for the flight, and 1.56 for a half note. A long jump should also be `higher`, e.g., by 0.3.
-* **Eighths, and a jump on a clap:** there is no time to crouch. Show the jump only from `takeOff` to `landing`, and the run before and after it. We have not tried yet how this looks.
+* **Eighths, and a jump on a clap:** there is no time to crouch. Show the jump only from `takeOff` to `landing`, and the run before and after it. `fox.follow` does so with its leaps, see [GAMES.md](GAMES.md#hurdles).
 * **From a jump into the run:** begin the run at the landing. Both have the first forepaw on the ground then.
 * **Dig:** the moments `digging` and `rising` tell when the paws are in the earth. The earth itself is up to the game.
 

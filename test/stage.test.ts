@@ -17,7 +17,7 @@ const SPRITES = new Map<string, Sprite>(NAMES.map((name) => [name, readSprite(JS
 const { notes } = passageOfKeys(60, 62, 64, 65);
 const HEIGHT = 60;
 /** 100 pixels from note to note, and each 10 higher. */
-const pointOf = (where: Where): Point => ("across" in where ? { x: 1000 * where.across, y: 300 } : { x: 100 * (where.index + 1), y: 200 - 10 * where.index });
+const pointOf = (where: Where): Point => ("find" in where ? where.find()! : "across" in where ? { x: 1000 * where.across, y: 300 } : { x: 100 * (where.index + 1), y: 200 - 10 * where.index });
 const fox = (at: (where: Where) => Point | undefined = pointOf) => new FoxActor(at, (name) => SPRITES.get(name), () => HEIGHT);
 const spb = 0.75;
 

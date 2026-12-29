@@ -103,12 +103,20 @@ export interface Layout {
   tooLarge: boolean;
 }
 
+/** Along the line of a rhythm, what a game needs above and below it, with the notes themselves; in distances of the lines. */
+export interface Room {
+  above: number;
+  below: number;
+}
+
 export interface LayoutOptions {
   /** What is played without a stop, as indices of `song.phrases`. */
   phrases: readonly number[];
   fingers: boolean;
   /** Only the rhythm of this hand, on one line. */
   rhythm?: Hand;
+  /** What the game draws along the line of a rhythm. */
+  room?: Room;
   device: Device;
   width: number;
   height: number;
@@ -121,7 +129,7 @@ const COLUMN_GAP = 16;
 
 /** Tries all sizes and arrangements, and takes the one which `worthOf` likes best. */
 export function planLayout(song: Song, options: LayoutOptions): Layout {
-  const { phrases, device, rhythm } = options;
+  const { phrases, device, rhythm, room } = options;
   const { written } = song;
   const both = rhythm === undefined && written.hands.length === 2;
   const rows = device === "tall" ? (both ? 3 : 4) : both ? 1 : 2;
@@ -129,7 +137,7 @@ export function planLayout(song: Song, options: LayoutOptions): Layout {
   const bars = shown.map((phrase) => barsOf(written, phrase).length);
 
   const planWith = (fingers: boolean, fox = true): Layout | undefined => {
-    const needs = { fingers, rhythm, fox };
+    const needs = { fingers, rhythm, room, fox };
     // For each phrase, how it can be broken: from the fewest lines to one for each bar.
     const breaks = shown.map((phrase, i) =>
       Array.from({ length: bars[i] }, (_, n) => linesOf(written, [phrase], bars[i] - n))
@@ -268,7 +276,8 @@ export function stepAt({ steps }: Layout, phrase: number, beat: number): number 
 interface Needs {
   fingers: boolean;
   rhythm?: Hand;
-  /** Whether there shall be room for the fox above the staff. Default: yes. */
+  room?: Room;
+  /** Whether there shall be room for the fox above the staff, and for `room`. Default: yes. */
   fox?: boolean;
 }
 
@@ -298,14 +307,17 @@ const ENDING = 5.5;
  * How much space a line needs so that it is easy to read: more than abcjs would put up with.
  * Estimated, as it can be measured only after drawing. Above all, it must not be too little.
  */
-export function extentOf(written: WrittenSong, line: MusicLine, { fingers, rhythm, fox = true }: Needs): Extent {
+export function extentOf(written: WrittenSong, line: MusicLine, { fingers, rhythm, room, fox = true }: Needs): Extent {
   const hands = rhythm === undefined ? written.hands : written.hands.filter(({ hand }) => hand === rhythm);
   const parts = hands.map(({ hand }) => barsOf(written, line.phrase, hand).slice(line.from, line.to).flat());
   let width = PADDING + CLEF + METER;
   if (rhythm === undefined) width += Math.abs(written.sharps) * SIGN;
   if (parts.length === 2) width += BRACE;
   width += widthOf(parts, rhythm !== undefined);
-  if (rhythm !== undefined) return { width, above: parts[0].some(({ kind }) => kind === "ending") ? 5.6 : 4.2, below: 2, gap: 0 };
+  if (rhythm !== undefined) {
+    const [above, below] = [parts[0].some(({ kind }) => kind === "ending") ? 5.6 : 4.2, 2];
+    return { width, above: Math.max(above, fox ? (room?.above ?? 0) : 0), below: Math.max(below, fox ? (room?.below ?? 0) : 0), gap: 0 };
+  }
 
   const [first, second] = hands.map(({ hand, clef }, i) => heightsOf(parts[i], hand, clef === "treble" ? 30 : 18, fingers));
   return {

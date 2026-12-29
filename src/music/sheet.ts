@@ -3,7 +3,7 @@
 // So nothing moves under the eyes, and the next line is there before it is needed.
 
 import "./sheet.css";
-import { type Device, type Layout, planLayout, stepAt } from "./layout.ts";
+import { type Device, type Layout, planLayout, type Room, stepAt } from "./layout.ts";
 import type { Hand } from "./abc.ts";
 import type { Note, Song } from "./song.ts";
 import { type Box, type DrawnNote, Looks, Staff } from "./staff.ts";
@@ -14,6 +14,8 @@ export interface SheetOptions {
   fingers: boolean;
   /** Only the rhythm of this hand, on one line. */
   rhythm?: Hand;
+  /** As in `LayoutOptions`. */
+  room?: Room;
 }
 
 /** Where a note head is now, in CSS pixels from the upper left corner of the sheet. */

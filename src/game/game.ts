@@ -9,6 +9,7 @@ import type { Played } from "../input/played.ts";
 import type { AnyChange, Part, RulesChoice } from "./rules.ts";
 import type { Stage } from "./stage.ts";
 import type { ThingName } from "./things.ts";
+import type { Track } from "./stageplan.ts";
 
 /** NOTE: All times are in seconds on the clock of what one hears now, as `Moment.now`. */
 export type GameEvent =
@@ -66,5 +67,7 @@ export interface GameKind {
   /** The things and animals which it shows, see docs/PICTURES.md. They are loaded before it begins. */
   things?: readonly ThingName[];
   rules: RulesChoice["kind"];
+  /** Only for a rhythm on one line: the fox runs on a way of its own above the notes. */
+  track?: Track;
   make(stage: Stage): Game;
 }
