@@ -1,16 +1,15 @@
 // Gives a file to whoever sits at the device. Nothing is sent to a server.
 
-export type Saved = "saved" | "shared" | "cancelled";
+import { isOnAppleHomeScreen } from "../keep/devices.ts";
 
-/** Only Safari has it: the page was opened from the home screen of an iPhone or iPad. */
-const isOnAppleHomeScreen = () => (navigator as { standalone?: boolean }).standalone === true;
+export type Saved = "saved" | "shared" | "cancelled";
 
 /**
  * NOTE: From the home screen of an iPhone or iPad, a download was reported to lose its name (https://bugs.webkit.org/show_bug.cgi?id=167341). So there we
  * take the sheet of the system, which has "Save to Files". Not tried, as we have no such device.
  */
 export function needsSheet(file: File): boolean {
-  return isOnAppleHomeScreen() && navigator.canShare?.({ files: [file] }) === true;
+  return isOnAppleHomeScreen(navigator) && navigator.canShare?.({ files: [file] }) === true;
 }
 
 /** Within a tap. */

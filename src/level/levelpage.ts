@@ -20,6 +20,8 @@ import { needsHello, openHello, type Way, type What } from "../hello/hellopage.t
 import { loadSong } from "../music/songs.ts";
 import type { Song } from "../music/song.ts";
 import type { SafeStorage } from "../progress/mirror.ts";
+import { openHome } from "../keep/homepage.ts";
+import { askQuietly, needsHomeNote, putHomeNoteAway } from "../keep/keeping.ts";
 import { nameOfLevel, ProgressStore, reachedOf, shareOf } from "../progress/store.ts";
 import { canPlay, isOpen, nextOf, type SublevelName, SUBLEVELS, waitsForAnotherDay } from "../progress/sublevels.ts";
 import { loadWay, saveWay } from "../progress/way.ts";
@@ -97,6 +99,19 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
   words.isCalling = true;
   scene.append(words.element);
   const note = addTo(scene, "p", "", "level-note");
+  // On an iPhone or iPad, in the browser.
+  const homeNote = addTo(scene, "div", "", "level-note level-home");
+  addTo(homeNote, "span", TEXTS.home.note);
+  addTo(homeNote, "button", TEXTS.home.how).addEventListener("click", () => {
+    if (!isCovered) showHome();
+  });
+  const later = addTo(homeNote, "button");
+  later.innerHTML = ICONS.close;
+  later.setAttribute("aria-label", TEXTS.home.later);
+  later.addEventListener("click", () => {
+    putHomeNoteAway(storage, today());
+    show();
+  });
   const card = addTo(element, "div", "", "game-card level-card");
   card.setAttribute("role", "dialog");
   card.hidden = true;
@@ -147,6 +162,7 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
     // First, as it takes room from the pictures.
     note.textContent = !storage.isSafe ? TEXTS.adult.notKept : store.wasDamaged ? TEXTS.adult.damaged : "";
     note.hidden = note.textContent === "";
+    homeNote.hidden = !note.hidden || !needsHomeNote(storage, navigator, store.children, today());
     const progress = store.level(name);
     const reached = reachedOf(progress);
     const way = loadWay(storage);
@@ -339,6 +355,8 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
         if (isDone) forget(store, name, one);
         back = { from: one, isDone, before };
         uncover();
+        // Now there is something to lose, and nobody is in the midst of a game.
+        void askQuietly(navigator.storage, storage, navigator, store.children, today());
       },
     });
   }
@@ -370,13 +388,25 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
 
   // ---------------------------------------------------------------- for an adult
 
-  function backUp(): void {
+  function showHome(): void {
+    cover();
+    openHome(document.body, {
+      onBackup: () => backUp(showHome),
+      onClose(isForGood) {
+        if (isForGood) putHomeNoteAway(storage, "always");
+        uncover();
+      },
+    });
+  }
+
+  /** `then`: if nothing was restored. */
+  function backUp(then: () => void = uncover): void {
     card.hidden = true;
     cover();
     openBackup(document.body, {
       store, storage,
       onClose(isChanged) {
-        if (!isChanged) return uncover();
+        if (!isChanged) return then();
         back = undefined;
         forgetSaid();
         // There are other children now, or their foxes have changed.
@@ -415,7 +445,7 @@ export function openLevel(parent: HTMLElement, { world, level, storage }: { worl
         sayHello(what, () => uncover());
       });
     }
-    addTo(adult, "button", TEXTS.adult.backup).addEventListener("click", backUp);
+    addTo(adult, "button", TEXTS.adult.backup).addEventListener("click", () => backUp());
     addTo(card, "div", "", "voice-row").append(createVoiceSwitch(() => speaker.stop()));
     addTo(adult, "a", TEXTS.adult.test).href = "./test.html";
     const close = addTo(card, "button", "", "level-close");

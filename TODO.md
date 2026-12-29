@@ -298,7 +298,8 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Also when the browser is killed, or an old tab plays on; an adult is told if nothing can be stored: [docs/SESSIONS.md](docs/SESSIONS.md#nothing-which-was-won-gets-lost). Not yet tried on the phone, in Firefox and Safari
 - [x] Back up to a file and restore, replacing or merging
   - Behind *For an adult* and a sum; merging loses nothing of either side, in whatever order: [docs/BACKUP.md](docs/BACKUP.md). Not yet tried on the phone, in Firefox and Safari
-- [ ] Ask the browser to keep the data; explain the home screen on iPhone and iPad
+- [x] Ask the browser to keep the data; explain the home screen on iPhone and iPad
+  - After a game, and without a word; an adult sees the answer at *Back up & restore*: [docs/KEEPING.md](docs/KEEPING.md). Tried only in Chrome, which played the others. No iPhone, iPad, Safari or Firefox was tried
 - [ ] MIDI input for digital pianos, with the same events
 - [ ] Version number of the saved data, and reading of older versions
 - [ ] Three stars, the third only on another day (§5)
@@ -317,6 +318,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 ### World and story
 
 - [ ] Map of the world with its ten levels
+  - When a world is won, remind an adult of the backup (§11), such as with a line like `.level-home` in `src/level/levelpage.ts`. With one level, there is nothing to remind of yet
 - [ ] Landscape of the meadow, its animals and its band
 - [ ] The detective's notebook: clues, and songs to play freely
 - [ ] The story of the meadow: one sentence and one picture before and after each level
@@ -324,6 +326,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] Page for the parents, first version: skip a level, tolerance, repeat "Hello, piano!", backup
 - [ ] Layouts for computer, tablet and phone, upright and sideways
 - [ ] Works offline: service worker, home screen icon, progress bar for the network
+  - A manifest is still missing; for iPhone and iPad there are only the icon and one line in `index.html`. Until then, the game on the home screen needs a connection ([docs/KEEPING.md](docs/KEEPING.md#what-is-still-missing))
 
 ### Gate 2
 

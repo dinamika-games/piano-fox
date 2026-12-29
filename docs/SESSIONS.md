@@ -41,6 +41,7 @@ Behind the pencil, in the box *For an adult*. It asks once more, with the pictur
 | Tuning and loudness of the piano (`piano-fox-piano`) | It is the same piano for all |
 | How late the device hears itself (`piano-fox-delay`) | Loudspeaker and microphone |
 | At the piano, by clapping, or on the keys (`piano-fox-way`), for two hours | It tells what stands in the room, and not who plays |
+| When we asked the browser to keep the data (`piano-fox-asked-to-keep`), and whether an adult has put the note about the home screen away (`piano-fox-home-note`) | [KEEPING.md](KEEPING.md) |
 | Whether the fox speaks (`piano-fox-voice`) | Who is disturbed by it is in the room. Easy to change if children want it differently |
 
 Songs of its own, the names of the notes and how quickly each note is read will belong to the child, too (DESIGN.md).
@@ -70,6 +71,8 @@ A child saves nothing itself. Everything is kept at each change: a phrase won, m
 **Tried** on 2026-12-29: `test/saving.test.ts`; the robot, which now compares at each change where the child is with where it would go on; and on the built page in Chrome, `node tools/game/level.mjs killed saving`: killed in each of the six sublevels, the button of the browser, a full and a forbidden storage. Reading, changing and storing the progress took 4 ms with one child, in a Chrome slowed down six times (load 12). With 118 kB, more than nine children will have for a long time, it took 68 ms, at most 113. The hearing is not on this thread. It is short today, but look again when there are many levels.
 
 **Not tried:** a phone, Firefox and Safari, a real empty battery (we ended only Chrome, not the computer), and killing it while the band plays, which only the robot does.
+
+**The browser itself may delete all**, both copies at once: when it runs out of room, and Safari also when nobody has played for some time. What we do about it: [KEEPING.md](KEEPING.md).
 
 ## What was tried
 

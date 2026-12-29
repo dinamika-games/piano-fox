@@ -13,6 +13,8 @@ All children of a device go into one file, and that file is added to the childre
 | `src/backup/download.ts` | Gives the file to the browser, or to the sheet of iPhone and iPad | yes |
 | `ProgressStore.restore` in `src/progress/store.ts` | Stores it, or leaves all as it was | no |
 
+Below the two, the same page tells whether the browser has promised to keep the data ([KEEPING.md](KEEPING.md)).
+
 ## The file
 
 `piano-fox-2026-12-29.json`: the day, and no name of a child. In it is JSON:

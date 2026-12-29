@@ -690,6 +690,8 @@ export const LEVEL_TEXTS = {
     notKept: "For an adult: this browser stores nothing, so all is lost when the page is closed. A private window, or no room?",
     damaged: "For an adult: some stored data is damaged. It was put aside, not deleted, and the game goes on with the rest.",
   },
+  /** On an iPhone or iPad, below the pictures. */
+  home: { note: "For an adult: this browser may delete the stars.", how: "What helps", later: "Not now" },
   failed: "For an adult: the song could not be loaded. Is there a connection? ({reason})",
   tryAgain: "↻ Try again",
 } as const;
@@ -733,6 +735,24 @@ export const WHO_TEXTS = {
   },
 } as const;
 
+/** For an adult: how to put the game on the home screen of an iPhone or iPad, `src/keep/homepage.ts`. */
+export const HOME_TEXTS = {
+  title: "Put Piano Fox on the home screen",
+  close: "Close",
+  why: "If nobody plays here for some time, perhaps only a week, this browser may delete all stars. From the home screen, this is not expected to happen.",
+  apart: "The stars do not move there by themselves: the game on the home screen begins empty. So take them along in a backup.",
+  steps: {
+    backup: "Save a backup of all foxes to a file.",
+    share: "Tap “Share”. If you do not see it, it is in the menu beside the address.",
+    add: "Scroll down, and tap “Add to Home Screen”. If it is not there, tap “View More” first.",
+    app: "If you see “Open as Web App”, leave it on. Then tap “Add”.",
+    open: "Open the game with its new icon. There, tap the button in the upper right corner, “Back up & restore …”, and choose the file.",
+  },
+  backup: "Back up …",
+  after: "From then on, always play from the home screen: what is won in the one does not get into the other.",
+  never: "Do not remind me any more",
+} as const;
+
 /** Backing up and restoring, `src/backup/`. For adults, so it is not spoken. */
 export const BACKUP_TEXTS = {
   title: "Back up & restore",
@@ -763,6 +783,17 @@ export const BACKUP_TEXTS = {
     title: "Restore",
     what: "Choose the file of a backup, such as piano-fox-2026-12-29.json. You first see what is in it, and nothing changes before you say so.",
     button: "Choose a file …",
+  },
+  /** Whether the browser has promised to keep the data. */
+  keep: {
+    title: "Does this browser keep the stars?",
+    yes: "Yes: it has promised to keep them, also when it runs out of room. Only you can delete them, in its settings.",
+    no: "It has not promised it. It may delete them when it runs out of room, though this is rare. A backup helps.",
+    unknown: "This browser does not tell. A backup helps.",
+    apple: "It has not promised it. If nobody plays here for some time, it may delete them, perhaps after a week. The home screen helps, and a backup.",
+    ask: "Ask the browser to keep them",
+    refused: "The answer is no for now. Perhaps it is yes later, when the game is played often.",
+    home: "How to use the home screen …",
   },
   problems: {
     foreign: "This is not a backup of Piano Fox. Its name usually begins with “piano-fox”.",

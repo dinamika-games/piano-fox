@@ -103,6 +103,11 @@
   overflow-wrap: anywhere;
 }
 
+/* Below the two others. */
+.backup-kept {
+  grid-column: 1 / -1;
+}
+
 /* The buttons. */
 
 .backup button {
@@ -113,6 +118,10 @@
   color: #4a3222;
   font-size: 1.05rem;
   background: #fffdf6;
+}
+
+.backup button[hidden] {
+  display: none;
 }
 
 .backup button.backup-main {

@@ -6,6 +6,9 @@ import { PAINTED } from "../game/coat.ts";
 import { ICONS } from "../game/icons.ts";
 import { forgetClaps } from "../hearing/clapstore.ts";
 import type { DeviceStorage } from "../hearing/pianostore.ts";
+import { isAppleTouch, isOnAppleHomeScreen } from "../keep/devices.ts";
+import { openHome } from "../keep/homepage.ts";
+import { askToKeep, isPromised, type Promised, putHomeNoteAway } from "../keep/keeping.ts";
 import { isSameContent } from "../progress/merge.ts";
 import type { ProgressStore, Session } from "../progress/store.ts";
 import { BACKUP_TEXTS as TEXTS, fill } from "../texts.ts";
@@ -137,6 +140,37 @@ export function openBackup(parent: HTMLElement, { store, storage, onClose }: Bac
       told.textContent = `${trouble} ${TEXTS.problems.nothingChanged}`;
       told.scrollIntoView({ block: "nearest" });
     } else told.hidden = true;
+    addKept(both);
+  }
+
+  /** Whether the browser has promised to keep the data. */
+  function addKept(to: HTMLElement): void {
+    const box = addTo(to, "section", "", "backup-box backup-kept");
+    addTo(box, "h3", TEXTS.keep.title);
+    const told = addTo(box, "p");
+    told.setAttribute("role", "status");
+    // There, asking does not help, but the home screen does.
+    const isApple = isAppleTouch(navigator) && !isOnAppleHomeScreen(navigator);
+    const tell = (promised: Promised) => {
+      told.textContent = TEXTS.keep[isApple && promised !== "yes" ? "apple" : promised];
+      ask.hidden = isApple || promised !== "no";
+    };
+    const ask = addButton(box, TEXTS.keep.ask, "plain", () => {
+      void askToKeep(navigator.storage).then((promised) => {
+        tell(promised);
+        if (promised === "no") told.textContent = TEXTS.keep.refused;
+      });
+    });
+    ask.hidden = true;
+    if (isApple) {
+      addButton(box, TEXTS.keep.home, "plain", () => openHome(parent, {
+        onBackup() {},
+        onClose(isForGood) {
+          if (isForGood) putHomeNoteAway(storage, "always");
+        },
+      }));
+    }
+    void isPromised(navigator.storage).then(tell);
   }
 
   /** The button, and below it what came of it. */

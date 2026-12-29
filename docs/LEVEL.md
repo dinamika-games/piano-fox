@@ -115,6 +115,7 @@ In `localStorage`, under `piano-fox`, after each change:
 * **What cannot be read** is put aside under `piano-fox-unreadable-…`, and not deleted. The same with data of a later version.
 * If the browser stores nothing, it holds until the page is closed, and an adult is told.
 * **To another device**, through a file: [BACKUP.md](BACKUP.md).
+* **That the browser itself does not delete it**, and the line for an adult on iPhone and iPad: [KEEPING.md](KEEPING.md).
 * **How nothing gets lost**, with a second copy: [SESSIONS.md](SESSIONS.md#nothing-which-was-won-gets-lost).
 
 ## For the next tasks
