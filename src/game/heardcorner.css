@@ -21,9 +21,16 @@
   opacity: 0.6;
 }
 
+.heard-one,
+.heard-many {
+  width: max-content;
+}
+
+/* `--heard-size` comes from `fit` in heardcorner.ts. */
 .heard b {
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--heard-size, 1));
   line-height: 1;
+  white-space: nowrap;
 }
 
 .heard sub {
@@ -39,7 +46,23 @@
 }
 
 .heard-many b {
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--heard-size, 1));
+}
+
+/* Names too long for the octave beside them. With several, there is no room for it at all. */
+.heard-tight sub {
+  display: block;
+  text-align: center;
+  vertical-align: baseline;
+}
+
+.heard-many.heard-tight sub {
+  display: none;
+}
+
+.heard-many.heard-tight:not(:has(:nth-child(3))) {
+  grid-template-columns: auto;
+  justify-items: center;
 }
 
 /* It comes, and then steps back: so one sees that something new was heard, also the same key again. */

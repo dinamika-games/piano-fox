@@ -434,6 +434,19 @@
   background: rgb(255 253 246 / 0.92);
 }
 
+/* Beside the ring in the corner, and not below it. The words of the ring have no room there. */
+.level-waiting:not([hidden]) ~ .level-note {
+  margin-left: 3rem;
+}
+
+.level-waiting:has(~ .level-note:not([hidden])) p {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .level-ask {
   display: flex;
   align-items: center;

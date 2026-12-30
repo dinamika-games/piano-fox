@@ -188,6 +188,32 @@ describe("a language other than English", () => {
     expect(texts.fill("{name}!", { name: "Ana" })).toBe("\u2068Ana\u2069!");
   });
 
+  it("joins sentences, days and lists as is usual in it", async () => {
+    const day = new Date(2026, 11, 30, 12);
+    const joined = async (code: string) => {
+      await open(code, silent);
+      const { dayOf, inARow, listOf, withStop } = await import("../src/language/fill.ts");
+      return [inARow(withStop("A"), "B"), inARow(withStop("A."), "B"), listOf(["do", "mi", "sol"]), dayOf(day)];
+    };
+    expect(await joined("de")).toEqual(["A. B", "A. B", "do, mi und sol", "30. Dezember 2026"]);
+    expect((await joined("zh")).slice(0, 1)).toEqual(["A。B"]);
+    expect((await joined("hi")).slice(0, 1)).toEqual(["A। B"]);
+  });
+
+  it("gets no English words from a browser which does not know it", async () => {
+    const knows = [vi.spyOn(Intl.ListFormat, "supportedLocalesOf"), vi.spyOn(Intl.DateTimeFormat, "supportedLocalesOf"), vi.spyOn(Intl.PluralRules, "supportedLocalesOf")];
+    for (const one of knows) one.mockReturnValue([]);
+    try {
+      await open("sq", silent);
+      const { counted, dayOf, fillCounted, listOf } = await import("../src/language/fill.ts");
+      expect(listOf(["do", "mi", "sol"])).toBe("do, mi, sol");
+      expect(dayOf(new Date(2026, 11, 30, 12))).toBe("30.12.2026");
+      expect([1, 2].map((count) => fillCounted(counted({ one: "{count} ditë", other: "{count} ditët" }), count))).toEqual(["1 ditë", "2 ditët"]);
+    } finally {
+      for (const one of knows) one.mockRestore();
+    }
+  });
+
   it("is chosen only once in a page, and before the texts are read", async () => {
     const { current } = await open("de", silent);
     expect(() => current.setLanguage(languageOf("fr")!, silent)).toThrow(/only once/);

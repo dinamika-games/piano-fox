@@ -22,6 +22,8 @@ export class HeardCorner implements Game {
   private readonly options: HeardOptions;
   private readonly last = new LastHeard();
   private drawn = "";
+  /** For each picture which was measured already: names differ much in width, e.g., "C" and "sol♯". */
+  private readonly fits = new Map<string, Fit>();
 
   constructor(options: HeardOptions) {
     this.options = options;
@@ -57,8 +59,41 @@ export class HeardCorner implements Game {
     this.element.setAttribute("aria-label", tell(shown));
     this.element.innerHTML = pictureOf(shown, by);
     this.element.dataset.shows = shown.is;
+    if (shown.is === "keys") this.fit(shown.keys.join());
+  }
+
+  /** So that long names stay within the corner: first the octave gives way, then the letters get smaller. */
+  private fit(keys: string): void {
+    const names = this.element.querySelector<HTMLElement>(".heard-one, .heard-many");
+    if (names === null) return;
+    const known = this.fits.get(keys);
+    const apply = ({ isTight, size }: Fit) => {
+      names.classList.toggle("heard-tight", isTight);
+      names.style.setProperty("--heard-size", String(size));
+    };
+    if (known !== undefined) return apply(known);
+    const room = this.element.clientWidth - 2 * EDGE;
+    const sizeNow = () => Math.min(1, room / names.offsetWidth, room / names.offsetHeight);
+    // Not on the screen yet.
+    if (room <= 0 || names.offsetWidth === 0) return;
+    let fit: Fit = { isTight: false, size: sizeNow() };
+    if (fit.size < SMALLEST_WITH_OCTAVE) {
+      apply({ isTight: true, size: 1 });
+      fit = { isTight: true, size: sizeNow() };
+    }
+    this.fits.set(keys, fit);
+    apply(fit);
   }
 }
+
+interface Fit {
+  isTight: boolean;
+  size: number;
+}
+
+/** In pixels, on each side. */
+const EDGE = 2;
+const SMALLEST_WITH_OCTAVE = 0.85;
 
 function tell(shown: Shown): string {
   if (shown.is !== "keys") return TEXTS[shown.is];

@@ -30,7 +30,7 @@ Each line is one agent, or several which work side by side on different files. A
 | 4 | Landscapes, bands and stories | 1 for each world | Waits for the paintings of worlds 2 to 5. The user makes them with the prompts in `~/Downloads/piano-fox/chatgpt-prompts-landscapes.md` |
 | 5 | The rest of steps 2 to 4: the morning round, the page for the parents, offline | 1 for each task | **Begun** early. Done: offline. Done, too: the morning round and the end of a session. Also done: the page for the parents |
 | 6 | The robot plays all 50 levels in every game | 1 | Done |
-| 7 | The translations, and the voices | For each language, 1 which translates and **another one** which reviews | **Running**: German, French, Italian and Spanish first |
+| 7 | The translations, and the voices | For each language, 1 which translates and **another one** which reviews | The translations and their reviews are done, all 13 on 2026-12-30. 👤 A native speaker has still to read each. The voices: the free ones are found; the user chose the women among the samples (2026-12-30) |
 
 ## Decisions first
 
@@ -504,11 +504,13 @@ Asked for by the user on 2026-12-30. English is the original. How it works, and 
   - Both come by themselves with the first translation; with English alone, there is nothing to choose. Tried with made-up texts
 - [x] Right to left for Arabic, and letters for all scripts
 - [ ] A voice for each language, as far as there is a free one; without one, the words are only shown, and never spoken in another language
-  - Prepared: a language without a voice is only shown, and `npm run voice -- --language …` makes the files as soon as a voice is described ([docs/VOICE.md](docs/VOICE.md#another-language-or-another-voice)). Which free voices there are has not been looked up
+  - Prepared: a language without a voice is only shown, and `npm run voice -- --language …` makes the files as soon as a voice is described ([docs/VOICE.md](docs/VOICE.md#another-language-or-another-voice)). Which free ones there are: [docs/VOICE.md](docs/VOICE.md#which-free-voices-there-are-for-the-other-languages). For 8 languages well usable, for 4 with a reservation, none for Korean. 👤 Listen to the samples and choose; and is a credit for each voice fine?
 
 ### The translations
 
-- [x] Found on the way: on an upright phone, "The pictures are loading" lay over the fox's phrase on the map. Now only the ring stands there
+- [x] Found on the way: the corner with the last tone was too narrow for "sol♯4"; the title of the map touched the next line in Arabic; Hindi words got hyphens; Chinese sentences were joined with a space, and left single characters on a last line
+- [ ] Chinese: the quotation marks “ ” come from the Latin letters and look narrow
+- [x] Found on the way: on an upright phone, "The pictures are loading" lay over the fox's phrase on the map, and on a phone held sideways over the note for an adult. Now only the ring stands there, and the note beside it
 
 What is translated is what children and parents see. The pages for developers stay in English.
 
@@ -522,19 +524,19 @@ A file is committed only when it is reviewed.
 
 | Language | File | Translated | Reviewed by another agent | 👤 Native speaker |
 |---|---|---|---|---|
-| German | `de` | [x] | [ ] | [ ] |
-| French | `fr` | [x] | [ ] | [ ] |
-| Italian | `it` | [x] | [ ] | [ ] |
-| Spanish | `es` | [x] | [ ] | [ ] |
-| Arabic (written from right to left; the music and the keys are not mirrored) | `ar` | [ ] | [ ] | [ ] |
-| Chinese (simplified characters) | `zh` | [ ] | [ ] | [ ] |
-| Korean | `ko` | [ ] | [ ] | [ ] |
-| Japanese (for the child in hiragana and katakana) | `ja` | [ ] | [ ] | [ ] |
-| Polish | `pl` | [ ] | [ ] | [ ] |
-| Bosnian/Croatian/Serbian (one text for all three, in Latin letters) | `bcs` | [ ] | [ ] | [ ] |
-| Hindi | `hi` | [ ] | [ ] | [ ] |
-| Turkish | `tr` | [ ] | [ ] | [ ] |
-| Albanian | `sq` | [ ] | [ ] | [ ] |
+| German | `de` | [x] | [x] | [ ] |
+| French | `fr` | [x] | [x] | [ ] |
+| Italian | `it` | [x] | [x] | [ ] |
+| Spanish | `es` | [x] | [x] | [ ] |
+| Arabic (written from right to left; the music and the keys are not mirrored) | `ar` | [x] | [x] | [ ] |
+| Chinese (simplified characters) | `zh` | [x] | [x] | [ ] |
+| Korean | `ko` | [x] | [x] | [ ] |
+| Japanese (for the child in hiragana and katakana) | `ja` | [x] | [x] | [ ] |
+| Polish | `pl` | [x] | [x] | [ ] |
+| Bosnian/Croatian/Serbian (one text for all three, in Latin letters) | `bcs` | [x] | [x] | [ ] |
+| Hindi | `hi` | [x] | [x] | [ ] |
+| Turkish | `tr` | [x] | [x] | [ ] |
+| Albanian | `sq` | [x] | [x] | [ ] |
 
 ## The songs
 

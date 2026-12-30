@@ -99,7 +99,7 @@ export default {
       title: "This page may not use the microphone, because its address is not secure.",
       steps: [
         "Look at the address of this page: it has to start with “https://”.",
-        "If it starts with “http://”, or with neither, type “https://” in front of it and open it again.",
+        "If it starts with “http://”, change that to “https://”. If it starts with neither, type “https://” in front of it. Then open it again.",
       ],
     },
     unsupported: {

@@ -9,7 +9,7 @@ import type { DeviceStorage } from "../hearing/pianostore.ts";
 import { isAppleTouch, isOnAppleHomeScreen } from "../keep/devices.ts";
 import { openHome } from "../keep/homepage.ts";
 import { askToKeep, isPromised, type Promised, putHomeNoteAway } from "../keep/keeping.ts";
-import { currentLanguage } from "../language/current.ts";
+import { dayOf, inARow, withStop } from "../language/fill.ts";
 import { isSameContent } from "../progress/merge.ts";
 import type { ProgressStore, Session } from "../progress/store.ts";
 import { BACKUP_TEXTS as TEXTS, fill } from "../texts.ts";
@@ -94,7 +94,7 @@ export function openBackup(parent: HTMLElement, { store, storage, isAdult = fals
       const heads = addTo(save, "div", "", "backup-heads");
       for (const child of children) heads.append(headOf(child, 40));
       addTo(save, "p", TEXTS.save.names, "backup-mind");
-      addTo(save, "p", `${TEXTS.save.nothingSent} ${TEXTS.save.device}`);
+      addTo(save, "p", inARow(TEXTS.save.nothingSent, TEXTS.save.device));
       addSave(save, "main");
     }
 
@@ -112,7 +112,7 @@ export function openBackup(parent: HTMLElement, { store, storage, isAdult = fals
     const told = addTo(restore, "p", "", "backup-trouble");
     told.setAttribute("role", "alert");
     if (trouble !== undefined) {
-      told.textContent = `${trouble} ${TEXTS.problems.nothingChanged}`;
+      told.textContent = inARow(trouble, TEXTS.problems.nothingChanged);
       told.scrollIntoView({ block: "nearest" });
     } else told.hidden = true;
     addKept(both);
@@ -195,8 +195,8 @@ export function openBackup(parent: HTMLElement, { store, storage, isAdult = fals
     const rows = rowsOf(store.children, backup.children);
     const isAnyHere = rows.some(({ here }) => here !== undefined);
     const isAnyNew = rows.some(({ isNew }) => isNew);
-    const day = backup.saved === undefined ? look.unknownDay : fill(look.saved, { day: new Date(backup.saved).toLocaleDateString(currentLanguage().lang, { dateStyle: "long" }) });
-    addTo(scene, "p", isAnyNew ? day : `${day}. ${look.nothingNew}`, "backup-line");
+    const day = backup.saved === undefined ? look.unknownDay : fill(look.saved, { day: dayOf(new Date(backup.saved)) });
+    addTo(scene, "p", isAnyNew ? day : inARow(withStop(day), look.nothingNew), "backup-line");
     if (!backup.isWhole) addTo(scene, "p", look.notWhole, "backup-line backup-mind");
     const list = addTo(scene, "ul", "", "backup-list");
     const now = Date.now();

@@ -148,3 +148,28 @@ A speech recognizer (Whisper `base.en`, [Radford et al., 2022](REFERENCES.md#the
 * **Children:** whether they understand a British voice, or find it annoying after a week.
 * **A real loudspeaker and microphone in a room**, and the Galaxy A15: how loud the voice is there beside the piano, and what its echo makes of the numbers above.
 * Firefox and Safari. All was tried in Chrome only.
+
+## Which free voices there are for the other languages
+
+Searched by a program on 2026-12-30, in the licences and model cards themselves. **None is chosen, and this is no legal advice.** We need the right to publish the sound, also commercially.
+
+| Language | Candidate | Recordings | Against it |
+|---|---|---|---|
+| German | Piper `de_DE-kerstin-medium`, woman | [CC0](https://github.com/rhasspy/dataset-voice-kerstin) | |
+| French | Piper `fr_FR-siwis-medium`, woman | [CC BY 4.0](https://datashare.ed.ac.uk/handle/10283/2353) | |
+| Italian | Piper `it_IT-paola-medium`, woman | [CC0](https://github.com/OHF-Voice/voice-datasets) | |
+| Spanish | Piper `es_ES-sharvard-medium`, speaker 1, woman | [CC BY 3.0](https://datashare.ed.ac.uk/handle/10283/574) | Few recordings |
+| Polish | Piper `pl_PL-gosia-medium`, woman | [CC0](https://github.com/OHF-Voice/voice-datasets) | |
+| Chinese | Piper `zh_CN-chaowen-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | |
+| Turkish | [`tr_TR-antalia-medium`](https://huggingface.co/ozgurguler/piper-tr-antalia-medium) for Piper, woman | [CC BY 4.0](https://huggingface.co/datasets/cloud0day3/antalia-voice-corpus) | Sounds of a call centre |
+| Japanese | Open JTalk with [`tohoku-f01`](https://github.com/icn-lab/htsvoice-tohoku-f01), woman | CC BY 4.0 | Another program; older, more artificial |
+| Hindi | [Indic Tiny TTS](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-hindi), woman | [Rasa](https://huggingface.co/datasets/ai4bharat/Rasa), CC BY 4.0 | Another program; conditions of the recordings can be read only after a login |
+| Bosnian/Croatian/Serbian | RHVoice [`Karmela`](https://github.com/RHVoice/karmela-hrv), Croatian woman | CC0 | Another program; older, more artificial |
+| Arabic | Piper `ar_JO-clartts-medium`, man | [CC BY 4.0](https://huggingface.co/datasets/MBZUAI/ClArTTS) | A low voice, as in an old audiobook |
+| Albanian | Piper `sq_AL-edon-medium`, man | CC0, by its maker | A low voice; nobody says who speaks |
+| Korean | None | | All found are non-commercial or of unknown origin |
+
+* **Credits:** the Piper voices of German, French, Italian, Spanish, Polish and Chinese begin from [Hi-Fi TTS](https://www.openslr.org/109/) (CC BY 4.0), which has to be named, as all other CC BY recordings. So these files are not CC0 as the English ones are.
+* **Only the newest files count:** Piper trained many voices anew in late 2026, under the same names; the older ones came from recordings for research only. Pin the commit. Its own list: [COMMERCIAL_USE.md](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md).
+* **Do not use the Serbian voice `Dragana`**, although RHVoice calls it CC0: the [page of the recordings](https://huggingface.co/datasets/daremc86/serbian_common_voice) says since 2026-12-27 that the speaker does not consent to commercial use.
+* **Arabic** needs all vowel signs written for the voice, and "دورك الآن" sounds different for a girl and a boy.

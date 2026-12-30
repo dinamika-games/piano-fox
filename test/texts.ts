@@ -82,11 +82,12 @@ export function faultsOf(texts: Texts, { code, lang }: Pick<Language, "code" | "
   }
 
   for (const [name, text] of Object.entries(texts.says ?? {})) {
-    if (text.split(/\s+/).length > 4) faults.push(`says.${name}: more than four words`);
+    // French has a space before "!", which is no word.
+    if (text.split(/\s+/).filter((word) => /\p{L}/u.test(word)).length > 4) faults.push(`says.${name}: more than four words`);
     if (widthOf(text) > WIDEST_PHRASE) faults.push(`says.${name}: too long for the screen of a phone (${widthOf(text)} letters, at most ${WIDEST_PHRASE})`);
   }
   for (const [name, text] of Object.entries(texts.level?.names ?? {})) if (widthOf(text) > WIDEST_NAME) faults.push(`level.names.${name}: too long to stand below its picture (${widthOf(text)} letters, at most ${WIDEST_NAME})`);
   if (new Set(texts.notes).size !== 12) faults.push("notes: two keys have the same name");
-  for (const name of texts.notes ?? []) if (widthOf(name) > 4) faults.push(`notes: "${name}" is too long for the corner`);
+  for (const name of texts.notes ?? []) if (widthOf(name) > 5) faults.push(`notes: "${name}" is too long for the corner`);
   return faults;
 }

@@ -11,6 +11,7 @@ import { createWaitingSign } from "../game/waiting.ts";
 import type { Way } from "../hello/flow.ts";
 import { putWorldNoteAway } from "../keep/worldnote.ts";
 import { currentLanguage } from "../language/current.ts";
+import { listOf } from "../language/fill.ts";
 import { titleOf } from "../level/titles.ts";
 import { worldBy } from "../map/worlds.ts";
 import type { WrittenSong } from "../music/abc.ts";
@@ -201,8 +202,7 @@ export function openParents(parent: HTMLElement, { storage, child: first, way, t
     if (quick.length === 0 && mixed.length === 0) return;
     const box = addBox(to, TEXTS.notes.title);
     if (quick.length > 0) {
-      const list = new Intl.ListFormat(currentLanguage().lang, { style: "long", type: "conjunction" });
-      addTo(box, "p", fill(TEXTS.notes.quick, { notes: list.format(quick.map(keyName)) }));
+      addTo(box, "p", fill(TEXTS.notes.quick, { notes: listOf(quick.map(keyName)) }));
     }
     if (mixed.length > 0) {
       addTo(box, "p", TEXTS.notes.mixed);
@@ -318,7 +318,14 @@ export function openParents(parent: HTMLElement, { storage, child: first, way, t
     addTo(box, "p", TEXTS.print.what);
     const label = addTo(box, "label", TEXTS.print.song, "parents-song");
     const select = addTo(label, "select");
-    for (const level of all) addTo(select, "option", levelText(level)).value = level;
+    // The world stands above its songs, as on a phone there is no room for it beside the title. NOTE: The titles are in Latin letters, so from right to
+    // left their beginning would be cut off.
+    select.dir = "ltr";
+    for (const world of new Set(all.map(worldOf))) {
+      const group = addTo(select, "optgroup");
+      group.label = MAP_TEXTS.worlds[worldBy(world).name];
+      for (const level of all.filter((one) => worldOf(one) === world)) addTo(group, "option", `${numberOf(level)}. ${titleIn(level)}`).value = level;
+    }
     select.value = levelToSkip(store, way, today(), levels)?.level ?? all[0];
     const withFingers = addTo(box, "label", "", "parents-check");
     const fingers = addTo(withFingers, "input");

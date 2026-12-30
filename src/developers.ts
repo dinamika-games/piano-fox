@@ -4,6 +4,7 @@
 import { languageToOpen } from "./language/keeping.ts";
 import { languageOf } from "./language/languages.ts";
 import { OFFERED, loadLanguage } from "./language/load.ts";
+import "./language/letters.css";
 
 const PAGES = {
   beat: () => import("./beat.ts"),

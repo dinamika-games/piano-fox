@@ -1,6 +1,6 @@
 # The languages
 
-The game can be shown in 14 languages, as soon as each has its texts. So far there are only the English ones, the original; so nobody is asked yet, and there is no globe.
+The game can be shown in 14 languages. English is the original. The other 13 were translated by a program and reviewed by another one on 2026-12-30; **no native speaker has read them yet**, and only English has a voice.
 
 ## In short
 
@@ -75,7 +75,7 @@ If others translate at the same time, `typecheck` also shows the faults of their
 
 * Use the words of music lessons for beginners in your language, not those of a dictionary. "Flat" and "sharp" in `hello.done` mean *a little too low* and *too high*, not the signs ♭ and ♯. A "semitone" is the step to the next key.
 * The "middle C" has a name of its own in many languages, e.g., "do central", "c¹". Take what a parent without music lessons finds, if need be with "the C in the middle".
-* **`notes`** are the twelve keys from C on, as children there learn them: German C, Cis, D, …, B or Ais, H; French and Italian do, do♯, ré or re. At most four letters, as it stands in a corner. The setting for the names (DESIGN.md, section 10) comes later, and this is then its beginning.
+* **`notes`** are the twelve keys from C on, as children there learn them: German C, Cis, D, …, B or Ais, H; French and Italian do, do♯, ré or re. At most five letters, or two signs and a ♯, as it stands in a corner. The setting for the names (DESIGN.md, section 10) comes later, and this is then its beginning.
 * The names of the songs come from their files, and are not translated.
 
 ### What a program needs
@@ -115,7 +115,7 @@ NOTE: Do not set a text in capitals by CSS, put no letters into pictures, and gi
 | `src/texts.ts` | Hands the texts of the chosen language to the game, and tells which phrase the fox says when, as that is the same everywhere | no |
 | `src/language/languages.ts` | Which languages there are, and in which order they are offered | no |
 | `src/language/current.ts` | The language of this page | no |
-| `src/language/fill.ts`, `notenames.ts` | Puts values into texts; the names of the keys | no |
+| `src/language/fill.ts`, `notenames.ts` | Puts values into texts, joins sentences and lists, writes a day; the names of the keys. A language which the browser does not know, as Chrome on a computer Albanian, gets commas and numbers, never English words | no |
 | `src/language/load.ts` | Which languages have texts; loads one, and tells the document its language and direction | yes |
 | `src/language/keeping.ts` | Which one was chosen on this device | no |
 | `src/language/languagepage.ts`, `language.css` | The choice | yes |

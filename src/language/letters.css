@@ -14,6 +14,8 @@
 :is(.game-card, .who, .backup, .hello, .level) :is(p, h1, h2, h3, button, li) {
   overflow-wrap: break-word;
   hyphens: auto;
+  /* Only words of 10 letters or more, with at least 4 on each line. */
+  hyphenate-limit-chars: 10 4 4;
 }
 
 /* Pictures side by side stay equally wide, whatever is written below them. */
@@ -26,7 +28,21 @@
   word-break: keep-all;
 }
 
+:is(:lang(zh), :lang(ja)) :is(p, h1, h2, h3, li) {
+  text-wrap: pretty;
+}
+
 :lang(ja) {
   line-break: strict;
   word-break: auto-phrase;
+}
+
+/* Their letters reach further below and above the line: or a title touches what is below it. */
+:is(:lang(ar), :lang(hi)) .level-head h1 {
+  line-height: 1.45;
+}
+
+/* Printed Hindi hardly knows a hyphen at the end of a line. A word too long for its line still breaks. */
+:is(.game-card, .who, .backup, .hello, .level) :is(p, h1, h2, h3, button, li):lang(hi) {
+  hyphens: manual;
 }
