@@ -326,6 +326,7 @@ async function looks() {
     await tap(".who-fox");
     await wait(1);
     await openParents(name);
+    await run(`document.querySelector(".parents-credits").open = true`);
     for (const direction of ["ltr", "rtl"]) {
       await run(`document.documentElement.dir = ${JSON.stringify(direction)}`);
       await wait(0.3);

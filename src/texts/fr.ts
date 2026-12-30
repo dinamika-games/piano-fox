@@ -581,6 +581,7 @@ export default {
       listen: "Utile si, souvent, le jeu n’entend pas les notes ou les battements de mains.",
       backup: "Sauvegarder et restaurer…",
     },
+    credits: "Crédits",
   },
 
   help: {

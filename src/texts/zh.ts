@@ -584,6 +584,7 @@ export default {
       listen: "如果琴声或拍手声经常听不到，可以试试这个。",
       backup: "备份与恢复…",
     },
+    credits: "致谢与来源",
   },
 
   help: {

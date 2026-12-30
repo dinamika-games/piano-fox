@@ -3,6 +3,7 @@
 
 import { askAdult } from "../backup/gate.ts";
 import { openBackup } from "../backup/backuppage.ts";
+import { CREDITS, CREDITS_NOTE, LICENSES, NOTICE_LINK } from "../credits.ts";
 import { addTo } from "../dom.ts";
 import { PAINTED } from "../game/coat.ts";
 import { ICONS } from "../game/icons.ts";
@@ -149,6 +150,7 @@ export function openParents(parent: HTMLElement, { storage, child: first, way, t
     addRhythm(settings, session);
     addPrint(settings);
     addGame(settings, session);
+    addCredits(scene);
   }
 
   /** Who it is about; with several children, one can look at each. */
@@ -357,6 +359,29 @@ export function openParents(parent: HTMLElement, { storage, child: first, way, t
     addButton(box, LEVEL_TEXTS.adult.piano, () => close({ what: "piano", child }));
     addButton(box, LEVEL_TEXTS.adult.hands, () => close({ what: "hands", child }));
     addTo(box, "p", TEXTS.game.listen, "parents-small");
+  }
+
+  /** Small, and closed until somebody wants to read them. */
+  function addCredits(to: HTMLElement): void {
+    const details = addTo(to, "details", "", "parents-credits");
+    addTo(details, "summary", TEXTS.credits);
+    const list = addTo(details, "ul");
+    list.lang = "en";
+    list.dir = "ltr";
+    const addLink = (item: HTMLElement, text: string, address: string) =>
+      Object.assign(addTo(item, "a", text), { href: address, target: "_blank", rel: "noopener noreferrer" });
+    for (const { what, by, title, link, license, folder } of CREDITS) {
+      const item = addTo(list, "li", `${what}: ${by}, `);
+      addLink(item, title, link);
+      item.append(", ");
+      addLink(item, license, LICENSES[license]);
+      item.append(" (");
+      addLink(item, NOTICE_LINK, new URL(`${folder}/NOTICE.md`, document.baseURI).href);
+      item.append(")");
+    }
+    const note = addTo(details, "p", CREDITS_NOTE);
+    note.lang = "en";
+    note.dir = "ltr";
   }
 
   /** What lay over the page is closed. */

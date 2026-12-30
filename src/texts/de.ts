@@ -583,6 +583,7 @@ export default {
       listen: "Das hilft, wenn Töne oder Klatschen oft nicht erkannt werden.",
       backup: "Sichern & wiederherstellen …",
     },
+    credits: "Mitwirkende und Quellen",
   },
 
   help: {

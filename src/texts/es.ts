@@ -583,6 +583,7 @@ export default {
       listen: "Esto ayuda cuando a menudo no se oyen las notas o las palmadas.",
       backup: "Guardar y restaurar copias…",
     },
+    credits: "Créditos",
   },
 
   help: {

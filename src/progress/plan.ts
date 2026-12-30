@@ -17,6 +17,8 @@ export interface Planned {
   readonly from: string;
   /** Only in the level `from`, and there instead of all others of its sublevel. */
   readonly only?: true;
+  /** From this level on, it stands before the older ones of its sublevel, so it is what a child without a choice of its own plays. */
+  readonly firstFrom?: string;
   /** Of the same family, only the newest one is played. Its name on the screen is that of the family. */
   readonly family?: "detective";
 }
@@ -47,7 +49,8 @@ export const PLAN = plan({
   mill: { in: "beat", with: "piano", from: "4-05" },
 
   run: { in: "phrases", with: "piano", from: "1-01" },
-  cub: { in: "phrases", with: "piano", from: "3-05" },
+  // In world 5, "The run" brings each phrase three times, and this one twice: about two thirds of the time.
+  cub: { in: "phrases", with: "piano", from: "3-05", firstFrom: "5-01" },
 
   concert: { in: "concert", with: "piano", from: "1-01" },
   race: { in: "concert", with: "piano", from: "1-10", only: true },
@@ -85,8 +88,9 @@ export function gamesFor(stop: StopName, level: string, isThere: (name: GameName
   const isNew = all.find((name) => PLAN[name].from === level && level !== FIRST);
   const others = all.filter((name) => name !== isNew);
   const turned = others.map((_, i) => others[(i + numberOf(level)) % others.length]);
-  // Two are always in the same order, so that a child finds each in its place.
+  // Two are always in the same order, so that a child finds each in its place; only `firstFrom` changes it, once.
   const chosen = isNew !== undefined ? [isNew, ...turned] : others.length > CHOICES ? turned : others;
-  return chosen.slice(0, CHOICES);
+  const isFirst = (name: GameName) => name === isNew || (PLAN[name].firstFrom !== undefined && PLAN[name].firstFrom <= level);
+  return chosen.slice(0, CHOICES).sort((one, other) => Number(isFirst(other)) - Number(isFirst(one)));
 }
 const FIRST = "1-01";

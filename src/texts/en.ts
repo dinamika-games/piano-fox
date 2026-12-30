@@ -750,6 +750,8 @@ export default {
       listen: "This helps when tones or claps are often not heard.",
       backup: "Back up & restore …",
     },
+    /** Small, at the end of the page: whose work is in the game. A tap opens the list, which is in English. */
+    credits: "Credits",
   },
 
   /** The help in all games, `src/game/help.ts`. */

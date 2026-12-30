@@ -149,3 +149,19 @@
   outline: 3px solid #2f66b0;
   outline-offset: 2px;
 }
+
+.parents-credits {
+  color: #5b4a3c;
+  font-size: 0.85rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.parents-credits summary {
+  align-content: center;
+  cursor: pointer;
+}
+
+.parents-credits a {
+  color: inherit;
+}

@@ -620,6 +620,7 @@ export default {
       listen: "Pomaga, gdy gra często nie słyszy dźwięków lub klaskania.",
       backup: "Kopia zapasowa i przywracanie…",
     },
+    credits: "Autorzy i źródła",
   },
 
   help: {

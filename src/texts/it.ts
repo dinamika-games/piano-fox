@@ -581,6 +581,7 @@ export default {
       listen: "Aiuta quando spesso le note o i battiti di mani non si sentono.",
       backup: "Backup e ripristino…",
     },
+    credits: "Crediti",
   },
 
   help: {

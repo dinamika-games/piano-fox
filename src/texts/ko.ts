@@ -583,6 +583,7 @@ export default {
       listen: "게임이 피아노나 손뼉 소리를 자주 듣지 못할 때 해 보세요.",
       backup: "백업과 복원…",
     },
+    credits: "만든 사람과 출처",
   },
 
   help: {

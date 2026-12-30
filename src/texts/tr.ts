@@ -585,6 +585,7 @@ export default {
       listen: "Sesler veya el çırpmalar sık sık duyulmuyorsa bu yardımcı olur.",
       backup: "Yedekle ve geri yükle…",
     },
+    credits: "Emeği geçenler ve kaynaklar",
   },
 
   help: {

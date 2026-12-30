@@ -11,6 +11,7 @@ What an adult sees of a child, and what an adult can set ([DESIGN.md](../DESIGN.
 | `src/parents/skip.ts` | Leaves out a part of a game, or a level | no |
 | `src/parents/score.ts` | Phrases line by line, as on paper | yes |
 | `src/parents/paper.ts`, `paper.css` | A song for the printer | yes |
+| `src/credits.ts` | Whose work is in the game: a small list at the end of the page, closed at first and in English, with links to the licenses and to the notices in `public/` | no |
 | `src/progress/notes.ts` | How the child reads each note: listens to the reading games | no |
 | `src/progress/days.ts` | How long it played on each day | no |
 | `src/backup/gate.ts` | The sum, for this page and for the backup | yes |

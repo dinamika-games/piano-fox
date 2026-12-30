@@ -631,6 +631,7 @@ export default {
       listen: "Ovo pomaže kad se tonovi ili pljesak često ne čuju.",
       backup: "Rezervna kopija i vraćanje …",
     },
+    credits: "Autori i izvori",
   },
 
   help: {

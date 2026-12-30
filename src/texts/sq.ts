@@ -586,6 +586,7 @@ export default {
       listen: "Provoje kur tingujt ose përplasjet shpesh nuk dëgjohen.",
       backup: "Kopja rezervë dhe rikthimi…",
     },
+    credits: "Autorët dhe burimet",
   },
 
   help: {

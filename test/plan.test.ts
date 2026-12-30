@@ -38,6 +38,10 @@ describe("the plan of the games", () => {
     }
   });
 
+  it("has the shorter game for two hands first in world 5, and the run before", () => {
+    for (const level of EVERY.filter((one) => one > "3-05")) expect(gamesFor("phrases", level, all), level).toEqual(level < "5-01" ? ["run", "cub"] : ["cub", "run"]);
+  });
+
   it("lets each game come again after its first level, except the adventures", () => {
     const later = (name: GameName) => EVERY.filter((level) => level > PLAN[name].from && gamesFor(PLAN[name].in, level, all).includes(name)).length;
     for (const name of GAME_NAMES) if (PLAN[name].only) expect(later(name), name).toBe(0);

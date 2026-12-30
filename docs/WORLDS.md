@@ -71,6 +71,7 @@ In the first level are the first games of all sublevels. Later, each level bring
 | 5-10 | Northern lights | concert | `northernlights` |
 
 * **Two to choose from:** a tap on a sublevel shows two large pictures. The new game is always one of them; if a child knows more than two, they take turns from level to level. Winning one of them wins the sublevel. Each keeps its own place, so changing loses nothing.
+* **In world 5, *Mother and cub* stands before *The run*** (`firstFrom`; decided by the user on 2026-12-30), as it takes about two thirds of the time. The run is still there to choose.
 * **What is not written yet is not offered**, and the others are there instead.
 * **What the song lacks:** a game may ask for something, such as rests (`fits`). Then it is left out in other levels.
 * **The big adventure** takes the place of the concert in level 10.

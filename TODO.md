@@ -471,9 +471,9 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 - [ ] The goals for two hands are met on all devices
 - [x] The robot plays all 50 levels in every game: [docs/LEVEL.md](docs/LEVEL.md). Every game can be won, and nothing blocks the way
-- [ ] 👤 Decide: long phrases still take too long for a child who makes mistakes. *The run* takes about 13 minutes in world 5 with a slip now and then, and 1¾ hours with many wrong keys
+- [ ] Long phrases still take long for a child who makes mistakes. *Mother and cub*, which now comes first in world 5, takes about 9 minutes there with a slip now and then, and 1¼ hours with many wrong keys; *The run* about 13 minutes and 1¾ hours
   - One cause is gone: a mistake takes back only one step of the help, not all (decided by the user on 2026-12-30). Before, it was 16 minutes and almost 2½ hours: [docs/REPETITION.md](docs/REPETITION.md)
-  - What remains: a long phrase is rarely played without any mistake, and comes three times. Proposed: *Mother and cub* comes first in world 5, as it takes about two thirds of the time; or shorter phrases. Neither is measured with the new rule
+  - What remains: a long phrase is rarely played without any mistake. Shorter phrases would be the next thing to try
   - Watch with children: who can play a phrase slowly but not at full tempo now goes to and fro between the two, and sees neither the keys nor the fox playing first
 - [ ] 👤 Somebody who plays the piano has played all 50 songs, and finds them playable in this order
 
@@ -507,7 +507,7 @@ Asked for by the user on 2026-12-30. English is the original. How it works, and 
 - [ ] A voice for each language, as far as there is a free one; without one, the words are only shown, and never spoken in another language
   - Prepared: a language without a voice is only shown, and `npm run voice -- --language …` makes the files as soon as a voice is described ([docs/VOICE.md](docs/VOICE.md#another-language-or-another-voice)). Done: German, French, Italian, Spanish, Polish, Turkish, Japanese, and Bosnian/Croatian/Serbian: [docs/VOICE.md](docs/VOICE.md#which-voices-speak)
   - 👤 Listen to all of them, and native speakers, too. A speech recognizer understood 25 to 28 of 28 phrases in each, but only 22 in Turkish. The user decided to keep it (2026-12-30)
-  - 👤 The credits for the voices are in `public/voice/NOTICE.md`, to which no screen links yet. Proposed: a link on the page for the parents
+  - The credits are at the end of the page for the parents (wish of the user, 2026-12-30): `src/credits.ts`
   - No voice: Chinese (nobody says whether it is a woman), Arabic and Albanian (only men), Hindi (conditions behind a login), Korean (none is free)
 
 ### The translations
