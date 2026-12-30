@@ -227,22 +227,65 @@ describe("a song, phrase by phrase", () => {
     expect(one.go(right)).toBe("less help");
   });
 
-  it("gives more help than before if the child fails while it is taken away", () => {
+  it("takes back only one step of the help after a mistake, wherever the child is on the way down", () => {
+    const seen: string[][] = [];
+    for (let clean = 1; clean <= 5; clean++) {
+      const one = lesson();
+      for (let i = 0; i < 5; i++) fail(one);
+      for (let i = 0; i < clean; i++) one.go(right);
+      const before = playOf(one).stage;
+      fail(one);
+      seen.push([before, playOf(one).stage]);
+    }
+    expect(seen).toEqual([["fox first", "fox first"], ["keys shown", "fox first"], ["slowest", "halves"], ["slower", "slowest"], ["as written", "slower"]]);
+  });
+
+  it("leads up to the most help again if several tries in a row go wrong", () => {
     const one = lesson();
     for (let i = 0; i < 2; i++) fail(one);
     one.go(right);
     expect(playOf(one).stage).toBe("as written");
-    fail(one);
-    expect(playOf(one).stage).toBe("slowest");
+    const stages = [1, 2, 3].map(() => {
+      fail(one);
+      return playOf(one).stage;
+    });
+    expect(stages).toEqual(["slower", "slowest", "halves"]);
+    // The offer still goes by all mistakes of the phrase, and the help stays where it is.
+    expect(one.go(wrong)).toBe("offer");
+    one.repetition.choose("again");
     one.go(right);
-    fail(one);
-    expect(playOf(one).stage).toBe("halves");
+    expect(playOf(one)).toMatchObject({ stage: "fox first", part: "first half" });
+  });
+
+  it("asks for both halves again if they come back", () => {
+    const one = lesson();
+    for (let i = 0; i < 4; i++) fail(one);
+    one.go(right);
+    one.go(right);
+    expect(playOf(one)).toMatchObject({ stage: "slowest", part: "whole" });
+    fail(one, wrongAt(2));
+    expect(playOf(one)).toMatchObject({ stage: "halves", part: "second half" });
+    expect([one.go(right), one.go(right)]).toEqual(["other half", "less help"]);
+  });
+
+  it("goes on from the step which an older version has kept, however many mistakes there were", () => {
+    for (const [stage, next] of [["as written", "slower"], ["slower", "slowest"], ["slowest", "halves"], ["halves", "fox first"], ["keys shown", "fox first"], ["fox first", "fox first"]]) {
+      const one = lesson({ state: { finished: [], mistakes: 9, hesitated: 0, stage, half: 0, otherHalf: false, excused: 0, at: "play" } });
+      expect(playOf(one).stage).toBe(stage);
+      fail(one);
+      expect(playOf(one).stage).toBe(next);
+    }
   });
 
   it("leaves out the halves if there is only one note", () => {
     const one = lesson({}, made("[V:RH] E4 |]"));
     for (let i = 0; i < 4; i++) fail(one);
     expect(playOf(one)).toMatchObject({ part: "whole", foxFirst: true });
+    for (let i = 0; i < 2; i++) one.go(right);
+    expect(playOf(one).stage).toBe("slowest");
+    // One step from there is the same as on the way up.
+    fail(one);
+    expect(playOf(one)).toMatchObject({ part: "whole", stage: "fox first" });
     // Fox first, keys shown, slowest, slower, as written.
     expect(one.winPhrase()).toBe(5);
   });

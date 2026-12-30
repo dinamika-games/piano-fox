@@ -8,7 +8,7 @@ import { counted } from "../language/fill.ts";
 import type { Texts } from "../language/current.ts";
 
 export default {
-  hasVoice: false,
+  hasVoice: true,
 
   notes: ["C", "Cis", "D", "Dis", "E", "F", "Fis", "G", "Gis", "A", "B", "H"],
 
@@ -42,7 +42,7 @@ export default {
     pause: "Zeit für eine Pause!",
     // "Er": the woodpecker, "der Specht".
     which: "Was hat er geklopft?",
-    hush: "Psst!",
+    hush: "Schhh!",
   },
 
   problems: {

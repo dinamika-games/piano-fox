@@ -12,6 +12,7 @@ import { FoxActor, type Found } from "../game/foxactor.ts";
 import { type FoxPictures, loadFox, wantsLessMotion } from "../game/foxpictures.ts";
 import { FoxView } from "../game/foxview.ts";
 import { type HandPicture, createHand } from "../game/hands.ts";
+import type { LandscapeName } from "../game/landscapes.ts";
 import { createMeadow } from "../game/meadow.ts";
 import { PianoPicture } from "../game/pianopicture.ts";
 import { shape } from "../game/shape.ts";
@@ -39,6 +40,8 @@ export interface HelloOptions {
   coat?: Coat;
   /** Whose claps these are, as in `Clapping`; the `id` of its session. */
   child?: string;
+  /** That of the screen behind it; otherwise the meadow. */
+  landscape?: LandscapeName;
   /**
    * How the child can play now: `openGame` with `listens: by !== "keys"`; with "claps", only the clapping games. `undefined`: they
    * left. What was learnt is kept already, and the games find it by themselves.
@@ -82,7 +85,7 @@ const IN_TUNE = 5;
 
 /** `element` is on the page until `close`. */
 export function openHello(parent: HTMLElement, options: HelloOptions): { element: HTMLElement; close(): void } {
-  const { coat, child = "", onClose } = options;
+  const { coat, child = "", landscape = "meadow", onClose } = options;
   const storage = gameStorage();
   const now = () => performance.now() / 1000;
   let flow: HelloFlow;
@@ -98,7 +101,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
 
   const element = addTo(parent, "div", "", "game hello");
   element.setAttribute("role", "dialog");
-  const meadow = createMeadow(wantsLessMotion);
+  const meadow = createMeadow(wantsLessMotion, landscape);
   element.append(meadow.element);
   const scene = addTo(element, "div", "", "game-scene");
   // NOTE: This was opened by a tap. The voice always has this one, as that of the microphone goes when the microphone does, also in the midst of a word.

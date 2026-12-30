@@ -2,7 +2,8 @@
 // `tools/offline/worker.js`. Whatever fails here, the game runs as without it. See docs/OFFLINE.md.
 
 import { readAll } from "../hearing/download.ts";
-import { cacheNameOf, LIST_FILE, type OfflineList, placeOf, VERSION_NAME, WORKER_FILE } from "./offlinelist.ts";
+import { currentLanguage } from "../language/current.ts";
+import { cacheNameOf, forLanguage, LIST_FILE, type OfflineList, placeOf, VERSION_NAME, WORKER_FILE } from "./offlinelist.ts";
 import "./offline.css";
 
 /** In bytes: so much stays free for what the children win. */
@@ -198,7 +199,7 @@ async function keepNewest(container: ServiceWorkerContainer, options: Pick<Keepi
   // It was switched off.
   if (answer.status === 404) return;
   if (!answer.ok) throw new Error(`${LIST_FILE}: ${answer.status}`);
-  const list = (await answer.json()) as OfflineList;
+  const list = forLanguage((await answer.json()) as OfflineList, currentLanguage().code);
   const register = () => container.register(new URL(WORKER_FILE, scope), { scope, updateViaCache: "none" });
   const before = await container.getRegistration(scope);
   const isNew = before?.scope !== scope;

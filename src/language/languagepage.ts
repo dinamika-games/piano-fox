@@ -27,7 +27,7 @@ export function openLanguages(parent: HTMLElement, { offered, wanted, now, onClo
   element.setAttribute("aria-label", "Language");
   element.lang = "en";
   element.dir = "ltr";
-  const meadow = createMeadow(wantsLessMotion);
+  const meadow = createMeadow(wantsLessMotion, "meadow");
   element.append(meadow.element);
   const scene = addTo(element, "div", "", "game-scene");
   const place = addTo(scene, "div", "", "language-place");

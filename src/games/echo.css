@@ -14,7 +14,7 @@
 }
 
 .echo-hills path {
-  fill: #dbe3b2;
+  fill: var(--ground);
 }
 
 /* The hills stand in their place. */

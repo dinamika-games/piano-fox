@@ -1,0 +1,151 @@
+{
+ "language": "ja",
+ "voice": "Open JTalk, tohoku-f01-neutral",
+ "sentences": {
+  "listen": {
+   "text": "きいてね！",
+   "seconds": 0.67,
+   "sha256": "3534fcb1b4efc0cdc1f08cad299ef5b8e5ec11622572d8fdbb2b128520e4d5de"
+  },
+  "turn": {
+   "text": "きみの ばんだよ！",
+   "seconds": 1.091,
+   "sha256": "2cc966e9c96e2e03fa31122d2a0b810019036028028e3c290a0693d2cd892f48"
+  },
+  "clap": {
+   "text": "いっしょに てを たたこう！",
+   "seconds": 1.408,
+   "sha256": "6f0ba3f10abe82e1bb459d83fc03a948f9c4b6ce140d2146c46418a106bf55bc"
+  },
+  "play": {
+   "text": "いっしょに ひこう！",
+   "seconds": 1.025,
+   "sha256": "a2eb885a2e4fab7d2218e1badca44693bb600827b1e76b7e414f07e7e0aa7002"
+  },
+  "sing": {
+   "text": "いっしょに うたおう！",
+   "seconds": 1.1,
+   "sha256": "a0c53d8c49135ba345b21f39311dcd2d6c4d37dd3d26b9dd31781d95d2448626"
+  },
+  "again": {
+   "text": "もう いっかい！",
+   "seconds": 0.836,
+   "sha256": "0a1af63f311be51da4ef1c348a0a562d4b70af3310643e1cdad958e1fbe3f700"
+  },
+  "early": {
+   "text": "ちょっと はやかったよ！",
+   "seconds": 1.426,
+   "sha256": "4b000b78f3d24fe8e8ec7bb6d496e2bc65d076aec0b520262261fab69d1dfe57"
+  },
+  "late": {
+   "text": "ちょっと おそかったよ！",
+   "seconds": 1.394,
+   "sha256": "199f9907f6d5fc09e2bbd5a28c5e19036befef5072673b616e786ef68a493364"
+  },
+  "left": {
+   "text": "もっと ひだり！",
+   "seconds": 0.932,
+   "sha256": "9974a869a9575bad6038b345cf987007a67fbf84214903581a90293fc3acbed2"
+  },
+  "right": {
+   "text": "もっと みぎ！",
+   "seconds": 0.789,
+   "sha256": "e6d59dfdd2a65df14a8a8fd6393b43b521f68189a4e08c71d832d587fb53283f"
+  },
+  "louder": {
+   "text": "もっと おおきく！",
+   "seconds": 0.979,
+   "sha256": "e56ad4192d68ff409921ef0e7e0ac31e14b6fd7ca2c26a19bdf67f62c2b90b0a"
+  },
+  "well": {
+   "text": "じょうずだね！",
+   "seconds": 0.798,
+   "sha256": "69b207d0dd1cf3f72de4516b80399c9c7ffb09c881215054a1b25e118c5a10e7"
+  },
+  "bravo": {
+   "text": "ブラボー！",
+   "seconds": 0.594,
+   "sha256": "d72c13fcf2fa053ed8730ed1b98ee57cc77e9f1829a2d3d566071984739b203f"
+  },
+  "who": {
+   "text": "よんでるのは だあれ？",
+   "seconds": 1.344,
+   "sha256": "0c0dd7cf91e74f9afd5fa41aeb44d21ca7f0c5782523af9e6e38a4cf32e02f1b"
+  },
+  "empty": {
+   "text": "ちがう おとだよ！",
+   "seconds": 1.058,
+   "sha256": "cb688d1f7188848a74cc8b31f7e31734c342ff5569c9d447d41932ed15c5b94d"
+  },
+  "found": {
+   "text": "みつけた！",
+   "seconds": 0.724,
+   "sha256": "6a58c44cfc8a6b829cd116f38f361263fb21949b388d6a2145299b7ce07f0485"
+  },
+  "all": {
+   "text": "ぜんぶ みつけた！",
+   "seconds": 1.075,
+   "sha256": "284d850bdb19688c3073121b0802320f2a9c534c92679d91f5d4b204b173bbe1"
+  },
+  "tap": {
+   "text": "えに タッチしてね！",
+   "seconds": 1.242,
+   "sha256": "2788e8fed105592e3cbb379fae69442f43eb70adca2386a4609fa0a23f651b5e"
+  },
+  "closed": {
+   "text": "まだだよ！",
+   "seconds": 0.688,
+   "sha256": "2e6a994f9aac94f5be88490b54d105c8820dd5ba55dce44f913934a81efd9d1c"
+  },
+  "star": {
+   "text": "おほしさまだ！",
+   "seconds": 0.948,
+   "sha256": "870b0e73991267415f39b78a609c60bc946a5c24873a3a0a27b9aa0492c62a43"
+  },
+  "fox": {
+   "text": "きみの きつねに タッチ！",
+   "seconds": 1.441,
+   "sha256": "df4335f012d57606948e11692cc79d8de1a70fdd614b2455b359e5f6de7e5b58"
+  },
+  "colours": {
+   "text": "すきな いろを えらんでね！",
+   "seconds": 1.428,
+   "sha256": "3445b36daa0b9d52c8c0bd4cb405e63e24230c50545723bc278fcca48d25e8f5"
+  },
+  "adult": {
+   "text": "おとなの ひとを よんでね！",
+   "seconds": 1.441,
+   "sha256": "d00acd9db91602a5cb52e1bdedde72a9672f83d89f8c2d63143b2d22e2b74f42"
+  },
+  "offer": {
+   "text": "どうする？",
+   "seconds": 0.602,
+   "sha256": "03b9774867feab9c65ac24de3b617d6f26a6b9a2a5ff5f924c3691ff1079c5c4"
+  },
+  "anew": {
+   "text": "はじめから やる？",
+   "seconds": 1.175,
+   "sha256": "c50ce6bed4651f47ef1d897a226a0b0d3e152bb0e7b02308353e157affe214bd"
+  },
+  "morning": {
+   "text": "おはよう！",
+   "seconds": 0.686,
+   "sha256": "112c471c21c21ec9496ac2bb7cd163282924539d415d04f24a66f578851c1064"
+  },
+  "pause": {
+   "text": "ひとやすみ しよう！",
+   "seconds": 1.25,
+   "sha256": "4426a3de834d097e9aec49b806c8df0eae353f5463ff8b6b194eb224b379b6cd"
+  },
+  "which": {
+   "text": "どれだったかな？",
+   "seconds": 1.023,
+   "sha256": "a93e8468ea9547c2b754eb2587ad4f48e27b32904e7c30c33dbc41cb84d2ef7a"
+  },
+  "hush": {
+   "text": "しーっ！",
+   "seconds": 0.65,
+   "sha256": "d37f61a752f1151661eb22f02b25842c39c862b4519c30db05a9cf35f7533f1a"
+  }
+ }
+}

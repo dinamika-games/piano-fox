@@ -134,7 +134,9 @@ const problems = async ({ run }, what) => {
   const all = await run("problems");
   tell(all.length === 0, `${what}: no errors ${all.join("; ")}`);
 };
-const wantedIn = (name) => new Set(Object.values(JSON.parse(readFileSync(join(dist(name), "offline.json"), "utf8")).files).map(([hash]) => hash)).size;
+/** Without the voices of the other languages, as the page is opened in English. */
+const filesIn = (name) => Object.entries(JSON.parse(readFileSync(join(dist(name), "offline.json"), "utf8")).files).filter(([path]) => !/^voice\/(?!en\/)/.test(path));
+const wantedIn = (name) => new Set(filesIn(name).map(([, [hash]]) => hash)).size;
 /** The piano is known, so a game listens at once. */
 const KNOWN = {
   "piano-fox": { app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 0, updated: 0, levels: { "1-01": { stars: {}, done: { listen: "2026-01-02", ear: "2026-01-02", eye: "2026-01-02" }, begun: {} } } }] },
@@ -204,7 +206,7 @@ try {
         return Object.keys(files).length;
       })()`);
       tell(missing === 0, "no server: not even its service worker can be loaded");
-      const names = Object.keys(JSON.parse(readFileSync(join(dist("a"), "offline.json"), "utf8")).files);
+      const names = filesIn("a").map(([path]) => path);
       const lost = await run(`(async () => { const lost = []; for (const name of ${JSON.stringify(names)}) await fetch(name).then((answer) => answer.ok || lost.push(name), () => lost.push(name)); return lost; })()`);
       tell(lost.length === 0, `no server: each of the ${names.length} files is there ${lost}`);
     });

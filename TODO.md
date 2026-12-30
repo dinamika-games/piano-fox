@@ -27,10 +27,10 @@ Each line is one agent, or several which work side by side on different files. A
 | 1 | The choice of the language, in English only; the songs of each world | 1 for the choice, 5 for the songs | Done |
 | 2 | The map of the worlds and the progress in all levels; notes, hands and judging for worlds 2 to 5 | 2 | Done; all tests pass together |
 | 3 | The games of step 2, then of step 3, then of step 4 | 1 for each game | Done: the four games of step 2. The race against the hare, Climbing tree, Echo valley, the raft, Goose chase, Mother and cub, and detective cases 2 and 3, the badger's maze, the rapids, Snowed tracks, the sledge ride, detective case 4, the northern lights, the mill and detective case 5: **all games are written**, and the small faults in the common parts are mended as far as possible |
-| 4 | Landscapes, bands and stories | 1 for each world | Waits for the paintings of worlds 2 to 5. The user makes them with the prompts in `~/Downloads/piano-fox/chatgpt-prompts-landscapes.md` |
+| 4 | Landscapes, bands and stories | 1 for each world | The landscapes: done on 2026-12-30, from the user's paintings. They are under CC BY 4.0, as the meadow (decided by the user). The stories: not begun |
 | 5 | The rest of steps 2 to 4: the morning round, the page for the parents, offline | 1 for each task | **Begun** early. Done: offline. Done, too: the morning round and the end of a session. Also done: the page for the parents |
 | 6 | The robot plays all 50 levels in every game | 1 | Done |
-| 7 | The translations, and the voices | For each language, 1 which translates and **another one** which reviews | The translations and their reviews are done, all 13 on 2026-12-30. 👤 A native speaker has still to read each. The voices: the free ones are found; the user chose the women among the samples (2026-12-30) |
+| 7 | The translations, and the voices | For each language, 1 which translates and **another one** which reviews | The translations and their reviews are done, all 13 on 2026-12-30. 👤 A native speaker has still to read each. The voices: women in 8 more languages, done on 2026-12-30; 👤 listen. Chinese, Arabic, Albanian, Hindi and Korean stay without one |
 
 ## Decisions first
 
@@ -358,7 +358,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [x] Map of the world with its ten levels, and of all five worlds: [docs/WORLDS.md](docs/WORLDS.md)
   - When a world is won, a line reminds an adult of the backup (§11)
   - 👤 Not tried yet: a child, and a real phone
-  - Open: the landscape of a world is only on the map and in its levels, not yet in the games (`createMeadow`)
+  - Each world has its own landscape, on the map, in its levels and in the games
 - [ ] Landscape of the meadow, its animals and its band
 - [x] The detective's notebook: clues, songs to play freely, and a heart for own songs: [docs/NOTEBOOK.md](docs/NOTEBOOK.md)
   - Tried in Chrome by the computer. 👤 Not tried yet: a child, a real piano, and the microphone
@@ -471,9 +471,10 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 - [ ] The goals for two hands are met on all devices
 - [x] The robot plays all 50 levels in every game: [docs/LEVEL.md](docs/LEVEL.md). Every game can be won, and nothing blocks the way
-- [ ] 👤 Decide: long phrases take far too long for a child who makes mistakes. *The run* takes 15 minutes in world 5 with a slip now and then, and over 2 hours with many wrong keys
-  - The cause: after the most help, a phrase needs five or six clean tries in a row, and one mistake leads back to the most help
-  - Proposed: a mistake takes back only one step, and *Mother and cub* comes first in world 5, as it takes about two thirds of the time
+- [ ] 👤 Decide: long phrases still take too long for a child who makes mistakes. *The run* takes about 13 minutes in world 5 with a slip now and then, and 1¾ hours with many wrong keys
+  - One cause is gone: a mistake takes back only one step of the help, not all (decided by the user on 2026-12-30). Before, it was 16 minutes and almost 2½ hours: [docs/REPETITION.md](docs/REPETITION.md)
+  - What remains: a long phrase is rarely played without any mistake, and comes three times. Proposed: *Mother and cub* comes first in world 5, as it takes about two thirds of the time; or shorter phrases. Neither is measured with the new rule
+  - Watch with children: who can play a phrase slowly but not at full tempo now goes to and fro between the two, and sees neither the keys nor the fox playing first
 - [ ] 👤 Somebody who plays the piano has played all 50 songs, and finds them playable in this order
 
 ## Step 5: Release
@@ -504,7 +505,10 @@ Asked for by the user on 2026-12-30. English is the original. How it works, and 
   - Both come by themselves with the first translation; with English alone, there is nothing to choose. Tried with made-up texts
 - [x] Right to left for Arabic, and letters for all scripts
 - [ ] A voice for each language, as far as there is a free one; without one, the words are only shown, and never spoken in another language
-  - Prepared: a language without a voice is only shown, and `npm run voice -- --language …` makes the files as soon as a voice is described ([docs/VOICE.md](docs/VOICE.md#another-language-or-another-voice)). Which free ones there are: [docs/VOICE.md](docs/VOICE.md#which-free-voices-there-are-for-the-other-languages). For 8 languages well usable, for 4 with a reservation, none for Korean. 👤 Listen to the samples and choose; and is a credit for each voice fine?
+  - Prepared: a language without a voice is only shown, and `npm run voice -- --language …` makes the files as soon as a voice is described ([docs/VOICE.md](docs/VOICE.md#another-language-or-another-voice)). Done: German, French, Italian, Spanish, Polish, Turkish, Japanese, and Bosnian/Croatian/Serbian: [docs/VOICE.md](docs/VOICE.md#which-voices-speak)
+  - 👤 Listen to all of them, and native speakers, too. A speech recognizer understood 25 to 28 of 28 phrases in each, but only 22 in Turkish. The user decided to keep it (2026-12-30)
+  - 👤 The credits for the voices are in `public/voice/NOTICE.md`, to which no screen links yet. Proposed: a link on the page for the parents
+  - No voice: Chinese (nobody says whether it is a woman), Arabic and Albanian (only men), Hindi (conditions behind a login), Korean (none is free)
 
 ### The translations
 

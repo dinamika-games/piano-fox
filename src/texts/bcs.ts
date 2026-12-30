@@ -14,7 +14,7 @@ import { counted } from "../language/fill.ts";
 import type { Texts } from "../language/current.ts";
 
 export default {
-  hasVoice: false,
+  hasVoice: true,
 
   // "B" is the black key below "H", as in music schools there.
   notes: ["C", "Cis", "D", "Dis", "E", "F", "Fis", "G", "Gis", "A", "B", "H"],
@@ -50,7 +50,7 @@ export default {
     pause: "Da se odmorimo?",
     // "Ritam".
     which: "Koji je to bio?",
-    hush: "Pst!",
+    hush: "Ššš!",
   },
 
   problems: {

@@ -1,0 +1,151 @@
+{
+ "language": "it",
+ "voice": "Piper, it_IT-paola-medium",
+ "sentences": {
+  "listen": {
+   "text": "Ascolta!",
+   "seconds": 0.733,
+   "sha256": "0b7916c13e9a8adfb27a138ddd615bab8c4b0a8f9a9d828d8057bd49ddfc94cc"
+  },
+  "turn": {
+   "text": "Tocca a te!",
+   "seconds": 0.801,
+   "sha256": "78eb2444cc24d97f4f8c202baa5a69e4b33a35ff53e85a5fb42879be3d67a914"
+  },
+  "clap": {
+   "text": "Batti le mani!",
+   "seconds": 1.009,
+   "sha256": "12d5ca33b967654ef742e3a47f267f3531f5cd58197159c0bb3ea43ec8fda371"
+  },
+  "play": {
+   "text": "Suona con me!",
+   "seconds": 0.89,
+   "sha256": "21929a1cd7eca66c9b9a8f54b2f2072b54c5438da798e2404b8025f2b6b5cac0"
+  },
+  "sing": {
+   "text": "Canta con me!",
+   "seconds": 0.927,
+   "sha256": "928cfb33665aebca4fc69413735bba795daa8004f346adc42388568a1704c9df"
+  },
+  "again": {
+   "text": "Ancora una volta!",
+   "seconds": 1.16,
+   "sha256": "b73f44a0d6504a09d1233f01e270ecb2706bcd4b7ee002941be8b093f7c2212e"
+  },
+  "early": {
+   "text": "Troppo presto!",
+   "seconds": 0.832,
+   "sha256": "eff1d3a6f85eaea233233b075d341b66350dc28685f84da3634ef5156703943d"
+  },
+  "late": {
+   "text": "Troppo tardi!",
+   "seconds": 0.877,
+   "sha256": "11afe42200afa96527831fed126b83754ce454eb587923a43d0aa8bf1eab4657"
+  },
+  "left": {
+   "text": "Più a sinistra!",
+   "seconds": 0.895,
+   "sha256": "18b1448dda5b3f7c12a369055fb22220ff20e4d8d927a5922ec45f49ec946951"
+  },
+  "right": {
+   "text": "Più a destra!",
+   "seconds": 0.74,
+   "sha256": "5ab2fe2756242617207dbec47fe1063fb535d4b12f455a1b0dde79fcd44b6927"
+  },
+  "louder": {
+   "text": "Più forte!",
+   "seconds": 0.712,
+   "sha256": "2be6221f227fc63cb5d016e50fd851f2dcf604335877b91b66caf623801f77e6"
+  },
+  "well": {
+   "text": "Benissimo!",
+   "seconds": 0.71,
+   "sha256": "4e4ee659c3464b517a5a51a0669f5b3ad877dcec7203e0b85555191170ad683a"
+  },
+  "bravo": {
+   "text": "Evviva!",
+   "seconds": 0.596,
+   "sha256": "e955bf38c6b8126e6400ee54ed92e479a95f64a6d58d7a277aad3ada404a3db1"
+  },
+  "who": {
+   "text": "Chi chiama?",
+   "seconds": 0.615,
+   "sha256": "371f58ba82ca27d64e9f2495b44ada7b6a19fccd74126863950b9b17b52832dd"
+  },
+  "empty": {
+   "text": "Non è questa nota!",
+   "seconds": 1.145,
+   "sha256": "d70337a6e5791748c9223b314042e09a432a69befcb95369bf0bc336a30bd664"
+  },
+  "found": {
+   "text": "Trovato!",
+   "seconds": 0.649,
+   "sha256": "9631fb31a73b2ad1611f6fd164df04fd6631506a5c5ad647b7e41b51302d157e"
+  },
+  "all": {
+   "text": "Trovati tutti!",
+   "seconds": 0.987,
+   "sha256": "2db1988cb3c090b83dfe19fb532a52d9b7e61ec4205e899757a2f36781964fb2"
+  },
+  "tap": {
+   "text": "Tocca la figura!",
+   "seconds": 1.058,
+   "sha256": "7dc0ebc793b2d78172d993a5c77b983b73cbe8c4b0a43544d7339a7c40d3eb5f"
+  },
+  "closed": {
+   "text": "Non ancora!",
+   "seconds": 0.905,
+   "sha256": "8e2efb242707a0b01be574a1a95f0bfae6eee0fdf2937785236a572a8a8c4b70"
+  },
+  "star": {
+   "text": "Una stella!",
+   "seconds": 0.793,
+   "sha256": "891fe68bcb45cc20a004b9c3ea11fefcbb8b0a8dc9c186861f41c91a6d427e5f"
+  },
+  "fox": {
+   "text": "Tocca la tua volpe!",
+   "seconds": 1.145,
+   "sha256": "4cd0c64a1a63ef86da89f381bd297b25327d0268d56a99f02860d61d5846e706"
+  },
+  "colours": {
+   "text": "Scegli i colori!",
+   "seconds": 0.947,
+   "sha256": "a37a27ea465a0d906188afd26ccfcba9c28c62fa4ba3e690a3ff6f83b708885c"
+  },
+  "adult": {
+   "text": "Chiama un grande!",
+   "seconds": 0.927,
+   "sha256": "aeba9995e6a6a0c09299d5cff37984d00753f1bdea5e6453664dd02df6c0ffc0"
+  },
+  "offer": {
+   "text": "E adesso?",
+   "seconds": 0.694,
+   "sha256": "60fffdeb50ca1004cd8179d5cb60a2d38fadba8452130786df37c29af895814d"
+  },
+  "anew": {
+   "text": "Tutto da capo?",
+   "seconds": 0.895,
+   "sha256": "d09cb242cc08b59b6a5ed20a3193983467e1d4e2792dc801422af0a13a3a6864"
+  },
+  "morning": {
+   "text": "Buongiorno!",
+   "seconds": 0.712,
+   "sha256": "a161d6b414509e382bc9556ce955c9692ca26ee60538332c75455a8e49997a2e"
+  },
+  "pause": {
+   "text": "Facciamo una pausa!",
+   "seconds": 1.099,
+   "sha256": "51c594f1cf1e50f2c099d2655e17265e75445d4c81bf65878e2b869ff2c92e7e"
+  },
+  "which": {
+   "text": "Qual era?",
+   "seconds": 0.652,
+   "sha256": "956024633f0d0bbbe89b0a01708a0e30ea9dc994e59a775c9294d761cf94bbe4"
+  },
+  "hush": {
+   "text": "Shhh!",
+   "seconds": 0.65,
+   "sha256": "cf67ef8d4a946c67df2c0753782c3bea7191b12baae8e3dd6376362e916155ea"
+  }
+ }
+}

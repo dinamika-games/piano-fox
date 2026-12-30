@@ -1,0 +1,151 @@
+{
+ "language": "bcs",
+ "voice": "RHVoice, Karmela",
+ "sentences": {
+  "listen": {
+   "text": "Slušaj!",
+   "seconds": 0.894,
+   "sha256": "6bd0c4addca17addc53966f326591892946d76c6b3201494292b636f54d87741"
+  },
+  "turn": {
+   "text": "Sada ti!",
+   "seconds": 0.893,
+   "sha256": "9876fed9423ade735f18f8ec7ef48dcb3bd3a5d2e15292842676ee6a95be66b4"
+  },
+  "clap": {
+   "text": "Pljeskaj sa mnom!",
+   "seconds": 1.23,
+   "sha256": "799b475deca13b447a1ba47f5b55190900ff1cdd81b74d974471668abb046b41"
+  },
+  "play": {
+   "text": "Sviraj sa mnom!",
+   "seconds": 1.196,
+   "sha256": "df8b639a0afe7aa0067764fc157438689eeadf0efccaa94863723021f74bc04a"
+  },
+  "sing": {
+   "text": "Pjevaj sa mnom!",
+   "seconds": 1.065,
+   "sha256": "0b6b57ab85fda15462516fcde297928b4d5eacb322aac24e1fc07e7131185f0c"
+  },
+  "again": {
+   "text": "Još jednom!",
+   "seconds": 0.789,
+   "sha256": "072731dc103d6e616cf573ac8df786423e8c4f8935918f5669966a01fbc1e763"
+  },
+  "early": {
+   "text": "Prerano!",
+   "seconds": 0.777,
+   "sha256": "5819721e481acffe1c5601e083380d75490881435306dbdcd49caa8f28ef9f3c"
+  },
+  "late": {
+   "text": "Prekasno!",
+   "seconds": 0.938,
+   "sha256": "65be963cfa52ac6cdae2988aee050c648038c7d641f758811666fbdaaf26e6fd"
+  },
+  "left": {
+   "text": "Još ulijevo!",
+   "seconds": 0.845,
+   "sha256": "ef06845d5881002b5f30d76adc2032747d8c86ba46958dbd449d51df533e76da"
+  },
+  "right": {
+   "text": "Još udesno!",
+   "seconds": 0.879,
+   "sha256": "cc0a9dbe3320da2892ad2dbc9e2c00a58297f94b1ae3b0d801143ea259bceddc"
+  },
+  "louder": {
+   "text": "Glasnije!",
+   "seconds": 1.071,
+   "sha256": "94952897608b32cf46f5597306ec36baaceb06a036f0e5be202505ee6b6a228a"
+  },
+  "well": {
+   "text": "Odlično!",
+   "seconds": 0.954,
+   "sha256": "ac0b2a5b0a89fd96d517f6c56c50568d2ec8b6451b92dda720147193741eb645"
+  },
+  "bravo": {
+   "text": "Bravo!",
+   "seconds": 0.729,
+   "sha256": "63b77eaf0ae25e1506344ffb42f07e2d17df7fd1437770ac512cc3a40c20c718"
+  },
+  "who": {
+   "text": "Čiji je to glas?",
+   "seconds": 1.127,
+   "sha256": "08d79d6afd2310bb506fd3e05aae1f27ab08964562aaba94b7412d8900057cbd"
+  },
+  "empty": {
+   "text": "Nije taj ton!",
+   "seconds": 1.115,
+   "sha256": "c3f3c4eb3e5f1777414dd96d2db99a9a6be977096164d6f8b475363e0f211a9c"
+  },
+  "found": {
+   "text": "To je to!",
+   "seconds": 0.766,
+   "sha256": "d73f47861de9eb4101cc62dc8c5cf512cffb0ba27bfeb48cfc516cd97ef35a99"
+  },
+  "all": {
+   "text": "Sve je tu!",
+   "seconds": 0.926,
+   "sha256": "6d0c9887246c500f5cdfebb88a8c064020c90f230427a2cc418b4364ae458d06"
+  },
+  "tap": {
+   "text": "Dodirni sliku!",
+   "seconds": 1.059,
+   "sha256": "2a6a4aa35f7567ce393b585847c279a6872e46b0d661da2c36af979d90d2a904"
+  },
+  "closed": {
+   "text": "Još ne!",
+   "seconds": 0.668,
+   "sha256": "ea20c806dd15892a491a6d3091e7032634c5b2f9fa85da0d4e6cde25e0ce7be4"
+  },
+  "star": {
+   "text": "Zvjezdica!",
+   "seconds": 1.241,
+   "sha256": "006a75a9003c1190534ebd0f8fa716617ea6943990c6464835a25fb0b04d3612"
+  },
+  "fox": {
+   "text": "Dodirni svoju lisicu!",
+   "seconds": 1.445,
+   "sha256": "3f182f0db4aaa0b85ca88e64468053d3a7001a59046123fce625a7209ab2e2e8"
+  },
+  "colours": {
+   "text": "Izaberi boje!",
+   "seconds": 0.883,
+   "sha256": "c5f868be868f5e02c5642cf889478fabc5d772ba94cd7727de33b78f35e331bf"
+  },
+  "adult": {
+   "text": "Pozovi odrasle!",
+   "seconds": 1.055,
+   "sha256": "2debfbc49aaea50755c221319c423f1daf27c182b9c1f10c2db6e3264b0af089"
+  },
+  "offer": {
+   "text": "Kako dalje?",
+   "seconds": 0.777,
+   "sha256": "d9dbb824dccf1bac480a626c25b76f172c0bcb1168af59e85b1fd89ea8c63079"
+  },
+  "anew": {
+   "text": "Sve ispočetka?",
+   "seconds": 1.114,
+   "sha256": "fe0dd5cf3ed977e6127b4905413a9d8005f6f0b6b15912804f3fbe124885d61d"
+  },
+  "morning": {
+   "text": "Dobro jutro!",
+   "seconds": 0.908,
+   "sha256": "835965efb891c06b7fcd5ee33b9053af79dae9edc683e5829ccfad65c4bf0617"
+  },
+  "pause": {
+   "text": "Da se odmorimo?",
+   "seconds": 0.991,
+   "sha256": "310107fce0c9b6a14524720c891db75b0385f6f09124f40a24edf267b6d36874"
+  },
+  "which": {
+   "text": "Koji je to bio?",
+   "seconds": 0.831,
+   "sha256": "e6394bb928fc7ab28badf81cd66315d25f52826d4362e4d8d2cbed6f65ab4ee6"
+  },
+  "hush": {
+   "text": "Ššš!",
+   "seconds": 0.65,
+   "sha256": "653e7efc5bb3fec29d751eb1fb694dc3400b3f04f1538e5bb9851e25a609022e"
+  }
+ }
+}

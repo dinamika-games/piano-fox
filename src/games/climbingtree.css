@@ -51,6 +51,17 @@
   stroke: #d5dfb6;
 }
 
+/* Hoar frost. */
+.game-snowy .climbing-leaves {
+  fill: #e6eef5;
+  stroke: #b3c5d6;
+}
+
+.game-snowy .climbing-leaves-far {
+  fill: #f0f4f7;
+  stroke: #d3dee8;
+}
+
 .climbing-lath {
   position: absolute;
   border-radius: 3px;

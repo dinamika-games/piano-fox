@@ -1,5 +1,5 @@
 // What all repetition with a beat has in common, for songs (`repetition.ts`) and for clapping
-// (`rhythm.ts`): which phrases are won, how much help there is, more with each mistake and less with each
+// (`rhythm.ts`): which phrases are won, how much help there is, one step more with each mistake and one less with each
 // try without one, which half comes next, and when to offer a break. Why: docs/REPETITION.md.
 
 import { halvesOf, type Passage } from "./passage.ts";
@@ -18,8 +18,8 @@ const FIRST_TRIES = 2;
 export interface Help<Stage extends string> {
   stages: readonly Stage[];
   /**
-   * After so many tries which went wrong in the phrase; the last one stays. It never gives less than before, also
-   * if the phrase went well in between, so nobody goes to and fro for ever.
+   * After so many tries which went wrong in the phrase, one after the other; the last one stays. Whoever has had less help
+   * again since then gets only the next one after its own, and not all which the number of the mistakes would give.
    */
   afterMistakes: readonly Stage[];
   /** What follows a try without a mistake: one help less. `undefined`: the phrase is won. */
@@ -120,7 +120,7 @@ export class Ladder<Stage extends string> {
     const { now } = this;
     if (!this.isFirstTry) return;
     now.hesitated++;
-    now.stage = this.stageAfter(this.tries);
+    now.stage = this.moreHelp();
   }
 
   /** The current phrase is over, and the next one begins without help. */
@@ -156,7 +156,7 @@ export class Ladder<Stage extends string> {
     const halves = passage && halvesOf(passage);
     const before = now.stage;
     now.mistakes++;
-    now.stage = this.mended(this.stageAfter(this.tries), halves !== undefined);
+    now.stage = this.mended(this.moreHelp(), halves !== undefined);
     const wasHalf = halves !== undefined && this.isHalved(before);
     if (!this.isHalved(now.stage) || halves === undefined) now.otherHalf = false;
     else if (!wasHalf) {
@@ -172,6 +172,18 @@ export class Ladder<Stage extends string> {
     return this.help.halved.includes(stage);
   }
 
+  /**
+   * After one more try which went wrong: one step from where the child is now, however many mistakes there were before. As long
+   * as no try went well, this is the same as `stageAfter`.
+   */
+  private moreHelp(): Stage {
+    if (this.isFirstTry) return this.now.stage;
+    const { stages, afterMistakes } = this.help;
+    const now = stages.indexOf(this.now.stage);
+    return afterMistakes.find((one) => stages.indexOf(one) > now) ?? this.now.stage;
+  }
+
+  /** For a state which does not tell the stage. */
   private stageAfter(tries: number): Stage {
     const { afterMistakes } = this.help;
     return afterMistakes[Math.min(tries, afterMistakes.length - 1)];

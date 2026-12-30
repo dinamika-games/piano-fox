@@ -164,7 +164,7 @@ This is the heart of the game. It follows what the best pianists did in the stud
 | 6 | The keyboard picture shows the keys; the fox plays the phrase first |
 | 7 and more | The fox suggests a short game of stepping stones with just these notes, or a break. The phrase waits for another day |
 
-* When a phrase is won with help, the help is taken away again step by step. To win a phrase, it must be played **once without mistakes, without the picture of the keys and at the tempo of the level's first star**.
+* When a phrase is won with help, the help is taken away again step by step. A mistake on this way takes back only one step, and not all of the help ([docs/REPETITION.md](docs/REPETITION.md#a-mistake-while-the-help-is-taken-away)). To win a phrase, it must be played **once without mistakes, without the picture of the keys and at the tempo of the level's first star**.
 * In the **concert**, the finished phrases are checkpoints: after a mistake the song goes on from the start of the current phrase, not from the beginning of the song.
 * **The game never moves on by itself after failures.** Only an adult can skip, on the page for the parents.
 * **If the computer was not sure** (section 9), nothing counts. If something sounded in time and nothing tells against the child, the music goes on, and the phrase comes again at its end; then only the tones which were not clear have to be so. If another key seems to have sounded, the music stops, and all of the phrase comes again.
@@ -505,7 +505,7 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 | `src/sound/` | The piano of the game: plays keys and phrases at exact times, tuned to the child's piano, and tells when all is quiet; recorded tones, or computed ones if the file cannot be had ([docs/SOUNDS.md](docs/SOUNDS.md)) | Web Audio |
 | `src/sound/air.ts` | Who has the turn: when the microphone does not count, the ticks, and how late the game hears itself, which it learns from its own ticks ([docs/BEAT.md](docs/BEAT.md)) | Plain TypeScript |
 | `src/game/frame.ts`, `rules.ts`, `game.ts` | The frame of all games: joins the rules, the judge, the beat, the sound and the hearing, and tells a game what there is to draw; without a browser ([docs/GAMES.md](docs/GAMES.md)) | Plain TypeScript |
-| `src/game/stage.ts`, `stageplan.ts`, `foxactor.ts`, `foxview.ts`, `meadow.ts` | What all games show: the landscape, the staff, the fox; the shares of the screen and the way of the fox without a browser | SVG, a small 2D canvas, layers moved by CSS |
+| `src/game/stage.ts`, `stageplan.ts`, `foxactor.ts`, `foxview.ts`, `meadow.ts`, `landscapes.ts` | What all games show: the landscape, the staff, the fox; the shares of the screen and the way of the fox without a browser | SVG, a small 2D canvas, layers moved by CSS |
 | `src/turning.ts` | Turns the page with the phone if its automatic rotation is off; how it is held is told without a browser ([docs/LEVEL.md](docs/LEVEL.md#turning-the-phone)) | Device Orientation, CSS |
 | `src/game/waiting.ts` | What the page is doing while one waits: a ring that turns, and tiny words ([docs/GAMES.md](docs/GAMES.md#while-it-loads)) | CSS |
 | `src/game/help.ts`, `helpsteps.ts`, `helpplan.ts`, `pianopicture.ts`, `hands.ts` | The help: how much of it, where it stands, the picture of the keys, the two hands; the second and third without a browser ([docs/GAMES.md](docs/GAMES.md#the-help)) | SVG, drawn in code |
@@ -524,7 +524,7 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 | `src/game/` | Fox, worlds, screens | SVG for the staff, a 2D canvas around it; no WebGL |
 | `src/game/sprite.ts`, `coat.ts`, `foxpictures.ts` | The fox: which picture when, tied to the beat; the colours of its fur and scarf; loading and drawing. The first two without a browser ([docs/FOX.md](docs/FOX.md)) | Sprites in WebP, with a JSON file for each movement |
 | `src/fox.ts` | The page `fox.html`, for developers, to look at the fox | The same |
-| `tools/meadow/`, `public/meadow/` | Makes the layers of the landscape from the painted ones | Python |
+| `tools/meadow/`, `public/meadow/`, `public/burrow/`, `public/river/`, `public/village/`, `public/mountain/` | Makes the layers of the five landscapes from the painted ones | Python |
 | `src/game/things.ts`, `tools/things/`, `public/things/` | The things and animals: how large they are beside the fox, where they stand, loading; made from the paintings in `dev/pictures/` ([docs/PICTURES.md](docs/PICTURES.md)) | Plain TypeScript; Python |
 | `tools/fox/`, `dev/` | Makes the sprites and the icons from the painting and the movements; for development only, never in the built page | Python; Blender only to try out actions of the 3D model |
 | `src/who/` | Who is playing: the foxes of all children, a new one, its colours and name, deleting ([docs/SESSIONS.md](docs/SESSIONS.md)) | As the games |
@@ -567,7 +567,7 @@ There one can skip a part or a level, set the tolerance of the rhythm, repeat "H
 ## 12. Rights
 
 * **Songs:** each file names the composer with the year of death, or an old printed source, and is CC0 for our arrangement. A song is free for us if its authors died over 70 years ago. The old edition must be older than 95 years, as the page can also be opened in the USA. The tests check the years; whether they are true, a person has to check. To be looked at with special care: *Happy Birthday*, *When the Saints* and *Scarborough Fair*, which have well-known later versions.
-* **Piano sounds, pictures and voices:** our own, or CC0. For the painting and the 3D model of the fox, see [docs/LICENSES.md](docs/LICENSES.md#the-fox); [the meadow](docs/LICENSES.md#the-meadow) has the same license.
+* **Piano sounds, pictures and voices:** our own, or CC0. For the painting and the 3D model of the fox, see [docs/LICENSES.md](docs/LICENSES.md#the-fox); [the landscapes](docs/LICENSES.md#the-landscapes) have the same license.
 * **Code:** MIT, as the repository.
 * **The network:** the weights are not ours, and our MIT license must not seem to cover them. It has its own notice in `public/network/`; what we found is in [docs/LICENSES.md](docs/LICENSES.md).
 

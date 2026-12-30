@@ -24,7 +24,8 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const kept = new Set((await (await caches.open(CACHE)).keys()).map(({ url }) => url));
-      if (!Object.values(FILES).every(([hash]) => kept.has(keyOf(hash)))) throw new Error("Not all files are here yet.");
+      // The page keeps only the voice of its language, and a missing one never stops the game.
+      if (!Object.entries(FILES).every(([name, [hash]]) => name.startsWith("voice/") || kept.has(keyOf(hash)))) throw new Error("Not all files are here yet.");
     })(),
   );
 });

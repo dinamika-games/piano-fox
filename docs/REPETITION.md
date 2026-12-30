@@ -41,7 +41,7 @@ const judge = new Judge((news) => {
 
 After a mistake: `notes` (the missed one and the one before it, without the beat), then `play` (count in, the same phrase).
 
-| Mistakes in this phrase, with [hesitated tries](#hesitating) | Next try | `stage` |
+| Mistakes in this phrase one after the other, with [hesitated tries](#hesitating) | Next try | `stage` |
 |---|---|---|
 | 0, 1 | Whole phrase, full tempo | as written |
 | 2 | 80% | slower |
@@ -50,7 +50,7 @@ After a mistake: `notes` (the missed one and the one before it, without the beat
 | 5 and more | The same, with the keys shown, and the fox plays each half first | fox first |
 | 6, 9, 12, … | Before that: `offer` a short game, a break, or to go on | |
 
-Each try without a mistake takes one help away: the fox no longer plays first and the phrase is whole again (*keys shown*), then without the keys (*slowest*), then 80%, then the full tempo. After *halves* comes *slowest*. **The phrase is won only by the last one**, `step.wins`. From the most help, that is six tries.
+Each try without a mistake takes one help away: the fox no longer plays first and the phrase is whole again (*keys shown*), then without the keys (*slowest*), then 80%, then the full tempo. After *halves* comes *slowest*. **The phrase is won only by the last one**, `step.wins`. From the most help, that is six tries. A mistake on this way takes back [only one step](#a-mistake-while-the-help-is-taken-away).
 
 The full tempo is the slow one of the phrase, for the first star; in the concert, that of the song.
 
@@ -64,13 +64,52 @@ The full tempo is the slow one of the phrase, for the first star; in the concert
 | Where is a phrase halved? | At the bar line closest to the middle. If none is near the middle, as in a phrase of one bar, before the note closest to it |
 | A phrase of one note | Cannot be halved. After *slowest* comes *fox first*, for the whole phrase |
 | A mistake in one half | More help for this half. The other one is not asked for again if it was right |
-| **A mistake while the help is taken away** | The mistakes go on counting, so there is more help than the last time, never less. So nobody goes to and fro between two steps for ever, and the offer comes at last |
+| **A mistake while the help is taken away** | One step more help, not all of it: [below](#a-mistake-while-the-help-is-taken-away). All mistakes in the phrase go on counting for the offer |
 | After the game or the break | The same phrase, with the same help, beginning with the missed note. The next offer comes after three more mistakes |
 | The short game | The notes of this phrase, waiting, without the beat. Mistakes there count nothing |
 | A phrase was won, then fails | It stays won. In the concert it is repeated as any other. Who plays a sublevel again gets a new `Repetition`, and nothing is taken away |
 | The same phrase comes twice in a song | Each is won on its own, as each has its place in the song |
 | The child walks away | No mistake the first time, as nothing was heard (`"not heard"`). The game waits for the notes, however long |
 | Going on without having won | Only `skip()`, for an adult. It is noted in `state.finished` |
+
+### A mistake while the help is taken away
+
+**It takes back one step** (decided by the user on 2026-12-30). Until then, the help went by the number of all mistakes in the phrase: after five of them, each later mistake led back to the most help, and to five or six clean tries in a row.
+
+| The try which went wrong | The next one |
+|---|---|
+| as written, the first time in this phrase | as written |
+| as written, later | slower |
+| slower | slowest |
+| slowest | halves, both of them; without halves: fox first |
+| halves | fox first, for this half |
+| keys shown | fox first, in halves |
+| fox first | fox first |
+
+* **On the way up, this is the table above:** as long as no try went well, the step is the number of the mistakes. Several mistakes in a row lead up to the most help from anywhere.
+* **From *slowest* comes *halves*, also for who came down from *keys shown*:** up is always the same way, so nothing has to be remembered but the step.
+* **Hesitating** counts only in the first two tries, and there it is the same as a mistake.
+* **The offer** still goes by all tries of the phrase which went wrong: after 6, 9, 12, …
+* **What an older version has kept** needs no change: the child is at the step which was kept, and goes on from there.
+* **In clapping** it is the same, with the steps [there](#clapping-1).
+* **In reading and ear games** nothing had to change: there, a mistake never threw back by more than one step.
+
+**How long a phrase takes**, computed with `node tools/decision/help.mjs 1000`: 1000 made-up children for each row, the first phrase of level 1-06, the real rules, and the child always says "once more". The middle one, and in brackets what 19 of 20 do not exceed; "before" is the old rule. How often they err is our choice, and no measurement.
+
+| The child errs | Tries before | Tries now | Minutes before | Minutes now | Offers before | Offers now |
+|---|---|---|---|---|---|---|
+| in 10 of 100 tries, with or without help | 1 (2) | 1 (2) | 0.3 (0.5) | 0.3 (0.5) | 0 (0) | 0 (0) |
+| in 25 | 1 (4) | 1 (4) | 0.3 (1.0) | 0.3 (1.0) | 0 (0) | 0 (0) |
+| in 50 | 1 (89) | 1 (36) | 0.3 (37) | 0.3 (13) | 0 (11) | 0 (4) |
+| in 75 | 27 (over 1000) | 13 (over 1000) | 11 (over 400) | 3.9 (over 400) | 3 (191) | 1 (190) |
+| in 75, and with each step of help a third less often | 4 (140) | 6 (58) | 1.2 (57) | 1.6 (18) | 0 (10) | 0 (8) |
+| in 90, but slower only in 10 | 31 (192) | 14 (72) | 11 (75) | 3.6 (20) | 1 (12) | 1 (10) |
+| in 90, but with the keys shown only in 10, and learns only there | 16 (27) | 17 (32) | 5.7 (10) | 5.6 (11) | 1 (2) | 1 (3) |
+| in 95, but slower only in 10, and learns only with the keys shown | 19 (31) | 26 (118) | 6.2 (11) | 7.4 (33) | 1 (1) | 3 (18) |
+
+* **Nobody is stuck for ever** who plays the phrase right now and then, at each step. But whoever errs in three of four tries, however much help there is, may still need very long: 13 of 100 such children had not won after 1000 tries, before 27. (The 4 and the 6 in the fifth row are chance: with both rules, about half have won after four tries.)
+* **The bad side is the last row.** Who can play the phrase slowly, but not at full tempo, now goes to and fro between *as written* and *slower*, and sees neither the keys nor the fox playing first. That costs time only if just this help would have taught the child what it lacks; else, as in the row "slower only in 10", going to and fro is quicker, as each try at full tempo costs one clean try and not five. The offer of a break still comes. **With children, watch** whether somebody goes to and fro like this.
+* **The whole way through a level**, as the robot plays it, before and now: [LEVEL.md](LEVEL.md#without-a-browser-in-npm-test).
 
 ### Hesitating
 
@@ -344,7 +383,7 @@ if (follower.add(sound) !== undefined) repetition.setTooSoft();                 
 * **Too early or too late:** each verdict has it, with `offset` in seconds. After the try, `step.missed` and `step.how` tell the first mistake which counted, for the voice and for the note which glows. For a clap too many, `missed` is the note after it.
 * **There is no step without the beat**, as in songs: a rhythm without a beat is none. The same bars are counted in again at once.
 
-| Mistakes in this phrase | Next try | `stage` |
+| Mistakes in this phrase one after the other | Next try | `stage` |
 |---|---|---|
 | 0, 1 | As written | as written |
 | 2 | The woodpecker knocks it first, and the child counts along | shown first |
@@ -352,7 +391,7 @@ if (follower.add(sound) !== undefined) repetition.setTooSoft();                 
 | 4 and more | The same in halves, that with the mistake first | halves |
 | 6, 9, 12, … | Before that: `offer` a break | |
 
-Each try without a mistake takes one help away, in the same order, and only the one without any wins the phrase. From the most help, that is five tries.
+Each try without a mistake takes one help away, in the same order, and only the one without any wins the phrase. From the most help, that is five tries. A mistake on this way takes back one step, [as in songs](#a-mistake-while-the-help-is-taken-away); a rhythm which cannot be halved stays at *slower*.
 
 | Question | Our choice |
 |---|---|
@@ -532,7 +571,7 @@ The promises to the child, checked with made-up events over the whole way: what 
 
 ## How it was checked
 
-`test/repetition.test.ts` plays through the real `Judge` with made-up strikes. It also visits every state which up to 13 mistakes in the first phrase can lead to, in both ways to play, and checks for each: read again it is the same; only a try without help and without a mistake moves on; and who then plays all right wins the phrase in at most six tries.
+`test/repetition.test.ts` plays through the real `Judge` with made-up strikes. It also visits every state which up to 13 mistakes in the first phrase can lead to, in both ways to play, and checks for each: read again it is the same; only a try without help and without a mistake moves on; and who then plays all right wins the phrase in at most six tries. From each step on the way down, a mistake must lead to the next one only, also in a state of an older version.
 The states with unclear and unheard tones are reached by chance: whatever is won had each tone clearly right without help, and since the music stopped the last time.
 `test/notsure.test.ts` has the rules for tones which were not clear or not heard, for songs, the concert, and reading and ear games.
 `test/hesitation.test.ts` lets made-up children hesitate: 20 who need up to 4 s for some notes, and a fifth less at each step, win all phrases; one who never gets quicker gets more help and the offer, but never wins; one who leaves a tone out never gets past it.

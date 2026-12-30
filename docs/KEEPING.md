@@ -29,7 +29,7 @@ Looked up on 2026-12-29.
 
 **The data does not move there by itself.** The game on the home screen has a storage of its own. A comment of 2022 at [WebKit bug 181849](https://bugs.webkit.org/show_bug.cgi?id=181849), which is still open, says that this is by design. So the backup is the first step of the explanation, and restoring it the last.
 
-**The files of the game**, kept for playing without a connection ([OFFLINE.md](OFFLINE.md)), are in the same storage, 49 MB. When a browser deletes, it deletes them together with the stars, and what we ask it to keep are both.
+**The files of the game**, kept for playing without a connection ([OFFLINE.md](OFFLINE.md)), are in the same storage, 50 MB. When a browser deletes, it deletes them together with the stars, and what we ask it to keep are both.
 
 ## When we ask
 

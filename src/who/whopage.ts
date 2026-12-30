@@ -46,7 +46,7 @@ export function openWho(parent: HTMLElement, { store, storage, context, isPlayin
   const element = addTo(parent, "div", "", "game who");
   element.setAttribute("role", "dialog");
   element.setAttribute("aria-label", TEXTS.title);
-  const meadow = createMeadow(wantsLessMotion);
+  const meadow = createMeadow(wantsLessMotion, "meadow");
   element.append(meadow.element);
   const scene = addTo(element, "div", "", "game-scene");
   const speaker = createSpeaker(context, { rests: VOICE_RESTS, waits: Infinity });

@@ -3,7 +3,7 @@
 May we publish [online_amt](https://github.com/jdasam/online_amt), its weights and code from the port [piano-listener](https://github.com/claudeberg/piano-listener) in a free game under MIT, on GitHub Pages?
 Checked on 2026-12-27, in the repositories themselves. We are not lawyers: *Facts* can be checked by the links, *Our reading* is only our opinion.
 
-The painting and the model of the fox are [at the end](#the-fox), and so are [the things and animals](#the-things-the-animals-and-the-poses), [the stones](#the-stones), [the meadow](#the-meadow), [the hands and the keys](#the-hands-and-the-keys), and [the voice](#the-voice).
+The painting and the model of the fox are [at the end](#the-fox), and so are [the things and animals](#the-things-the-animals-and-the-poses), [the stones](#the-stones), [the landscapes](#the-landscapes), [the hands and the keys](#the-hands-and-the-keys), and [the voice](#the-voice).
 
 ## In short
 
@@ -108,15 +108,17 @@ Added on 2026-12-29.
 
 ## The stones
 
-The river and the water lily of *Stepping stones*, in `public/stones/`, are painted by a program of ours, `tools/stones/make.py`, and are made from none of the given pictures. **Decided on 2026-12-29 by the owner of Piano Fox:** they are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) as well, credit "Dinamika Games"; the program stays under MIT. Notice: [public/stones/NOTICE.md](../public/stones/NOTICE.md).
+The river, with a bank of grass or of snow, and the water lily of *Stepping stones*, in `public/stones/`, are painted by a program of ours, `tools/stones/make.py`, and are made from none of the given pictures. **Decided on 2026-12-29 by the owner of Piano Fox:** they are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) as well, credit "Dinamika Games"; the program stays under MIT. Notice: [public/stones/NOTICE.md](../public/stones/NOTICE.md).
 
-## The meadow
+## The landscapes
 
-Added on 2026-12-28.
+The meadow was added on 2026-12-28, the other four on 2026-12-30.
 
 * The painting of the landscape of world 1 and its three layers, in `dev/meadow/`, were given by the owner of Piano Fox. The metadata of the whole painting (Content Credentials) says that it was made with ChatGPT; the layers have no such metadata. How far such a picture is protected at all differs from country to country, as for the fox.
-* The pictures in `public/meadow/` are made from them by `tools/meadow/make.py`.
+* The paintings of worlds 2 to 5, each a whole and three layers, in `dev/burrow/`, `dev/river/`, `dev/village/` and `dev/mountain/`, were given by the owner of Piano Fox as well. The metadata of all 16 (Content Credentials) say that they were made with ChatGPT.
+* The pictures in `public/meadow/`, `public/burrow/`, `public/river/`, `public/village/` and `public/mountain/` are made from them by `tools/meadow/make.py`.
 * **Decided on 2026-12-28 by the owner of Piano Fox:** all of them are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as the fox: name "Dinamika Games", link to the license, and say what was changed. Notices: [dev/NOTICE.md](../dev/NOTICE.md), and [public/meadow/NOTICE.md](../public/meadow/NOTICE.md), which is served with the game.
+* The other four have the same notices, each in its folder in `public/`. The owner decided on 2026-12-30 that they have the license of the meadow, too: CC BY 4.0.
 
 ## The hands and the keys
 
@@ -124,7 +126,9 @@ Added on 2026-12-29. The two hands and the picture of the piano in the help are 
 
 ## The voice
 
-Checked on 2026-12-29. The fox speaks with the voice `en_GB-cori-high` of [Piper](https://github.com/OHF-Voice/piper1-gpl): [VOICE.md](VOICE.md). Only the finished sound files are in the repository, neither the program nor its voice.
+English was checked on 2026-12-29, the others on 2026-12-30, by a program which read the sources; **this is no legal advice**. The fox speaks nine languages, all with voices of programs: [VOICE.md](VOICE.md#which-voices-speak). Only the finished sound files are in the repository, neither the programs nor their voices.
+
+### English
 
 | Part | License found | Fits? |
 |---|---|---|
@@ -134,5 +138,27 @@ Checked on 2026-12-29. The fox speaks with the voice `en_GB-cori-high` of [Piper
 
 * **Our reading:** nobody's permission is needed for the files. LibriVox says that its recordings are in the public domain in the USA, but not necessarily in other countries, as old books may still be protected there. That concerns the texts of the books, of which nothing is in our sentences.
 * **It resembles a real person**, the volunteer who read these books. They gave their recordings to the public domain, for any use, before such programs were common, and nobody has asked them about this one. It is a provisional voice. We do not name them in the game, nor say that they speak.
-* **Not every voice of Piper fits.** Many were trained on top of `lessac`, whose recordings have a restrictive license of their own; so were some whose own recordings are CC0, such as the German `thorsten`. `en_GB-cori-medium` has another card and other terms than `high`. For each further language (step 5), read the card, and that of the voice from which it was trained. In English, `ljspeech` and `kristin` are in the public domain, too.
-* **Our files** are [CC0](../public/voice/NOTICE.md).
+* **Our files** in `public/voice/en/` are [CC0](../public/voice/NOTICE.md).
+
+### The other languages
+
+| Language | Voice | Its recordings | What it was trained on top of |
+|---|---|---|---|
+| German | Piper `de_DE-kerstin-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Hi-Fi TTS |
+| French | Piper `fr_FR-siwis-medium` | SIWIS, [CC BY 4.0](https://doi.org/10.7488/ds/1705) | Hi-Fi TTS |
+| Italian | Piper `it_IT-paola-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Hi-Fi TTS |
+| Spanish | Piper `es_ES-sharvard-medium`, speaker 1 | Sharvard, [CC BY 3.0](https://doi.org/10.7488/ds/75) | Hi-Fi TTS |
+| Polish | Piper `pl_PL-gosia-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | Hi-Fi TTS |
+| Turkish | [`tr_TR-antalia-medium`](https://huggingface.co/ozgurguler/piper-tr-antalia-medium) for Piper, itself CC BY 4.0 | Antalia, [CC BY 4.0](https://huggingface.co/datasets/cloud0day3/antalia-voice-corpus) | LJ Speech, public domain |
+| Japanese | Open JTalk with [`tohoku-f01-neutral`](https://github.com/icn-lab/htsvoice-tohoku-f01), CC BY 4.0 | Not told apart from the voice | Nothing is said of another voice |
+| Bosnian/Croatian/Serbian | RHVoice [`Karmela`](https://github.com/RHVoice/karmela-hrv), CC0 | By the same team, which names the speaker | Nothing is said of another voice |
+
+* **Hi-Fi TTS** ([CC BY 4.0](https://www.openslr.org/109/)): the MODEL_CARD of each of the five voices says "Finetuned from the U.S. English hifi_tts_92 base model". Piper's own list, [COMMERCIAL_USE.md](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md), says that all of them carry "an attribution requirement for Hi-Fi TTS, in addition to whatever its own dataset asks for", and counts them among those whose whole chain permits commercial use. It also says that the project grants no licence over the voices, and that it is unsettled whether a voice, or what it says, is a derivative work of the recordings. **We name all of them, as if it were.**
+* **Only the files of a certain commit count.** Piper trained these voices anew in late 2026, under the same names; before, they were trained on top of `lessac`, whose recordings have a restrictive license of their own. `make.py` takes the voices from the commit `b35e8d7`, and checks their hashes. The German `thorsten`, of which this page once said that it does not fit, was trained anew as well: in the quality `medium` it now stands on `rdh`, which is CC0; `thorsten-high` still descends from `lessac`. We do not use it.
+* **Turkish:** the speaker is a professional, who is not named at her wish, and has agreed in writing that her recordings may be passed on. Her side asks, beyond the license: never imitate her, do not pass the speech off as a recording of a person, no fraud, no political calls. So the notice says that programs speak.
+* **Spanish:** the page of the recordings also asks for a citation "if used in any publication".
+* **The rules for the pronunciation** in RHVoice's Croatian files are AGPL-3.0, and Open JTalk is BSD and MIT. As Piper, both are only tools on the computer of the developer.
+* **Real people** recorded all these voices. The Turkish speaker agreed to a voice of a program, by the page of the recordings; Karmela belongs to the team of her voice; the recordings for German, Italian and Polish were collected for voices of programs, by the page of the collection. For French, Spanish and Japanese, they were made for research on such programs or on hearing; we found nothing about what the speakers were asked.
+* **Not used:** the Serbian `Dragana`, which RHVoice calls CC0, as the [page of the recordings](https://huggingface.co/datasets/daremc86/serbian_common_voice) says since 2026-12-27 that the speaker does not consent to commercial use. In English, `en_GB-cori-medium` has another card and other terms than `high`.
+* **Our files:** we give up our own rights in them ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). But only those in `en/` and `bcs/` are free of any credit; the others are not CC0 as a whole.
+* **The credits** are in [public/voice/NOTICE.md](../public/voice/NOTICE.md). It is served with the page, as `voice/NOTICE.md`, but no screen of the game leads there, as with the notices of the pictures. **Open:** whether that is enough, or whether the page for the parents should have a line for it.

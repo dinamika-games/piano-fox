@@ -59,7 +59,7 @@ CC0 asks for no notice; we give it to say thank you. What we changed is in [SOUN
 
 ## The voice of the fox
 
-`public/voice/` was spoken by the program [Piper](https://github.com/OHF-Voice/piper1-gpl) with the voice `en_GB-cori-high` by [Bryce Beattie](https://brycebeattie.com/files/tts/), who trained it on recordings of volunteers of [LibriVox](https://librivox.org/). Both the voice and the recordings are in the public domain, and nobody asks for a notice; we give it to say thank you. Details: [LICENSES.md](LICENSES.md#the-voice).
+`public/voice/` was spoken by programs, in nine languages. Who has to be named for which stands in [its own notice](../public/voice/NOTICE.md), which is served next to the files: Hi-Fi TTS, SIWIS, Sharvard, Antalia, and the Tohoku University. Details: [LICENSES.md](LICENSES.md#the-voice).
 
 ## The gallop of the fox
 

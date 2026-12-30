@@ -6,6 +6,7 @@
 import type { Where } from "../game/foxactor.ts";
 import { wantsLessMotion } from "../game/foxpictures.ts";
 import type { Game, GameKind } from "../game/game.ts";
+import { LANDSCAPES } from "../game/landscapes.ts";
 import type { Part } from "../game/rules.ts";
 import { shape } from "../game/shape.ts";
 import type { Stage } from "../game/stage.ts";
@@ -114,10 +115,10 @@ function make(stage: Stage): Game {
     for (const note of notes) if (stage.placeOf(note) !== undefined) seen.add(note.index);
   }
 
-  /** The meadow lies under the snow, too. */
+  /** The meadow lies under the snow, too. The village and the mountain already do. */
   function groundPicture(): SVGSVGElement[] {
     const { size, edge, plan } = stage;
-    if (plan === undefined) return [];
+    if (plan === undefined || LANDSCAPES[stage.landscape].isSnowy) return [];
     const [left, right] = [-edge.x - 5, size.width + edge.x + 5];
     const wide = right - left;
     const top = size.height - 0.9 * plan.ground;

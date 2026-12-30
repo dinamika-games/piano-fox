@@ -12,7 +12,7 @@
 }
 
 .hide-hill path {
-  fill: #dbe3b2;
+  fill: var(--ground);
 }
 
 /* Our meadow stands in their place, without trees, a pond or flowers where the fox runs. */

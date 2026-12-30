@@ -3,6 +3,7 @@
 import { addTo } from "./dom.ts";
 import type { GameKind } from "./game/game.ts";
 import { openGame } from "./game/gamepage.ts";
+import { worldBy } from "./map/worlds.ts";
 import type { KeptGame } from "./game/keeping.ts";
 import type { RulesChoice } from "./game/rules.ts";
 import { randomNumbers } from "./games/seed.ts";
@@ -178,6 +179,7 @@ open.addEventListener("click", async () => {
   openGame(document.body, {
     game: player.value === "you" ? chosen : playedByItself(chosen, player.value === "mistakes"),
     rules,
+    landscape: "song" in rules && rules.song !== undefined ? worldBy(rules.song.written.world).landscape : undefined,
     fingers: fingers.checked,
     listens: microphone.checked,
     // Only if one was connected in "Hello, piano!" here.

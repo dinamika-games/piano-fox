@@ -257,6 +257,7 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
     openGame(document.body, {
       game: screen.sitting.timed(watched(isRead(rules) ? noted(kind, (readings) => store.addReadings(readings)) : kind), id),
       rules,
+      landscape: worldBy(world).landscape,
       fingers: true,
       listens: way !== "keys",
       midi: way === "piano",

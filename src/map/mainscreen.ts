@@ -9,7 +9,8 @@ import { FoxActor, type Found } from "../game/foxactor.ts";
 import { type FoxPictures, loadFox, wantsLessMotion } from "../game/foxpictures.ts";
 import { FoxView } from "../game/foxview.ts";
 import { type IconName, ICONS } from "../game/icons.ts";
-import { createMeadow } from "../game/meadow.ts";
+import type { LandscapeName } from "../game/landscapes.ts";
+import { createMeadow, loadLandscape } from "../game/meadow.ts";
 import { type Day, dayOf } from "../game/stars.ts";
 import { createWaitingSign } from "../game/waiting.ts";
 import { loadPiano } from "../hearing/pianostore.ts";
@@ -65,6 +66,8 @@ export interface View {
   readonly place: HTMLElement;
   /** Its landscape; it may change from one `draw` to the next. */
   readonly world: World;
+  /** The one which the child may see next: it is fetched as soon as its own is there. */
+  readonly coming?: World;
   /** What it still loads. */
   readonly waitsFor: "song" | undefined;
   /** In CSS pixels. */
@@ -99,6 +102,8 @@ export interface MainScreen {
   /** For the picture of the run; `undefined` until it is loaded. */
   readonly running: FoxPictures | undefined;
   readonly isCovered: boolean;
+  /** What it shows now. */
+  readonly landscape: LandscapeName;
   now(): number;
   today(): Day;
   way(): Way;
@@ -264,15 +269,12 @@ export function createMainScreen(parent: HTMLElement, { storage, chooseLanguage,
     tellWaiting();
   }
 
-  let landscape = "";
   function dressMeadow(): void {
-    const { landscape: wanted, tint, path } = view.world;
+    const { world: { landscape, tint, path }, coming } = view;
     meadow.setHeight(GROUND * element.clientHeight);
     meadow.element.style.setProperty("--tint", tint);
     element.style.setProperty("--path", path);
-    if (landscape === wanted) return;
-    landscape = wanted;
-    for (const layer of ["sky", "paper", "far", "middle", "front"]) meadow.element.style.setProperty(`--${layer}`, `url("${new URL(`${wanted}/${layer}.webp`, document.baseURI).href}")`);
+    void meadow.show(landscape).then(() => coming && loadLandscape(coming.landscape));
   }
 
   /** Whose progress this is, for whoever sits down and sees another fox than its own. */
@@ -324,6 +326,7 @@ export function createMainScreen(parent: HTMLElement, { storage, chooseLanguage,
       what,
       child: id,
       coat,
+      landscape: view.world.landscape,
       onClose(by) {
         if (by === undefined) return uncover();
         changeWay(by, what === "hands");
@@ -567,6 +570,9 @@ export function createMainScreen(parent: HTMLElement, { storage, chooseLanguage,
     draw: () => draw(),
     get running() {
       return foxes.get("run");
+    },
+    get landscape() {
+      return view.world.landscape;
     },
     get isCovered() {
       return isCovered;

@@ -1,17 +1,13 @@
-// The landscape of world 1: a still sky on paper, and behind each other the hills, the meadow with the river, and the
-// grass in front. The pictures are made by tools/meadow/make.py. The browser moves the layers by itself (Web
+// The landscape of a world, as the meadow of world 1: a still sky on paper, and behind each other what is far away, the middle, and the
+// strip in front. The pictures are made by tools/meadow/make.py. The browser moves the layers by itself (Web
 // Animations, on the graphics processor), so nothing has to be painted again while the fox goes on.
 
-import { DRIFTS, PAINTED } from "./stageplan.ts";
+import { highestOf, type LandscapeName, LANDSCAPES, TILE } from "./landscapes.ts";
+import { DRIFTS } from "./stageplan.ts";
 import "./meadow.css";
 
-/** In the pixels of the pictures: how large each is, and how far its lower edge is above that of the meadow. */
-const LAYERS = [
-  { name: "far", height: 150, up: 40 },
-  { name: "middle", height: 170, up: 0 },
-  { name: "front", height: 97, up: 0 },
-] as const;
-const TILE = 2172;
+const LAYERS = ["far", "middle", "front"] as const;
+const PICTURES = ["sky", "paper", ...LAYERS] as const;
 /** In CSS pixels: a lower landscape would only be a tiny ornament. Then there are only the flowers in front, looking in from below. */
 const LEAST = 72;
 
@@ -21,30 +17,52 @@ export interface Meadow {
   setHeight(ground: number): void;
   /** Goes slowly to where one is after so many beats of the song, within so many seconds. */
   goTo(beat: number, seconds: number): void;
+  /** Another landscape. The one before stays until all of it is loaded, so that nothing flashes. Resolves when its pictures are there. */
+  show(landscape: LandscapeName): Promise<void>;
 }
 
-/** `still`: for people who asked for less motion, nothing moves. */
-export function createMeadow(still: () => boolean): Meadow {
+const addressOf = (landscape: LandscapeName, picture: string) => new URL(`${landscape}/${picture}.webp`, document.baseURI).href;
+const loaded = new Map<LandscapeName, Promise<unknown>>();
+
+/** Fetches it, so that it is there when it is shown. What fails is no reason to show nothing: the browser tries it again then. */
+export function loadLandscape(name: LandscapeName): Promise<unknown> {
+  let loading = loaded.get(name);
+  if (loading === undefined) {
+    loading = Promise.allSettled(PICTURES.map((picture) => {
+      const image = new Image();
+      image.src = addressOf(name, picture);
+      return image.decode();
+    }));
+    loaded.set(name, loading);
+  }
+  return loading;
+}
+
+/** `still`: for people who asked for less motion, nothing moves. Without `first`, there is only paper until `show`. */
+export function createMeadow(still: () => boolean, first?: LandscapeName): Meadow {
   const element = document.createElement("div");
   element.className = "meadow";
   element.setAttribute("aria-hidden", "true");
-  for (const name of ["sky", "paper", "far", "middle", "front"]) {
-    element.style.setProperty(`--${name}`, `url("${new URL(`meadow/${name}.webp`, document.baseURI).href}")`);
-  }
-  const layers = LAYERS.map((layer) => {
+  const layers = LAYERS.map((name) => {
     const picture = document.createElement("div");
-    picture.className = `meadow-${layer.name}`;
+    picture.className = `meadow-${name}`;
     element.append(picture);
-    return { ...layer, picture };
+    return { name, picture };
   });
+  let shown: LandscapeName | undefined;
+  let wanted: LandscapeName | undefined;
+  /** As `setHeight` was told it; and at least `LEAST`. */
+  let told = 0;
   let ground = 0;
   // It moves evenly from one beat of the song to another; both in beats, and the moments in milliseconds.
   let way = { from: 0, to: 0, start: 0, end: 0 };
 
+  /** Of the pictures in CSS pixels. */
+  const scaleOf = () => ground / highestOf(LANDSCAPES[shown ?? "meadow"]);
   const beatAt = (now: number) => (now >= way.end ? way.to : way.from + ((way.to - way.from) * (now - way.start)) / (way.end - way.start));
 
   function move(milliseconds: number): void {
-    const tile = (TILE * ground) / PAINTED;
+    const tile = TILE * scaleOf();
     if (tile === 0) return;
     for (const { name, picture } of layers) {
       const [from, to] = [way.from, way.to].map((beat) => beat * DRIFTS[name] * ground);
@@ -57,23 +75,43 @@ export function createMeadow(still: () => boolean): Meadow {
     }
   }
 
+  function place(): void {
+    const isLow = told < LEAST;
+    const scale = scaleOf();
+    for (const { name, picture } of layers) {
+      const { height, up } = LANDSCAPES[shown ?? "meadow"][name];
+      picture.hidden = isLow && name !== "front";
+      picture.style.height = `${height * scale}px`;
+      picture.style.bottom = `${isLow ? Math.min(0, told - height * scale) : up * scale}px`;
+      picture.style.width = `calc(100% + ${2 * TILE * scale}px)`;
+      picture.style.backgroundSize = `${TILE * scale}px 100%`;
+    }
+  }
+
+  function halt(): void {
+    way = { from: way.to, to: way.to, start: 0, end: 0 };
+    move(0);
+  }
+
+  function dress(name: LandscapeName): void {
+    shown = name;
+    for (const picture of PICTURES) element.style.setProperty(`--${picture}`, `url("${addressOf(name, picture)}")`);
+    element.style.setProperty("--sky-size", LANDSCAPES[name].sky);
+    element.style.setProperty("--ground", LANDSCAPES[name].ground);
+    place();
+    halt();
+  }
+
+  if (first !== undefined) dress(first);
+
   return {
     element,
     setHeight(pixels) {
-      const isLow = pixels < LEAST;
-      const wanted = Math.max(LEAST, pixels);
-      const scale = wanted / PAINTED;
-      for (const { name, picture, height, up } of layers) {
-        picture.hidden = isLow && name !== "front";
-        picture.style.height = `${height * scale}px`;
-        picture.style.bottom = `${isLow ? Math.min(0, pixels - height * scale) : up * scale}px`;
-        picture.style.width = `calc(100% + ${2 * TILE * scale}px)`;
-        picture.style.backgroundSize = `${TILE * scale}px 100%`;
-      }
-      if (wanted === ground) return;
-      ground = wanted;
-      way = { from: way.to, to: way.to, start: 0, end: 0 };
-      move(0);
+      told = pixels;
+      const before = ground;
+      ground = Math.max(LEAST, pixels);
+      place();
+      if (before !== ground) halt();
     },
     goTo(beat, seconds) {
       if (still() || beat === way.to) return;
@@ -81,6 +119,13 @@ export function createMeadow(still: () => boolean): Meadow {
       const milliseconds = 1000 * seconds;
       way = { from: beatAt(now), to: beat, start: now, end: now + milliseconds };
       move(milliseconds);
+    },
+    async show(name) {
+      wanted = name;
+      // There is nothing yet which could stay.
+      if (shown === undefined) dress(name);
+      await loadLandscape(name);
+      if (name === wanted && name !== shown) dress(name);
     },
   };
 }

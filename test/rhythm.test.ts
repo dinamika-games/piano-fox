@@ -127,6 +127,19 @@ describe("a rhythm which is clapped", () => {
     expect(one.all(right, right, right, right, right)).toEqual(["other half", "less help", "less help", "less help", "all won"]);
   });
 
+  it("takes back only one step of the help after a mistake", () => {
+    const seen: string[][] = [];
+    for (let clean = 2; clean <= 4; clean++) {
+      const one = new Lesson([QUARTERS]);
+      one.all(...Array<Child>(5).fill(wrong), ...Array<Child>(clean).fill(right));
+      const before = one.play.stage;
+      one.go(wrong);
+      if (one.step.do === "offer") one.repetition.goOn();
+      seen.push([before, one.play.stage]);
+    }
+    expect(seen).toEqual([["slower", "halves"], ["shown first", "slower"], ["as written", "shown first"]]);
+  });
+
   it("offers a break after six mistakes, and then goes on with the same", () => {
     const one = new Lesson([QUARTERS]);
     expect(one.all(...Array<Child>(6).fill(wrong)).at(-1)).toBe("offer");

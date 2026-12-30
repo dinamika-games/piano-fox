@@ -1,0 +1,151 @@
+{
+ "language": "tr",
+ "voice": "Piper, tr_TR-antalia-medium",
+ "sentences": {
+  "listen": {
+   "text": "Dinle!",
+   "seconds": 0.561,
+   "sha256": "d1ab99244c3891bf53f23f65dc9db2cd321317f2d947373fe76635547715e2c5"
+  },
+  "turn": {
+   "text": "Sıra sende!",
+   "seconds": 0.923,
+   "sha256": "4d07cc52ed208d0ea5527fd17216909919f793516ddb3971bf4ef7acb957f417"
+  },
+  "clap": {
+   "text": "Benimle el çırp!",
+   "seconds": 1.152,
+   "sha256": "528f71b8e9e872549bb0bbc44d2c30198684b5d6a61e701087725ae08922ae65"
+  },
+  "play": {
+   "text": "Benimle çal!",
+   "seconds": 0.974,
+   "sha256": "316090e61b2d3fb7150eea415dfcec72eeb032027aa6d7b983133f931b61a73b"
+  },
+  "sing": {
+   "text": "Benimle şarkı söyle!",
+   "seconds": 1.446,
+   "sha256": "d018e56fd93985bd15d9a5ebda3e61452334fd73716b72348677b08cf90b20e1"
+  },
+  "again": {
+   "text": "Bir daha!",
+   "seconds": 0.638,
+   "sha256": "ab6d0f2fab6664cd65196c0ab4af9d0a930ad6d3a23ca16afc29dc3c36deb808"
+  },
+  "early": {
+   "text": "Biraz erken!",
+   "seconds": 1.045,
+   "sha256": "74596e81231b369ff8208b6a4f7bb6afd83c6b1a014305cee6e19d58b0bc3b1a"
+  },
+  "late": {
+   "text": "Biraz geç!",
+   "seconds": 0.892,
+   "sha256": "0e75333e688aa374c4e89b98f4eb8e2446041ec52ce204f4b008790d89ad16ed"
+  },
+  "left": {
+   "text": "Daha sola!",
+   "seconds": 0.697,
+   "sha256": "c8e7908b80c1603a50be4ce28149554730f3dc39c5f82e04015157dc419f0748"
+  },
+  "right": {
+   "text": "Daha sağa!",
+   "seconds": 0.654,
+   "sha256": "e9a1d5b560fe225e925006e1ed0ba9238deb72c72fb9b10dc28fd0267e14191e"
+  },
+  "louder": {
+   "text": "Daha kuvvetli!",
+   "seconds": 0.931,
+   "sha256": "024b88a989ebe09cb3120917ef93f747e69ae4a8b58a0e45de70db2cf0d5e0c9"
+  },
+  "well": {
+   "text": "Aferin!",
+   "seconds": 0.654,
+   "sha256": "0800f24a4792758bbbbb18293df5ce933ffe32336d3aa93e9a49f9810e5f437e"
+  },
+  "bravo": {
+   "text": "Bravo!",
+   "seconds": 0.474,
+   "sha256": "d069282fdd07afc32a157bd5d509cfdb77b00d2030ea8fc98b9a81f2c6016675"
+  },
+  "who": {
+   "text": "Kim sesleniyor?",
+   "seconds": 0.983,
+   "sha256": "e5be859613be9d655971459657077310d003f2a9dcc0427e627a287ee850cf3a"
+  },
+  "empty": {
+   "text": "Bu ses değildi!",
+   "seconds": 1.068,
+   "sha256": "b333eecad10425f4a8013b730b454f4edc773c2f9ce04a3cedfab7db87915a4e"
+  },
+  "found": {
+   "text": "Buldun!",
+   "seconds": 0.508,
+   "sha256": "284472053de86e2bb2cd931270dff582a77077159d1a79f8d80b7ec396c1c613"
+  },
+  "all": {
+   "text": "Hepsini buldun!",
+   "seconds": 0.932,
+   "sha256": "b3e29c26ebb973cae0d7a70381ab393bf2ed596bd593a8f38f708015eb657dc7"
+  },
+  "tap": {
+   "text": "Resme dokun!",
+   "seconds": 0.845,
+   "sha256": "f6e0af7bf6bbd0081933a95a67fd256a03ff8e8d20367b3ac068d61016f83b50"
+  },
+  "closed": {
+   "text": "Henüz değil!",
+   "seconds": 0.702,
+   "sha256": "d97d2c5ba945a134929b9f74591e09f3782e0dcbcc157cf2e68fd4a8299c830a"
+  },
+  "star": {
+   "text": "Bir yıldız!",
+   "seconds": 0.926,
+   "sha256": "c9b3daee9b8fa70904434a35c9079244561b53937ace1d5f59efc8f709802945"
+  },
+  "fox": {
+   "text": "Tilkine dokun!",
+   "seconds": 0.874,
+   "sha256": "2f3e9b0c41a5a205b301deb258ec74ec3e713448f699a5b4fd3294e469a9d3f1"
+  },
+  "colours": {
+   "text": "Renklerini seç!",
+   "seconds": 1.021,
+   "sha256": "729bcdcad34724d5895219c42cec88f89b41abad40d789ed5cbbf39ff1419236"
+  },
+  "adult": {
+   "text": "Bir büyüğünü çağır!",
+   "seconds": 1.02,
+   "sha256": "42b1c5ab97f75f7300554fb295b83a16857f8f7dff20af13b9830ca435a0770d"
+  },
+  "offer": {
+   "text": "Şimdi ne yapalım?",
+   "seconds": 0.871,
+   "sha256": "aa8f692f68be49c86114c1056b751e482d6f8402548b2788407c75f196c0154b"
+  },
+  "anew": {
+   "text": "Baştan mı başlayalım?",
+   "seconds": 1.168,
+   "sha256": "87efad27cbbd2eb2a06b751859161006f6e49b84156f9e013758728692e39a64"
+  },
+  "morning": {
+   "text": "Günaydın!",
+   "seconds": 0.629,
+   "sha256": "57746e1c44b648d759dcb80ec821ea04bd16faec6abd137bb95626b7c7dbe189"
+  },
+  "pause": {
+   "text": "Mola verelim mi?",
+   "seconds": 1.046,
+   "sha256": "171cc22cc51ec9250b95c3f88fcfca32257f97b0ac27e03d1df2597d4d96c9bd"
+  },
+  "which": {
+   "text": "Hangisiydi?",
+   "seconds": 0.819,
+   "sha256": "6770e51b86280166badc481be9e1e4065ac3eafed1293354d863bf5722efd431"
+  },
+  "hush": {
+   "text": "Şşşt!",
+   "seconds": 0.65,
+   "sha256": "18693c8dbae7b9ba1a9fa2cc9a2574ec7d063f5d31deeb450e202abbbb352144"
+  }
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "program": "rhvoice",
+ "voice": "Karmela",
+ "sources": [
+  {
+   "folder": "rhvoice/data/languages/Croatian",
+   "address": "https://raw.githubusercontent.com/RHVoice/croatian-bin/79326f9948de5f8d3a856bd3864e4a435d26af27/",
+   "hashes": {
+    "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+    "downcase.fst": "78d0c919492ad99b4d44a691910d4c4ff5354e25cb3b0754f1ded3811275894a",
+    "dur-mod.dt": "98568d3b3542a0044bb0c3a66263a27207754fbdddc1675f9baab21e9e9ae1c7",
+    "emoji.fst": "3d1f85d2836a921d4ec6b990120b0776740bf7e33e5fd50eb3a59f03d800f8bb",
+    "g2g.fst": "e374cfa24baee0d6d5c354a24d8735aec7a9ddaca071e24e8a1dddab8393128d",
+    "g2p.fst": "14a2fe1f36cbd98bcfb75d91efa3233137e4443f8dd056c687a3bd48540b9ab8",
+    "gpos.fst": "5d2d9d2e2a64f90006f22029f7552ff28cbb7a5f06077b4410a1347e70569637",
+    "graph.txt": "5a1bf0ac8ea6191f3ee593be48a8a3f11033f2062eaf6d770ad4b80b5740b95f",
+    "key.fst": "d700450ef917e2c90d98e7b1f1a42ccba1a02c93865b2369b7e7483cf83733b6",
+    "labelling.xml": "90e93aba2ae671ba99247069d77d6acdaf6db4d17162a683030296420d6bd763",
+    "language.conf": "b2aab8b9b7488e1f8812e015dae48b5bef778a11e940e6c819b36f035e4b6fb2",
+    "language.info": "b4fa684545c62af78ee2a8ea162dd720ff913c7b55d33f57cc7359f5740b5b28",
+    "locale.info": "b50492bb9ca928da7fdf93fd35d87c6c458e9f535f0012d20ce9c65bb818bef0",
+    "lseq.fst": "c03492621ce1dc90a0e5c2157f068d3e56967d43c89899d8616d4ace9402d9ed",
+    "msg.fst": "6991bb859a6d4f1d9ee5c09c18a036393c0e03905b9ebbe4899cafe935531c50",
+    "numbers.fst": "4dae0f9807f86b0c36ebf8426e960e26dbbc80a0359f56073f3a76351f7a4d34",
+    "pg2p.fst": "456c178728fc0e40d5bb53d1d162237fefc30b50f7ae29e86cd0782afe0944d0",
+    "phonemes.xml": "c0f3390f1554c8c7b065188ea6fd0b60a803fe1bd682c609d71342f2449ee31d",
+    "phrasing.dt": "4ed79f2178d31fe520c87f8bc8f5a1a9cb41dd7e0bdd537ec5341006178fe4c2",
+    "pitch-mod.dt": "01a665b31ce161a62a874eea1e78f80b5fd70aee9a137d8545c3885e64ed6834",
+    "spell.fst": "eed2021b453a3f993ccceb955492c43ee10d13a6a7b0340b233e024ece675c39",
+    "syl.fst": "f941fe5dc6a91307e78b182ddfea39b34495f6cf36900f20953bcfba88023c25",
+    "tok.fst": "c43af9d61e0641e635a9d43d76d777ac5ad62e1098eb98a88ecf869540475560"
+   }
+  },
+  {
+   "folder": "rhvoice/data/voices/karmela-hrv",
+   "address": "https://raw.githubusercontent.com/RHVoice/karmela-hrv/58d4713e69d8d310c9b7af4e17e5d420dcd3e2b7/",
+   "hashes": {
+    "24000/bpf.txt": "1a5c6cc05b917ca9ec4b71dfca88eb9dcde1641c1de83192145803766d2662a7",
+    "24000/voice.data": "ebc769407d2c64e4de4008bf8950f86fa794b514f1c762e8bebad742ef6a2952",
+    "voice.info": "1d30fa067dde6fae3b970f08a43af626316d09ef887325d9c118ad5a20f455c0",
+    "voice.params": "791a121460959d9bd13fd8da0217bcf89a8f34037e41561666a8034e4cdca1af"
+   }
+  }
+ ],
+ "slower": 1.0,
+ "hiss": {
+  "Ššš!": "Tuš!"
+ }
+}

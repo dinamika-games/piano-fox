@@ -2,7 +2,7 @@
 // For docs/VOICE.md. The real files, a computed room, and the real network, without a browser.
 //
 //     node tools/decision/fetch.mjs && python3 tools/claps/fetch.py    # once
-//     node tools/voice/listen.mjs alone | child | claps [index count]   # of `count` parts, only that one
+//     node tools/voice/listen.mjs alone | child | claps [language] [index count]   # English, if none is named; of `count` parts, only that one
 
 import { execFileSync } from "node:child_process";
 import { file, load, openNetwork } from "../tuning/network.mjs";
@@ -11,18 +11,18 @@ import { hear, levelOf, mix, power, RATE } from "../sounds/listening.mjs";
 import { throughPhone } from "../sounds/loudness.mjs";
 
 const sounds = await load("test/sounds.ts");
-const { says } = (await load("src/texts/en.ts")).default;
 const { ClapListener } = await load("src/hearing/clapfeatures.ts");
 const { ClapFinder } = await load("src/hearing/clapfinder.ts");
 const { OnsetDetector } = await load("src/hearing/onsets.ts");
 
-const [what = "alone", index = "0", count = "1"] = process.argv.slice(2);
+const [what = "alone", language = "en", index = "0", count = "1"] = process.argv.slice(2);
+const { says } = (await load(`src/texts/${language}.ts`)).default;
 const GAP = 0.6;
 /** Loudest sample of a tone of the child, at the microphone, where the voice has up to 0.8 before the room. */
 const NOISE = -65;
 
 export const voiceOf = (name) => {
-  const bytes = execFileSync("ffmpeg", ["-loglevel", "error", "-i", file(`public/voice/en/${name}.mp3`), "-f", "f32le", "-ar", String(RATE), "-ac", "1", "-"], { maxBuffer: 1e8 });
+  const bytes = execFileSync("ffmpeg", ["-loglevel", "error", "-i", file(`public/voice/${language}/${name}.mp3`), "-f", "f32le", "-ar", String(RATE), "-ac", "1", "-"], { maxBuffer: 1e8 });
   return new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
 };
 const all = Object.keys(says).map((name) => ({ name, sound: voiceOf(name) })).filter((_, i) => i % Number(count) === Number(index));

@@ -274,6 +274,11 @@ export function createMap(screen: MainScreen, { from, isOpening = false, world: 
     get world() {
       return worldBy(shown);
     },
+    get coming() {
+      const own = ALL_LEVELS.filter((name) => worldOf(name) === shown);
+      const isNear = isWorldOpen(childNow(), shown + 1, screen.way(), ALL_LEVELS) || isOpen(own[own.length - 1]);
+      return isNear ? WORLDS.find(({ number }) => number === shown + 1) : undefined;
+    },
     get foxHeight() {
       return plan?.fox ?? 1;
     },

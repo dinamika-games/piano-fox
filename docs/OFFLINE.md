@@ -16,6 +16,7 @@ We wrote it by hand, without a package: the service worker has about 70 lines.
 ## How it works
 
 * **The build lists all files of the game** with their hashes, in `offline.json` for the page and in `sw.js` for the service worker. It follows the names in the files, beginning with `index.html`. So the pages for the developers are left out, and need a connection. All of `public/` is in the list but the notices.
+* **Of the voices, only that of the chosen language is kept** (`forLanguage`); the texts of all languages are. The service worker does not wait for a voice. Who chooses another language without a connection only reads its words, and hears them after the next visit with one.
 * **The page downloads them, not the service worker.** A browser stops a service worker which works for some minutes, and then a slow connection would never get to the end. It begins three seconds after the map is there, takes one file after the other, the small ones first, and waits while a game is open, before it takes the next.
 * **Each file is stored under its hash**, and only if the hash is right. So whatever breaks the download off, the next visit goes on from there; and an update loads only what has changed.
 * **The service worker is installed only when all is there.** Until then, the game runs from the server as before.
@@ -90,7 +91,7 @@ On the first visit, a thin orange line at the lower edge of the map and of the l
 
 ## How much it is
 
-On 2026-12-30: 206 files, **49 MB on the device**: the network 27.9 MB, ONNX Runtime 14.8 MB, all else 6.2 MB. Over the wire about 34 MB, with gzip. The browser may keep some of it a second time in its own cache. A further language adds its voice, now 0.2 MB, to every device.
+On 2026-12-30, with the voice of one language: 246 files, **50 MB on the device**: the network 27.9 MB, ONNX Runtime 14.8 MB, all else 7.1 MB, of which the landscapes of the five worlds have 0.7 MB. Over the wire about 35 MB, with gzip. The browser may keep some of it a second time in its own cache. A further language adds only its texts: its voice, about 0.2 MB, is loaded where it is chosen.
 
 NOTE: Who plays only with a digital piano or on the screen needs neither the network nor its program, but gets them all the same: whether somebody will want the microphone without a connection, we cannot know.
 

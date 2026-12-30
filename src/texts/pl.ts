@@ -9,7 +9,7 @@ import { counted } from "../language/fill.ts";
 import type { Texts } from "../language/current.ts";
 
 export default {
-  hasVoice: false,
+  hasVoice: true,
 
   // As in Polish lessons: "B" is the black key, "H" the white one after it.
   notes: ["C", "Cis", "D", "Dis", "E", "F", "Fis", "G", "Gis", "A", "B", "H"],

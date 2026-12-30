@@ -247,9 +247,11 @@ Checked on 2026-12-29. What we take from each: [MIDI.md](MIDI.md).
 * **Kim, J., Kong, J., and Son, J. (2021).** Conditional variational autoencoder with adversarial learning for end-to-end text-to-speech. *Proc. 38th International Conference on Machine Learning (ICML)*, PMLR 139, 5530–5540. [Proceedings](https://proceedings.mlr.press/v139/kim21f.html), [arXiv:2106.06103](https://arxiv.org/abs/2106.06103)
   The kind of network with which Piper speaks. We only use the finished program. [abstract]
 * ***Piper*** (Open Home Foundation; first by Michael Hansen for Rhasspy). [GitHub](https://github.com/OHF-Voice/piper1-gpl), [voices](https://huggingface.co/rhasspy/piper-voices)
-  Speaks the sentences beforehand, on the computer of the developer: `tools/voice/make.py`. The voice is `en_GB-cori-high` by Bryce Beattie, trained on LibriVox: [LICENSES.md](LICENSES.md#the-voice).
+  Speaks the sentences beforehand, on the computer of the developer: `tools/voice/make.py`. Which voices, and who recorded them: [LICENSES.md](LICENSES.md#the-voice).
+* ***Open JTalk*** (HTS Working Group, Nagoya Institute of Technology), by [pyopenjtalk-plus](https://pypi.org/project/pyopenjtalk-plus/), and ***RHVoice*** (Olga Yakovleva). [Open JTalk](https://open-jtalk.sourceforge.net/), [RHVoice](https://github.com/RHVoice/RHVoice)
+  The same for Japanese and for Bosnian/Croatian/Serbian.
 * **Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., and Sutskever, I. (2022).** Robust speech recognition via large-scale weak supervision. Preprint. [arXiv:2212.04356](https://arxiv.org/abs/2212.04356)
-  *Whisper*, whose small English network `base.en` listened once to the finished files, on our own computer, to find missing or garbled words: [VOICE.md](VOICE.md#the-files). It is not part of the project. [abstract]
+  *Whisper*, whose small English network `base.en` listened once to the English files, and `large-v3` to those of all languages, on our own computer, to find missing or garbled words: [VOICE.md](VOICE.md#the-files). It is not part of the project. [abstract]
 * The loudness of the sentences is measured as that of the piano, by ITU-R BS.1770-5, [above](#the-piano-of-the-game).
 
 ## Recognizing claps

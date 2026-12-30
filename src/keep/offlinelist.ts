@@ -6,6 +6,12 @@ export interface OfflineList {
   files: Record<string, [hash: string, bytes: number]>;
 }
 
+/** Without the voices of the other languages: only the chosen one is kept. NOTE: `tools/offline/worker.js` does not wait for a voice. */
+export const forLanguage = ({ version, files }: OfflineList, code: string): OfflineList => ({
+  version,
+  files: Object.fromEntries(Object.entries(files).filter(([path]) => !path.startsWith("voice/") || path.startsWith(`voice/${code}/`))),
+});
+
 /** The `<meta>` of the page with its version. Only a built page has it. */
 export const VERSION_NAME = "piano-fox-version";
 export const LIST_FILE = "offline.json";

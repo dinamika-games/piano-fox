@@ -531,18 +531,31 @@ export function playLevel(robot: Robot, seed: number, { song: levelSong = FIRST,
       const tried = failures.get(`${one} ${next.phrase}`) ?? 0;
       const hasHelp = share < 1 - 1e-6 || isHalf || showKeys || soundsFirst || next.countAlong;
       if (isSame && FAILED.includes(last!.change)) {
-        const isClapped = choice.kind === "clapping";
-        // Where one half would be a single note, the fox plays all of it first instead (`unhalved` in `src/judge/ladder.ts`).
-        const isShort = isHalf || (soundsFirst && halvesOf(passageOf(song!, [song!.phrases[next.phrase]])) === undefined);
-        const isDue = isClapped
-          ? (tried < 2 || soundsFirst) && (tried < 3 || share < 0.81) && (tried < 4 || isShort)
-          : (tried < 2 || share < 0.81) && (tried < 3 || share < 0.66) && (tried < 4 || isShort) && (tried < 5 || (showKeys && soundsFirst));
-        if (!isDue) bad(`after ${tried} tries which went wrong, too little help`);
+        // One step more than in the try which went wrong, also if there was less help again before it: docs/REPETITION.md.
+        const [before, after] = [helpOf(last!.part), helpOf(next)];
+        const due = tried < 2 ? before : moreHelp(before, next.phrase);
+        if (after !== due) bad(`after ${tried} tries which went wrong, the last one with "${before}", there is "${after}" and not "${due}"`);
         if (tried >= 6 && tried % 3 === 0 && last!.change !== "offer") bad(`after ${tried} tries which went wrong, no break is offered`);
         if (hasHelp && tried < 2) bad(`help after only ${tried} tries which went wrong`);
       }
       if (isSame && last!.change === "less help" && amountOf(next) >= amountOf(last!.part)) bad("it went well, but the help stays");
       if (next.wins === hasHelp) bad(hasHelp ? "with help, it could be won" : "without help, it could not be won");
+    }
+    /** Which help of the table it is. */
+    function helpOf({ phrase, tempo = 0, showKeys, soundsFirst, countAlong, passage }: Part): string {
+      const { tempo: tempos } = song!.phrases[phrase];
+      const share = tempo / tempos[choice.kind === "concert" ? "song" : "slow"];
+      if (passage.notes.length < notesOf(phrase).length) return soundsFirst && choice.kind !== "clapping" ? "the fox plays first" : "halves";
+      if (choice.kind === "clapping") return share < 0.81 ? "slower" : countAlong ? "shown first" : "none";
+      return soundsFirst ? "the fox plays first" : showKeys ? "the keys are shown" : share < 0.66 ? "slowest" : share < 0.81 ? "slower" : "none";
+    }
+    function moreHelp(before: string, phrase: number): string {
+      // Where one half would be a single note, nothing is halved (`unhalved` in `src/judge/ladder.ts`).
+      const isWhole = halvesOf(passageOf(song!, [song!.phrases[phrase]], choice.kind === "clapping" ? "claps" : "keys")) === undefined;
+      const steps = choice.kind === "clapping"
+        ? ["none", "shown first", "slower", ...(isWhole ? [] : ["halves"])]
+        : ["none", "slower", "slowest", ...(isWhole ? [] : ["halves"]), "the fox plays first"];
+      return before === "the keys are shown" ? "the fox plays first" : (steps[steps.indexOf(before) + 1] ?? before);
     }
     const amountOf = ({ showKeys, soundsFirst, tempo = 0, passage }: Part) => (showKeys ? 1 : 0) + (soundsFirst ? 1 : 0) + (100 - tempo / 2) + (passage.notes.length < notesOf(last!.part.phrase).length ? 1 : 0);
 

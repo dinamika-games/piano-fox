@@ -8,7 +8,7 @@ import { counted } from "../language/fill.ts";
 import type { Texts } from "../language/current.ts";
 
 export default {
-  hasVoice: false,
+  hasVoice: true,
 
   notes: ["do", "do♯", "re", "re♯", "mi", "fa", "fa♯", "sol", "sol♯", "la", "la♯", "si"],
 
@@ -41,7 +41,7 @@ export default {
     morning: "Buongiorno!",
     pause: "Facciamo una pausa!",
     which: "Qual era?",
-    hush: "Ssst!",
+    hush: "Shhh!",
   },
 
   problems: {

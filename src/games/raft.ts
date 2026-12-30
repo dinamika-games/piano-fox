@@ -7,6 +7,7 @@
 
 import { wantsLessMotion } from "../game/foxpictures.ts";
 import type { Game, GameEvent, GameKind } from "../game/game.ts";
+import { riverOf } from "../game/landscapes.ts";
 import type { Part } from "../game/rules.ts";
 import { shape } from "../game/shape.ts";
 import type { Stage } from "../game/stage.ts";
@@ -64,7 +65,7 @@ function make(stage: Stage): Game {
   const { fox, backdrop, behind, before, element: screen } = stage;
   screen.classList.add("raft");
   const water = layer("raft-water");
-  water.style.backgroundImage = `url("${new URL("stones/river.webp", document.baseURI).href}")`;
+  water.style.backgroundImage = `url("${new URL(`stones/${riverOf(stage.landscape)}.webp`, document.baseURI).href}")`;
   backdrop.append(water);
   const [banks, floats, answers] = [layer("raft-banks"), layer("raft-floats"), layer("raft-answers")];
   behind.append(banks, floats, answers);

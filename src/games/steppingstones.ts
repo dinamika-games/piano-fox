@@ -9,6 +9,7 @@ import type { Expected } from "../judge/passage.ts";
 import type { Where } from "../game/foxactor.ts";
 import { wantsLessMotion } from "../game/foxpictures.ts";
 import type { Game, GameKind } from "../game/game.ts";
+import { riverOf } from "../game/landscapes.ts";
 import type { Part } from "../game/rules.ts";
 import type { Stage } from "../game/stage.ts";
 import { createThing, THINGS } from "../game/things.ts";
@@ -43,7 +44,7 @@ export const steppingStones: GameKind = { rules: "reading", movements: ["wobble"
 
 function make(stage: Stage): Game {
   const { fox, behind, before, backdrop } = stage;
-  const river = picture("stones-river", "river");
+  const river = picture("stones-river", riverOf(stage.landscape));
   const lilies = layer("stones-lilies");
   const stones = layer("stones-all");
   backdrop.append(river, lilies);

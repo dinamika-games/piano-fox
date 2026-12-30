@@ -17,7 +17,7 @@ import { CONCERT_TEXTS, GAME_TEXTS, HELLO_TEXTS, HIDE_TEXTS, HURDLES_TEXTS, LEVE
 import { fileOf, filesFor, filesForGame, filesIn, SENTENCES } from "../src/voice/sentences.ts";
 import { isVoiceOn, setVoiceOn } from "../src/voice/setting.ts";
 import { BREATH, Memory, type Mouth, Speaker, type Spoken } from "../src/voice/speaker.ts";
-import { pointerIn } from "../tools/recordings/rules.mjs";
+import { COMPUTED_VOICES, pointerIn } from "../tools/recordings/rules.mjs";
 import { SONGS } from "./game.ts";
 
 const VOICES = new URL("../public/voice/", import.meta.url);
@@ -50,6 +50,16 @@ describe.each(LANGUAGES_WITH_VOICE)("the files of the voice for %s", (code) => {
     const names = SENTENCES.map(({ name }) => name);
     expect(new Set(names).size).toBe(names.length);
     for (const name of names) expect(name).toMatch(/^[a-z0-9-]{3,20}$/);
+  });
+
+  it("are described: their voice, what it would misread, and who has to be named", () => {
+    const { voice, reads = {}, hiss = {} } = JSON.parse(readFileSync(new URL(`../tools/voice/models/${code}.json`, import.meta.url), "utf8")) as { voice: string; reads?: Record<string, string>; hiss?: Record<string, string> };
+    expect(INDEX.voice).toContain(voice);
+    // Otherwise the hook of git refuses the files.
+    expect(COMPUTED_VOICES).toContain(INDEX.voice);
+    // What is left of a former text would never be found again.
+    for (const word of [...Object.keys(reads), ...Object.keys(hiss)]) expect(SENTENCES.some(({ text }) => text.includes(word)), word).toBe(true);
+    expect(readFileSync(new URL("NOTICE.md", VOICES), "utf8")).toMatch(new RegExp(`^\\| \`${code}/\` \\| .*\`${voice}\``, "m"));
   });
 
   it("are very short, as a child hears them again and again", () => {

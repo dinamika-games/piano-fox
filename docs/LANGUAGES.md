@@ -1,6 +1,6 @@
 # The languages
 
-The game can be shown in 14 languages. English is the original. The other 13 were translated by a program and reviewed by another one on 2026-12-30; **no native speaker has read them yet**, and only English has a voice.
+The game can be shown in 14 languages. English is the original. The other 13 were translated by a program and reviewed by another one on 2026-12-30; **no native speaker has read them yet**. Nine have a voice: all but Arabic, Chinese, Hindi, Albanian and Korean ([VOICE.md](VOICE.md#which-voices-speak)).
 
 ## In short
 
@@ -100,7 +100,7 @@ For whoever writes a new game or a new screen:
 2. Put it into `src/texts/en.ts`, in the group of its screen, or in a new one, with a comment if it is not plain who reads it and when. A whole sentence, never a piece of one: the order of words is another one elsewhere. Values go in as `{name}`, by `fill`.
 3. With a number which changes the words, write `counted({ one: "…", other: "…" })`, and use `fillCounted(text, count)`.
 4. In `src/texts.ts`, give the group to your code, e.g., `export const MY_TEXTS = texts.my;`. If the fox says something, put it together there from `SAYS`: `{ ...texts.my, right: SAYS.well }`.
-5. A new phrase for the fox goes into `says`, and then `npm run voice` makes its file ([VOICE.md](VOICE.md#changing-a-text)).
+5. A new phrase for the fox goes into `says`, and then `npm run voice` makes its English file, and `npm run voice -- --language <code>` that of each other language with a voice ([VOICE.md](VOICE.md#changing-a-text)).
 6. If there are translations already, `typecheck` fails until each has the new text. That is meant so: otherwise a child would suddenly read English. Let it be translated and reviewed as above.
 
 For a page for developers, put it into `src/developertexts.ts` instead. A test fails if the game uses that file, or if a text stands in the code of a screen.

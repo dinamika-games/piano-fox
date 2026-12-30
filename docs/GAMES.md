@@ -81,14 +81,15 @@ All times are those of what one **hears** now; `moment.now` is the same clock as
 
 ## What a game may use
 
-`make` gets the `Stage` (`src/game/stage.ts`). From back to front: the landscape, `behind`, the notes, `before`, `help`, the fox, and the bar with the pause, `message`, the beat, and `heard`.
+`make` gets the `Stage` (`src/game/stage.ts`). From back to front: the landscape of the world of this level ([WORLDS.md](WORLDS.md#how-a-world-looks)), `behind`, the notes, `before`, `help`, the fox, and the bar with the pause, `message`, the beat, and `heard`.
 
 * `fox.jumpTo`, `jumpAlong`, `runTo`, `act`, `stand`, `hide`. A place is a note, or `{ across: 0…1 }` on the grass. It is said once; the fox then moves by itself, also after the phone was turned. Name movements other than standing, jumping, stumbling and cheering in `movements`, so that they are loaded: `run`, `dig`, `yawn`, `wobble`, `listen`, `detective`. `act("listen", true)` holds a pose until `rest()`.
 * Things and animals (hurdles, the burrow, the mouse, stars, …): name them in `things`, and show them with `createThing`, see [PICTURES.md](PICTURES.md).
 * `placeOf(note)`: where its head is, in CSS pixels, and how far the lines are apart. `undefined` if its line is not shown. Ask again at `placed`.
 * `lineOf(note)`: the same for its line: its ends, the clef, and the free room below. `room` (`GameKind`) asks for more of it.
 * `behind` and `before`: append your own elements, and move them by `transform` or CSS, which costs least.
-* `backdrop`: between the sky and the meadow, for what belongs to the landscape, as the river of *Stepping stones*. It is as wide as the screen; `edge` tells where the coordinates of `placeOf` begin.
+* `backdrop`: between the sky and the layers of the landscape, for what belongs to it, as the river of *Stepping stones*. It is as wide as the screen; `edge` tells where the coordinates of `placeOf` begin.
+* `landscape`: the name of the landscape. **What a game draws of the land itself must fit into all five:** in `backdrop`, the colour `var(--ground)` is that of the ground, as for the hills of *Echo valley*. In the snow of worlds 4 and 5, the stage has the class `game-snowy`: there the river has a white bank, the climbing tree hoar frost, and *Snowed tracks* needs no snow of its own on the ground.
 * `say(text)`: a short text at the top. It goes before what the page tells there, so take it away with `say("")`. The voice says it, too, as soon as nobody has to be heard: [VOICE.md](VOICE.md). So use only phrases of `SAYS`, which are `says` in `src/texts/en.ts` ([how to add a text](LANGUAGES.md#how-to-add-a-text)), at most four in a game, and better none where a picture tells it. The next try waits until the fox has finished.
 * `again()`: only in ear games, sounds the call once more. `press(key, event)`: a finger touched something which stands for this key. `choose(witness)`: a finger chose one of the witnesses of *The swapped bars*, or a picture of *The unknown song*; there, `choose(picture, true)` takes it as the answer.
 * `growFox(height)`: only when nothing is to be read any more. The notes disappear, and the fox is so high until the next try. Name in `large` (`GameKind`) which movements and things are shown larger, so that they are sharp.
@@ -144,7 +145,7 @@ Below "The fox is coming …" a ring turns, and tiny words tell what is going on
 
 `src/game/stageplan.ts` shares it out, and the notes come first:
 
-* The landscape gets 20% of the height, or less, down to 5%, if the notes would get clearly smaller, be fewer, or lose their fingers. When there are less than 72 pixels, only the flowers in front look in from below.
+* The landscape gets 20% of the height, or less, down to 5%, if the notes would get clearly smaller, be fewer, or lose their fingers. When there are less than 72 pixels, only the strip in front looks in from below, as the flowers of the meadow.
 * On a phone there is one phrase at a time; in the concert, and on larger screens, all of the song.
 * **Two staffs above the keys to be tapped**, on a phone sideways: the keys need 52 pixels, and must cover no note and no finger. So the music gets no more height than what is drawn needs (`tight` in `layout.ts`), and the fox stands lower, at the start on the clef. Then nearly all notes stay as large as without the keys. In a few bars of world 5 this is not enough: there the keys are only 44 pixels high, and the notes a little smaller, down to 9 pixels from line to line on a phone with the bars of the browser. At a piano nothing changes.
 * The fox is 3.2 distances of the lines high, or less, down to 2.2, so that it covers neither a finger nor the next note. It stands a little right of the note head, so that the stem comes out between its tail and its head.
@@ -1302,6 +1303,7 @@ On 2026-12-28 with `node tools/game/check.mjs`, on the built page in Chrome with
   * **Steps:** from the 6th try on, played without mistakes by the computer, there was first the next key, then the keys of the phrase, then three tries without any, and the last of these won the phrase.
   * **Not seen yet:** children, a real piano, the Galaxy A15. With World 5 on a phone with the bars of the browser, the notes themselves do not fit; this is for step 4.
 * **Contrast:** black on the darkest dot of the landscape behind the notes is at least 16 : 1, usually 19 : 1, with one staff and with two. (WCAG 2.2 asks for 4.5 : 1 for text.) The lines were 12 to 24 pixels apart.
+  * **The landscapes of worlds 2 to 5** (2026-12-30): 13 levels with all their games on the built page, on a computer, a tablet upright and a phone upright, some also on a phone sideways. Behind the notes, the darkest dot of the landscape was at least 16.0 : 1, where high notes reach into the sky of world 5, and elsewhere 17.4 : 1 or more. We then painted that sky thinner: computed from the pictures, from 47 pixels below the upper edge on, where the first notes were, no dot of any sky is below 16.1 : 1. What the games themselves draw there is darker, as before: the river 14.4 : 1, a flake of *Snowed tracks* 12.1 : 1 on a phone sideways and 13.8 : 1 elsewhere, the trunk of *Climbing tree* 9.9 : 1, which only the end of the staff crosses.
 * **The standing fox hid** no finger and no note to come, in *Hot Cross Buns* and in a made-up song with two staffs. There it is small, 31 to 39 pixels high, instead of 67 to 77.
 * **Drawing:** in the size of the phone, the page computed 8 to 18% of the time while it was played, and 30 to 58% when Chrome made the processor 6 times slower. The laptop was busy with other work (a load of 9 to 12 on 12 threads), hence the range. In a pause it computed nothing (below 1%).
   * This is one thread. The network has another one, in its worker, so they do not wait for each other as long as the phone has a free core.

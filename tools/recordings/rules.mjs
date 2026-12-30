@@ -24,7 +24,17 @@ export const GAME_SOUNDS = new Map([["public/sounds/piano.flac", "8b003082e4d8df
  * beside them tells the SHA-256 of each, and it has to name one of these computed voices. Whoever puts in the voice of a person has to
  * come here on purpose: it needs their consent, and may never be that of a child.
  */
-export const COMPUTED_VOICES = ["Piper, en_GB-cori-high"];
+export const COMPUTED_VOICES = [
+  "Piper, en_GB-cori-high",
+  "Piper, de_DE-kerstin-medium",
+  "Piper, fr_FR-siwis-medium",
+  "Piper, it_IT-paola-medium",
+  "Piper, es_ES-sharvard-medium",
+  "Piper, pl_PL-gosia-medium",
+  "Piper, tr_TR-antalia-medium",
+  "Open JTalk, tohoku-f01-neutral",
+  "RHVoice, Karmela",
+];
 const VOICE_FILE = /^public\/voice\/([a-z-]+)\/([a-z0-9.-]+)\.mp3$/;
 
 /** Also films, archives and the projects of Audacity, which contain the sound. */

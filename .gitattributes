@@ -8,4 +8,8 @@
 /public/fox/*.webp filter=lfs diff=lfs merge=lfs -text
 /public/things/*.webp filter=lfs diff=lfs merge=lfs -text
 /public/meadow/*.webp filter=lfs diff=lfs merge=lfs -text
+/public/burrow/*.webp filter=lfs diff=lfs merge=lfs -text
+/public/river/*.webp filter=lfs diff=lfs merge=lfs -text
+/public/village/*.webp filter=lfs diff=lfs merge=lfs -text
+/public/mountain/*.webp filter=lfs diff=lfs merge=lfs -text
 /public/voice/*/*.mp3 filter=lfs diff=lfs merge=lfs -text

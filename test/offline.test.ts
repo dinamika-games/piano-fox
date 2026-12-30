@@ -7,7 +7,7 @@ import { runInNewContext } from "node:vm";
 import { build, type Rolldown } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
 import { deleteOthers, type Keeping, keepFiles, NoRoom } from "../src/keep/offline.ts";
-import { cacheNameOf, type OfflineList, placeOf } from "../src/keep/offlinelist.ts";
+import { cacheNameOf, forLanguage, type OfflineList, placeOf } from "../src/keep/offlinelist.ts";
 import { offline, usedBy } from "../tools/offline/plugin.ts";
 
 const SCOPE = "https://example.org/piano-fox/";
@@ -101,6 +101,11 @@ describe("keeping the files", () => {
     expect([...cache.all.keys()].sort()).toEqual(Object.values(FILES).map((content) => placeOf(SCOPE, hashOf(content))).sort());
   });
 
+  it("takes only the voice of the chosen language", () => {
+    const { files } = forLanguage(listOf({ ...FILES, "voice/en/turn.mp3": "Your turn!", "voice/de/turn.mp3": "Du bist dran!" }), "de");
+    expect(Object.keys(files).sort()).toEqual([...Object.keys(FILES), "voice/de/turn.mp3"].sort());
+  });
+
   it("waits while a game is played", async () => {
     let go = () => {};
     const { keeping, asked } = setting(FILES, { isFree: () => new Promise((resolve) => (go = resolve)) });
@@ -164,6 +169,8 @@ describe("the service worker", () => {
     await expect(worker(FILES, new MadeUpCache()).install()).rejects.toThrow("Not all");
     await expect(worker(FILES, await filled(FILES)).install()).resolves.toBeUndefined();
     await expect(worker({ ...FILES, "new.js": "new" }, await filled(FILES)).install()).rejects.toThrow("Not all");
+    // Another language.
+    await expect(worker({ ...FILES, "voice/de/turn.mp3": "Du bist dran!" }, await filled(FILES)).install()).resolves.toBeUndefined();
   });
 
   it("answers with the files of its version, also with an address of a level", async () => {

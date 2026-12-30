@@ -229,6 +229,8 @@ async function choice({ folder, codes }) {
     await go("?language=ja");
     await must(isLevel);
     tell((await loaded()).join() === "ja" && (await run(`localStorage.getItem("piano-fox-language")`)) === "ar", "a language in the address holds only for it");
+    const voices = await run(`performance.getEntriesByType("resource").flatMap(({ name }) => /\\/voice\\/(\\w+)\\//.exec(name)?.[1] ?? [])`);
+    tell(voices.length > 0 && voices.every((code) => code === "ja"), `its voice is loaded, and no other: ${voices.length} files`);
     await run("window.isOld = true");
     await tap(".level-globe");
     await tap('[data-code="en"]');

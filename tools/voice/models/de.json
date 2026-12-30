@@ -1,0 +1,18 @@
+{
+ "voice": "de_DE-kerstin-medium",
+ "address": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/de/de_DE/kerstin/medium/",
+ "hashes": {
+  ".onnx": "c56d70475fb99248a20e60dafbcd107475e60d7e01deec18ba65201d288d015d",
+  ".onnx.json": "cf620f4fa16400f7e49d16b08fda3979d50f12d245870c0657e3b2e7ebf05081"
+ },
+ "slower": 1.15,
+ "reads": {
+  "dran!": "[[drˈan!]]",
+  "ruft": "[[rˈuːft]]",
+  "Fuchs!": "[[fˈʊks!]]",
+  "Erwachsenen!": "[[ɛɾvˈaksənən!]]"
+ },
+ "hiss": {
+  "Schhh!": "Tusch!"
+ }
+}

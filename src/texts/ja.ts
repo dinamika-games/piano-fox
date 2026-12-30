@@ -9,7 +9,7 @@ import { counted } from "../language/fill.ts";
 import type { Texts } from "../language/current.ts";
 
 export default {
-  hasVoice: false,
+  hasVoice: true,
 
   notes: ["ド", "ド♯", "レ", "レ♯", "ミ", "ファ", "ファ♯", "ソ", "ソ♯", "ラ", "ラ♯", "シ"],
 

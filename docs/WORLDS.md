@@ -81,9 +81,14 @@ How to put in a game which is written: [GAMES.md](GAMES.md#into-the-levels).
 
 ## How a world looks
 
-All of it is in `WORLDS` in `src/map/worlds.ts`: the folder of its landscape in `public/`, a tint over it, the colour of the path, its sign, and the guest of level 10. So far, all worlds have the pictures of the meadow with other tints.
+All of it is in `WORLDS` in `src/map/worlds.ts`: the folder of its landscape in `public/`, a tint over it (none now), the colour of the path, its sign, and the guest of level 10.
 
-For a landscape of its own: put `sky`, `paper`, `far`, `middle` and `front` as `.webp` into a folder beside `public/meadow/`, in the same sizes, name it in `landscape`, and make `tint` transparent. The map and the levels take it at once. **The games still show the meadow**: `createMeadow` in `src/game/meadow.ts` does not know the world yet.
+**The landscape** is five pictures in a folder such as `public/river/`: `sky`, `paper`, `far`, `middle` and `front`, as `.webp`. `tools/meadow/make.py` makes them from the paintings in `dev/river/`: the whole and its three layers. How high they are is in `src/game/landscapes.ts`, together with the colour of the ground where a game draws it itself; a test compares it with the files.
+
+* **Who shows which:** the map, the levels and their games that of their world; so do "Hello, piano!" and "Hello, hands!", if they are opened from there. The morning round takes the one which is on the map, and a song from the notebook that of its own world. The choice of the player and of the language have the meadow. In the code: `landscape` of `openGame` and `openHello`; without it, the meadow.
+* **What is loaded:** only what is shown. When the next world is open, or the last level of this one, the map then also fetches the landscape of the next world. If another one is wanted, the old one stays until all five pictures are there, so nothing flashes.
+* **The sky** of the meadow is only a wash, and is stretched over the screen. The others have roots or stars, so they keep their shape, and repeat.
+* **To paint another one:** as the four, 2172 x 724 pixels, the lowest 30% with things and the middle empty. Its left and right edges need to meet only nearly: the tool moves up to about 10 pixels and small steps in colour. It also makes the far layer and the middle a little paler, as they are in the whole picture (`PALER`).
 
 ## The titles
 

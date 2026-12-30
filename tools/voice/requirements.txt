@@ -2,3 +2,5 @@
 piper-tts==1.9.3
 numpy==2.6.0
 scipy==1.18.1
+# Only for Japanese: Open JTalk with its dictionary. MIT and BSD.
+pyopenjtalk-plus==0.4.1.post11

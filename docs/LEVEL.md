@@ -172,7 +172,7 @@ It plays the whole level as a child does, once without a browser and once in Chr
 
 * As long as the child itself has made no mistake in a try, nothing it plays is called one, and nothing is right which was not played.
 * A phrase is won only by whoever played each of its notes in time, without help. A wrong key does not move on (but for the eighth one at a call of *Hide and seek*), and in a song the music stops.
-* The help comes and goes as in the table of DESIGN.md, section 4, and so does the offer of a break.
+* The help comes and goes as in the table of DESIGN.md, section 4, a mistake gives just the next step of it, and the offer of a break comes in time.
 * Whatever was won, begun or earned is there when the page is opened again, whether the child left by the button or the battery was empty.
 * Nobody gets stuck, and at most 70 tries go into one phrase and 50 minutes into the way to the end of the concert.
 * A right key which was heard is answered within a second. Just the next sublevel is open, and none after it.
@@ -196,7 +196,7 @@ ROBOT_ALL=1 npx vitest run test/robotgames.test.ts -t "whole way"
 
 On the whole way, the child goes to the one clear next level each time (`nextLevel`), and to all stars. No level was empty, nothing held it up, and who always takes the first of two games meets all of them.
 
-**How long each game takes**, in minutes on the clock of the made-up child, one seed each, on 2026-12-30: the middle one of all levels, and in brackets the longest and its level. "Slips" makes 1 mistake in 20 strikes at first, "wrong keys" 3 in 10; both learn, and never lose heart.
+**How long each game takes**, in minutes on the clock of the made-up child, one seed each, on 2026-12-30, with the rule that [a mistake takes back only one step of the help](REPETITION.md#a-mistake-while-the-help-is-taken-away): the middle one of all levels, and in brackets the longest and its level. "Slips" makes 1 mistake in 20 strikes at first, "wrong keys" 3 in 10; both learn, and never lose heart.
 
 | Game | Levels | Without mistakes | Slips | Wrong keys |
 |---|---|---|---|---|
@@ -212,39 +212,49 @@ On the whole way, the child goes to the one clear next level each time (`nextLev
 | Climbing tree | 27 | 1.2 (1.2: 3-01) | 1.6 (3.7: 4-01) | 10.5 (15.5: 5-02) |
 | Goose chase | 12 | 1.1 (1.2: 5-10) | 2.3 (3.4: 4-08) | 14.9 (16.8: 4-08) |
 | Snowed tracks | 9 | 0.9 (1.0: 5-07) | 0.9 (2.0: 4-09) | 4.7 (8.0: 5-08) |
-| Hurdles | 36 | 1.1 (2.0: 5-06) | 1.4 (4.9: 1-10) | 5.7 (25.9: 5-04) |
-| Woodpecker | 35 | 1.6 (2.1: 1-09) | 1.6 (2.6: 4-08) | 2.3 (7.0: 4-08) |
-| Sleeping bear | 7 | 1.1 (1.6: 2-07) | 2.2 (4.5: 2-07) | 5.4 (15.6: 2-10) |
-| The raft | 13 | 0.8 (1.0: 4-09) | 1.5 (1.8: 4-09) | 8.9 (13.2: 4-03) |
-| The mill | 6 | 1.0 (1.9: 5-05) | 1.8 (7.9: 5-07) | 36.6 (67.5: 5-05) |
-| The run | 49 | 1.1 (5.7: 5-06) | 1.9 (37.5: 5-06) | 32.2 (206.5: 5-06) |
-| Mother and cub | 25 | 2.2 (3.8: 5-06) | 5.4 (17.4: 5-10) | 69.1 (121.9: 5-05) |
-| The concert | 44 | 1.2 (2.0: 5-06) | 2.3 (11.0: 4-09) | 21.3 (50.3: 5-06) |
-| The race | 1 | 1.3 | 1.8 | 30.5 |
-| The maze | 1 | 1.6 | 2.1 | 35.6 |
-| The rapids | 1 | 1.4 | 3.3 | 28.2 |
-| The sledge ride | 1 | 0.6 | 1.1 | 13.8 |
-| Northern lights | 1 | 1.2 | 4.4 | 35.8 |
+| Hurdles | 37 | 1.1 (2.0: 5-06) | 1.4 (4.9: 1-10) | 5.3 (12.1: 5-01) |
+| Woodpecker | 36 | 1.6 (2.1: 1-09) | 1.6 (2.6: 4-08) | 2.3 (7.0: 4-08) |
+| Sleeping bear | 7 | 1.1 (1.6: 2-07) | 2.2 (4.0: 2-07) | 5.4 (14.9: 2-10) |
+| The raft | 13 | 0.8 (1.0: 5-02) | 1.5 (1.8: 5-02) | 8.9 (9.9: 5-02) |
+| The mill | 6 | 1.0 (1.9: 5-05) | 1.8 (6.3: 5-05) | 24.9 (44.6: 5-05) |
+| The run | 50 | 1.1 (5.7: 5-06) | 2.1 (17.9: 4-09) | 24.2 (148.7: 5-06) |
+| Mother and cub | 26 | 2.1 (3.8: 5-06) | 5.0 (13.3: 5-05) | 42.0 (94.3: 5-06) |
+| The concert | 45 | 1.2 (2.0: 5-06) | 2.4 (8.6: 5-05) | 16.7 (41.3: 5-05) |
+| The race | 1 | 1.3 | 1.8 | 20.5 |
+| The maze | 1 | 1.6 | 2.1 | 22.0 |
+| The rapids | 1 | 1.4 | 3.3 | 25.8 |
+| The sledge ride | 1 | 0.6 | 1.1 | 12.6 |
+| Northern lights | 1 | 1.2 | 4.4 | 33.1 |
 | The fox's own song | 42 | 0.6 (0.6: 1-09) | - | - |
 
 The three longest games by world, each without mistakes; with slips; with wrong keys:
 
 | World | The run | Mother and cub | The concert |
 |---|---|---|---|
-| 1 | 0.6 (1.0); 0.8 (1.2); 13.5 (32.7) | – | 0.7 (1.3); 0.9 (3.5); 10.4 (26.9) |
-| 2 | 0.9 (1.3); 1.3 (4.4); 18.5 (39.9) | – | 1.1 (1.7); 1.6 (4.0); 17.4 (21.4) |
-| 3 | 0.9 (1.1); 1.5 (9.2); 30.9 (45.1) | 1.0 (1.1); 1.4 (9.2); 33.0 (42.2) | 1.0 (1.4); 2.0 (4.4); 26.1 (32.4) |
-| 4 | 2.9 (4.1); 6.4 (24.5); 60.0 (118.2) | 2.0 (2.7); 3.5 (8.2); 37.5 (94.8) | 1.3 (1.7); 2.8 (11.0); 23.2 (49.1) |
-| 5 | 4.8 (5.7); 14.8 (37.5); 140.0 (206.5) | 3.2 (3.8); 10.1 (17.4); 102.3 (121.9) | 1.6 (2.0); 5.4 (8.6); 41.4 (50.3) |
+| 1 | 0.6 (1.0); 0.8 (1.2); 12.3 (23.4) | – | 0.7 (1.3); 0.9 (4.1); 10.3 (18.9) |
+| 2 | 0.9 (1.3); 1.3 (3.8); 14.1 (30.4) | – | 1.1 (1.7); 1.6 (4.0); 9.1 (16.7) |
+| 3 | 0.9 (1.1); 1.5 (4.5); 23.7 (29.9) | 1.0 (1.1); 1.4 (4.5); 25.6 (28.8) | 1.0 (1.4); 2.3 (4.4); 18.0 (21.8) |
+| 4 | 2.9 (4.1); 5.0 (17.9); 43.6 (109.0) | 2.0 (2.7); 3.5 (8.2); 33.5 (74.0) | 1.3 (1.7); 2.8 (5.6); 18.8 (31.6) |
+| 5 | 4.8 (5.7); 12.1 (16.4); 105.0 (148.7) | 3.2 (3.8); 9.4 (13.3); 77.5 (94.3) | 1.6 (2.0); 4.1 (8.6); 31.7 (41.3) |
 
-4-07 got its song only after this was measured, and is not in the two tables: without mistakes it is like the other songs of its world; with slips, the run took 10.6 minutes, *Mother and cub* 6.5 and the concert 17.1.
+The games without a beat were measured before 4-07 had its song, and are without it.
+
+**What the rule of one step has changed:** the run before and now, with more seeds, as one alone tells little. 8 seeds for each song with slips, and 3 with wrong keys. The middle one, and in brackets the longest, in minutes; without mistakes nothing changes.
+
+| World | Slips, before | Slips, now | Wrong keys, before | Wrong keys, now |
+|---|---|---|---|---|
+| 1 | 1.0 (8.0) | 1.0 (5.9) | 14 (40) | 10 (28) |
+| 2 | 1.4 (13) | 1.4 (5.5) | 19 (43) | 12 (33) |
+| 3 | 1.7 (9.9) | 1.7 (6.2) | 30 (42) | 23 (32) |
+| 4 | 5.3 (33) | 5.1 (15) | 68 (151) | 50 (111) |
+| 5 | 16 (54) | 13 (29) | 143 (192) | 109 (159) |
 
 **Too long for a child** (DESIGN.md: two to four minutes for a sublevel; we look at more than five):
 
 * **The run in world 5**, even without mistakes: 5.1 to 5.7 minutes in 5-01, 5-02, 5-04, 5-05 and 5-06, as each phrase comes three times. No other game is above 5 minutes without mistakes.
-* **Who slips now and then** needs more than 5 minutes in the run in 17 of the 20 songs of worlds 4 and 5 (up to 37 in 5-06, and 24 in 4-09), in *Mother and cub* in 9 of 10 songs of world 5 and four of world 4, in the concert of 4-07, 4-09 and of 6 songs of world 5, in the mill of 5-05 and 5-07, and in the phrases of 3-07 (9 minutes).
-* **Who strikes many wrong keys** needs more than 5 minutes nearly everywhere where a phrase has to be played in time, already in world 1, and up to 3 hours in the run of world 5. Such a child would have stopped long before.
-* **The cause is the way out of the help.** After five tries which went wrong, a phrase is won only after five or six tries in a row without any mistake, and one mistake leads back to the most help. The longer the phrase, the rarer that is. As an experiment, "slips" did not learn at all, and always missed 1 strike in 20: the run of 4-09 then took 9.6 hours, with 1038 tries for one phrase, and that of 3-05 1.5 hours. It is the same cause as for the child which is badly heard, see above. To decide by the user.
+* **Who slips now and then** needs more than 5 minutes in the run in 15 of the 20 songs of worlds 4 and 5 (up to 18 in 4-09, and 16 in 5-06), in *Mother and cub* in 9 of 10 songs of world 5 and four of world 4, in the concert of 4-09 and of 4 songs of world 5, and in the mill of 5-05.
+* **Who strikes many wrong keys** needs more than 5 minutes nearly everywhere where a phrase has to be played in time, already in world 1, and up to 2.5 hours in the run of world 5. Such a child would have stopped long before.
+* **One cause was the way out of the help:** one mistake led back to the most help. Since 2026-12-30 it takes back only one step, which takes away the worst cases, but not the rest. What remains: the longer the phrase, the rarer is a try without any mistake; and in world 5, each phrase comes three times. As an experiment, "slips" did not learn at all, and always missed 1 strike in 20. Three seeds each, before and now: the run of 3-05 took 1, 51 and 398 minutes, and now 1, 47 and 73; that of 4-09 took 81, 99 and 545, and now 10, 55 and 217, with up to 388 tries for one phrase. **To decide by the user**, whether that needs more: shorter phrases, or *Mother and cub* first in world 5.
 
 **What it found:**
 
@@ -254,21 +264,23 @@ The three longest games by world, each without mistakes; with slips; with wrong 
 * **The place in the concert was lost.** Whoever won the concert but left before the band had played, and came back another day for the third star, began at the first phrase again on each further day. Mended in `src/level/keeping.ts`.
 * **"From the beginning" did not ask once more** if the page had been in the background while *Stepping stones* or *Hide and seek* offered a break, though something was won. Mended in `src/game/rules.ts`.
 
-**How long it takes**, with 40 seeds each on 2026-12-29; the middle one, and from the least to the most:
+**How long it takes**, with 40 seeds each on 2026-12-30; the middle one, and from the least to the most:
 
 | Who | Minutes of playing until the concert is won | Most tries for one phrase | Breaks offered |
 |---|---|---|---|
 | Without mistakes | 5 (5–5) | 1 (1–1) | 0 (0–0) |
-| Never quite exact, by up to 90 ms | 5 (5–5) | 1 (1–2) | 0 (0–0) |
-| Not heard at 7 of 100, unclearly at 3 | 7 (6–13) | 4 (2–31) | 0 (0–3) |
-| Gets too fast | 9 (9–9) | 7 (7–10) | 0 (0–0) |
-| Gets too slow | 12 (12–12) | 14 (14–14) | 0 (0–0) |
-| Leaves notes out | 17 (9–28) | 25 (8–53) | 6 (1–12) |
-| Strikes wrong keys | 19 (11–30) | 27 (11–46) | 5 (0–9) |
-| Hesitates | 20 (12–43) | 21 (9–52) | 5 (1–12) |
-| Gives up and comes back | 24 (16–32) | 9 (5–17) | 5 (0–13) |
+| Never quite exact, by up to 90 ms | 5 (5–5) | 1 (1–1) | 0 (0–0) |
+| Not heard at 7 of 100, unclearly at 3 | 6 (5–10) | 4 (1–20) | 0 (0–2) |
+| Gets too fast | 8 (8–8) | 7 (7–9) | 0 (0–0) |
+| Gets too slow | 11 (11–12) | 13 (13–13) | 0 (0–0) |
+| Leaves notes out | 14 (7–22) | 20 (4–34) | 4 (0–9) |
+| Strikes wrong keys | 15 (10–23) | 17 (6–26) | 3 (0–6) |
+| Hesitates | 18 (10–26) | 17 (7–29) | 4 (0–8) |
+| Gives up and comes back | 19 (12–26) | 7 (5–13) | 3 (0–7) |
 
-These children never lose heart, and always say "once more" to a break or come back. A real one would not try a phrase 50 times. **What to watch with children:** a child who plays all right, but is badly heard, needed up to 31 tries for one phrase, since from the most help on, six right tries are needed to win it.
+With the old rule, by which a mistake led back to the most help, it was 16 minutes for who leaves notes out, 18 with wrong keys, and 19 for who hesitates, with up to 38, 42 and 37 tries for one phrase.
+
+These children never lose heart, and always say "once more" to a break or come back. A real one would not try a phrase 30 times. **What to watch with children:** a child who plays all right, but is badly heard, needed up to 20 tries for one phrase, since from the most help on, six right tries are needed to win it.
 
 **Does it notice faults?** On 2026-12-29 we put 39 faults into copies of the game, one at a time, in the rules, the help, the beat, the stars, the order and what is stored. **It noticed 35.** At first it had noticed fewer; we then taught it to look for more, so this number says how it does with faults it was improved on, and not how it would do with new ones. The four others:
 

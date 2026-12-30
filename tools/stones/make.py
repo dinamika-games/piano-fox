@@ -20,6 +20,8 @@ FINE = 3
 # The water is that of the river in the meadow, the ink that of the fox, but thinned, so that black on it stays easy to read.
 WATER = np.array([207.0, 229.0, 233.0])
 DEEP = np.array([188.0, 217.0, 226.0])
+GRASS = np.array([205.0, 214.0, 158.0])
+SNOW = np.array([222.0, 231.0, 241.0])
 INK = np.array([188.0, 176.0, 146.0])
 
 
@@ -83,7 +85,7 @@ def lily(width: int = 180, height: int = 130) -> np.ndarray:
     return canvas
 
 
-def river(width: int = 1500, height: int = 420) -> np.ndarray:
+def river(bank: np.ndarray, width: int = 1500, height: int = 420) -> np.ndarray:
     """From one side to the other, seen from above; it may be stretched. The upper edge is the far bank."""
     random = np.random.default_rng(3)
     fine = FINE
@@ -97,8 +99,8 @@ def river(width: int = 1500, height: int = 420) -> np.ndarray:
     grain = noise(random, shape, 0.9 * fine)
     flow = noise(random, shape, (2.2 * fine, 46 * fine))
     canvas = np.zeros((*shape, 4))
-    # The far bank: a strip of grass.
-    canvas = over(canvas, np.array([205.0, 214.0, 158.0]) + 7 * pigment[..., None], 0.85 * smooth(depth, -17, -9) * smooth(-depth, -4, 2))
+    # The far bank: a strip of grass or snow.
+    canvas = over(canvas, bank + 7 * pigment[..., None], 0.85 * smooth(depth, -17, -9) * smooth(-depth, -4, 2))
     colour = WATER + 3.2 * pigment[..., None] + 1.2 * grain[..., None]
     share = smooth(depth, 0, 24)[..., None]
     colour = (DEEP - 4) * (1 - share) + colour * share
@@ -117,7 +119,8 @@ def main() -> None:
     options.out.mkdir(parents=True, exist_ok=True)
 
     save(lily(), options.out / "lily.webp")
-    save(river(), options.out / "river.webp", 70)
+    save(river(GRASS), options.out / "river.webp", 70)
+    save(river(SNOW), options.out / "river-snow.webp", 70)
 
 
 if __name__ == "__main__":

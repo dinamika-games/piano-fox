@@ -121,6 +121,8 @@ function play(screen: MainScreen, round: readonly RoundPhrase[], songs: Readonly
   openGame(document.body, {
     game: sitting.timed(watched(theRun), id),
     rules: { kind: "morning", pieces: round.map(({ level, phrase }) => pieceOf(songs.get(level)!, phrase)) },
+    // The phrases may be from several worlds, so it stays where the child is.
+    landscape: screen.landscape,
     fingers: true,
     listens: way !== "keys",
     midi: way === "piano",

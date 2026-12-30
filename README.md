@@ -79,9 +79,9 @@ The tasks are in `src/recording/plan.ts`, and `node tools/recordings/plan.mjs` p
 ### The network which hears the piano
 
 It is one file of 28 MB, `public/network/piano.onnx`, and comes with Git LFS. If the page says that the file is missing, install [Git LFS](https://git-lfs.com) and run `git lfs pull`. Without it, all but the recognition of the piano works.
-**The file is not under our MIT license**, see its [notice](public/network/NOTICE.md). The voice in `public/voice/` is [CC0](public/voice/NOTICE.md).
+**The file is not under our MIT license**, see its [notice](public/network/NOTICE.md). The voice of the fox in `public/voice/` was made by programs. In most languages, somebody has to be named for it, see its [notice](public/voice/NOTICE.md).
 
-**The fox, the meadow, the things and the animals** are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit "Dinamika Games": the paintings and the model in `dev/`, and the pictures made from them in `public/fox/`, `public/icons/`, `public/meadow/` and `public/things/`. See their [notice](dev/NOTICE.md). So are the river and the water lily in `public/stones/`, painted by our program.
+**The fox, the landscapes, the things and the animals** are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit "Dinamika Games": the paintings and the model in `dev/`, and the pictures made from them in `public/fox/`, `public/icons/`, `public/things/`, `public/meadow/`, `public/burrow/`, `public/river/`, `public/village/` and `public/mountain/`. See their [notice](dev/NOTICE.md). So are the river and the water lily in `public/stones/`, painted by our program.
 
 You need the following only to make the file anew from the original weights, or to check it. It takes [Python](https://www.python.org) 3.14 with pip and 2 GB of space. On Windows, write `.venv\Scripts\python` instead of `.venv/bin/python`.
 
@@ -153,7 +153,7 @@ node tools/decision/measure.mjs             # the tables; --sweep compares thres
 node tools/decision/doubts.mjs              # what was heard when we are not sure
 ```
 
-`node tools/decision/listen.mjs 0 4` does only the first of four parts, so that several processes can share the work. What the game does when it is not sure, and how fair that is, is computed without any download: `node tools/decision/again.mjs` ([docs/REPETITION.md](docs/REPETITION.md#when-we-are-not-sure)).
+`node tools/decision/listen.mjs 0 4` does only the first of four parts, so that several processes can share the work. What the game does when it is not sure, and how fair that is, is computed without any download: `node tools/decision/again.mjs` ([docs/REPETITION.md](docs/REPETITION.md#when-we-are-not-sure)). So is how long a phrase takes for a child who errs often: `node tools/decision/help.mjs` ([docs/REPETITION.md](docs/REPETITION.md#a-mistake-while-the-help-is-taken-away)).
 
 ### Whether a strike came in time
 
@@ -249,7 +249,7 @@ node tools/decision/gaps.mjs                # the same without a browser, with p
 node tools/decision/missed.mjs              # how often a missed tone makes a right one wrong, with made-up children
 python tools/stones/make.py                 # makes public/stones/ again
 python tools/things/make.py                 # makes public/things/ again from dev/pictures/, see docs/PICTURES.md
-python tools/meadow/make.py                 # makes public/meadow/ again from dev/meadow/
+python tools/meadow/make.py                 # makes the landscapes of the five worlds again, public/meadow/ and so on; with the name of a world, only that one
 ```
 
 ### Without a piano

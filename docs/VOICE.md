@@ -1,9 +1,11 @@
 # The voice of the fox
 
-What the fox says is shown and spoken, so that a child who cannot read can play. So far, it speaks only English, and that voice is provisional. In a [language](LANGUAGES.md) without a voice, the words are only shown; the other voices are in [TODO.md](../TODO.md#languages).
+What the fox says is shown and spoken, so that a child who cannot read can play. It speaks [nine languages](#which-voices-speak); the English voice is provisional. In a [language](LANGUAGES.md) without a voice, the words are only shown.
 
 **Decided by the user after trying it with long texts** (2026-12-29): all is much shorter, about two words, and what the fox begins, it says to its end. Before, there were 179 files of up to 7.5 s, and whoever played, clapped or tapped cut them.
-The user listened to a sample of 19 of the former texts and finds the voice ok. Nobody has listened to the present files yet.
+The user listened to a sample of 19 of the former texts and finds the voice ok. Nobody has listened to the present files yet, in any language.
+
+All numbers in this document are those of the English files, unless another language is named.
 
 ## In short
 
@@ -19,11 +21,16 @@ The user listened to a sample of 19 of the former texts and finds the voice ok. 
 npm run voice                                  # speaks what is new or has changed, and deletes what is no longer said
 npm run voice -- --again found turn      # these anew: they sound a little different each time
 npm run voice -- --language de           # those of another language
+npm run voice -- --language de --all     # all of them anew
 ```
 
 Before adding a phrase to `says`, look whether a picture or one of the others does it. `test/voice.test.ts` fails if a phrase has no file, if it was changed after its file was made, if it is longer than four words, if no screen says it, or if a screen has more than four. Commit the files together with the text; they go through Git LFS.
 
-**"Shh!" is made in another way:** the program spells it as three letters, and a "sh" without a vowel becomes a hum. So it says "Hush!", and `make.py` takes the "sh" from it and makes it longer (`HISSES`, `hiss_of`). A language with a voice of its own needs a word with this sound there, too.
+**A phrase which is said in several languages** has to be made in each one with a voice; the test tells which are missing.
+
+**"Shh!" is made in another way:** the program spells it as three letters, and a "sh" without a vowel becomes a hum. So it says "Hush!", and `make.py` takes the "sh" from it and makes it longer (`hiss_of`). For each language, `hiss` in its file in `tools/voice/models/` names a word with this sound, as "Tusch!" in German. The Italian and the Spanish voice have no clear "sh"; they get the English file, as noise belongs to no voice. French says the word "Chut !", and Polish "Ciii!".
+
+**Piper says a phrase a little differently each time, and sometimes badly.** So `make.py` lets it say each one eight times, and takes the best by measurement (`best`): of a usual length, with little noise before the first word, and with no pause which the others do not have. It cannot tell whether it sounds friendly.
 
 To install the program once (it needs `ffmpeg`, too):
 
@@ -34,20 +41,72 @@ $PIANO_FOX_VOICE/venv/bin/pip install -r tools/voice/requirements.txt
 npm run voice                                  # the first time, it downloads the voice (about 110 MB)
 ```
 
-Nothing is sent anywhere: only the program and its voice are downloaded. It is [Piper](https://github.com/OHF-Voice/piper1-gpl) with `en_GB-cori-high`; why we may use them is in [LICENSES.md](LICENSES.md#the-voice).
+Only for Bosnian/Croatian/Serbian, on Debian or Ubuntu, without any rights of an administrator; it takes the program from the packages of the distribution, and installs nothing:
+
+```
+mkdir -p $PIANO_FOX_VOICE/rhvoice && cd $PIANO_FOX_VOICE/rhvoice
+apt-get download rhvoice librhvoice-core10 librhvoice-audio2 libportaudio2 libsonic0 libglibmm-2.4-1t64 libsigc++-2.0-0v5
+for package in *.deb; do dpkg -x $package .; done
+```
+
+Nothing is sent anywhere: only the programs and their voices are downloaded, each voice from a certain commit, and its hash is checked. Most languages are spoken by [Piper](https://github.com/OHF-Voice/piper1-gpl), Japanese by [Open JTalk](https://open-jtalk.sourceforge.net/), and Bosnian/Croatian/Serbian by [RHVoice](https://github.com/RHVoice/RHVoice). Why we may use them is in [LICENSES.md](LICENSES.md#the-voice).
 
 ### Another language, or another voice
 
-A language is a folder, `public/voice/<code>/`, with an `index.json`; now there is only `en`. For another one:
+A language is a folder, `public/voice/<code>/`, with an `index.json`. For another one:
 
 1. Its texts have to be there: `says` in `src/texts/<code>.ts`.
-2. Describe its voice in `tools/voice/models/<code>.json`, as in `en.json`: which one, from where, its hashes, and how much slower it speaks. First see whether its license lets us use it ([LICENSES.md](LICENSES.md#the-voice)); many do not.
+2. Describe its voice in `tools/voice/models/<code>.json`, as in `en.json`: which one, from where, its hashes, and how much slower it speaks. First see whether its license lets us use it ([LICENSES.md](LICENSES.md#the-voice)); many do not. Write into `public/voice/NOTICE.md` who has to be named, and add the voice to `COMPUTED_VOICES` in `tools/recordings/rules.mjs`, or the hook of git refuses the files ([RECORDINGS.md](RECORDINGS.md#what-may-be-published)).
 3. `npm run voice -- --language <code>`.
-4. Set `hasVoice: true` in `src/texts/<code>.ts`. A test fails if it does not fit the folder, and the tests of the files run for each language which has one.
+4. **Look at how the program reads each phrase**, as [below](#what-the-programs-misread), and put what is wrong into `reads`.
+5. Set `hasVoice: true` in `src/texts/<code>.ts`. A test fails if it does not fit the folder, and the tests of the files run for each language which has one.
 
-With `hasVoice: false`, no file is asked for, there is no loudspeaker beside the words, and none to switch on or off. No other language is spoken instead. How well the microphone tells the voice from the piano was only measured in English.
+With `hasVoice: false`, no file is asked for, there is no loudspeaker beside the words, and none to switch on or off. No other language is spoken instead.
 
 Another voice is another file for the program, or other files with the same names. If a real person speaks, see [RECORDINGS.md](RECORDINGS.md#what-may-be-published) first.
+
+## Which voices speak
+
+**Decided by the user on 2026-12-30**, with samples of 19 voices at hand: `kerstin` for German, and women in all other languages. We need the right to publish the sound, also commercially; what the sources say is in [LICENSES.md](LICENSES.md#the-other-languages), and whom we name in the [notice](../public/voice/NOTICE.md).
+
+| Language | Voice | Slower than by itself | All 29 phrases | To know |
+|---|---|---|---|---|
+| English | Piper `en_GB-cori-high` | 1.15 | 27 s | Provisional |
+| German | Piper `de_DE-kerstin-medium` | 1.15 | 29 s | |
+| French | Piper `fr_FR-siwis-medium` | 1.15 | 26 s | |
+| Italian | Piper `it_IT-paola-medium` | 1.15 | 25 s | |
+| Spanish | Piper `es_ES-sharvard-medium`, speaker 1 | 1.15 | 27 s | From Spain; made from few recordings |
+| Polish | Piper `pl_PL-gosia-medium` | 0.95 | 28 s | Speaks slowly by itself, so it is made a little faster |
+| Turkish | Piper `tr_TR-antalia-medium` | 1.15 | 25 s | **The weakest one**, [see below](#what-a-speech-recognizer-understood). Its recordings are mostly long sentences, as of a call centre. A phrase of two words alone it garbles, so it says "Haydi bakalım: " before each, which is cut away (`before`) |
+| Japanese | Open JTalk `tohoku-f01-neutral` | 1 | 30 s | Older and more artificial. Neutral, as "happy" is much higher (middle 390 Hz against 306 Hz) |
+| Bosnian/Croatian/Serbian | RHVoice `Karmela` | 1 | 28 s | Croatian; older and more artificial |
+
+A phrase which would be longer than 1.45 s is said a little faster, in steps of 0.05, rather than shortened.
+
+**These stay silent:**
+
+| Language | Why |
+|---|---|
+| Chinese | `zh_CN-chaowen-medium` is free ([CC0](https://github.com/OHF-Voice/voice-datasets)), but no source says whether a woman speaks: neither its card, nor the page of the recordings |
+| Arabic | Only a man, `ar_JO-clartts-medium`, a low voice as in an old audiobook. All vowel signs would have to be written for it, and "دورك الآن" sounds different for a girl and a boy |
+| Albanian | Only a man, `sq_AL-edon-medium`, and nobody says who speaks |
+| Hindi | [Indic Tiny TTS](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-hindi), a woman, but the conditions of its [recordings](https://huggingface.co/datasets/ai4bharat/Rasa) can be read only after a login |
+| Korean | All found are non-commercial or of unknown origin |
+
+### What the programs misread
+
+We looked at the sounds which the program makes of each phrase (`phonemize` of Piper, the labels of Open JTalk), and put what is wrong into `reads` in `tools/voice/models/<code>.json`. In `[[ ]]` are the sounds themselves. NOTE: Keep the "!" within the brackets, or it is lost, and with it the melody. **No native speaker has checked this.**
+
+| Language | Mended |
+|---|---|
+| German | "dran" had a long a, "ruft" a short u, and the "chs" of "Fuchs" and "Erwachsenen" was the ch of "Buch" |
+| French | "Chut" had lost its t |
+| Italian | "Suona" had three syllables and a closed o, "è" was "e" (and), "Buongiorno" had an open o, and the t of "te" was short |
+| Spanish | nothing |
+| Polish | "Wszystko" had a long o; "Ciii!" has a long i |
+| Turkish | "sağa", "çağır", "Tilkine" and "Hangisiydi", as a speech recognizer did not understand them. The program marks the stress of many words wrongly, as of "Dinle" and "yıldız"; but the voice was trained with the same marks, and with the right ones it was understood no better, so we left them |
+| Japanese | It gets the usual characters instead of hiragana, so that it finds the words and their melody. "弾こう" was read as "hajikō"; the melody of "もう一回" and of "呼んでる" was wrong (`accents`) |
+| Bosnian/Croatian/Serbian | RHVoice does not show its sounds, so we only know what a speech recognizer understood |
 
 ## When the fox speaks
 
@@ -108,6 +167,24 @@ The first table was made with 119 of the 178 files, the second with all.
 * **So over the voice, one key in five is not heard if it is as loud, and almost half if it is much softer.** Then the child has to play again, or wait until the fox has finished. Nothing tells them that they were wrong.
 * The game also needs the tone to be *the asked one* to count it, so a false key of the voice counts as right only if it happens to be that very key.
 
+### In the other languages
+
+`node tools/voice/listen.mjs alone de`, on 2026-12-30: the present 29 files of each language, about half a minute of speech, in each of three rooms. For the keys, each room was heard twice, as beside a loud piano and as beside a soft one.
+
+| Language | A key, from 0.5 on | from 0.7 on, as over the voice | one from C4 to G4, from 0.7 on | A clap, from 0.5 on | from 0.9 on, as over the voice |
+|---|---|---|---|---|---|
+| English | 79 | 37 | 3 | 7 | 1 |
+| German | 107 | 36 | 0 | 2 | 0 |
+| French | 76 | 18 | 3 | 1 | 0 |
+| Italian | 88 | 38 | 2 | 0 | 0 |
+| Spanish | 63 | 11 | 1 | 9 | 1 |
+| Polish | 81 | 28 | 3 | 1 | 0 |
+| Turkish | 14 | 4 | 0 | 0 | 0 |
+| Japanese | 42 | 13 | 8 | 3 | 0 |
+| Bosnian/Croatian/Serbian | 67 | 18 | 0 | 0 | 0 |
+
+**So no other voice is taken for keys or claps clearly more often than the English one.** The Japanese one is most often taken for a key from C4 to G4, but only 8 times in 6 rounds of half a minute. After the end of a phrase, nothing was heard from 0.5 on in any language. Not measured: whether a child is heard over these voices. A few Italian, German and Polish phrases were made once more after this.
+
 ### In the browser
 
 With `node tools/game/level.mjs`, on the built page in Chrome, with its Content Security Policy. The page heard itself through a made-up microphone, 0.12 s later, as loud as it is; the network and the finder of claps were the real ones. The computer was busy with other work (load 8 to 32 on 12 cores).
@@ -128,7 +205,7 @@ With `node tools/game/level.mjs`, on the built page in Chrome, with its Content 
 
 ## The files
 
-Measured on the 178 former files; the present ones are made in the same way:
+Measured on the 178 former English files; the present ones are made in the same way:
 
 | | From | Middle | To | The piano of the game |
 |---|---|---|---|---|
@@ -139,37 +216,31 @@ Measured on the 178 former files; the present ones are made in the same way:
 
 So nothing is clipped. MP3 with 22.05 kHz, one channel and 40 kbit/s, as each browser can decode it. The fox speaks 1.15 times as slowly as the voice would by itself.
 
-A speech recognizer (Whisper `base.en`, [Radford et al., 2022](REFERENCES.md#the-voice-of-the-fox), on this computer) listened to 112 of the 122 whole sentences of that time: 80 it wrote down exactly, and 32 with similar words in some places, e.g., "dry paws" became "dry pores". None was cut off or had a gap. It only shows that no word is missing or garbled, not that it sounds well.
+### What a speech recognizer understood
+
+It only shows that no word is missing or garbled, not that it sounds well. All ran on this computer.
+
+* **The former English sentences:** Whisper `base.en` ([Radford et al., 2022](REFERENCES.md#the-voice-of-the-fox)) listened to 112 of the 122 whole sentences of that time: 80 it wrote down exactly, and 32 with similar words in some places, e.g., "dry paws" became "dry pores". None was cut off or had a gap.
+* **The present phrases in all languages** (2026-12-30): Whisper `large-v3` was told the language, and got each phrase alone, without any context. It is right if the words are the same, in Japanese also if they are written with other characters.
+
+| Language | Right, of the 28 phrases without "Shh!" | The others |
+|---|---|---|
+| English | 26 | "All found!", "Ask a grown-up!" |
+| German | 28 | |
+| French | 28, "Chut !" as well | |
+| Italian | 25 | Nearly: "Toccate", "Toca la figura", "Chiamò in grande" |
+| Spanish | 28 | |
+| Polish | 28 | Of "Ciii!", it made "Cześć" |
+| Turkish | 22 | **Not understood: "Daha sağa!" and "Bravo!"**, in any of about ten takes. Nearly: "Bir büyüğünü çağır!", "Bu ses değildi!", and "buldum" (I found) for "buldun" (you found), twice |
+| Japanese | 28 | |
+| Bosnian/Croatian/Serbian | 27 | "Prerano!" became "Prejera no" |
+
+"Shh!" is no word, and cannot be judged in this way. What was not understood in Italian, German, Polish and Turkish was made up to five times more, and the last take is there. So a repeated run may be a little worse in these languages.
 
 ## Not known
 
-* **No person has listened to the present 29 files yet:** whether each sounds friendly, and whether it is too slow or too fast. "Shh!" was only measured: nothing but noise, 85% of it between 2 and 5 kHz and the middle at 3.5 kHz, as in a spoken "sh", without any pitch.
+* **No person has listened to the present files yet, in any language:** whether each sounds friendly, and whether it is too slow or too fast. Nor has a native speaker checked the pronunciation. "Shh!" was only measured: nothing but noise, 85% of it between 2 and 5 kHz and the middle at 3.5 kHz, as in a spoken "sh", without any pitch.
 * Whether a child understands by the pictures alone what is no longer said.
 * **Children:** whether they understand a British voice, or find it annoying after a week.
 * **A real loudspeaker and microphone in a room**, and the Galaxy A15: how loud the voice is there beside the piano, and what its echo makes of the numbers above.
 * Firefox and Safari. All was tried in Chrome only.
-
-## Which free voices there are for the other languages
-
-Searched by a program on 2026-12-30, in the licences and model cards themselves. **None is chosen, and this is no legal advice.** We need the right to publish the sound, also commercially.
-
-| Language | Candidate | Recordings | Against it |
-|---|---|---|---|
-| German | Piper `de_DE-kerstin-medium`, woman | [CC0](https://github.com/rhasspy/dataset-voice-kerstin) | |
-| French | Piper `fr_FR-siwis-medium`, woman | [CC BY 4.0](https://datashare.ed.ac.uk/handle/10283/2353) | |
-| Italian | Piper `it_IT-paola-medium`, woman | [CC0](https://github.com/OHF-Voice/voice-datasets) | |
-| Spanish | Piper `es_ES-sharvard-medium`, speaker 1, woman | [CC BY 3.0](https://datashare.ed.ac.uk/handle/10283/574) | Few recordings |
-| Polish | Piper `pl_PL-gosia-medium`, woman | [CC0](https://github.com/OHF-Voice/voice-datasets) | |
-| Chinese | Piper `zh_CN-chaowen-medium` | [CC0](https://github.com/OHF-Voice/voice-datasets) | |
-| Turkish | [`tr_TR-antalia-medium`](https://huggingface.co/ozgurguler/piper-tr-antalia-medium) for Piper, woman | [CC BY 4.0](https://huggingface.co/datasets/cloud0day3/antalia-voice-corpus) | Sounds of a call centre |
-| Japanese | Open JTalk with [`tohoku-f01`](https://github.com/icn-lab/htsvoice-tohoku-f01), woman | CC BY 4.0 | Another program; older, more artificial |
-| Hindi | [Indic Tiny TTS](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-hindi), woman | [Rasa](https://huggingface.co/datasets/ai4bharat/Rasa), CC BY 4.0 | Another program; conditions of the recordings can be read only after a login |
-| Bosnian/Croatian/Serbian | RHVoice [`Karmela`](https://github.com/RHVoice/karmela-hrv), Croatian woman | CC0 | Another program; older, more artificial |
-| Arabic | Piper `ar_JO-clartts-medium`, man | [CC BY 4.0](https://huggingface.co/datasets/MBZUAI/ClArTTS) | A low voice, as in an old audiobook |
-| Albanian | Piper `sq_AL-edon-medium`, man | CC0, by its maker | A low voice; nobody says who speaks |
-| Korean | None | | All found are non-commercial or of unknown origin |
-
-* **Credits:** the Piper voices of German, French, Italian, Spanish, Polish and Chinese begin from [Hi-Fi TTS](https://www.openslr.org/109/) (CC BY 4.0), which has to be named, as all other CC BY recordings. So these files are not CC0 as the English ones are.
-* **Only the newest files count:** Piper trained many voices anew in late 2026, under the same names; the older ones came from recordings for research only. Pin the commit. Its own list: [COMMERCIAL_USE.md](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md).
-* **Do not use the Serbian voice `Dragana`**, although RHVoice calls it CC0: the [page of the recordings](https://huggingface.co/datasets/daremc86/serbian_common_voice) says since 2026-12-27 that the speaker does not consent to commercial use.
-* **Arabic** needs all vowel signs written for the voice, and "دورك الآن" sounds different for a girl and a boy.

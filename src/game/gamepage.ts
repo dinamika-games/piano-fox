@@ -36,6 +36,7 @@ import { helpFor } from "./helpsteps.ts";
 import { type Part, progressOf, type RulesChoice, rulesOf } from "./rules.ts";
 import { openHello, type Way } from "../hello/hellopage.ts";
 import { type IconName, ICONS } from "./icons.ts";
+import type { LandscapeName } from "./landscapes.ts";
 import { type Keeping, keeperOf, type KeptGame } from "./keeping.ts";
 import { type GameSound, openGameSound } from "./sound.ts";
 import { createScreenKeys } from "./screenkeys.ts";
@@ -50,6 +51,8 @@ import { createWaitingSign } from "./waiting.ts";
 export interface GameOptions extends Keeping {
   game: GameKind;
   rules: RulesChoice;
+  /** Of the world of this level (`../map/worlds.ts`); otherwise the meadow. */
+  landscape?: LandscapeName;
   fingers: boolean;
   /** With the microphone; otherwise only the keys and the screen. */
   listens: boolean;
@@ -89,7 +92,7 @@ const CARD_WAITS = 100;
 
 /** `element` is that of the stage, on the page until `close`. */
 export function openGame(parent: HTMLElement, options: GameOptions): { element: HTMLElement; close(): void } {
-  const { game: kind, rules: choice, fingers, coat, child, kept = {}, onAgain, onWay, closes = false, onClose } = options;
+  const { game: kind, rules: choice, landscape, fingers, coat, child, kept = {}, onAgain, onWay, closes = false, onClose } = options;
   const isClapped = choice.kind === "clapping" || choice.kind === "woodpecker";
   /** Only in "The mill": the rests are clapped between the keys, by the same child or by somebody beside it. */
   const isMixed = choice.kind === "song" && hasClaps(choice.song);
@@ -135,6 +138,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   loadVoice(filesForGame(choice.kind), true);
 
   const stage = new Stage(parent, {
+    landscape,
     song: kind.withoutNotes === true ? undefined : song, fingers, rhythm,
     help: { ...helps, keys: asked },
     track: kind.track,
@@ -585,6 +589,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       what: isClapped && !isAboutMidi ? "hands" : "piano",
       coat,
       child,
+      landscape,
       onClose(by) {
         hello = undefined;
         if (by !== undefined) {

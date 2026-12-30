@@ -1,0 +1,23 @@
+{
+ "voice": "tr_TR-antalia-medium",
+ "address": "https://huggingface.co/ozgurguler/piper-tr-antalia-medium/resolve/22b2a016887632416c2a5fb2de515c3957077e47/",
+ "hashes": {
+  ".onnx": "8da26b23b8855ce9fcd600a8756dc2cbeed6f9014e899d90df637c899e03cdf4",
+  ".onnx.json": "e6ff7446c60e0f7e62fc972bd99f3c68a9f0a45ee48d3f508dcde764e8501f3f"
+ },
+ "slower": 1.15,
+ "reads": {
+  "sağa!": "[[saˈa!]]",
+  "çağır!": "[[tʃaˈɯr!]]",
+  "Tilkine": "[[tɪlcɪnˈɛ]]",
+  "Hangisiydi?": "[[hˈanɟisɪjdɪ?]]"
+ },
+ "hiss": {
+  "Şşşt!": "Hoş!"
+ },
+ "before": "Haydi bakalım: ",
+ "noise": [
+  0.333,
+  0.333
+ ]
+}

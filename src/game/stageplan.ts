@@ -158,8 +158,6 @@ export function foxHeightFor(seen: readonly SeenNote[]): number {
 
 const isOver = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-/** The painted landscape is so high, in its own pixels: from its lower edge to the top of the hills. */
-export const PAINTED = 190;
 /** So far, in shares of its height, each layer goes by for each beat of the music, the farthest first. */
 export const DRIFTS = { far: 0.012, middle: 0.03, front: 0.07 } as const;
 

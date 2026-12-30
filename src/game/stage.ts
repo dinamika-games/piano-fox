@@ -14,7 +14,8 @@ import { FoxActor, type Leg, type Point, type Where } from "./foxactor.ts";
 import { type FoxPictures, wantsLessMotion } from "./foxpictures.ts";
 import { FoxView } from "./foxview.ts";
 import type { Game, GameEvent, Moment } from "./game.ts";
-import { createMeadow } from "./meadow.ts";
+import { type LandscapeName, LANDSCAPES } from "./landscapes.ts";
+import { createMeadow, type Meadow } from "./meadow.ts";
 import type { Part } from "./rules.ts";
 import { type HelpPlan, HELP_WISHES, LEAST_TAPPED, planHelp } from "./helpplan.ts";
 import { groupsAround, layKeys } from "./pianokeys.ts";
@@ -25,6 +26,8 @@ import { Words } from "../voice/words.ts";
 import "./stage.css";
 
 export interface StageOptions {
+  /** Of the world of this level; otherwise the meadow. */
+  landscape?: LandscapeName;
   /** Without a song, there is only the landscape. */
   song?: Song;
   /** Only the rhythm of this hand, on one line. */
@@ -103,6 +106,8 @@ export class Stage implements Game {
   readonly message = layer("game-message");
   readonly buttons = layer("game-buttons");
   readonly fox: Fox;
+  /** For what a game draws of the land itself. In CSS, there is the class `game-snowy`. */
+  readonly landscape: LandscapeName;
   plan: StagePlan | undefined;
   /** Where the help stands, and which part of the piano is large there. */
   helpPlan: HelpPlan = { height: 0 };
@@ -115,7 +120,7 @@ export class Stage implements Game {
   private readonly halos = layer("game-halos");
   private sheet: Sheet | undefined;
   private song: Song | undefined;
-  private readonly meadow = createMeadow(wantsLessMotion);
+  private readonly meadow: Meadow;
   private readonly beat = createBeatView();
   private readonly foxView = new FoxView();
   private readonly actor: FoxActor;
@@ -135,8 +140,11 @@ export class Stage implements Game {
   /** `parent` must be on the page. */
   constructor(parent: HTMLElement, options: StageOptions) {
     this.options = options;
-    const { song } = options;
+    const { song, landscape = "meadow" } = options;
+    this.landscape = landscape;
+    this.meadow = createMeadow(wantsLessMotion, landscape);
     this.element.className = "game";
+    this.element.classList.toggle("game-snowy", LANDSCAPES[landscape].isSnowy);
     this.beat.element.classList.add("game-beat");
     this.scene.append(this.halos, this.behind, this.sheetPlace, this.before, this.keys, this.help, this.foxView.element, this.beat.element, this.buttons, this.message, this.heard);
     this.message.append(this.words.element);

@@ -1,0 +1,13 @@
+{
+ "voice": "pl_PL-gosia-medium",
+ "address": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/pl/pl_PL/gosia/medium/",
+ "hashes": {
+  ".onnx": "d322ded1f1daffeab41bbacd43d6f62ac83a4a5d4d63a297aa39f345f506b358",
+  ".onnx.json": "f0cc2f4f53d60274a79bf6ec9d8d17c02e188ae3c7cc170f6d308a97526c351b"
+ },
+ "slower": 0.95,
+ "reads": {
+  "Wszystko": "[[fʃˈɨstkɔ]]",
+  "Ciii!": "[[tɕˈiː!]]"
+ }
+}
