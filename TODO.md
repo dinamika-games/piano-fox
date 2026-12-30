@@ -27,7 +27,7 @@ Each line is one agent, or several which work side by side on different files. A
 | 1 | The choice of the language, in English only; the songs of each world | 1 for the choice, 5 for the songs | Done |
 | 2 | The map of the worlds and the progress in all levels; notes, hands and judging for worlds 2 to 5 | 2 | Done; all tests pass together |
 | 3 | The games of step 2, then of step 3, then of step 4 | 1 for each game | Done: the four games of step 2. The race against the hare, Climbing tree, Echo valley, the raft, Goose chase, Mother and cub, and detective cases 2 and 3, the badger's maze, the rapids, Snowed tracks, the sledge ride, detective case 4, the northern lights, the mill and detective case 5: **all games are written**, and the small faults in the common parts are mended as far as possible |
-| 4 | Landscapes, bands and stories | 1 for each world | The landscapes: done on 2026-12-30, from the user's paintings. They are under CC BY 4.0, as the meadow (decided by the user). The stories: not begun |
+| 4 | Landscapes, bands and stories | 1 for each world | The landscapes: done on 2026-12-30, from the user's paintings. They are under CC BY 4.0, as the meadow (decided by the user). The stories: a draft for world 2, [docs/STORIES.md](docs/STORIES.md) |
 | 5 | The rest of steps 2 to 4: the morning round, the page for the parents, offline | 1 for each task | **Begun** early. Done: offline. Done, too: the morning round and the end of a session. Also done: the page for the parents |
 | 6 | The robot plays all 50 levels in every game | 1 | Done |
 | 7 | The translations, and the voices | For each language, 1 which translates and **another one** which reviews | The translations and their reviews are done, all 13 on 2026-12-30. 👤 A native speaker has still to read each. The voices: women in 8 more languages, done on 2026-12-30; 👤 listen. Chinese, Arabic, Albanian, Hindi and Korean stay without one |
@@ -420,6 +420,7 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Played by the robot, and in Chrome by the computer. 👤 Not tried yet: a child, a real piano, and the microphone
   - 👤 Decide: at the end, feathers lead to the snowy mountain. The story tells it only in world 4: is that too early?
 - [ ] Landscapes, bands and stories of the burrow and the river
+  - A draft of the stories of the burrow: [docs/STORIES.md](docs/STORIES.md). 👤 Decide: the tone, and up to six words in a sentence
 - [ ] The 20 songs of worlds 2 and 3
 - [x] Page for the parents: notes read quickly, notes mixed up, hard phrases
 
