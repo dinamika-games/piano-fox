@@ -4,17 +4,22 @@
 
 import { type Coat, coatOr, PAINTED } from "../game/coat.ts";
 import type { KeptGame } from "../game/keeping.ts";
-import type { Day, Stars } from "../game/stars.ts";
+import { type Day, dayOf, type Stars } from "../game/stars.ts";
 import type { DeviceStorage, GameStorage } from "../hearing/pianostore.ts";
 import type { TimekeeperState } from "../judge/timekeeper.ts";
+import { type PlayedDay, readDays, withSeconds } from "./days.ts";
 import { mergeChildren, portable, withDevice } from "./merge.ts";
-import { type GameName, type Reached, type SublevelName, SUBLEVELS } from "./sublevels.ts";
+import { type NoteRecord, readNotes, type Reading, withReading } from "./notes.ts";
+import { mergeSongs, type OwnSong, readOwnSongs, withHeart } from "./ownsongs.ts";
+import { type Pace, readPaces } from "./paces.ts";
+import { type PhraseRecord, readPhrases } from "./phrases.ts";
+import { type GameName, type Reached, type StopName, STOPS } from "./sublevels.ts";
+import { upgraded, VERSION } from "./versions.ts";
 
 export const PROGRESS_STORAGE_KEY = "piano-fox";
 /** With the time behind it: what could not be read. */
 const ASIDE = `${PROGRESS_STORAGE_KEY}-unreadable-`;
 const APP = "piano-fox";
-const VERSION = 1;
 
 /** A sublevel which was begun, and not yet played to its end. */
 export interface Begun {
@@ -29,9 +34,20 @@ export interface Begun {
 
 export interface LevelProgress {
   stars: Stars;
-  done: Partial<Record<SublevelName, Day>>;
-  begun: Partial<Record<SublevelName, Begun>>;
+  done: Partial<Record<StopName, Day>>;
+  /** By `placeOf`: each game has a place of its own, so nothing is lost when the child chooses the other one. */
+  begun: Partial<Record<Place, Begun>>;
+  /** How quickly it has read here on its last days, for "Goose chase"; missing if it never did. */
+  paces?: Pace[];
+  /** How well each phrase went and when, for the morning round; missing if it was never played, or won before 30 December 2026. */
+  phrases?: PhraseRecord[];
 }
+
+/** That of the first game of a sublevel has the name of the sublevel, as it had when there was only this one. */
+export type Place = StopName | GameName;
+export const placeOf = (name: StopName, game: GameName): Place => (STOPS.find((one) => one.name === name)!.games[0] === game ? name : game);
+/** All places, with the game in it. */
+export const PLACES: readonly { place: Place; name: StopName; game: GameName }[] = STOPS.flatMap(({ name, games }) => games.map((game) => ({ place: placeOf(name, game), name, game })));
 
 export interface Session {
   id: string;
@@ -49,6 +65,16 @@ export interface Session {
   dressed?: number;
   /** How late this child is on this device, for each way to play. */
   time?: Partial<TimekeeperState>;
+  /** An adult has opened all levels up to this one, by `nameOfLevel`. */
+  opened?: string;
+  /** What it has made in "The fox's own song", from the oldest to the newest, mostly at most `MOST_SONGS`; missing if there are none. */
+  songs?: OwnSong[];
+  /** When a morning round was played or skipped last: not twice a day. */
+  morning?: Day;
+  /** How long it has played on its last days; missing if it has not since 30 December 2026. */
+  days?: PlayedDay[];
+  /** How it reads each note; missing if it has read none since then. */
+  notes?: NoteRecord[];
   /** By `nameOfLevel`. */
   levels: Record<string, LevelProgress>;
 }
@@ -75,21 +101,24 @@ export function readName(value: unknown): string | undefined {
 /** E.g., "1-01", as the files of the songs begin. */
 export const nameOfLevel = (world: number, level: number): string => `${world}-${String(level).padStart(2, "0")}`;
 
+const isLevelName = (value: unknown): value is string => typeof value === "string" && /^\d-\d\d$/.test(value);
+
 export const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 export const isDay = (value: unknown): value is Day => typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value);
 const numberOr = (value: unknown, other: number): number => (typeof value === "number" && Number.isFinite(value) ? value : other);
 
 function readLevel(data: unknown): LevelProgress {
-  const { stars, done, begun } = isObject(data) ? data : {};
+  const { stars, done, begun, paces: kept, phrases: played } = isObject(data) ? data : {};
+  const paces = readPaces(kept);
+  const phrases = readPhrases(played);
   const daysOf = <Name extends string>(value: unknown, names: readonly Name[]): Partial<Record<Name, Day>> =>
     Object.fromEntries(names.flatMap((name) => (isObject(value) && isDay(value[name]) ? [[name, value[name]]] : []))) as Partial<Record<Name, Day>>;
-  const level: LevelProgress = { stars: daysOf(stars, ["notes", "beat", "heart"]), done: daysOf(done, SUBLEVELS.map(({ name }) => name)), begun: {} };
-  for (const { name, games } of SUBLEVELS) {
-    const one = isObject(begun) ? begun[name] : undefined;
+  const level: LevelProgress = { stars: daysOf(stars, ["notes", "beat", "heart"]), done: daysOf(done, STOPS.map(({ name }) => name)), begun: {}, ...(paces.length > 0 ? { paces } : {}), ...(phrases.length > 0 ? { phrases } : {}) };
+  for (const { place, game } of PLACES) {
+    const one = isObject(begun) ? begun[place] : undefined;
     if (!isObject(one) || !isDay(one.on) || !isObject(one.state)) continue;
-    const game = games.find((known) => known === one.game);
     // NOTE: What is in the state, the rules themselves check, as only they know what fits to the song.
-    if (game !== undefined) level.begun[name] = { game, on: one.on, ...(one.isWon === true ? { isWon: true } : {}), state: one.state };
+    if (one.game === game) level.begun[place] = { game, on: one.on, ...(one.isWon === true ? { isWon: true } : {}), state: one.state };
   }
   return level;
 }
@@ -102,6 +131,9 @@ export function readSession(data: unknown): Session[] {
   const played = numberOr(data.played, levels.length > 0 ? updated : 0);
   const name = readName(data.name);
   const dressed = numberOr(data.dressed, 0);
+  const songs = readOwnSongs(data.songs);
+  const days = readDays(data.days);
+  const notes = readNotes(data.notes);
   return [{
     id: data.id, created: numberOr(data.created, 0), updated,
     ...(played > 0 ? { played } : {}),
@@ -109,13 +141,26 @@ export function readSession(data: unknown): Session[] {
     ...(isObject(data.coat) ? { coat: coatOr(data.coat, PAINTED) } : {}),
     ...(dressed > 0 ? { dressed } : {}),
     ...(isObject(data.time) ? { time: data.time } : {}),
+    ...(isLevelName(data.opened) ? { opened: data.opened } : {}),
+    ...(songs.length > 0 ? { songs } : {}),
+    ...(isDay(data.morning) ? { morning: data.morning } : {}),
+    ...(days.length > 0 ? { days } : {}),
+    ...(notes.length > 0 ? { notes } : {}),
     levels: Object.fromEntries(levels),
   }];
 }
 
+/** What is stored, in the form of today, but not checked yet; `undefined` if it is not ours. "newer": of a later version of the game. */
+function openProgress(data: unknown): (Record<string, unknown> & { sessions: unknown[] }) | "newer" | undefined {
+  if (!isObject(data) || data.app !== APP || !Array.isArray(data.sessions)) return undefined;
+  const sessions = upgraded(data.sessions, data.version);
+  return Array.isArray(sessions) ? { ...data, version: VERSION, sessions } : sessions;
+}
+
 /** `undefined` if it is not ours, or of a later version, which we would damage. */
-export function readProgress(data: unknown): Progress | undefined {
-  if (!isObject(data) || data.app !== APP || data.version !== VERSION || !Array.isArray(data.sessions)) return undefined;
+export function readProgress(stored: unknown): Progress | undefined {
+  const data = openProgress(stored);
+  if (data === undefined || data === "newer") return undefined;
   const sessions = data.sessions.flatMap(readSession);
   return { app: APP, version: VERSION, last: typeof data.last === "string" ? data.last : (sessions.at(0)?.id ?? ""), sessions };
 }
@@ -146,6 +191,7 @@ export type Look = Pick<Session, "name" | "coat">;
 export class ProgressStore {
   private readonly storage: DeviceStorage & Partial<GameStorage>;
   private readonly now: () => number;
+  private readonly isByAdult: boolean;
   /** Who plays. As long as nobody was chosen: who played last. */
   private child: string | undefined;
   /** The `id` of a child which is not kept yet, so that what is kept elsewhere, as its claps, is found again later. */
@@ -156,11 +202,17 @@ export class ProgressStore {
   private written: string | undefined;
   /** Something could not be read, and was put aside. */
   private hasDamage = false;
+  /** A later version of the game has stored something, and it stays as it is. */
+  private isOld = false;
 
-  /** `storage` is `gameStorage()`, so whatever the browser refuses to keep holds until the page is closed. */
-  constructor(storage: DeviceStorage & Partial<GameStorage>, now: () => number = Date.now) {
+  /**
+   * `storage` is `gameStorage()`, so whatever the browser refuses to keep holds until the page is closed. `isByAdult`: whatever is changed, it does not
+   * count as playing.
+   */
+  constructor(storage: DeviceStorage & Partial<GameStorage>, now: () => number = Date.now, isByAdult = false) {
     this.storage = storage;
     this.now = now;
+    this.isByAdult = isByAdult;
   }
 
   /** All children of this device, always in the same order, so that each finds its fox in the same place. */
@@ -176,6 +228,11 @@ export class ProgressStore {
   /** Since the page was opened, something could not be read. */
   get wasDamaged(): boolean {
     return this.hasDamage;
+  }
+
+  /** A later version of the game was here, as in another tab. What is played on this page is not kept, and an adult should load it anew. */
+  get isOutdated(): boolean {
+    return this.isOld;
   }
 
   /** Whoever plays was deleted meanwhile, in another tab. */
@@ -221,6 +278,35 @@ export class ProgressStore {
     this.save(progress);
   }
 
+  /** For an adult: opens all levels up to this one, and the child goes on there; `undefined`: only what it has opened by playing. What it has begun stays open. */
+  openUpTo(level: string | undefined): void {
+    this.changeWithoutPlaying((session) => {
+      if (level === undefined) delete session.opened;
+      else session.opened = level;
+    });
+  }
+
+  /** For an adult: how much more tolerant the rhythm is, as in `Timekeeper.setWider`. */
+  setWider(wider: number): void {
+    this.changeWithoutPlaying((session) => {
+      session.time = { ...session.time, wider };
+    });
+  }
+
+  /** So long a game went on just now. */
+  addPlayed(seconds: number): void {
+    if (Math.round(seconds) <= 0) return;
+    this.change((session) => {
+      session.days = withSeconds(session.days ?? [], seconds, dayOf(new Date(this.now())));
+    });
+  }
+
+  addReadings(readings: readonly Reading[]): void {
+    this.change((session) => {
+      session.notes = readings.reduce((all, one) => withReading(all, one, dayOf(new Date(this.now()))), session.notes ?? []);
+    });
+  }
+
   /** For good, with all it has reached, also from what was damaged and put aside. */
   remove(id: string): void {
     const progress = this.load(true);
@@ -258,6 +344,13 @@ export class ProgressStore {
 
   /** What was reached by playing. */
   change(what: (session: Session) => void): void {
+    this.changeWithoutPlaying((session) => {
+      what(session);
+      if (!this.isByAdult) session.played = this.now();
+    });
+  }
+
+  private changeWithoutPlaying(what: (session: Session) => void): void {
     const progress = this.load(true);
     let session = this.find(progress);
     if (session === undefined) {
@@ -268,13 +361,32 @@ export class ProgressStore {
     }
     this.child = session.id;
     what(session);
-    session.played = session.updated = this.now();
+    session.updated = this.now();
     progress.last = session.id;
     this.save(progress);
   }
 
   changeLevel(name: string, what: (level: LevelProgress, session: Session) => void): void {
     this.change((session) => what((session.levels[name] ??= { stars: {}, done: {}, begun: {} }), session));
+  }
+
+  /** It has made a song. If there are too many, the oldest one without a heart goes. */
+  addSong(song: Omit<OwnSong, "made">): void {
+    this.change((session) => {
+      session.songs = mergeSongs(session.songs ?? [], [{ made: this.now(), ...song }]);
+    });
+  }
+
+  /** The child gives this song a heart, or takes it away. Returns whether it worked: not all can have one. */
+  setHeart(song: OwnSong, on: boolean): boolean {
+    let isDone = false;
+    this.changeWithoutPlaying((session) => {
+      const { songs = [] } = session;
+      const after = withHeart(songs, song, on, this.now());
+      isDone = after !== songs;
+      if (isDone) session.songs = [...after];
+    });
+    return isDone;
   }
 
   private find({ sessions, last }: Progress): Session | undefined {
@@ -303,7 +415,13 @@ export class ProgressStore {
     if (!toChange && this.seen?.text === text) return this.seen.progress;
     let progress: Progress | undefined;
     try {
-      const data: unknown = JSON.parse(text);
+      const data = openProgress(JSON.parse(text));
+      // Kept where it is, and not put aside: the page of that version is still to find it.
+      if (data === "newer" && this.storage.protect !== undefined) {
+        this.isOld = true;
+        this.storage.protect(PROGRESS_STORAGE_KEY);
+        return empty;
+      }
       progress = readProgress(data);
       if (progress !== undefined && (text === this.written || isWhole(data, progress))) {
         if (!toChange) this.seen = { text, progress };
@@ -361,14 +479,14 @@ function withoutChild(text: string, { id, name }: Session): string | undefined {
 const withoutGaps = ({ name, coat }: Look): Look => ({ ...(name === undefined ? {} : { name }), ...(coat === undefined ? {} : { coat }) });
 
 /** Where to go on, for `openGame`; `undefined`: from the beginning. A concert which was won waits only for its band, and only today. */
-export function goesOnAt({ begun }: LevelProgress, name: SublevelName, game: GameName, today: Day): Begun["state"] | undefined {
-  const one = begun[name];
-  return one === undefined || one.game !== game || (one.isWon === true && one.on !== today) ? undefined : one.state;
+export function goesOnAt({ begun }: LevelProgress, name: StopName, game: GameName, today: Day): Begun["state"] | undefined {
+  const one = begun[placeOf(name, game)];
+  return one === undefined || (one.isWon === true && one.on !== today) ? undefined : one.state;
 }
 
-/** How much of a sublevel is won, from 0 to 1, for the ring around its picture; `undefined` if it is not begun. */
-export function shareOf({ begun }: LevelProgress, name: SublevelName): number | undefined {
-  const { isWon, state } = begun[name] ?? {};
+/** How much of a game is won, from 0 to 1, for the ring around its picture; `undefined` if it is not begun. Without `game`: the first one of the sublevel. */
+export function shareOf({ begun }: LevelProgress, name: StopName, game?: GameName): number | undefined {
+  const { isWon, state } = begun[game === undefined ? name : placeOf(name, game)] ?? {};
   const { won, of } = state?.progress ?? {};
   if (isWon === true || typeof won !== "number" || typeof of !== "number" || !(won > 0) || !(of > 0)) return undefined;
   return Math.min(1, won / of);

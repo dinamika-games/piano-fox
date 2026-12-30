@@ -1,0 +1,40 @@
+%abc-2.1
+X:201
+T:Summ, summ, summ
+T:Buzz, Buzz, Buzz
+C:Trad.
+O:Bohemia
+B:Friederike Merck and Fritz Volbach, Unser Liederbuch, vol. 2 (Mainz: B. Schott's Söhne, 1902), p. 31
+B:Jos. Mauder, Jugendklang: Alte deutsche Kinderlieder (München and Esslingen: J. F. Schreiber, 1922), p. 23
+F:https://archive.org/details/unserliederbuchd02merc/page/n34
+F:https://archive.org/details/jugendklang-alte-deutsche-kinderlieder/page/n24
+S:Both pages were looked at as scans on 2026-12-30, and compared note by note. They have
++:the same tones and the same rhythm, in 2/4, the one in G major, the other in D major.
+N:Ours has all their tones in the same order, in C major. Each note and each rest is
++:written twice as long, so that there are no eighths; nothing else is changed. The hand
++:lies on C to G and does not move. Two new notes come at a time: G F E first, then D and
++:C.
+H:The edition of 1922 calls it a folk tune ("Volksweise"). The words are by A. H. Hoffmann
++:von Fallersleben (1798-1874). That the tune is from Bohemia is what is commonly told; we
++:saw no old proof.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 2
+%%piano-fox:level 1
+%%piano-fox:slow-tempo 80
+M:4/4
+L:1/4
+Q:1/4=100
+V:LH clef=bass
+K:C
+% Summ, summ, summ!
+[V:LH] !1!G,2 !2!F,2 | !3!E,2 z2 |
+% Bienchen, summ herum!
+[V:LH] !4!D, !3!E, !2!F, !4!D, | !5!C,2 z2 |
+% Ei, wir tun dir nichts zuleide,
+[V:LH] !3!E, !2!F, !1!G, !3!E, | !4!D, !3!E, !2!F, !4!D, |
+% flieg nur aus in Wald und Heide!
+[V:LH] !3!E, !2!F, !1!G, !3!E, | !4!D, !3!E, !2!F, !4!D, |
+% Summ, summ, summ!
+[V:LH] !1!G,2 !2!F,2 | !3!E,2 z2 |
+% Bienchen, summ herum!
+[V:LH] !4!D, !3!E, !2!F, !4!D, | !5!C,2 z2 |]

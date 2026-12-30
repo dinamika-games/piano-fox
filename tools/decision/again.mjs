@@ -49,6 +49,8 @@ const HANDS = {
   right: { right: 52.4, "some keys": 43.3, unclear: 0.4, octave: 0.1, "other key": 0.6 },
   missing: { right: 0.4, "some keys": 94.3, unclear: 0.4, "other key": 1.6 },
 };
+/** Of two keys, the upper one is missed so often, if any: its tone hides among the partials of the lower one. Counted with the chords of worlds 4 and 5. */
+const UPPER_MISSED = 0.75;
 
 function draw(shares, random) {
   let left = 100 * random();
@@ -57,14 +59,14 @@ function draw(shares, random) {
 }
 
 /** What is told of one strike: keys with a certainty, or something unclear. */
-function heard(result, [key, ...others], seconds) {
+function heard(result, [key, ...others], seconds, random) {
   const strike = (what, certainty) => ({ played: { what, seconds, certainty, source: "microphone" } });
   switch (result) {
     case "right": return [key, ...others].map((one) => strike(one, 0.99));
     case "wrong": return [strike(key + 1, 0.95)];
     case "other key": return [strike(key + 1, 0.6)];
     case "octave": return [strike(key + 12, 0.95)];
-    case "some keys": return [strike(key, 0.99)];
+    case "some keys": return [strike(random() < UPPER_MISSED ? others[0] : key, 0.99)];
     case "unclear": return [{ unclear: seconds }];
     case "talking": return [-0.15, 0, 0.15].map((later) => ({ unclear: seconds + later }));
     default: return [];
@@ -81,7 +83,13 @@ function attempt(one, { ear, does, random, noise = 0, hear = () => {} }) {
       const { notes, length } = passage;
       for (const note of notes) {
         const plays = does(note);
-        if (plays !== undefined) heard(draw(ear[plays], random), note.keys, news.beat.secondsAt(note.start)).forEach(add);
+        const at = news.beat.secondsAt(note.start);
+        // Of a chord, only the keys of one hand: that is all there is to hear.
+        if (plays === "upper" || plays === "lower") {
+          const result = draw(ear.missing, random);
+          const [upper, lower] = [Math.max(...note.keys), Math.min(...note.keys)];
+          heard(result === "some keys" ? "right" : result, result === "some keys" ? [plays === "upper" ? upper : lower] : note.keys, at, random).forEach(add);
+        } else if (plays !== undefined) heard(draw(ear[plays], random), note.keys, at, random).forEach(add);
       }
       for (let at = 0; at < length * BEAT; at += 0.05) if (random() < (noise / 60) * 0.05) judge.addUnclear(news.beat.start + at);
     }
@@ -195,13 +203,19 @@ const wrong = (options) => Object.entries(CHILDREN_WHO_ERR).map(([name, child]) 
 table("A wrong phrase: it is won before a mistake is counted", ["What the child does", ...NAMES], wrong({}));
 table("The same, while something unclear sounds 27 times a minute", ["What the child does", ...NAMES], wrong({ noise: 27 }));
 
+const oneOf = (random) => (random() < 0.5 ? "upper" : "lower");
 const chords = {
   "All right": undefined,
-  "Leaves one hand out at the third note, each time": () => ({ index }) => (index === 2 ? "missing" : "right"),
+  "Leaves the left hand out at the third note, each time": () => ({ index }) => (index === 2 ? "upper" : "right"),
+  "Leaves one hand out at the third note, now this one, now that one": (_, random) => ({ index }) => (index === 2 ? oneOf(random) : "right"),
   "Leaves one hand out somewhere, each time at another note": (_, random) => {
     const at = Math.floor(8 * random());
-    return ({ index }) => (index === at ? "missing" : "right");
+    return ({ index }) => (index === at ? oneOf(random) : "right");
   },
+  "Leaves one hand out at every second note": (_, random) => ({ index }) => (index % 2 === 1 ? oneOf(random) : "right"),
+  "Plays only the right hand": () => () => "upper",
+  "Plays one hand in one try, the other one in the next": (k) => () => (k % 2 === 0 ? "upper" : "lower"),
+  "Plays either hand at each note, never both": (_, random) => () => oneOf(random),
 };
 table(
   "Eight times two keys: it is won before a mistake is counted, and in brackets the tries until either, 40 at most",

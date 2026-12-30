@@ -8,6 +8,7 @@ import { type Part, type RulesChoice, rulesOf } from "../src/game/rules.ts";
 import type { Played } from "../src/input/played.ts";
 import { passageOfKeys } from "../src/judge/passage.ts";
 import { Timekeeper } from "../src/judge/timekeeper.ts";
+import { pieceOf } from "../src/progress/morning.ts";
 import { Air } from "../src/sound/air.ts";
 import { madeUpSong, SONGS } from "./game.ts";
 
@@ -22,6 +23,7 @@ const CHOICES: Record<RulesChoice["kind"], RulesChoice> = {
   ear: EAR,
   free: { kind: "free", seconds: 10 },
   listen: { kind: "listen", song: SONG },
+  morning: { kind: "morning", pieces: [pieceOf(SONG, 0), pieceOf(SONGS["in 6/8"], 1)] },
 };
 type Ask = GameEvent & { what: "ask" };
 

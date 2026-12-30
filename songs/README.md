@@ -1,6 +1,6 @@
 # How to write a song
 
-Each song of Piano Fox is one text file in this directory, e.g., `1-01-hot-cross-buns.abc`: the world, the level, and the title.
+Each song of Piano Fox is one text file in this directory, e.g., `1-01-hot-cross-buns.abc`: the world, the level, and the title. Apostrophes are left out: "d'Avignon" is `davignon`.
 You need to know music, but no programming: the game finds the file by its name. To see your song as the game draws it, choose it in `notes.html`; to hear it, in `sounds.html` (`npm run dev`). The file is in [ABC notation](https://abcnotation.com/learn), so other ABC programs can open it too: paste it into an [online editor](https://editor.drawthedots.com/) to see and hear it.
 
 We use only a part of ABC, described below, and we are strict: **what the game does not understand is an error, with the file, the line and the column**, e.g.
@@ -91,7 +91,8 @@ We may use a melody if all who wrote it died over 70 years ago, or if it is trad
 
 * The line begins with the hand: `[V:RH]` or `[V:LH]`.
 * With two hands, each phrase has two lines, first the right hand, then the left one. Both must have the same bar lines and the same length. The hand which does not play has rests.
-* A line may begin and end in the middle of a bar, for songs with an upbeat: the end of the first phrase and the upbeat of the second one make a full bar.
+* A line may begin and end in the middle of a bar, for songs with an upbeat: the end of the first phrase and the upbeat of the second one make a full bar. A line which ends in the middle of a bar has **no** `|` at its end.
+* A song which begins with a full bar also ends with one, even if later phrases have upbeats.
 * If a line gets too long, end it with `\`, and go on in the next line, *without* the hand at its beginning:
 
   ```
@@ -126,7 +127,7 @@ We may use a melody if all who wrote it died over 70 years ago, or if it is trad
 * **Fingers:** a note which is held by a tie gets no finger, as it is not struck again.
 * **Accidentals must be clear.** If the same letter comes again in the same bar in another octave, or after the line has changed, write `^`, `_` or `=` there too; the game asks for it.
 * **Lengths:** if no single note is so long, as five eighths, write two with a tie.
-* **Dynamics** stand before the note: `!pp! !p! !mp! !mf! !f! !ff! !sfz!`. `!<(!` begins a crescendo and `!<)!` ends it; `!>(!` and `!>)!` do the same for a decrescendo. Also `!>!` (accent), `!tenuto!` and `!fermata!`. The game shows them, but does not judge them.
+* **Dynamics** stand before the note: `!pp! !p! !mp! !mf! !f! !ff! !sfz!`. `!<(!` begins a crescendo and `!<)!` ends it; `!>(!` and `!>)!` do the same for a decrescendo. Also `!>!` (accent), `!tenuto!` and `!fermata!`. The game shows them and plays them, moderately ([docs/SOUNDS.md](../docs/SOUNDS.md)), but does not judge them.
 
 ## Bars and repeats
 

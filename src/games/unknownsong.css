@@ -1,0 +1,240 @@
+/* "The unknown song", see `unknownsong.ts`. What all cases have in common: `detective.css`. */
+
+.tunes-cards,
+.tunes-feast {
+  position: absolute;
+  inset: 0;
+}
+
+.tunes-hidden :is(.tunes-choice, .tunes-take) {
+  display: none;
+}
+
+.tunes-card {
+  border: 3px solid #4a3222;
+  border-radius: 16%;
+  background: #fffdf6;
+}
+
+.tunes-card:disabled,
+.tunes-take:disabled {
+  color: inherit;
+  opacity: 1;
+  cursor: default;
+}
+
+.tune-picture {
+  position: absolute;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+  overflow: visible;
+  fill: none;
+  stroke: #4a3222;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The song has lost its picture. */
+.tunes-card.tunes-lost {
+  border-style: dashed;
+  background: #fffdf6;
+}
+
+/* This one was tapped, and its song sounds. */
+.tunes-card:is(.tunes-front, .tunes-true) {
+  background: #ffe9a6;
+  box-shadow: 0 0 0 4px #a55a00;
+}
+
+/* Only one of the signs is there at a time. */
+.tunes-card :is(.case-again, .case-waves),
+.case-sounds .tunes-card .case-waves,
+.tunes-card :is(.tunes-tick, .tunes-sign-mask) {
+  display: none;
+}
+
+.tunes-front:not(.tunes-speaks, .tunes-true) .case-again,
+.case-sounds .tunes-card.tunes-speaks .case-waves,
+.tunes-true .tunes-tick,
+.tunes-gone .tunes-sign-mask {
+  display: block;
+}
+
+/* Only what sounds hops. */
+.case-sounds .tunes-speaks .tune-picture {
+  animation: case-plays 0.5s ease-in-out infinite alternate;
+}
+
+.tunes-tick {
+  fill: none;
+  stroke: #4a3222;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tunes-card .tunes-tick {
+  position: absolute;
+  right: -10%;
+  bottom: -8%;
+  width: 46%;
+  height: 46%;
+  border: 2px solid #4a3222;
+  border-radius: 50%;
+  background: #fffdf6;
+}
+
+/* That is the answer. */
+.tunes-take {
+  background: #cfe8b9;
+}
+
+.tunes-take .tunes-tick {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+}
+
+.tunes-take:disabled {
+  border-style: dashed;
+  background: rgb(255 253 246 / 0.6);
+}
+
+.tunes-take:disabled .tunes-tick {
+  opacity: 0.3;
+}
+
+.tunes-sign-mask {
+  position: absolute;
+  inset: auto 4% 4% auto;
+  width: 92%;
+  height: 92%;
+}
+
+.tunes-card.tunes-gone {
+  border-style: dashed;
+  background: rgb(255 253 246 / 0.6);
+}
+
+.tunes-gone .tune-picture {
+  opacity: 0.2;
+}
+
+.tunes-asks,
+.tunes-calls {
+  animation: tunes-asks 2.4s ease-in-out infinite;
+}
+
+.tunes-asks:nth-child(3) {
+  animation-delay: 0.35s;
+}
+
+.tunes-asks:nth-child(4) {
+  animation-delay: 0.7s;
+}
+
+@keyframes tunes-asks {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+
+  15% {
+    transform: translateY(-8%);
+  }
+}
+
+/* The child has played, but the pictures are to be tapped. */
+.tunes-shakes .tunes-choice {
+  animation: tunes-shakes 0.5s ease-in-out;
+}
+
+@keyframes tunes-shakes {
+  30% {
+    transform: translateY(-10px);
+  }
+
+  70% {
+    transform: translateY(-5px);
+  }
+}
+
+/* The end: all are together. */
+.tunes-over :is(.tunes-cards, .case-seats, .case-thieves) {
+  display: none;
+}
+
+.tunes-string {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: #4a3222;
+  stroke-width: 3;
+}
+
+.tunes-hangs {
+  position: absolute;
+  transform-origin: 50% 0;
+  animation: tunes-hangs 2.6s ease-in-out infinite alternate;
+}
+
+.tunes-hangs:nth-child(odd) {
+  animation-delay: -1.3s;
+}
+
+@keyframes tunes-hangs {
+  from {
+    transform: rotate(-2.5deg);
+  }
+
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+.tunes-friend,
+.tunes-tone {
+  animation: tunes-glad 0.45s ease-out infinite alternate;
+}
+
+.tunes-tone {
+  position: absolute;
+  overflow: visible;
+}
+
+@keyframes tunes-glad {
+  to {
+    transform: translateY(-14%);
+  }
+}
+
+.tunes-mask {
+  animation: tunes-mask 0.7s ease-in var(--unmasked) both;
+}
+
+@keyframes tunes-mask {
+  to {
+    transform: translate(0.5px, 1.6px) rotate(70deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tunes-asks,
+  .tunes-calls,
+  .tunes-shakes .tunes-choice,
+  .case-sounds .tunes-speaks .tune-picture,
+  .tunes-hangs,
+  .tunes-friend,
+  .tunes-tone {
+    animation: none;
+  }
+
+  .tunes-mask {
+    display: none;
+  }
+}

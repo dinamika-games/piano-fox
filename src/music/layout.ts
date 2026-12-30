@@ -17,6 +17,8 @@ import type { Song } from "./song.ts";
 export const SMALLEST = 12;
 /** Children read larger print, so we would rather have at least this. */
 export const COMFORTABLE = 15;
+/** Where nothing else helps, the notes get smaller than that, but never less than this. */
+const LEAST = 9;
 /** Larger notes would only take space from the landscape and from the bars to come. */
 const LARGEST = 24;
 
@@ -125,6 +127,11 @@ export interface LayoutOptions {
   device: Device;
   width: number;
   height: number;
+  /**
+   * There are keys to be tapped below, so little is left for two staffs: they get no more than what is drawn needs. The fox stands lower, and
+   * the notes stay as large as without the keys, or nearly so.
+   */
+  tight?: boolean;
 }
 
 /** The fox stands on the upper notes, and jumps. */
@@ -134,23 +141,18 @@ const COLUMN_GAP = 16;
 
 /** Tries all sizes and arrangements, and takes the one which `worthOf` likes best. */
 export function planLayout(song: Song, options: LayoutOptions): Layout {
-  const { phrases, device, rhythm, room } = options;
+  const { phrases, device, rhythm, room, tight = false } = options;
   const { written } = song;
   const both = rhythm === undefined && written.hands.length === 2;
   const rows = device === "tall" ? (both ? 3 : 4) : both ? 1 : 2;
   const shown = [...new Set(phrases.map((phrase) => song.phrases[phrase].written))];
-  const bars = shown.map((phrase) => barsOf(written, phrase).length);
 
-  const planWith = (fingers: boolean, fox = true): Layout | undefined => {
-    const needs = { fingers, rhythm, room, fox };
+  const planWith = (fingers: boolean, fox = true, smallest = SMALLEST): Layout | undefined => {
+    const needs = { fingers, rhythm, room, fox: fox && !tight, tight };
     // For each phrase, how it can be broken: from the fewest lines to one for each bar.
-    const breaks = shown.map((phrase, i) =>
-      Array.from({ length: bars[i] }, (_, n) => linesOf(written, [phrase], bars[i] - n))
-        .filter((lines, n, all) => lines.length !== all[n - 1]?.length)
-        .map((lines) => ({ lines, need: extentOfAll(lines.map((line) => extentOf(written, line, needs))) })),
-    );
+    const breaks = shown.map((phrase) => waysOf(written, phrase, needs));
     let best: { layout: Layout; worth: number } | undefined;
-    for (let lineDistance = LARGEST; lineDistance >= SMALLEST; lineDistance--) {
+    for (let lineDistance = LARGEST; lineDistance >= smallest; lineDistance--) {
       for (const [across, down] of [...Array.from({ length: rows }, (_, i) => [1, i + 1]), [2, 1]]) {
         const slotWidth = (options.width - (across - 1) * COLUMN_GAP) / across;
         const fitting = breaks.map((ways) => ways.find(({ need }) => need.width * lineDistance <= slotWidth));
@@ -159,7 +161,7 @@ export function planLayout(song: Song, options: LayoutOptions): Layout {
         const need = extentOfAll(parts.map((part) => part.need));
         const lines = parts.flatMap((part) => part.lines);
         // An empty slot is wasted.
-        if (lines.length < across * down) continue;
+        if (lines.length < across * down || down * heightFor(need) * lineDistance > options.height) continue;
         const layout = place(lines, need, { lineDistance, across, down, fingers });
         if (layout.tooLarge) continue;
         const worth = worthOf(layout, shown.length, across, device === "tall" ? down : 1, (down * layout.slotHeight) / options.height);
@@ -169,11 +171,13 @@ export function planLayout(song: Song, options: LayoutOptions): Layout {
     return best?.layout;
   };
 
+  /** Of one line, in distances of the lines. */
+  const heightFor = (need: Extent) => need.above + (both ? 8 + need.gap : rhythm === undefined ? 4 : 0) + need.below;
+
   const place = (lines: MusicLine[], need: Extent, how: { lineDistance: number; across: number; down: number; fingers: boolean }): Layout => {
     const { lineDistance, across, down, fingers } = how;
     const slotWidth = (options.width - (across - 1) * COLUMN_GAP) / across;
-    const staffs = both ? 8 + need.gap : rhythm === undefined ? 4 : 0;
-    const slotHeight = (need.above + staffs + need.below) * lineDistance;
+    const slotHeight = heightFor(need) * lineDistance;
     const free = Math.max(0, options.height - down * slotHeight) / down;
     const slots = Array.from({ length: across * down }, (_, i) => ({
       x: (i % across) * (slotWidth + COLUMN_GAP),
@@ -190,11 +194,34 @@ export function planLayout(song: Song, options: LayoutOptions): Layout {
   };
 
   // If need be, first the fingers go, then the room above for the fox. The notes stay large.
-  const layout = planWith(options.fingers) ?? (options.fingers ? planWith(false) : undefined) ?? planWith(false, false);
+  const layout = planWith(options.fingers) ?? (options.fingers ? planWith(false) : undefined) ?? planWith(false, false) ??
+    // Above the keys, whole lines which are a little small are easier than single bars.
+    (tight ? (planWith(false, false, LEAST + 1) ?? planWith(false, false, LEAST)) : undefined);
   if (layout !== undefined) return layout;
   const lines = linesOf(written, shown, 1);
-  const need = extentOfAll(lines.map((line) => extentOf(written, line, { fingers: false, rhythm, fox: false })));
-  return place(lines, need, { lineDistance: SMALLEST, across: 1, down: 1, fingers: false });
+  const need = extentOfAll(lines.map((line) => extentOf(written, line, { fingers: false, rhythm, fox: false, tight })));
+  // NOTE: Rather a little too small than cut off: some bars of world 5, on a phone sideways below the bars of the browser.
+  const lineDistance = Math.max(LEAST, Math.min(SMALLEST, options.height / heightFor(need), options.width / need.width));
+  return { ...place(lines, need, { lineDistance, across: 1, down: 1, fingers: false }), tooLarge: true };
+}
+
+/** How a phrase can be broken into lines, with what these need. It is asked for at each size of the screen, and takes long. */
+type Way = { lines: MusicLine[]; need: Extent };
+const known = new WeakMap<WrittenSong, Map<string, Way[]>>();
+
+function waysOf(written: WrittenSong, phrase: number, needs: Needs): Way[] {
+  const ways = known.get(written) ?? new Map<string, Way[]>();
+  known.set(written, ways);
+  const name = JSON.stringify([phrase, needs]);
+  let own = ways.get(name);
+  if (own === undefined) {
+    const bars = barsOf(written, phrase).length;
+    own = Array.from({ length: bars }, (_, n) => linesOf(written, [phrase], bars - n))
+      .filter((lines, n, all) => lines.length !== all[n - 1]?.length)
+      .map((lines) => ({ lines, need: extentOfAll(lines.map((line) => extentOf(written, line, needs))) }));
+    ways.set(name, own);
+  }
+  return own;
 }
 
 /** Our taste, in points: how good it is to read, and what is left for the landscape. */
@@ -284,6 +311,8 @@ interface Needs {
   room?: Room;
   /** Whether there shall be room for the fox above the staff, and for `room`. Default: yes. */
   fox?: boolean;
+  /** As in `LayoutOptions`. */
+  tight?: boolean;
 }
 
 function extentOfAll(extents: readonly Extent[]): Extent {
@@ -305,6 +334,10 @@ const DYNAMICS = 4;
 /** An accidental, and a note next to its neighbour in a chord. */
 const ACCIDENTAL = 1.9;
 const SECOND = 1.8;
+/** So much less the fingers above and below the notes really take than we leave for them. */
+const SPARE = 0.8;
+/** From the middle of a head to the farthest part of its tie. */
+const TIE = 2;
 /** Where an ending begins, with its bracket. */
 const ENDING = 5.5;
 
@@ -312,7 +345,7 @@ const ENDING = 5.5;
  * How much space a line needs so that it is easy to read: more than abcjs would put up with.
  * Estimated, as it can be measured only after drawing. Above all, it must not be too little.
  */
-export function extentOf(written: WrittenSong, line: MusicLine, { fingers, rhythm, room, fox = true }: Needs): Extent {
+export function extentOf(written: WrittenSong, line: MusicLine, { fingers, rhythm, room, fox = true, tight = false }: Needs): Extent {
   const hands = rhythm === undefined ? written.hands : written.hands.filter(({ hand }) => hand === rhythm);
   const parts = hands.map(({ hand }) => barsOf(written, line.phrase, hand).slice(line.from, line.to).flat());
   let width = PADDING + CLEF + METER;
@@ -324,7 +357,7 @@ export function extentOf(written: WrittenSong, line: MusicLine, { fingers, rhyth
     return { width, above: Math.max(above, fox ? (room?.above ?? 0) : 0), below: Math.max(below, fox ? (room?.below ?? 0) : 0), gap: 0 };
   }
 
-  const [first, second] = hands.map(({ hand, clef }, i) => heightsOf(parts[i], hand, clef === "treble" ? 30 : 18, fingers));
+  const [first, second] = hands.map(({ hand, clef }, i) => heightsOf(parts[i], hand, clef === "treble" ? 30 : 18, fingers, tight));
   return {
     width,
     above: fox ? Math.max(FOX, first.above) : first.above,
@@ -364,7 +397,7 @@ function widthOf(parts: readonly WrittenItem[][], rhythm: boolean): number {
 }
 
 /** `bottom` is the height of the lowest line of the staff, as in `heightOf`. */
-function heightsOf(items: readonly WrittenItem[], hand: Hand, bottom: number, fingers: boolean): { above: number; below: number } {
+function heightsOf(items: readonly WrittenItem[], hand: Hand, bottom: number, fingers: boolean, tight: boolean): { above: number; below: number } {
   let above = 0;
   let below = 0;
   let mostFingers = 0;
@@ -384,6 +417,7 @@ function heightsOf(items: readonly WrittenItem[], hand: Hand, bottom: number, fi
     const [low, high] = [Math.min(...heights), Math.max(...heights)];
     above = Math.max(above, high + 0.5 - 4);
     below = Math.max(below, 0.5 - low);
+    if (item.notes.some(({ tied }) => tied)) [above, below] = [Math.max(above, high + TIE - 4), Math.max(below, TIE - low)];
     beam.push({ low, high });
     if (item.beamed) continue;
     // The stems of a beam all go the same way, up if the notes are low. Near the middle, we
@@ -397,7 +431,7 @@ function heightsOf(items: readonly WrittenItem[], hand: Hand, bottom: number, fi
     beam = [];
   }
   if (endings) marks = Math.max(marks, 3.2);
-  const fingerHeight = fingers && mostFingers > 0 ? 1.2 + 2.4 * mostFingers : 0;
+  const fingerHeight = fingers && mostFingers > 0 ? 1.2 + 2.4 * mostFingers - (tight ? SPARE : 0) : 0;
   // Fingers of the right hand are above, those of the left one below.
   above += Math.max(marks, hand === "right" ? fingerHeight : 0);
   if (hand === "left") below += fingerHeight;

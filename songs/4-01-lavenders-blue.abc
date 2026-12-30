@@ -1,0 +1,36 @@
+%abc-2.1
+X:401
+T:Lavender's Blue
+T:Lavender's Blue, Dilly Dilly
+C:Trad.
+O:England
+B:Walter Crane, The Baby's Opera (London and New York: Frederick Warne and Co., no year in the
++:book, about 1900 according to the library), p. 17
+F:https://archive.org/details/babyquotsopera00cran/page/n20
+S:The page was looked at as a scan on 2026-12-30, and the melody was compared tone by tone. It is
++:in G major and 3/8 there. Ours is in C major, and each note is written twice as long, in 3/4.
++:Tones and rhythm are the same in all eight bars; the lower second voice at the end is left out.
+N:The left hand is ours: it strikes one key in a phrase and holds it, with ties, which are new here.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 4
+%%piano-fox:level 1
+%%piano-fox:slow-tempo 72
+M:3/4
+L:1/4
+Q:1/4=100
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:C
+% Lavender's blue, dilly dilly,
+[V:RH] !1!C !5!G !5!G | !5!G !4!F/!3!E/ !2!D/!1!C/ |
+[V:LH] !5!C,3-        | C,3                      |
+% lavender's green.
+[V:RH] !1!C !5!A !5!A | !5!A3 |
+[V:LH] !2!F,3-        | F,3   |
+% When I am king, dilly dilly,
+[V:RH] !1!C !5!G !5!G | !5!G !4!F/!3!E/ !2!D/!1!C/ |
+[V:LH] !5!C,3-        | C,3                      |
+% you shall be queen.
+[V:RH] !4!F !3!E !2!D | !1!C3 |]
+[V:LH] !1!G,3         | !5!C,3 |]

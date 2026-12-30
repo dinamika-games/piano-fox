@@ -32,7 +32,7 @@ export interface NoteVerdict {
   timing?: Timing;
   /**
    * With a beat, for a strike which belongs to a note: from this, `Timekeeper` learns. None from the first
-   * "hesitated" on, as the beat then follows the child, and says nothing of a delay.
+   * "hesitated" on, nor where the child is alone with the beat: it then follows the child, and says nothing of a delay.
    */
   strike?: Strike;
   /** For "not sure": what we know of it, for the advice. */
@@ -62,6 +62,8 @@ export interface Ending {
   played: readonly Played[];
   /** What was struck before this moment belongs to this try: good for the start of the next one. */
   until: number;
+  /** Only in `whichone.ts`: which of the cards was clapped. */
+  chosen?: number;
 }
 
 /** What happened, and what is to be shown, played or asked next. */

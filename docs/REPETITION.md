@@ -7,7 +7,7 @@ What happens when a tone is missed ([DESIGN.md](../DESIGN.md), section 4), above
 | Songs, phrase by phrase, and the concert | `Repetition` | `src/judge/repetition.ts` |
 | The games of the beat, clapped | `RhythmRepetition` | `src/judge/rhythm.ts` |
 | What these two have in common: the stages, the halves, the offers | `Ladder` | `src/judge/ladder.ts` |
-| Reading and ear games | `Rounds` | `src/judge/rounds.ts`; for *Hide and seek* [`drawncalls.ts`](#calls-drawn-by-lot) |
+| Reading and ear games | `Rounds` | `src/judge/rounds.ts`; for *Hide and seek* [`drawncalls.ts`](#calls-drawn-by-lot), for [*Fox detective*](GAMES.md#fox-detective) `cases.ts`, and for its clapped case `clappedcases.ts`, for the one with three witnesses `lineups.ts` |
 | Why we are not sure, for the advice | `doubt.ts`: `whyOf`, `Trouble`; the words in `TROUBLE_TEXTS` | `src/judge/doubt.ts`, `src/texts.ts` |
 | How far the heard tone was from the right one | `distanceOf(verdict, song.written)` | `src/judge/distance.ts` |
 
@@ -291,9 +291,14 @@ Several ways were compared with `node tools/decision/again.mjs 1000`: made-up ch
 
 | What the child does | the phrase again | only this tone | only this tone, if nothing tells against it | each tone once | ours |
 |---|---|---|---|---|---|
-| All right | 6.5% (13.8) | 73% (1.0) | 72% (1.0) | 34% (2.6) | 75% (6.3) |
-| Leaves one hand out at the third note, each time | 0 (16.6) | 73% (1.0) | 72% (1.0) | 1.0% (3.9) | 3.0% (14.2) |
-| Leaves one hand out somewhere, each time at another note | 0 (15.7) | 73% (1.0) | 73% (1.0) | 28% (2.7) | 65% (7.0) |
+| All right | 5.5% (12.2) | 74% (1.0) | 74% (1.0) | 40% (2.7) | 79% (6.0) |
+| Leaves the left hand out at the third note, each time | 0 (14.7) | 75% (1.0) | 74% (1.0) | 1.0% (4.4) | 3.5% (16.2) |
+| Leaves one hand out at the third note, now this one, now that one | 0 (14.7) | 77% (1.0) | 76% (1.1) | 0 (4.2) | 3.5% (15.5) |
+| Leaves one hand out somewhere, each time at another note | 0 (15.6) | 75% (1.0) | 74% (1.0) | 34% (2.9) | 75% (7.3) |
+| Leaves one hand out at every second note | 0 (16.0) | 76% (1.0) | 73% (1.1) | 0 (4.1) | 0 (16.2) |
+| Plays only the right hand | 0 (23.2) | 72% (1.0) | 69% (1.1) | 0 (3.8) | 0 (15.6) |
+| Plays one hand in one try, the other one in the next | 0 (23.2) | 72% (1.0) | 69% (1.1) | 0 (3.8) | 0 (15.6) |
+| Plays either hand at each note, never both | 0 (23.5) | 77% (1.0) | 73% (1.1) | 0 (4.4) | 0 (16.3) |
 
 * **"Only this tone" is out of the question:** more than one in four phrases with a wrong tone would pass. If nothing tells against it, it is about one in 45, but while something else sounds, more than one in four phrases with a tone left out. And it saves hardly a try, as such doubts are rare.
 * **"Each tone once" for all doubts** lets through whoever plays another tone wrong each time. As we stop where another key was heard, ours does so no more often than before.
@@ -301,7 +306,25 @@ Several ways were compared with `node tools/decision/again.mjs 1000`: made-up ch
 * **Who errs only once, or every second time,** soon plays it right once and has then won it, as before.
 * **Whoever plays only the softest tones** still gets mistakes counted, though later. No rule can help there: at each second or third tone, nothing is heard. The game says so from the first time on. If the recordings show that children play so softly, the sound has to be made louder ([TUNING.md](TUNING.md)).
 * **With two hands,** the old rule hardly ever let a right phrase through: eight chords, of which almost every second one is not clear, are all clear at once in one of about 180 tries. Now what was clear is collected. It still takes about six tries, with an offer in between, so this does not replace a better way to hear chords before world 4.
-* **The price:** a chord with a key left out sounds to us like a right one which was not clear. Whoever leaves out one hand at another chord each time wins in the end, as each chord was complete in some other try; whoever always leaves it out at the same one hardly ever does. For single tones, that happens only while something else sounds. To be decided anew once chords are heard better.
+* **The price:** a chord with a key left out sounds to us like a right one which was not clear. Whoever leaves out one hand at another chord each time wins in the end, as each chord was complete in some other try; whoever always leaves it out at the same one hardly ever does. For single tones, that happens only while something else sounds. See [below](#two-hands).
+
+#### Two hands
+
+Before world 4, we looked for a rule by which nobody wins who leaves out one hand at another chord each time. **We keep the rule as it is**: each chord has to be heard whole, in one of the tries. (All with made-up children, 200 for each number, so differences of some percent mean nothing.)
+
+* **The hearing cannot tell them apart.** Of right chords, 43 of 100 lack a key on the held-out pianos. One more or less in a phrase of eight is lost in that.
+* **Tried and refused: collect key by key**, so that a chord counts once each of its keys was heard in some try. Right playing would win in 4.7 to 5.6 tries instead of 6.0. But whoever leaves out one hand at the third note, now this one, now that one, would win in 39 to 79 of 100 cases instead of 3.5, though the hands never played that note together.
+* **What helps instead:** each hand plays its phrase alone first ([GAMES.md](GAMES.md#songs-with-both-hands)), so nobody comes to both hands without knowing the notes of each. And with a digital piano, a key left out is certain, and a mistake.
+
+How long a right player needs until each chord of a phrase was clear once, computed from how often each chord of the songs was heard ([DECISION.md](DECISION.md#the-low-tones-and-the-chords-of-worlds-4-and-5)); the median for the four pianos:
+
+| | Tries, as it is | If a key an octave, a twelfth or two octaves above another one were believed |
+|---|---|---|
+| World 4 | 2.3 to 3.8 | 1.6 to 2.6 |
+| World 5 | 3.6 to 9.5 | 2.4 to 5.2 |
+
+* **World 4 can be played by the microphone, world 5 hardly.** Every tenth phrase of world 5 takes 11 tries or more. Each chord was only struck three times there, so the numbers are rough.
+* **To be decided by a person:** the last column would let through whoever leaves out just these keys. Or world 5 is meant for a digital piano.
 
 **What this does not show:** the tones come from four recorded pianos, no child was measured, and a child who plays softly does so for the whole phrase. The children here play in time and do not learn.
 
@@ -438,7 +461,7 @@ From the news `play` until `setQuiet`, the knocks come from the loudspeaker, and
 
 ### For the next games
 
-*Hurdles*, *Sleeping bear* and *Raft* need nothing more: a rhythm with rests, or of even beats. That the beat falls silent in the fog is only drawn and played. *Woodpecker* has `echo`; "which one was it?" is a rhythm as any other. Not here: *The mill*, with keys and claps in one phrase, and the false rhythm of *Fox detective*, where what sounds is not what is to be clapped: `Echo` can do that, `RhythmRepetition` cannot yet.
+*Hurdles* and *Sleeping bear* need nothing more: a rhythm, with rests or without. *The raft* has even beats and `Rhythm.fog`: from there on, the beat falls silent. With "shown first" one still sees it, and with more help there is no fog (`step.fog`). *Woodpecker* has `echo`; "which one was it?" has rules of its own, `WhichOne`: [GAMES.md](GAMES.md#woodpecker). *The mill*, with keys and claps in one phrase, has the rules of a song: [JUDGE.md](JUDGE.md#keys-and-claps-in-one-passage). Not here: the false rhythm of *Fox detective*, where what sounds is not what is to be clapped, and only one clap has to be right: `ClappedCases` ([GAMES.md](GAMES.md#case-3-the-false-rhythm)).
 
 ## Reading and ear games
 
@@ -459,6 +482,19 @@ In *Stepping stones*, `DrawnNotes` in `src/judge/drawnnotes.ts` draws the notes 
 * **A phrase which comes again has other notes** in another order, or one would play it from memory instead of reading it.
 * A note which is wrong several times in a row is missed once. "Not sure" never counts.
 * There are no fingers over the notes: with the hand in one place, the finger would tell the key, and nobody had to read.
+* **In *Climbing tree***, the ways from note to note are drawn instead (`way` in `DrawnNotesOptions`), and `missed` counts kinds of ways, such as a skip down. All else is the same. Which ways: [GAMES.md](GAMES.md#climbing-tree).
+
+### The pace
+
+*Goose chase* compares a child with itself on an earlier day (`src/judge/pace.ts`, option `pace` of `DrawnNotes`). All numbers are our choice.
+
+* **The time of a note** goes from the strike which was right before it to its own right strike. Both are the moments of the strikes, so it does not matter how late the microphone answers, nor how slow the device is. Whoever waits for the fox before going on is slower by the time of the answer, but so it was the day before; and ways to play are never compared with each other.
+* **A wrong key** costs the time which it took, and nothing else.
+* **What does not count:** the first note of each try; a note at which we were not sure; a note after which the keys are shown, as then nobody has to read; and all of a try which was broken off, as after a pause the same notes come again.
+* **The pace is the median**, so it does not matter if somebody came in at the door. Below 16 notes there is none, and only today's goose runs.
+* **Only the first chase of a day counts,** as the second one is easier. So one never has to beat what one did when warmed up.
+* **Less than a fifth apart is the same.** Computed for a child who reads equally well on both days, with times which vary by a factor of about 1.5: 91% of the pairs are told as the same. Of who became quicker by a fifth, 65% are told so, and by three tenths 95%.
+* **A note which took long** (1.6 times the median, once 8 are known) counts as half a miss in the lot; one which was right and quick takes half a miss away, as before.
 
 ### Calls drawn by lot
 
@@ -488,9 +524,9 @@ The promises to the child, checked with made-up events over the whole way: what 
 
 "Heard" is what the microphone told: a voice which it takes for the right key counts as this key ([DECISION.md](DECISION.md)).
 
-**What does not hold today**, and is accepted; the first one until world 4. The tests say so as well, so whoever makes it better will notice:
+**What does not hold today**, and is accepted; for the first one, see [above](#two-hands). The tests say so as well, so whoever makes it better will notice:
 
-* With two hands, whoever leaves out one of them, at another chord each time, wins.
+* With two hands and the microphone, whoever leaves out one of them, at another chord each time, wins.
 * So does whoever leaves out a single tone, another one each time, if something else sounds just when it is due.
 * Another key together with the right one passes unless it was clearly heard.
 

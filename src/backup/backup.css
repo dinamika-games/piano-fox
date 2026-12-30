@@ -86,7 +86,7 @@
 
 .backup-trouble {
   padding: 0.5rem 0.75rem;
-  border-left: 0.35rem solid #b3261e;
+  border-inline-start: 0.35rem solid #b3261e;
   border-radius: 0.4rem;
   background: #fbe9e4;
 }

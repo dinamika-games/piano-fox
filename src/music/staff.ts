@@ -13,6 +13,8 @@ export interface StaffOptions extends NotationOptions {
   lineDistance: number;
   /** Whether the first line shows the meter. In print, only that of a song does. Default: yes. */
   meter?: boolean;
+  /** In CSS pixels: so much is free above the staff. Then the fingers may go higher, for the fox. */
+  above?: number;
 }
 
 /** NOTE: All places are in CSS pixels from the upper left corner of the picture. */
@@ -44,6 +46,19 @@ export interface Box {
   height: number;
 }
 
+/** Between which notes of its line it stands, by where these are written; empty at the ends of the line. */
+export interface DrawnRest extends Box {
+  hand: Hand;
+  line: number;
+  /** Where it is written, as `places[…].from` of a note. */
+  from: number;
+  /** All of its sign. */
+  group: SVGGraphicsElement;
+  /** NOTE: `x` and `y` are its middle, as of a note head. */
+  after: readonly number[];
+  before: readonly number[];
+}
+
 export interface DrawnBarLine {
   line: number;
   x: number;
@@ -67,6 +82,7 @@ export interface DrawnMusic {
   height: number;
   /** By where they are written: `places[…].from` of a note in the song. */
   notes: ReadonlyMap<number, DrawnNote>;
+  rests: readonly DrawnRest[];
   barLines: DrawnBarLine[];
   staves: DrawnStaff[];
   /** The music needs more than the width, and got it. Draw it smaller, or fewer bars in a line. */
@@ -80,6 +96,18 @@ type Placed = { places: readonly Place[] };
 const PADDING = 6;
 /** Of the box of a letter, so much is empty above and below a digit. */
 const EMPTY = 0.18;
+/** So far above the head of its note a finger stays free of the smallest fox which stands there, in distances of the lines. */
+const OVER_FOX = 2.3;
+
+/**
+ * In CSS pixels: so much higher the fingers of the right hand go, all of a line alike, as otherwise the fox covers the finger of a high note on
+ * which it stands. No finger gets higher than `highest`. All is measured from the top, as it was drawn.
+ */
+export function liftOf(notes: readonly Pick<DrawnNote, "y" | "height" | "fingers">[], lineDistance: number, highest: number): number {
+  const boxes = notes.flatMap(({ fingers }) => fingers);
+  const wanted = notes.filter(({ fingers }) => fingers.length > 0).map(({ y, height, fingers }) => Math.max(...fingers.map((box) => box.y + box.height)) - (y - height / 2 - OVER_FOX * lineDistance));
+  return Math.max(0, Math.min(Math.max(0, ...wanted), Math.min(...boxes.map(({ y }) => y)) - highest));
+}
 
 /** How single notes look differently from how they were drawn, by where they are written. */
 export class Looks {
@@ -152,7 +180,13 @@ export class Staff {
 
   private showLook(from: number): void {
     const drawn = this.music?.notes.get(from);
-    if (this.music === undefined || drawn === undefined) return;
+    if (this.music === undefined) return;
+    if (drawn === undefined) {
+      // Only where rests are clapped, they are marked as notes are.
+      const rest = this.music.rests.find((one) => one.from === from);
+      if (rest !== undefined) this.setClasses(rest.group, this.looks.names.get(from) ?? new Set());
+      return;
+    }
     // In a rhythm, a chord has only one head.
     const same = [...this.music.notes].filter(([, { head }]) => head === drawn.head);
     const names = new Set(same.flatMap(([place]) => [...(this.looks.names.get(place) ?? [])]));
@@ -192,6 +226,10 @@ function leaveOutMeter({ lines }: abcjs.TuneObject, bar: number): void {
     }
   }
 }
+
+/** The fingers of a note, as they were drawn. */
+const digitsOf = (group: SVGGraphicsElement) =>
+  ([...group.children] as SVGGraphicsElement[]).filter(({ tagName, textContent }) => tagName === "text" && /^[1-5]$/.test(textContent ?? ""));
 
 function draw(parent: HTMLElement, written: WrittenSong, options: StaffOptions, scale: number): DrawnMusic {
   const notation = notate(written, options);
@@ -243,19 +281,29 @@ function draw(parent: HTMLElement, written: WrittenSong, options: StaffOptions, 
   const elementAt = (at: number) => drawn.find(({ startChar, endChar }) => startChar <= at && at < endChar)?.abselem.elemset[0];
 
   const notes = new Map<number, DrawnNote>();
+  const rests: DrawnRest[] = [];
   const barLines: DrawnBarLine[] = [];
+  /** The notes written last, and where. */
+  let last: { hand: Hand; line: number; places: number[] } | undefined;
   for (const { item, hand, line, at } of notation.items) {
-    if (item.kind === "rest" || item.kind === "ending") continue;
+    if (item.kind === "ending") continue;
     const group = elementAt(at);
+    if (item.kind === "rest") {
+      if (group !== undefined) rests.push({ ...boxOf(group), hand, line, from: item.place.from, group, after: last?.hand === hand && last.line === line ? last.places : [], before: [] });
+      continue;
+    }
     if (group === undefined) throw new Error(`Not drawn: "${notation.text.slice(at, at + 8)}".`);
     if (item.kind === "bar") {
       // Both hands have the same ones.
       if (hand === hands[0].hand) barLines.push({ line, x: boxOf(group).x });
       continue;
     }
+    const places = item.notes.map(({ place }) => place.from);
+    for (const rest of rests) if (rest.hand === hand && rest.line === line && rest.before.length === 0) rest.before = places;
+    last = { hand, line, places };
     const children = [...group.children] as SVGGraphicsElement[];
     const fingers = item.notes.some(({ finger }) => finger !== undefined)
-      ? children.filter(({ tagName, textContent }) => tagName === "text" && /^[1-5]$/.test(textContent ?? "")).map(digitOf)
+      ? digitsOf(group).map(digitOf)
       : [];
     const byHeight = (a: { y: number }, b: { y: number }) => b.y - a.y;
     const heads = children.filter((child) => child.classList.contains("abcjs-notehead"));
@@ -292,10 +340,23 @@ function draw(parent: HTMLElement, written: WrittenSong, options: StaffOptions, 
       });
     }
   });
+  // A fermata or a bracket is above the fingers, and would be in their way.
+  const isFree = !notation.items.some(({ item, hand }) => hand === "right" && (item.kind === "ending" || item.marks.includes("fermata")));
+  if (options.above !== undefined && options.rhythm === undefined && isFree) {
+    staves.forEach((staff) => {
+      if (staff.hand !== "right") return;
+      const own = [...notes.values()].filter(({ hand, line }) => hand === "right" && line === staff.line);
+      const lift = liftOf(own, options.lineDistance, staff.lines[0] - options.above!);
+      if (lift === 0) return;
+      for (const box of new Set(own.flatMap(({ fingers }) => fingers))) box.y -= lift;
+      for (const group of new Set(own.map(({ group }) => group))) for (const digit of digitsOf(group)) digit.style.transform = `translate(0, ${-lift / scale}px)`;
+    });
+  }
+
   // NOTE: abcjs forgets the space on the right if a line becomes wider than asked for.
   const right = Math.max(...staves.map((staff) => staff.right));
   const tooWide = right > options.width;
   const width = tooWide ? right + PADDING * scale : options.width;
   svg.setAttribute("width", String(width));
-  return { svg, width, height, notes, barLines, staves, tooWide };
+  return { svg, width, height, notes, rests, barLines, staves, tooWide };
 }

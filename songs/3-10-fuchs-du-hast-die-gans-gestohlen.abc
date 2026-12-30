@@ -1,0 +1,49 @@
+%abc-2.1
+X:310
+T:Fuchs, du hast die Gans gestohlen
+T:Fox, You've Stolen the Goose
+C:Trad.
+O:Germany
+B:Friederike Merck, Unser Liederbuch, set by Fritz Volbach (Mainz: B. Schott's Söhne, 1900), p. 12, as "Der Gänsedieb"
+F:https://archive.org/details/unserliederbuchd01merc/page/n15
+S:The page and the title page were looked at as scans on 2026-12-30, and all tones and lengths of
++:the melody were compared. It is in D major, in 2/4.
+N:Ours has the same tones and the same rhythm in C major. "Gib sie wieder her" is softer the
++:second time, as there. It comes twice, and in the second verse the hands change. What the left
++:hand plays is one octave lower.
+H:The words are by Ernst Anschütz (1824).
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 3
+%%piano-fox:level 10
+%%piano-fox:slow-tempo 66
+M:2/4
+L:1/4
+Q:1/4=88
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:C
+% Fuchs, du hast die Gans gestohlen, gib sie wieder her,
+[V:RH] !f! !1!C/!2!D/ !3!E/!1!F/ | !2!G/!2!G/ !2!G/!2!G/ | !3!A/!1!F/ !5!c/!3!A/ | !2!G3/2 z/ |
+[V:LH] Z | Z | Z | Z |
+% Gib sie wieder her,
+[V:RH] Z | Z |
+[V:LH] !p! !3!A,/!5!F,/ !1!C/!3!A,/ | !4!G,3/2 z/ |
+% Sonst wird dich der Jäger holen mit dem Schießgewehr,
+[V:RH] Z | Z | Z | Z |
+[V:LH] !f! !1!G,/!2!F,/ !2!F,/!2!F,/ | !2!F,/!3!E,/ !3!E,/!3!E,/ | !3!E,/!4!D,/ !3!E,/!4!D,/ | !5!C,/!3!E,/ !1!G,/ z/ |
+% Sonst wird dich der Jäger holen mit dem Schießgewehr.
+[V:RH] !5!G/!4!F/ !4!F/!4!F/ | !4!F/!3!E/ !3!E/!3!E/ | !3!E/!2!D/ !3!E/!2!D/ | !1!C3/2 z/ |
+[V:LH] Z | Z | Z | Z |
+% The second verse: the left hand begins.
+[V:RH] Z | Z | !3!A/!1!F/ !5!c/!3!A/ | !2!G3/2 z/ |
+[V:LH] !f! !5!C,/!4!D,/ !3!E,/!2!F,/ | !1!G,/!1!G,/ !1!G,/!1!G,/ | Z | Z |
+% Softly, once more.
+[V:RH] Z | Z |
+[V:LH] !p! !3!A,/!5!F,/ !1!C/!3!A,/ | !4!G,3/2 z/ |
+% Now the right hand.
+[V:RH] !f! !5!G/!4!F/ !4!F/!4!F/ | !4!F/!3!E/ !3!E/!3!E/ | !3!E/!2!D/ !3!E/!2!D/ | !1!C/!3!E/ !5!G/ z/ |
+[V:LH] Z | Z | Z | Z |
+% And at the end, one after the other.
+[V:RH] !5!G/!4!F/ !4!F/!4!F/ | Z | !3!E/!2!D/ !3!E/!2!D/ | !1!C3/2 z/ |]
+[V:LH] Z | !2!F,/!3!E,/ !3!E,/!3!E,/ | Z | Z |]

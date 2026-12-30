@@ -1,0 +1,39 @@
+%abc-2.1
+X:307
+T:Drunken Sailor
+T:What Shall We Do with the Drunken Sailor?
+C:Trad.
+B:Richard Runciman Terry, The Shanty Book, Part I (London: J. Curwen & Sons, 1921), no. 14, pp. 30-31
+B:W. B. Whall, Ships, Sea Songs and Shanties (Glasgow: James Brown & Son, third edition, 1913), p. 107, as "Early in the Morning"
+F:https://archive.org/details/shantybooksailor00terr/page/n51
+F:https://archive.org/details/shipsseasongssha00whal/page/n126
+S:The pages and both title pages were looked at as scans on 2026-12-30, and all tones and lengths
++:of the voice were compared. Both begin on A and end on D, in 2/4, without sharps or flats at the
++:clef. In that of 1913, "with a" and "and" go one step down (G, and F sharp in the next line),
++:and the chorus comes first.
+N:Ours has the tones of 1921, in the same key. Each note is written twice as long, so that there
++:are no sixteenths, and "Hooray and" has even quarters instead of dotted notes. The scale is an old one:
++:minor, but with B instead of B flat. The left hand plays one octave lower.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 3
+%%piano-fox:level 7
+%%piano-fox:slow-tempo 84
+M:4/4
+L:1/4
+Q:1/4=112
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:D dorian
+% What shall we do with the drunken sailor? (twice)
+[V:RH] !5!A !5!A/!5!A/ !5!A !5!A/!5!A/ | !5!A !1!D !3!F !5!A | Z | Z |
+[V:LH] Z | Z | !1!G, !1!G,/!1!G,/ !1!G, !1!G,/!1!G,/ | !1!G, !5!C, !3!E, !1!G, |
+% What shall we do with the drunken sailor, early in the morning?
+[V:RH] !2!A !2!A/!2!A/ !2!A !2!A/!2!A/ | !2!A !3!B !4!c !5!d | !4!c !2!A !1!G !2!E | !1!D2 !1!D2 |
+[V:LH] Z | Z | Z | Z |
+% Hooray, and up she rises, (twice)
+[V:RH] Z | Z | !5!G2 !5!G !5!G | !5!G !1!C !3!E !5!G |
+[V:LH] !1!A,2 !1!A, !1!A, | !1!A, !5!D, !3!F, !1!A, | Z | Z |
+% Hooray, and up she rises, early in the morning.
+[V:RH] Z | Z | Z | Z |]
+[V:LH] !4!A,2 !4!A, !4!A, | !4!A, !3!B, !2!C !1!D | !2!C !3!A, !1!G, !2!E, | !3!D,2 !3!D,2 |]

@@ -2,7 +2,9 @@
 
 What has to be built for the full Piano Fox, in order. The *why* is in [DESIGN.md](DESIGN.md); the numbers in brackets, e.g., (§9), are its sections.
 
-* Do the steps in order: each ends with a **gate**, and the next one starts only when the gate is passed.
+* Do the steps in order: each ends with a **gate**.
+* **Decided by the user on 2026-12-30:** the first level works well, so all other worlds are built now, without waiting for the gates. What the gates ask of people (👤) stays open, and is not ticked by whoever builds.
+* **One agent for each task**, so that no context gets too full. Those which run at the same time must not change the same files. The order is in [How the work is shared out](#how-the-work-is-shared-out).
 * 👤 marks what a person has to do: play the piano, try with the children, decide.
 * Within a step, the tasks are listed so that each needs only what stands above it.
 
@@ -10,10 +12,25 @@ What has to be built for the full Piano Fox, in order. The *why* is in [DESIGN.m
 |---|---|---|
 | [0. The ears](#step-0-the-ears) | We know that piano and claps are recognized on all devices | **Waiting for the user** 👤: all is built; missing are the speed on the Galaxy A15 and the recordings at the real piano |
 | [1. One real level](#step-1-one-real-level) | *Hot Cross Buns*, complete, with four games | **Waiting for the user** 👤: all is built; missing are children, a real piano and the Galaxy A15 |
-| [2. World 1](#step-2-world-1-the-meadow) | Ten songs, eight games, sessions, stars, the story | Not started |
-| [3. Worlds 2 and 3](#step-3-worlds-2-and-3-the-burrow-and-the-river) | Left hand, then taking turns; five more games | Not started |
-| [4. Worlds 4 and 5](#step-4-worlds-4-and-5-the-village-and-the-mountain) | Both hands; the last two games | Not started |
-| [5. Release](#step-5-release) | Languages, voices, help, public page | Not started |
+| [2. World 1](#step-2-world-1-the-meadow) | Ten songs, eight games, sessions, stars, the story | **Begun** on 2026-12-30: next |
+| [3. Worlds 2 and 3](#step-3-worlds-2-and-3-the-burrow-and-the-river) | Left hand, then taking turns; five more games | To be built now, after step 2 |
+| [4. Worlds 4 and 5](#step-4-worlds-4-and-5-the-village-and-the-mountain) | Both hands; the last two games | To be built now, after step 3 |
+| [5. Release](#step-5-release) | Voices, help, public page | Not started |
+| [Languages](#languages) | The player chooses among 14 languages | The choice: **begun** on 2026-12-30. The translations come when the texts of the games are there |
+
+## How the work is shared out
+
+Each line is one agent, or several which work side by side on different files. A line begins when the one above it is done and checked.
+
+| | Tasks | Agents | Status |
+|---|---|---|---|
+| 1 | The choice of the language, in English only; the songs of each world | 1 for the choice, 5 for the songs | Done |
+| 2 | The map of the worlds and the progress in all levels; notes, hands and judging for worlds 2 to 5 | 2 | Done; all tests pass together |
+| 3 | The games of step 2, then of step 3, then of step 4 | 1 for each game | Done: the four games of step 2. The race against the hare, Climbing tree, Echo valley, the raft, Goose chase, Mother and cub, and detective cases 2 and 3, the badger's maze, the rapids, Snowed tracks, the sledge ride, detective case 4, the northern lights, the mill and detective case 5: **all games are written**, and the small faults in the common parts are mended as far as possible |
+| 4 | Landscapes, bands and stories | 1 for each world | Waits for the paintings of worlds 2 to 5. The user makes them with the prompts in `~/Downloads/piano-fox/chatgpt-prompts-landscapes.md` |
+| 5 | The rest of steps 2 to 4: the morning round, the page for the parents, offline | 1 for each task | **Begun** early. Done: offline. Done, too: the morning round and the end of a session. Also done: the page for the parents |
+| 6 | The robot plays all 50 levels in every game | 1 | Done |
+| 7 | The translations, and the voices | For each language, 1 which translates and **another one** which reviews | **Running**: German, French, Italian and Spanish first |
 
 ## Decisions first
 
@@ -274,7 +291,7 @@ A bare test page, no game (§9). It answers the biggest risk.
   - `src/screen.ts` and `src/sound/start.ts`. When the screen may turn off, what counts as a tap in which browser, and what was tried in Chrome by `tools/game/awake.mjs`: [docs/LEVEL.md](docs/LEVEL.md#the-screen-and-the-sound)
   - 👤 Missing before the box is ticked: the Galaxy A15, a real call in the midst of a game, Safari on an iPhone or iPad, and Firefox. Watch whether the screen stays on, whether the first tap is enough for the sound, and whether a tap brings the sound back after the call
 - [ ] Spoken instructions in one language, provisional voice
-  - In English, by a program on our own computer, whose voice is in the public domain. 25 phrases of about two words (wish of the user, 2026-12-29), 0.13 MB. `npm run voice` makes them from `SAYS` in `src/texts.ts`, and a test tells when they no longer fit: [docs/VOICE.md](docs/VOICE.md)
+  - In English, by a program on our own computer, whose voice is in the public domain. 29 phrases of about two words (wish of the user, 2026-12-29), 0.13 MB. `npm run voice` makes them from `says` in `src/texts/en.ts`, and a test tells when they no longer fit: [docs/VOICE.md](docs/VOICE.md)
   - What the fox begins, it says to its end, and the game waits for it; the same phrase rests for a while; it can be heard again and switched off. In the browser, with the former long texts, the game took none of its own voice for a key or a clap of a silent child, and heard 7 of 12 keys which were struck while the fox spoke; none was called wrong
   - The user listened to a sample of 19 texts and finds the voice ok (2026-12-29). The 25 present files, nobody has heard yet
   - 👤 Missing before the box is ticked: children, a real loudspeaker and microphone in a room, and the Galaxy A15. Watch whether a child who cannot read finds the first tap, whether the fox is as loud as the piano, and whether it speaks too often
@@ -302,10 +319,14 @@ A bare test page, no game (§9). It answers the biggest risk.
   - After a game, and without a word; an adult sees the answer at *Back up & restore*: [docs/KEEPING.md](docs/KEEPING.md). Tried only in Chrome, which played the others. No iPhone, iPad, Safari or Firefox was tried
 - [x] MIDI input for digital pianos, with the same events
   - An adult connects it in "Hello, piano!"; then no microphone and no download, and rhythms are played on any key: [docs/MIDI.md](docs/MIDI.md). Tried in Chrome with a virtual piano. No real digital piano, no Firefox, Edge or Android was tried
-- [ ] Version number of the saved data, and reading of older versions
-- [ ] Three stars, the third only on another day (§5)
-- [ ] The morning round: choose old phrases by age and shakiness
-- [ ] End of a session after about ten minutes: the fox yawns
+- [x] Version number of the saved data, and reading of older versions: [docs/WORLDS.md](docs/WORLDS.md#what-is-kept). There is still only version 1, so the steps are tried with made-up ones
+- [x] Three stars, the third only on another day (§5): `src/game/stars.ts`, shown on the map and in the level
+- [x] The morning round: choose old phrases by age and shakiness: [docs/SESSIONS.md](docs/SESSIONS.md)
+  - Tried in Chrome by the computer, with the clock moved. 👤 Not tried yet: a child, a real piano, and the microphone
+  - 👤 Decide: a phrase rests 1, 2, 4, 8, 16 or 32 days, by how steady it was. This is our own choice
+- [x] End of a session after about ten minutes: the fox yawns: [docs/SESSIONS.md](docs/SESSIONS.md)
+  - 👤 Decide: shall an adult choose 10, 15, 20 minutes or never, on the page for the parents?
+  - Decided on 2026-12-30: the fox also says "Good morning!", "Time for a break!", "Which one was it?" (*Woodpecker*) and "Shh!" (*Sleeping bear*). They are there. 👤 Not heard by anybody yet
 - [ ] Shorten the wait for a game with the piano: load and start the network while the child is still on the screen of the level
   - Measured in Chrome on the computer (one thread, load about 11 to 17, `tools/game/waiting.mjs`), from the tap to the game: 5.4 s with nothing in the cache at 10 MB/s, 0.9 s from the cache, 0.7 s for a second game. Not measured on the phone
   - Tried, but not finished: start the worker beforehand on the screen of the level, without the microphone, only if the next game needs the piano and one was measured before; `startHearing` then takes it, and it is ended for claps and in the background. After 4 s on that screen, a game began in 0.2 s instead of 0.7 s
@@ -313,49 +334,94 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 ### Games
 
-- [ ] **Woodpecker**
-- [ ] **Fox detective**, case 1: the false tone
-- [ ] **Sleeping bear**
-- [ ] **The fox's own song**, with writing down what was played, and keeping it
-- [ ] Choice between two games in a sublevel
-- [ ] The big adventure: the race against the hare
+- [x] **Woodpecker**: [docs/GAMES.md](docs/GAMES.md), "Woodpecker". In all songs from 1-02 on
+  - Played by the robot in all songs, and in Chrome by the computer. 👤 Not tried yet: real claps through a microphone, how the knock sounds, and a child
+  - In all clapping games, the game now sounds a wooden knock instead of a piano key, but not in "Hello, hands!"
+  - 👤 Decide: a new phrase "Which one was it?" for the three boards
+- [x] **Fox detective**, case 1: the false tone: [docs/GAMES.md](docs/GAMES.md), "Fox detective", also how the next cases use it. In all songs from 1-05 on but 2-02
+  - Played by the robot, and in Chrome by the computer. 👤 Not tried yet: a real piano, and a child
+  - 👤 Decide: a thief counts only at the first suspicion, so that trying all keys does not win. Too strict? (`wins` in `src/judge/cases.ts`)
+- [x] **Sleeping bear**: [docs/GAMES.md](docs/GAMES.md), "Sleeping bear". In the 12 songs which have at least two phrases with a rest to clap around; none in world 4
+  - Played by the robot, and in Chrome by the computer. 👤 Not tried yet: real claps through a microphone, and a child
+  - 👤 Decide: also in 4-05, 4-09, 4-10 and 5-10, where the bear would come only once in the song?
+- [x] **The fox's own song**, with writing down what was played, and keeping it: [docs/GAMES.md](docs/GAMES.md), "The fox's own song", and [docs/SESSIONS.md](docs/SESSIONS.md), "The own songs". From 1-08 on, beside the way
+  - Played by the robot, and in Chrome by the computer. The microphone was tried only on two recorded melodies, not in the running game: 90% and 94% of the tones were written; of several keys at once in both hands only 65 to 73%
+  - 👤 Try at the real piano: does the turn end too early (4 s of silence)? Is each tone written, and none too many?
+  - 12 songs are kept, and the oldest goes first, but not one with a heart (at most 11)
+- [x] Choice between two games in a sublevel: [docs/WORLDS.md](docs/WORLDS.md#which-game-comes-when). Tried with stand-ins, until a second game is written. How to put one in: [docs/GAMES.md](docs/GAMES.md#into-the-levels)
+- [x] The big adventure: the race against the hare: [docs/GAMES.md](docs/GAMES.md), "The race against the hare", and how the next adventures use it, "The big adventures"
+  - Played by the robot, and in Chrome by the computer. 👤 Not tried yet: a child, a real piano, a real phone
+  - 👤 Decide: only the last phrase decides whether the fox is ahead of the hare, or both arrive together
 
 ### World and story
 
-- [ ] Map of the world with its ten levels
-  - When a world is won, remind an adult of the backup (§11), such as with a line like `.level-home` in `src/level/levelpage.ts`. With one level, there is nothing to remind of yet
+- [x] Map of the world with its ten levels, and of all five worlds: [docs/WORLDS.md](docs/WORLDS.md)
+  - When a world is won, a line reminds an adult of the backup (§11)
+  - 👤 Not tried yet: a child, and a real phone
+  - Open: the landscape of a world is only on the map and in its levels, not yet in the games (`createMeadow`)
 - [ ] Landscape of the meadow, its animals and its band
-- [ ] The detective's notebook: clues, and songs to play freely
+- [x] The detective's notebook: clues, songs to play freely, and a heart for own songs: [docs/NOTEBOOK.md](docs/NOTEBOOK.md)
+  - Tried in Chrome by the computer. 👤 Not tried yet: a child, a real piano, and the microphone
+  - Decided on 2026-12-30: new words "Notebook", "Play freely" and "Give a heart". They are there
+  - In 5-09 on an upright tablet, the finger number of one high note is cut off at the top, also in *Listen*
 - [ ] The story of the meadow: one sentence and one picture before and after each level
 - [ ] Songs 2–10 of world 1 ([list](#the-songs))
-- [ ] Page for the parents, first version: skip a level, tolerance, repeat "Hello, piano!", backup
+- [x] Page for the parents, with printing the songs: [docs/PARENTS.md](docs/PARENTS.md)
+  - Tried in Chrome by the computer. 👤 Not tried yet: a real adult, a real printer, and printing from the phone
+  - 👤 Decide: the button *Open levels* on the card *For an adult* still has no sum. It is now also on this page, behind the sum, so it could go from the card
+  - In *The Entertainer* on paper, a finger number touches an accent (bar 4)
 - [ ] Layouts for computer, tablet and phone, upright and sideways
-- [ ] Works offline: service worker, home screen icon, progress bar for the network
-  - A manifest is still missing; for iPhone and iPad there are only the icon and one line in `index.html`. Until then, the game on the home screen needs a connection ([docs/KEEPING.md](docs/KEEPING.md#what-is-still-missing))
+- [x] Works offline, and can be installed on the home screen: [docs/OFFLINE.md](docs/OFFLINE.md)
+  - Tried in Chrome on the computer, with the server stopped. 👤 Not tried yet: the Galaxy A15, a real home screen, GitHub Pages, iPhone and iPad
+  - 👤 Decide: the first visit loads about 34 MB in the background without asking, also over mobile data. Or shall an adult start it?
+  - 👤 Decide: shall an adult be told when all is there? That needs a new phrase
 
 ### Gate 2
 
-- [ ] The robot plays the whole world in every game
+- [x] The robot plays the whole world in every game
 - [ ] A session moves from a tablet to a computer through a file, without loss
   - It does in Chrome, between two browsers of which one has the size of a tablet (`node tools/game/backup.mjs move`). 👤 Missing: a real tablet or phone
 - [ ] 👤 A child gets through the world **without the help of an adult**
 
 ## Step 3: Worlds 2 and 3, the burrow and the river
 
-- [ ] Bass clef, and moving the hand
-- [ ] Grand staff on all devices, also on a phone sideways
-- [ ] Eighths, upbeats, dotted quarters, F♯ and B♭
+- [x] Bass clef, and moving the hand
+- [x] Grand staff on all devices, also on a phone sideways
+  - All songs were drawn in Chrome in four sizes, and a script looked for what leaves its place or the width; about 20 pictures were looked at. What does not fit well: [docs/ENGRAVING.md](docs/ENGRAVING.md#turning-over). Not yet seen: the Galaxy A15
+- [x] Eighths, upbeats, dotted quarters, F♯ and B♭
+  - The robot plays all songs in the six first games: [docs/LEVEL.md](docs/LEVEL.md#the-robot). How the games take songs with two hands: [docs/GAMES.md](docs/GAMES.md#songs-with-both-hands)
 - [ ] Recordings and goals for the low notes, down to G2 👤
-- [ ] **Climbing tree**
-- [ ] **Echo valley**
-- [ ] **Raft**, with the beat falling silent
-- [ ] **Mother and cub**, taking turns
-- [ ] **Goose chase**
-- [ ] Fox detective, cases 2 (the missing tone) and 3 (the false rhythm, clapped)
-- [ ] The big adventures: the badger's maze, the rapids
+- [x] **Climbing tree**: [docs/GAMES.md](docs/GAMES.md), "Climbing tree". In all songs from 2-03 on
+  - Played by the robot in all songs, and in Chrome by the computer. 👤 Not tried yet: a child, and a real piano
+- [x] **Echo valley**: [docs/GAMES.md](docs/GAMES.md), "Echo valley". In all songs from 2-05 on
+  - Played by the robot in all songs, and in Chrome by the computer, once also through the microphone with a recorded piano. 👤 Not tried yet: a child, and a real piano
+- [x] **Raft**, with the beat falling silent: [docs/GAMES.md](docs/GAMES.md), "The raft". In all songs from 3-04 on
+  - Played by the robot, and in Chrome by the computer. 👤 Not tried yet: real claps through a microphone, and a child
+  - 👤 Decide: is the last ride, 12 beats of which 8 are alone, too hard for the youngest?
+- [x] **Mother and cub**, taking turns: [docs/GAMES.md](docs/GAMES.md), "Mother and cub". In all songs from 3-05 on, in worlds 4 and 5 also with both hands at once
+  - Played by the robot, and in Chrome by the computer. 👤 Not tried yet: a child, a real piano, and the microphone
+- [x] Mend in the common parts, found on the way: the keys to tap over the finger numbers, a wrong key in a chord, the box with the words, the picture of *Echo valley*, and loud and soft in the game's own sound
+  - Left: on a phone sideways, a few quick phrases with both hands have no finger numbers any more (10 of 149; 17 with the bars of the browser), and some notes are 1 to 2 pixels smaller. Before, the keys lay over the music
+  - Left: in the race, the maze and the rapids, the guests stay about 20 pixels high on a phone. Larger ones would need smaller notes
+  - 👤 Try once more on the phone: the timing in long phrases. An unsteady child is now called "too late" less often. To undo it: `CLEARER = 3` in `src/judge/timekeeper.ts`
+  - 👤 Listen: `ff` and `p` were measured, but nobody has heard them yet
+  - Some numbers for 80 beats a minute in [docs/TIMING.md](docs/TIMING.md) no longer match the simulation, for an unknown reason
+- [x] **Goose chase**: [docs/GAMES.md](docs/GAMES.md), "Goose chase". From 3-07 on, where it is its turn
+  - Played by the robot in all songs, and in Chrome by the computer. 👤 Not tried yet: a child, and a real piano
+  - 👤 Decide: the pace of an earlier day is shown only at the end, as a second goose, so that no clock presses
+- [x] Fox detective, case 2: the missing tone: [docs/GAMES.md](docs/GAMES.md), "Case 2". In all songs from 2-07 on but 5-04
+  - Played by the robot in all songs, and in Chrome by the computer. 👤 Not tried yet: a child, a real piano, and whether the knock is as loud as the piano
+- [x] Fox detective, case 3: the false rhythm, clapped: [docs/GAMES.md](docs/GAMES.md), "Case 3". In all songs from 3-09 on but 5-08, which is too quick
+  - Played by the robot in all songs, and in Chrome by the computer. 👤 Not tried yet: real claps through a microphone, and a child
+  - Open: who only claps still skips the sublevel *Ear*, though this game could be clapped (`canPlay` in `src/progress/sublevels.ts`)
+- [x] The big adventure: the badger's maze: [docs/GAMES.md](docs/GAMES.md), "The badger's maze"
+  - Played by the robot, and in Chrome by the computer on all six sizes. 👤 Not tried yet: a child, a real piano, and the microphone
+- [x] The big adventure: the rapids: [docs/GAMES.md](docs/GAMES.md), "The rapids". The river flows between the two staffs, so there is room for it on a phone, too; the sledge ride and the northern lights can do the same
+  - Played by the robot, and in Chrome by the computer. 👤 Not tried yet: a child, a real piano, and the microphone
+  - 👤 Decide: at the end, feathers lead to the snowy mountain. The story tells it only in world 4: is that too early?
 - [ ] Landscapes, bands and stories of the burrow and the river
 - [ ] The 20 songs of worlds 2 and 3
-- [ ] Page for the parents: notes read quickly, notes mixed up, hard phrases
+- [x] Page for the parents: notes read quickly, notes mixed up, hard phrases
 
 ### Gate 3
 
@@ -365,30 +431,55 @@ A bare test page, no game (§9). It answers the biggest risk.
 ## Step 4: Worlds 4 and 5, the village and the mountain
 
 - [ ] Recordings with two hands, right and with mistakes 👤
-- [ ] Recordings and goals for the lowest notes of world 5, from G2 down to E2 (§6) 👤. So far `LOWEST_PLAYED` in `src/input/played.ts` is G2: lower it to E2, and check the hearing there
-- [ ] Chords: notes within 150 ms count as together; extra tones only when clearly heard
+- [ ] Recordings and goals for the lowest notes of world 5, from G2 down to E2 (§6) 👤. `LOWEST_PLAYED` in `src/input/played.ts` is E2 now. On recorded tones of four pianos, all of 124 strikes from E2 to F♯2 were heard rightly ([docs/DECISION.md](docs/DECISION.md#the-low-tones-and-the-chords-of-worlds-4-and-5)); missing is the real piano
+- [x] Chords: notes within 150 ms count as together; extra tones only when clearly heard
 - [ ] Meet the goals for two hands, with plan B if needed. **Do this before the songs and the games**
-- [ ] 6/8, ties, accidentals, sixteenths, syncopes, dynamics (shown only)
-- [ ] **Snowed tracks**
-- [ ] **The mill**, alone and for two
-- [ ] Mother and cub, together
-- [ ] Practising each hand alone before both together
-- [ ] Fox detective, cases 4 (the swapped bars) and 5 (the unknown song)
-- [ ] The big adventures: the sledge ride, the concert under the northern lights
-- [ ] Accompaniment by the band, with headphones or MIDI only
+  - Not met. By the microphone, a phrase of world 4 needs about 2 to 4 tries of right playing until each chord was clear, one of world 5 about 4 to 10: [docs/REPETITION.md](docs/REPETITION.md#two-hands)
+  - 👤 Decide: is world 5 only for a digital piano, or may a key count as played which we often miss, as its tone hides in a lower one?
+- [x] 6/8, ties, accidentals, sixteenths, syncopes, dynamics (shown only)
+- [x] **Snowed tracks**: [docs/GAMES.md](docs/GAMES.md), "Snowed tracks". In all songs from 4-02 on
+  - Played by the robot in all songs, and in Chrome by the computer. 👤 Not tried yet: a child, a real piano, and the microphone
+  - 👤 Decide: the notes stand there without beams, as a beam would stay when its note is gone. Is that well to read?
+- [x] **The mill**, alone and for two: [docs/GAMES.md](docs/GAMES.md), "The mill". In worlds 4 and 5, but not in 4-08, 4-10, 5-02 and 5-08, which have too few places for a clap
+  - Played by the robot, and in Chrome by the computer, with taps instead of claps. **Not proven: claps through the microphone while the page runs.** In Chrome, each such try failed, mostly as the computer was too busy; outside of it, 96 made-up claps were never taken for a clear tone
+  - 👤 Try with real hands at the real piano
+  - 👤 Decide: where a song has too few rests, the game makes some up: a long note loses its last beat. Is that fine?
+- [x] Mother and cub, together: built with taking turns in step 3. Each phrase comes in turns first, then side by side
+  - 👤 Decide: in world 5, are these two rounds enough, or should each hand also play the whole phrase alone, as in *The run*?
+- [x] Practising each hand alone before both together
+  - In *The run*, by `eachHandFirst`. Not yet tried with a child; long songs of world 5 get three times as many phrases
+- [x] Fox detective, case 4: the swapped bars: [docs/GAMES.md](docs/GAMES.md), "Case 4". In all songs from 4-06 on but 5-06 and 5-10
+  - Played by the robot in 11 songs, and in Chrome by the computer. 👤 Not tried yet: a child, a real piano, and the real listening network
+  - 👤 Decide: at a real piano, the child must tap the screen once for each riddle, to choose a witness. Is that fine?
+- [x] Fox detective, case 5: the unknown song: [docs/GAMES.md](docs/GAMES.md), "Case 5". From 5-03 on, where it is its turn
+  - Played by the robot in all songs from 5-03 on, and in Chrome by the computer. 👤 Not tried yet: a child, a real piano, and the microphone
+  - 👤 Try with a child: does it know the songs by our 17 small pictures? They follow the words of the songs, so some may say nothing in another language
+  - A phone held upright has to be turned, as three of the tunes do not fit
+- [x] The big adventure: the sledge ride: [docs/GAMES.md](docs/GAMES.md), "The sledge ride"
+  - Played by the robot, and in Chrome by the computer. 👤 Not tried yet: a child, a real piano, and the microphone
+- [x] The big adventure: the concert under the northern lights: [docs/GAMES.md](docs/GAMES.md), "The concert under the northern lights"
+  - Played by the robot, and in Chrome by the computer. 👤 Not tried yet: a child, a real piano, and the microphone
+  - The robot which is not heard at 1 tone in 10 never gets past phrase 1 of 5-10. The common rules do this in long phrases, not this game: [docs/LEVEL.md](docs/LEVEL.md)
+  - Open: on a phone sideways, one or two bars take only about a third of the width
+- [x] Accompaniment by the band, in the concert and the big adventures, where no microphone listens: by MIDI and on the keys of the screen or the computer: [docs/SOUNDS.md](docs/SOUNDS.md)
+  - Not with the microphone, also not with headphones: in our test with a recorded piano, the game heard mistakes which were none, unless the band was 50 dB softer
+  - 👤 Listen: are the chords good, and is the band loud enough? Nobody has heard it yet
 - [ ] Landscapes, bands and stories of the village and the mountain, and the end of the story
 - [ ] The 20 songs of worlds 4 and 5
 
 ### Gate 4
 
 - [ ] The goals for two hands are met on all devices
-- [ ] The robot plays all 50 levels in every game
+- [x] The robot plays all 50 levels in every game: [docs/LEVEL.md](docs/LEVEL.md). Every game can be won, and nothing blocks the way
+- [ ] 👤 Decide: long phrases take far too long for a child who makes mistakes. *The run* takes 15 minutes in world 5 with a slip now and then, and over 2 hours with many wrong keys
+  - The cause: after the most help, a phrase needs five or six clean tries in a row, and one mistake leads back to the most help
+  - Proposed: a mistake takes back only one step, and *Mother and cub* comes first in world 5, as it takes about two thirds of the time
 - [ ] 👤 Somebody who plays the piano has played all 50 songs, and finds them playable in this order
 
 ## Step 5: Release
 
-- [ ] All texts in English, German and Croatian/Bosnian/Serbian 👤 (checked by native speakers)
-- [ ] Final voices in the three languages, own or CC0
+- [ ] All languages, see [Languages](#languages)
+- [ ] Final voices, own or CC0
 - [ ] Names of the notes as a setting, in the texts and in the voices
 - [ ] Accessibility: without telling red from green, large text, reduced movement
 - [ ] Print the songs
@@ -400,6 +491,50 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] Check that [docs/REFERENCES.md](docs/REFERENCES.md) is complete: every paper, dataset and idea of others in the code and in DESIGN.md, with working links
 - [ ] Licenses: code MIT, our arrangements CC0
 - [ ] Publish on GitHub Pages from a tag `v*`, as *Learn by Boxing*
+
+## Languages
+
+Asked for by the user on 2026-12-30. English is the original. How it works, and how to translate: [docs/LANGUAGES.md](docs/LANGUAGES.md).
+
+### The choice
+
+- [x] The texts for each language in a file of its own, and only the chosen one is loaded; a test tells what is missing in a language
+- [x] At the very beginning, before all else, the player chooses the language. Each has its own name in its own script, so that nobody has to read another one
+- [x] Later, a button with a globe on the main screen, as on a smart TV, opens the same choice
+  - Both come by themselves with the first translation; with English alone, there is nothing to choose. Tried with made-up texts
+- [x] Right to left for Arabic, and letters for all scripts
+- [ ] A voice for each language, as far as there is a free one; without one, the words are only shown, and never spoken in another language
+  - Prepared: a language without a voice is only shown, and `npm run voice -- --language …` makes the files as soon as a voice is described ([docs/VOICE.md](docs/VOICE.md#another-language-or-another-voice)). Which free voices there are has not been looked up
+
+### The translations
+
+- [x] Found on the way: on an upright phone, "The pictures are loading" lay over the fox's phrase on the map. Now only the ring stands there
+
+What is translated is what children and parents see. The pages for developers stay in English.
+
+For **each** language:
+
+1. one agent translates,
+2. **another agent**, which did not translate, reviews all of it against the English and corrects it: the meaning, the grammar, whether a child of five understands it, the usual words of music lessons, and whether it fits on the screen of a phone,
+3. 👤 a native speaker reads it. Until then, it says in the file that nobody has.
+
+A file is committed only when it is reviewed.
+
+| Language | File | Translated | Reviewed by another agent | 👤 Native speaker |
+|---|---|---|---|---|
+| German | `de` | [x] | [ ] | [ ] |
+| French | `fr` | [x] | [ ] | [ ] |
+| Italian | `it` | [x] | [ ] | [ ] |
+| Spanish | `es` | [x] | [ ] | [ ] |
+| Arabic (written from right to left; the music and the keys are not mirrored) | `ar` | [ ] | [ ] | [ ] |
+| Chinese (simplified characters) | `zh` | [ ] | [ ] | [ ] |
+| Korean | `ko` | [ ] | [ ] | [ ] |
+| Japanese (for the child in hiragana and katakana) | `ja` | [ ] | [ ] | [ ] |
+| Polish | `pl` | [ ] | [ ] | [ ] |
+| Bosnian/Croatian/Serbian (one text for all three, in Latin letters) | `bcs` | [ ] | [ ] | [ ] |
+| Hindi | `hi` | [ ] | [ ] | [ ] |
+| Turkish | `tr` | [ ] | [ ] | [ ] |
+| Albanian | `sq` | [ ] | [ ] | [ ] |
 
 ## The songs
 
@@ -413,7 +548,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 
 ⚠ marks the songs whose rights need special care: their files need a line `%%piano-fox:rights` which says what was looked at.
 
-**World 1**
+**World 1** Songs 2 to 10 are written, each compared with a scan of an old print. Conditions 1 to 3 are met, and the tests of the songs pass; for all worlds, the robot and 👤 a real piano are missing. Nobody has listened to them yet. What is open stands at the song.
 
 - [ ] 1 Hot Cross Buns (in step 1)
   - Conditions 1 to 3 are met, and its tests pass. Missing: the robot of step 1, and 👤 somebody at a real piano; 👤 the rights, see step 1
@@ -422,25 +557,30 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] 4 Kuckuck, Kuckuck, ruft's aus dem Wald
 - [ ] 5 Go Tell Aunt Rhody
 - [ ] 6 Hänschen klein
+  - 👤 To decide: lines 2 and 4 end on E, as in the two old prints (*Lightly Row*, *Alles neu macht der Mai*). Many Germans sing C there: then write `C3 z` in bars 8 and 16
 - [ ] 7 When the Saints Go Marching In ⚠
+  - 👤 To decide: bars 3, 9 and 10 follow the print of 1929 and differ from what is sung today, for which no print before 1931 was found
 - [ ] 8 Jingle Bells
+  - The chorus of 1857 was another tune. Today's is from a print of 1916, and who changed it is not known
 - [ ] 9 Largo from the New World
 - [ ] 10 Ode to Joy
 
-**World 2**
+**World 2** All ten are written, as in world 1.
 
 - [ ] 1 Summ, summ, summ
 - [ ] 2 Alle meine Entchen
 - [ ] 3 Twinkle, Twinkle, Little Star
 - [ ] 4 London Bridge
 - [ ] 5 This Old Man
+  - 👤 To listen to: line 3 ("Nick nack paddy whack") keeps all tones of the print, but runs at half the speed of the others. Or leave some tones out?
 - [ ] 6 Old MacDonald
 - [ ] 7 Long, Long Ago
 - [ ] 8 Jolly Old Saint Nicholas
 - [ ] 9 Frère Jacques
 - [ ] 10 The Surprise Symphony
+  - 👤 To listen to: bars 7 and 15 have A and F instead of Haydn's C and F♯, which do not fit the range of world 2
 
-**World 3**
+**World 3** All ten are written, as in world 1.
 
 - [ ] 1 Row, Row, Row Your Boat
 - [ ] 2 Alouette
@@ -453,20 +593,24 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [ ] 9 Happy Birthday ⚠
 - [ ] 10 Fuchs, du hast die Gans gestohlen
 
-**World 4**
+**World 4** Nine are written, as in world 1.
 
 - [ ] 1 Lavender's Blue
 - [ ] 2 Good King Wenceslas
 - [ ] 3 Amazing Grace
 - [ ] 4 Silent Night
 - [ ] 5 Scarborough Fair ⚠
+  - 👤 To decide: the file has the melody which Cecil Sharp printed in 1916. The one which most people know was in none of the five old editions we looked at, so we may not use it. Keep the old one, or take another song?
 - [ ] 6 Auld Lang Syne
-- [ ] 7 We Wish You a Merry Christmas ⚠
+- [x] 7 Deck the Halls, after a print of 1919
+  - Decided on 2026-12-30: in place of *We Wish You a Merry Christmas*, of which we found no print before 1935, and need one of 1930 or older
+  - 👤 Try the fingers at the piano, above all the thumb in "Don we now … fa la la"
+  - 👤 It is the only song of this world with *p* and *f*, which are new only in world 5. They are not judged. Keep them?
 - [ ] 8 Greensleeves
 - [ ] 9 Swan Lake
 - [ ] 10 The Can-Can
 
-**World 5**
+**World 5** All ten are written, as in world 1. 👤 Try the leaps in the Musette, William Tell and The Entertainer first; and Morning Mood has lost its short sixteenths, as they come only in level 5.
 
 - [ ] 1 Spring (Vivaldi)
 - [ ] 2 Canon in D

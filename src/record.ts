@@ -27,7 +27,7 @@ import { nextTask, stateOf } from "./recording/progress.ts";
 import { Recorder } from "./recording/recorder.ts";
 import { archive, loadLabels, removeAll, removeRecording, sizeOfAll, soundOf } from "./recording/store.ts";
 import { describeBrowser } from "./speed/browser.ts";
-import { fill, MICROPHONE_TEXTS, RECORDING_TEXTS as TEXTS, TASK_TEXTS } from "./texts.ts";
+import { fill, MICROPHONE_TEXTS, RECORDING_TEXTS as TEXTS, TASK_TEXTS } from "./developertexts.ts";
 import "./style.css";
 import "./recording/recording.css";
 

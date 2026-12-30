@@ -1,0 +1,40 @@
+%abc-2.1
+X:509
+T:Minuet in G
+T:Menuett in G-Dur
+T:Menuet en sol majeur
+C:Christian Petzold (1677-1733)
+O:Germany
+B:Johann Sebastian Bachs Notenbüchlein für Anna Magdalena Bach (1725), edited by Richard Batka (Munich: Georg D. W. Callwey, foreword of 1906; this copy is of the seventh printing, without a year), p. 44
+F:https://archive.org/details/31761108662891
+S:Page 44 was looked at as a scan on 2026-12-30, and both hands were compared with it tone by tone. It does not name
++:Petzold; that the piece is Petzold's is known only since the 1970s, and was not checked here.
+N:Bars 1 to 16 and 25 to 32 (BWV Anh. 114), in the original key, without the repeats. Bars 17 to 24 are left out, as they begin with a B
++:above the keys of world 5. Left out as well: the ornaments. The right hand has all other tones of the print.
++:Where the left hand has two voices (bars 1, 25, 26 and 29), ours has one hand full of them: in bars 25 and 26 the low
++:tone is let go when the upper one comes, and in bar 29 the low D is shorter. The fingers are ours.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 5
+%%piano-fox:level 9
+%%piano-fox:slow-tempo 66
+M:3/4
+L:1/8
+Q:1/4=112
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:G
+[V:RH] !mf! !5!d2 !1!G!2!A !3!B!4!c | !5!d2 !1!G2 !1!G2 | !3!e2 !1!c!2!d !3!e!4!f | !5!g2 !1!G2 !1!G2 |
+[V:LH] [!5!G,!3!B,!1!D]4 !4!A,2 | !3!B,6 | !2!C6 | !3!B,6 |
+[V:RH] !4!c2 !5!d!4!c !3!B!2!A | !4!B2 !5!c!4!B !3!A!2!G | !1!F2 !2!G!3!A !4!B!2!G | !3!A6 |
+[V:LH] !4!A,6 | !5!G,6 | !1!D2 !3!B,2 !5!G,2 | !1!D2 !5!D,!1!C !2!B,!3!A, |
+% The same with another bass
+[V:RH] !p! !5!d2 !1!G!2!A !3!B!4!c | !5!d2 !1!G2 !1!G2 | !3!e2 !1!c!2!d !3!e!4!f | !5!g2 !1!G2 !1!G2 |
+[V:LH] !2!B,4 !3!A,2 | !4!G,2 !2!B,2 !4!G,2 | !1!C6 | !2!B,2 !1!C!2!B, !3!A,!4!G, |
+[V:RH] !4!c2 !5!d!4!c !3!B!2!A | !4!B2 !5!c!4!B !3!A!2!G | !3!A2 !4!B!3!A !2!G!1!F | !2!G6 |
+[V:LH] !3!A,4 !5!F,2 | !5!G,4 !3!B,2 | !2!C2 !1!D2 !5!D,2 | !2!G,4 !5!G,,2 |
+% The end of the second part
+[V:RH] !mf! !5!d2 !2!G!1!F !2!G2 | !5!e2 !2!G!1!F !2!G2 | !5!d2 !4!c2 !3!B2 | !3!A!2!G !1!F!2!G !3!A2 |
+[V:LH] !3!B,2 !1!D4 | !3!C2 !1!E4 | !1!B,2 !2!A,2 !3!G,2 | !1!D4 z2 |
+[V:RH] !<(! !1!D!2!E !3!F!1!G !2!A!<)!!3!B | !f! !4!c2 !3!B2 !2!A2 | !3!B!5!d !1!G2 !2!F2 | [!1!B,!2!D!5!G]6 |]
+[V:LH] !5!D,4 !3!F,2 | !4!E,2 !2!G,2 !3!F,2 | !2!G,2 !5!B,,2 !3!D,2 | !1!G,2 !2!D,2 !5!G,,2 |]

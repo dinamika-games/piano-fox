@@ -61,8 +61,9 @@ What we write differently for abcjs:
 | A sixteenth rest stands close to the next rest, and dense bars are tight at the smallest possible width | World 5 | Give them more width: two bars in a line |
 | Stems below a beam are thinner than others, and ledger lines are thin | Everywhere | Hardly seen. To be checked on the phone |
 | The fingers of the left hand and those of the right hand on the line below may touch | Several lines of both hands in one `Staff` | None in the game: `Sheet` draws each line by itself, and leaves the room which its fingers need |
+| An accent goes through the finger number above the same chord | 5-10, last bar of the first phrase | Small |
 | Many fingers of a chord make a high pile | Worlds 4 and 5 | The fingers can be left out |
-| Beams, ties and slurs belong to no single note: they stay when a note is hidden | Snowed tracks | The snow has to cover them |
+| Beams, ties and slurs belong to no single note: they stay when a note is hidden | Snowed tracks | Its pieces are written without beams and slurs, and the snow covers the ties |
 
 ## On each screen
 
@@ -76,6 +77,8 @@ sheet.mark(note, "played");
 sheet.goTo(phrase, note.start); // when it was struck; also to go back after a mistake
 sheet.placeOf(nextNote);        // here lands the fox
 ```
+
+On a high note, the fox would cover the finger above it. So `liftOf` in `staff.ts` puts all fingers of the right hand in that line higher, but only into the room which the line has above anyway: no note gets smaller. Under a fermata or a bracket they stay where they are, and also on a phone sideways with two staffs above the keys, where there is no such room (`tight`).
 
 ### How small may the notes be?
 
@@ -114,7 +117,9 @@ All sizes and arrangements are tried, and `worthOf` gives points for them. What 
 * The place is kept as phrase and beat, not as a line. So all stays when the phone is turned, although the lines are other ones then.
 * The page has the height `100svh`, which already leaves out the bars of the browser. So nothing is drawn anew when they go away. The insets of the notch are its padding.
 
-**Where it does not work: `ahead` is false.** For both hands on a phone there is often room for one line only. Then the next one appears when its first note should already sound. In a single phrase this happens only when it is dense (world 5). In the concert it happens at the end of each line. **The game has to wait there**, e.g., count in again, or the concert is not offered on the phone. To be decided in steps 3 and 4.
+**Where it does not work: `ahead` is false.** For both hands on a phone there is often room for one line only. Then the next one appears when its first note should already sound. In a single phrase this happens only when it is dense (world 5). In the concert it happens at the end of each line. There the next line comes early (`Stage.turnEarly`): half a beat after the last note of the line has begun, or after half of that note if it is short. So one sees it a little ahead, but loses the end of the old line. **Whether that is enough, only a child or a player at the phone can tell.** Otherwise the music has to wait there, or the concert is not offered on a phone.
+
+**In world 5, some bars are too high for a phone** with the bars of the browser (810 × 330): then the meadow goes, and as a last resort the lines are less than 12 pixels apart, but at least 9 (`LEAST`); `tooLarge` stays true. By our estimate, this happens in the concerts of 5-02 and 5-04, and in 5-05, 5-06, 5-07 and 5-10; the smallest is 10.3 pixels. In 5-10, the keys on the screen may still cover the lowest stems.
 
 ## What was checked
 

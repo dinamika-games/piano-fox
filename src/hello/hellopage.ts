@@ -25,7 +25,7 @@ import { forgetMidi, loadMidi, saveMidi } from "../input/midistore.ts";
 import { describeProblem, platformOf } from "../input/problems.ts";
 import { keepScreenOnWhileUsed } from "../screen.ts";
 import { saveDelay } from "../sound/delaystore.ts";
-import { fill, HELLO_TEXTS as TEXTS, keyName } from "../texts.ts";
+import { fill, fillCounted, HELLO_TEXTS as TEXTS, keyName } from "../texts.ts";
 import { type Ears, openEars, problemIn } from "./ears.ts";
 import { type Choice, HelloFlow, type Scene, type Way, type What } from "./flow.ts";
 import { arrowFrom, KEYS_SHOWN, planPiano } from "./helloplan.ts";
@@ -67,7 +67,7 @@ const SECONDS_PER_BEAT = 0.55;
 const KEY_EVERY = 0.5;
 const CLAP_EVERY = 0.6;
 const CLAPS = 4;
-/** A clap of the game sounds as this key, struck shortly, as the knocks of the clapping games. */
+/** A clap of the game sounds as this key, struck shortly. */
 const KNOCK_KEY = 67;
 /** In seconds: nobody has to touch the screen at the end. */
 const DONE_FOR = 7;
@@ -337,11 +337,11 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
         say(says.adult);
         if ("semitones" in current) {
           const { semitones } = current;
-          if (isNew) put(adult([fill(semitones < 0 ? TEXTS.midi.low : TEXTS.midi.high, { semitones: Math.abs(semitones) }), TEXTS.midi.question]));
+          if (isNew) put(adult([fillCounted(semitones < 0 ? TEXTS.midi.low : TEXTS.midi.high, Math.abs(semitones)), TEXTS.midi.question]));
           break;
         }
         const cents = Math.abs(Math.round(current.cents));
-        if (isNew) put(adult([fill(current.cents < 0 ? TEXTS.confirm.flat : TEXTS.confirm.sharp, { cents }), TEXTS.confirm.question]));
+        if (isNew) put(adult([fillCounted(current.cents < 0 ? TEXTS.confirm.flat : TEXTS.confirm.sharp, cents), TEXTS.confirm.question]));
         break;
       }
       case "failed":
@@ -398,7 +398,7 @@ export function openHello(parent: HTMLElement, options: HelloOptions): { element
     if (flow.isByMidi) texts.push(fill(TEXTS.midi.done, { name: midiName }));
     if (cents !== undefined) {
       const size = Math.abs(Math.round(cents));
-      texts.push(size < IN_TUNE ? done.inTune : fill(cents < 0 ? done.flat : done.sharp, { cents: size }));
+      texts.push(size < IN_TUNE ? done.inTune : fillCounted(cents < 0 ? done.flat : done.sharp, size));
     }
     if (but !== undefined) texts.push(flow.what === "piano" ? done[but] : but === "soft" ? done.softClaps : done.loudClaps);
     texts.push(storage.isKept ? done.kept : done.notKept);

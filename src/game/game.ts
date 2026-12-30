@@ -85,10 +85,14 @@ export interface GameKind {
   rules: RulesChoice["kind"];
   /** Without notes on the screen: how high the fox is, in CSS pixels, if it shall not have its usual size. */
   foxHeight?(size: { width: number; height: number }): number;
+  /** What is to be clapped is not written on the screen, but shown by the game in its own way. */
+  withoutNotes?: boolean;
   /** Only for a rhythm on one line: the fox runs on a way of its own above the notes. */
   track?: Track;
   /** On one staff: what the game draws below the notes, besides the notes themselves. With two staffs there is room between them. */
   room?: Room;
+  /** Also on a phone, there are no notes where the keys on the screen are, and the game may stand there. The notes may get a little smaller for it. */
+  keepsGround?: true;
   /** On a phone held upright, it can be played as well, if the notes fit: a phrase then needs several lines. Otherwise, the phone has to be turned. */
   upright?: boolean;
   make(stage: Stage): Game;

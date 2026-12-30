@@ -1,0 +1,151 @@
+/* The page for the parents, with the boxes and buttons of the backup (`../backup/backup.css`). */
+
+.parents-children {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.parents-child {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: #4a3222;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.parents-child > .backup-head {
+  align-self: center;
+}
+
+.backup button.parents-child {
+  padding: 0.3rem 1rem 0.3rem 0.4rem;
+  padding-inline: 0.4rem 1rem;
+  font-weight: 400;
+}
+
+/* Not by its colour alone. */
+.backup button.parents-child[aria-pressed="true"] {
+  font-weight: 600;
+  background: #ffe9a8;
+  outline: 2px solid #4a3222;
+}
+
+.parents-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+  gap: 0.75rem;
+}
+
+/* A score gets no wider than its box. */
+.parents-boxes > .backup-box,
+.parents-boxes li {
+  min-width: 0;
+}
+
+.parents-boxes > .backup-box > * {
+  max-width: 100%;
+}
+
+.parents-small {
+  color: #5b4a3c;
+  font-size: 0.9rem;
+}
+
+.parents summary {
+  min-height: 2.75rem;
+}
+
+.parents details li {
+  padding-block: 0.15rem;
+}
+
+.parents-score {
+  color: #000;
+  direction: ltr;
+}
+
+.parents-score svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.backup .parents-pairs,
+.backup .parents-phrases {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.backup .parents-pairs {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 14.375rem));
+}
+
+.parents-pairs > li {
+  text-align: center;
+}
+
+.parents-skip {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+}
+
+.parents-told {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 0.35rem solid #2f66b0;
+  border-radius: 0.4rem;
+  background: #eaf1fa;
+}
+
+.parents-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.parents :is(.parents-choices > label, .parents-check) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+}
+
+.parents :is([type="radio"], [type="checkbox"]) {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0;
+  accent-color: #4a3222;
+}
+
+.parents-song {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.parents-song > select {
+  width: 100%;
+  min-width: 0;
+  border: 2px solid #4a3222;
+  border-radius: 0.75rem;
+  color: #1c1c1c;
+  /* NOTE: From 16 pixels on, Safari does not zoom in. */
+  font-size: 1rem;
+  background: #fffdf6;
+}
+
+.parents :is(button, select, input, summary, .parents-told):focus-visible {
+  outline: 3px solid #2f66b0;
+  outline-offset: 2px;
+}

@@ -1,0 +1,83 @@
+/* "The race against the hare", see `race.ts`. */
+
+.adventure-brook {
+  background: linear-gradient(#cfe6ee, #a9d3e2);
+}
+
+.adventure-hurdles {
+  background: linear-gradient(#e3ebc4, #cbdba2);
+}
+
+/* Dusky, as in "Sleeping bear". */
+.adventure-cave {
+  border-radius: 1.6rem 1.6rem 0.4rem 0.4rem;
+  background: linear-gradient(#c3c4da 82%, #cdbd9f 82%);
+}
+
+.adventure-meadow {
+  background: linear-gradient(#f3eebf, #cfe0a0);
+}
+
+.race-turned {
+  transform: scaleX(-1);
+}
+
+.race-hurdle {
+  transition: transform 0.3s ease-in;
+}
+
+.race-hurdle.race-fallen {
+  transform: rotate(62deg);
+}
+
+.race-grunts,
+.race-asleep.race-woken {
+  display: none;
+}
+
+.race-grunts.race-woken {
+  display: block;
+  transform: scaleX(-1);
+}
+
+.race-splash {
+  animation: race-splash 0.4s ease-out;
+}
+
+@keyframes race-splash {
+  from {
+    transform: scale(0.4, 0.2);
+  }
+}
+
+.race-shaken {
+  animation: race-shaken 0.5s ease-in-out;
+}
+
+@keyframes race-shaken {
+  25% {
+    transform: skewX(18deg);
+  }
+
+  70% {
+    transform: skewX(-14deg);
+  }
+}
+
+.race-step {
+  position: absolute;
+  border: 2px solid #6b4a30;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: linear-gradient(#f8d98e, #e9b765);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .race-hurdle {
+    transition: none;
+  }
+
+  .race-splash,
+  .race-shaken {
+    animation: none;
+  }
+}

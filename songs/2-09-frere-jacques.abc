@@ -1,0 +1,35 @@
+%abc-2.1
+X:209
+T:Frère Jacques
+T:Bruder Jakob
+T:Are You Sleeping?
+T:Fra Martino
+C:Trad.
+O:France
+B:J.-B. Weckerlin, Chansons et rondes enfantines (Paris: Garnier frères, 1885), p. 85
+F:https://archive.org/details/chansonsetronde00weck/page/n102
+S:The page was looked at as a scan on 2026-12-30, and the first voice was compared note by
++:note. It is in F major and 2/4.
+N:Ours has all the tones of the first voice up to "dig din don", in C major, with each
++:note twice as long, so that there are no eighths. The last four bars of the edition
++:("Frère Jacques dormez-vous?") are left out: they are not part of the round as it is
++:commonly sung. Each line is played twice, with repeat signs. New is that the hand moves
++:within the song: up for the A, back to C, and down to the low G for the bells.
+H:The round is sung in very many languages.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 2
+%%piano-fox:level 9
+%%piano-fox:slow-tempo 84
+M:4/4
+L:1/4
+Q:1/4=116
+V:LH clef=bass
+K:C
+% Frère Jacques,
+[V:LH] |: !5!C,2 !4!D,2 | !3!E,2 !5!C,2 :|
+% dormez-vous ?
+[V:LH] |: !3!E,2 !2!F,2 | !1!G,4 :|
+% Sonnez les matines,
+[V:LH] |: !2!G, !1!A, !2!G, !3!F, | !4!E,2 !5!C,2 :|
+% din, dan, don.
+[V:LH] |: !1!C,2 !4!G,,2 | !1!C,2 z2 :|

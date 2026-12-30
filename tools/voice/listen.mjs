@@ -11,7 +11,7 @@ import { hear, levelOf, mix, power, RATE } from "../sounds/listening.mjs";
 import { throughPhone } from "../sounds/loudness.mjs";
 
 const sounds = await load("test/sounds.ts");
-const { SENTENCES } = await load("src/voice/sentences.ts");
+const { says } = (await load("src/texts/en.ts")).default;
 const { ClapListener } = await load("src/hearing/clapfeatures.ts");
 const { ClapFinder } = await load("src/hearing/clapfinder.ts");
 const { OnsetDetector } = await load("src/hearing/onsets.ts");
@@ -25,7 +25,7 @@ export const voiceOf = (name) => {
   const bytes = execFileSync("ffmpeg", ["-loglevel", "error", "-i", file(`public/voice/en/${name}.mp3`), "-f", "f32le", "-ar", String(RATE), "-ac", "1", "-"], { maxBuffer: 1e8 });
   return new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
 };
-const all = SENTENCES.map(({ name }) => ({ name, sound: voiceOf(name) })).filter((_, i) => i % Number(count) === Number(index));
+const all = Object.keys(says).map((name) => ({ name, sound: voiceOf(name) })).filter((_, i) => i % Number(count) === Number(index));
 
 /** One after the other; `starts` in seconds. */
 function inARow() {

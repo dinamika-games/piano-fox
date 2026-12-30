@@ -21,7 +21,7 @@ import { DEVICES, wait } from "./browser.mjs";
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { rate: { type: "string", default: "10" }, device: { type: "string", default: "computer" }, pictures: { type: "string" } } });
 const isWanted = (name) => positionals.length === 0 || positionals.includes(name);
-const { GAME_TEXTS } = await load("src/texts.ts");
+const GAME_TEXTS = (await load("src/texts/en.ts")).default.game;
 let failed = 0;
 const tell = (isGood, text) => {
   if (!isGood) failed++;
@@ -109,7 +109,7 @@ async function keep(name) {
 }
 const openLevel = async () => {
   await send("Page.navigate", { url: "about:blank" });
-  await send("Page.navigate", { url: address });
+  await send("Page.navigate", { url: `${address}?language=en&level=1-01` });
   if (values.pictures !== undefined) for (const name of ["page", "level"]) {
     await wait(0.45);
     await keep(name);

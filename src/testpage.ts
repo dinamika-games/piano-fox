@@ -20,7 +20,7 @@ import { createModePanel } from "./modepanel.ts";
 import { createProblemPanel } from "./problempanel.ts";
 import { keepScreenOn } from "./screen.ts";
 import { createSpeedPanel } from "./speed/panel.ts";
-import { fill, MICROPHONE_TEXTS, NETWORK_NOTICE, PAGE_TEXTS, RECORDING_TEXTS } from "./texts.ts";
+import { fill, MICROPHONE_TEXTS, NETWORK_NOTICE, PAGE_TEXTS, RECORDING_TEXTS } from "./developertexts.ts";
 import { createTuningPanel } from "./tuningpanel.ts";
 import "./style.css";
 

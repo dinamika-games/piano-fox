@@ -11,7 +11,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { loadavg, tmpdir } from "node:os";
 import { join } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
-import { DEVICES, openPage, wait } from "./browser.mjs";
+import { DEVICES, openPage, showFor, wait } from "./browser.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -67,6 +67,7 @@ async function keep(name) {
 }
 /** In the middle of it, with the mouse or a finger: so it must not be covered. */
 async function tap(selector) {
+  await run(showFor(selector));
   const at = await run(`(() => {
     const element = document.querySelector(${JSON.stringify(selector)});
     if (element === null) return undefined;
@@ -89,7 +90,10 @@ const write = async (text) => {
 const stored = () => run(`JSON.parse(localStorage.getItem("piano-fox"))`);
 const isLevel = `document.querySelector(".level:not([hidden])") !== null && document.querySelector(".who, .game:not(.level)") === null`;
 const isWho = `document.querySelector(".who .who-foxes") !== null`;
-const next = () => run(`document.querySelector('.level-stop[data-state="next"]')?.dataset.name`);
+const next = async () => {
+  await run(showFor("[data-name]"));
+  return await run(`document.querySelector('.level-stop[data-state="next"]')?.dataset.name`);
+};
 /** The middle colour of the fur of the fox on the level, and that of the scarf, as one sees them: the most frequent ones. */
 const foxOn = (selector) => run(`(() => {
   const canvas = document.querySelector(${JSON.stringify(selector)});
@@ -114,7 +118,7 @@ const FIRST_VERSION = {
 async function turns() {
   // -------------------------------- a new device
   await open({});
-  tell((await run(isLevel)) && (await next()) === "listen", "a new child sees the level at once, and nobody asks it anything");
+  tell((await run(isLevel)) && (await next()) === "listen", "a new child sees the map at once, one tap leads to the first level, and nobody asks it anything");
   await tap("[data-name=listen]");
   await must(`document.querySelector(".game:not(.level)") !== null`);
   tell(true, "its first tap opens the first game");
@@ -269,7 +273,9 @@ async function gone() {
     await open();
     // So that both copies know her, and Chrome has written the first one.
     await tap(".who-fox[data-id=c1]");
+    await must(isLevel);
     await tap(".level-who");
+    await must(isWho);
     await wait(7);
     tell(/Mia/.test(JSON.parse(await allKept())[1][0]?.text) && /unreadable/.test(await allKept()), `${how}: before, she is in both copies, and in what was put aside`);
     await tap(".who-card:nth-child(1) .who-change");
@@ -320,6 +326,8 @@ function wrongIn(selector, most) {
     for (const other of all.slice(i + 1)) {
       if (one.contains(other) || other.contains(one) || (one.matches(".who-fox") && other.matches(".who-change"))) continue;
       const b = other.getBoundingClientRect();
+      // The stops of the map are round, and stand closer than their boxes.
+      if (one.matches(".map-stop") && other.matches(".map-stop") && Math.hypot((a.left + a.right - b.left - b.right) / 2, (a.top + a.bottom - b.top - b.bottom) / 2) >= (a.right - a.left + b.right - b.left) / 2) continue;
       if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) wrong.push(`${nameOf(one)} over ${nameOf(other)}`);
     }
   }
@@ -358,7 +366,11 @@ async function look() {
     await tap(".who-fox[data-id=c2]");
     await must(isLevel);
     await wait(1.5);
-    await add("level", check(".level-who, .level-way, .level-head h1, .level-stars, .level-stop, .level-words"));
+    await add("map", check(".level-who, .level-way, .level-head h1, .map-world, .level-stop, .level-words"));
+    await keep(`look-${name}-map`);
+    await run(showFor("[data-name]"));
+    await wait(1);
+    await add("level", check(".level-back, .level-way, .level-head h1, .level-stars, .level-stop, .level-words"));
     await keep(`look-${name}-level`);
     tell(found.length === 0, `look, ${name}: ${found.join("; ") || "nothing covered, outside or too small"}`);
   }

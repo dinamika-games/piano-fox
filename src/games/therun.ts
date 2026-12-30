@@ -15,7 +15,7 @@ import type { Distance } from "../judge/distance.ts";
 import type { Expected } from "../judge/passage.ts";
 import type { LinePlace } from "../music/sheet.ts";
 import { RUN_TEXTS } from "../texts.ts";
-import { heardNote } from "./heardnote.ts";
+import { heardNote, meantOf } from "./heardnote.ts";
 import { sign, type TimeSign } from "./signs.ts";
 import { type Answer, answerOf, setsOutFor, wayTo } from "./way.ts";
 import "./therun.css";
@@ -195,10 +195,12 @@ export function runOver(stage: Stage, TEXTS: RunTexts, keeps = false): Game {
       if (tone === "right") for (const { x, y } of headsOf(note, head)) add(flowers, flower(x, y, d));
       if (tone === "unheard") add(flowers, ring(x, y, d));
       if (tone === "wrong") {
-        const heard = distance && heardNote(note, head, distance);
+        const meant = distance && meantOf(note, distance);
+        const place = meant && stage.placeOf(meant);
+        const heard = place && heardNote(meant, place, distance);
         if (heard !== undefined) add(answers, heard);
       }
-      const point = { x, y: laneOf(line, headsOf(note, head)) };
+      const point = { x, y: aboveKeys(stage, laneOf(line, headsOf(note, head)), d) };
       if (time === "in time" || time === "waited") {
         add(answers, time === "waited" ? paw(point.x, point.y, d) : createThing("paw-print", point, (PAW * d) / THINGS["paw-print"].size[1]));
       } else if (time !== undefined) add(answers, sign(time satisfies TimeSign, point, d));
@@ -298,6 +300,8 @@ export function runOver(stage: Stage, TEXTS: RunTexts, keeps = false): Game {
         return READS;
       }
       say(textOf(change));
+      // One sees what was wrong, and nothing is said of it: another one comes.
+      if (change === "let go") return READS;
       if (change === "to the phrase") return 1.2;
       if (change === "not sure" || change === "not heard") return READS;
       const last = notes.at(-1);
@@ -323,15 +327,20 @@ export function runOver(stage: Stage, TEXTS: RunTexts, keeps = false): Game {
 export const isBeside = (one: Pick<LinePlace, "top" | "lineDistance">, other: Pick<LinePlace, "top">): boolean => Math.abs(one.top - other.top) < one.lineDistance;
 
 /** How high the signs of the time are: below one staff, or between two; there they must not lie on what was struck. */
-function laneOf({ end, second, lineDistance: d }: LinePlace, heads: readonly { y: number }[]): number {
+export function laneOf({ end, second, lineDistance: d }: LinePlace, heads: readonly { y: number }[]): number {
   if (second === undefined) return end - ABOVE_END * d;
   const isFree = (y: number) => heads.every((head) => Math.abs(head.y - y) > 1.15 * d);
   const usual = second - BETWEEN * d;
   return [0, -1, 1, -2].map((lines) => usual + lines * d).find(isFree) ?? usual;
 }
 
+/** With little room, as on a phone, the keys to be tapped lie over the end of the line: then what stands there is higher. */
+export function aboveKeys({ size, helpPlan: { keys }, helpRange }: Pick<Stage, "size" | "helpPlan" | "helpRange">, y: number, d: number): number {
+  return keys === undefined || helpRange?.tapped !== true ? y : Math.min(y, size.height - keys.height - 1.15 * d);
+}
+
 /** Behind a head whose tone was right, and so pale that the head and the lines are as easy to read as before. */
-function flower(x: number, y: number, d: number): SVGSVGElement {
+export function flower(x: number, y: number, d: number): SVGSVGElement {
   const size = FLOWER * d;
   const svg = shape("svg", { class: "run-flower", viewBox: "-1.5 -1.5 3 3", width: size, height: size });
   Object.assign(svg.style, { left: `${x - size / 2}px`, top: `${y - size / 2}px` });
@@ -340,7 +349,7 @@ function flower(x: number, y: number, d: number): SVGSVGElement {
 }
 
 /** Only the outline of a paw print: the beat waited here. */
-function paw(x: number, y: number, d: number): SVGSVGElement {
+export function paw(x: number, y: number, d: number): SVGSVGElement {
   const size = PAW * 1.15 * d;
   const svg = shape("svg", { class: "run-waited", viewBox: "-1.1 -1.1 2.2 2.2", width: size, height: size });
   Object.assign(svg.style, { left: `${x - size / 2}px`, top: `${y - size / 2}px` });
@@ -350,7 +359,7 @@ function paw(x: number, y: number, d: number): SVGSVGElement {
 }
 
 /** The friendly dots, as we were not sure. */
-function ring(x: number, y: number, d: number): HTMLDivElement {
+export function ring(x: number, y: number, d: number): HTMLDivElement {
   const element = layer("game-unclear");
   Object.assign(element.style, { left: `${x - 1.25 * d}px`, top: `${y - 1.25 * d}px`, width: `${2.5 * d}px`, height: `${2.5 * d}px` });
   return element;

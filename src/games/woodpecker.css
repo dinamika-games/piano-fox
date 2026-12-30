@@ -1,0 +1,229 @@
+/* "Woodpecker", see `woodpecker.ts`. `--d` is the distance of the lines of the music, `--line` the height of the line of the rhythm on its board. */
+
+.woodpecker .game-beat {
+  /* The stage gives it all the room there is without notes, and here are boards. */
+  width: var(--beat) !important;
+}
+
+.woodpecker-cord {
+  position: absolute;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #8a6237;
+}
+
+.woodpecker-board {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: calc(0.7 * var(--d));
+  background: linear-gradient(#fffaf0, #fbf0da);
+  /* Inside, so that all places count from its edge. */
+  box-shadow:
+    inset 0 0 0 3px #b98a54,
+    0 2px 5px rgb(74 50 34 / 0.35);
+  transform-origin: 50% -20%;
+}
+
+/* What the child listens to now. */
+.woodpecker-now,
+.woodpecker-chosen {
+  box-shadow:
+    inset 0 0 0 5px #a55a00,
+    0 2px 5px rgb(74 50 34 / 0.35);
+}
+
+.woodpecker-empty {
+  opacity: 0.55;
+}
+
+.woodpecker-notes,
+.woodpecker-holes,
+.woodpecker-answers {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* Not "display: none", as abcjs has to measure there. */
+.woodpecker-notes {
+  visibility: hidden;
+  color: #000;
+}
+
+.woodpecker-notes svg {
+  display: block;
+  overflow: visible;
+}
+
+.woodpecker-written > .woodpecker-notes {
+  visibility: visible;
+}
+
+.woodpecker-written > .woodpecker-holes {
+  display: none;
+}
+
+.woodpecker-now.woodpecker-chosen > .woodpecker-notes {
+  animation: woodpecker-comes 0.5s ease-out;
+}
+
+.woodpecker-notes .woodpecker-rests {
+  opacity: 0.35;
+}
+
+.woodpecker-hole {
+  position: absolute;
+  top: calc(var(--line) - 0.6 * var(--d));
+  width: calc(1.2 * var(--d));
+  height: calc(1.2 * var(--d));
+  margin-left: calc(-0.6 * var(--d));
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 60%, #6b4526 20%, #3b2414 75%);
+  box-shadow: 0 0 0 2px #c79a63;
+}
+
+/* The one which was missed last. */
+.woodpecker-glows {
+  outline: 3px solid #a55a00;
+  outline-offset: 5px;
+}
+
+/* Where the beat is, over the holes: a pale light, behind all else. */
+.woodpecker-light {
+  position: absolute;
+  left: calc(-0.7 * var(--d));
+  top: 5px;
+  bottom: 5px;
+  width: calc(1.4 * var(--d));
+  border-radius: calc(0.7 * var(--d));
+  background: rgb(255 196 77 / 0.5);
+}
+
+.woodpecker-new {
+  animation: woodpecker-new 0.2s ease-out;
+}
+
+svg.woodpecker-new {
+  transform-origin: center;
+}
+
+/* Another card: it swings, as if one had touched it. */
+.woodpecker-other {
+  animation: woodpecker-swings 1.2s ease-in-out;
+}
+
+/* Which one was it? In the corner of each written board is a question mark, until it was found; then it has a green edge and a tick. */
+.woodpecker-asked::after,
+.woodpecker-found::after {
+  content: "?";
+  position: absolute;
+  right: calc(-0.4 * var(--d));
+  top: calc(-0.4 * var(--d));
+  width: calc(2 * var(--d));
+  height: calc(2 * var(--d));
+  border-radius: 50%;
+  color: #fffdf6;
+  font: 700 calc(1.5 * var(--d)) / calc(2 * var(--d)) sans-serif;
+  text-align: center;
+  background: #a55a00;
+}
+
+.woodpecker-found::after {
+  content: "✓";
+  background: #4d7a3a;
+}
+
+.woodpecker-found {
+  box-shadow:
+    inset 0 0 0 5px #4d7a3a,
+    0 2px 5px rgb(74 50 34 / 0.35);
+}
+
+.woodpecker-gone {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.6s,
+    visibility 0.6s;
+}
+
+.woodpecker-gone > .woodpecker-notes {
+  visibility: hidden;
+}
+
+/* The trunk below the painted one, in its colours. */
+.woodpecker-trunk {
+  position: absolute;
+  border-inline: 2px solid #4f2f1b;
+  background: linear-gradient(90deg, #8a5530, #a86b40 45%, #7d4b2a);
+}
+
+/* The head of the picture, and all but the head, with a little of both in common. */
+.woodpecker-head {
+  clip-path: polygon(0 0, 56% 0, 56% 9%, 64% 8.5%, 64% 12.5%, 57% 15.5%, 55% 24%, 53% 32%, 20% 32%, 14% 27%, 0 27%);
+  transform-origin: 36% 29% !important;
+}
+
+.woodpecker-body {
+  clip-path: polygon(0 27%, 14% 27%, 20% 29%, 53% 29%, 55% 24%, 57% 15.5%, 62% 12.5%, 62% 9%, 56% 9%, 56% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.woodpecker-flash {
+  position: absolute;
+}
+
+/* At each knock, so that one also sees it. */
+.woodpecker-ring {
+  position: absolute;
+  inset: 0;
+  border: 4px solid #a55a00;
+  border-radius: 50%;
+  opacity: 0;
+  animation: woodpecker-ring 0.28s ease-out;
+}
+
+@keyframes woodpecker-ring {
+  from {
+    transform: scale(0.25);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes woodpecker-new {
+  from {
+    transform: scale(0.3);
+  }
+}
+
+@keyframes woodpecker-comes {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes woodpecker-swings {
+  20%,
+  60% {
+    transform: rotate(1.6deg);
+  }
+  40%,
+  80% {
+    transform: rotate(-1.6deg);
+  }
+}
+
+/* Less motion: things only change. */
+@media (prefers-reduced-motion: reduce) {
+  .woodpecker-new,
+  .woodpecker-other,
+  .woodpecker-now.woodpecker-chosen > .woodpecker-notes {
+    animation: none;
+  }
+
+  .woodpecker-ring {
+    animation-timing-function: steps(1);
+  }
+}

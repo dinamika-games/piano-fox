@@ -3,8 +3,12 @@
 
 import { type Coat, freeCoat, isSameCoat, PAINTED } from "../game/coat.ts";
 import type { Day } from "../game/stars.ts";
-import type { Begun, LevelProgress, Session } from "./store.ts";
-import { SUBLEVELS } from "./sublevels.ts";
+import { mergeDays } from "./days.ts";
+import { mergeNotes } from "./notes.ts";
+import { mergeSongs } from "./ownsongs.ts";
+import { mergePaces } from "./paces.ts";
+import { mergePhrases } from "./phrases.ts";
+import { type Begun, type LevelProgress, PLACES, type Session } from "./store.ts";
 
 /** Without what belongs to this device: when the strikes came here, and how late its loudspeaker and microphone are. How steady the child is stays. */
 export function portable({ time: { share, wider } = {}, ...child }: Session): Session {
@@ -21,8 +25,8 @@ export function withDevice(child: Session, here: Session | undefined): Session {
 }
 
 /** Somebody has only opened the page: there is nothing to keep, and it would only stand beside the restored children. */
-export const isUntouched = ({ name, coat, played, created, updated, levels }: Session): boolean =>
-  name === undefined && coat === undefined && played === undefined && updated === created && Object.keys(levels).length === 0;
+export const isUntouched = ({ name, coat, played, opened, songs, created, updated, levels }: Session): boolean =>
+  name === undefined && coat === undefined && played === undefined && opened === undefined && songs === undefined && updated === created && Object.keys(levels).length === 0;
 
 type Key = readonly (number | string)[];
 
@@ -54,12 +58,14 @@ function firstDays<Name extends string>(one: Partial<Record<Name, Day>>, other: 
 const furthest = ({ isWon, on, state }: Begun): Key => [isWon ? 0 : (state.progress?.won ?? 0), isWon ? 1 : 0, on, textOf(state)];
 
 function mergeLevels(one: LevelProgress, other: LevelProgress): LevelProgress {
-  const level: LevelProgress = { stars: firstDays(one.stars, other.stars), done: firstDays(one.done, other.done), begun: {} };
-  for (const { name } of SUBLEVELS) {
+  const paces = mergePaces(one.paces ?? [], other.paces ?? []);
+  const phrases = mergePhrases(one.phrases ?? [], other.phrases ?? []);
+  const level: LevelProgress = { stars: firstDays(one.stars, other.stars), done: firstDays(one.done, other.done), begun: {}, ...(paces.length > 0 ? { paces } : {}), ...(phrases.length > 0 ? { phrases } : {}) };
+  for (const { place, name } of PLACES) {
     // NOTE: Who has not won it yet is behind who has, however far it is on the way there. What was begun after winning it goes on.
     const sides = [one, other].filter(({ done }) => (done[name] !== undefined) === (level.done[name] !== undefined));
-    const [begun, too] = sides.flatMap((side) => side.begun[name] ?? []);
-    if (begun !== undefined) level.begun[name] = too === undefined ? begun : laterOf(begun, too, furthest);
+    const [begun, too] = sides.flatMap((side) => side.begun[place] ?? []);
+    if (begun !== undefined) level.begun[place] = too === undefined ? begun : laterOf(begun, too, furthest);
   }
   return level;
 }
@@ -76,6 +82,12 @@ export function mergeChild(one: Session, other: Session): Session {
   // The later look, also if a name was taken away.
   const lookOf = ({ name, coat }: Session) => textOf({ name, coat });
   const { name, coat, dressed } = laterOf(one, other, (side) => [side.dressed ?? 0, side.dressed === undefined ? side.updated : 0, lookOf(side)]);
+  // What an adult has opened on either side.
+  const opened = [one, other].flatMap((side) => side.opened ?? []).sort().at(-1);
+  const songs = mergeSongs(one.songs ?? [], other.songs ?? []);
+  const morning = [one, other].flatMap((side) => side.morning ?? []).sort().at(-1);
+  const days = mergeDays(one.days ?? [], other.days ?? []);
+  const notes = mergeNotes(one.notes ?? [], other.notes ?? []);
   const { time } = laterOf(one, other, (side) => [Number(side.time !== undefined), side.updated, textOf(side.time)]);
   return {
     id: one.id, created: Math.min(one.created, other.created), updated,
@@ -84,6 +96,11 @@ export function mergeChild(one: Session, other: Session): Session {
     ...(coat === undefined ? {} : { coat }),
     ...(dressed === undefined ? {} : { dressed }),
     ...(time === undefined ? {} : { time }),
+    ...(opened === undefined ? {} : { opened }),
+    ...(songs.length === 0 ? {} : { songs }),
+    ...(morning === undefined ? {} : { morning }),
+    ...(days.length === 0 ? {} : { days }),
+    ...(notes.length === 0 ? {} : { notes }),
     levels,
   };
 }

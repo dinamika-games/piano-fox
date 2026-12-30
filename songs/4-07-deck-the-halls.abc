@@ -1,0 +1,41 @@
+%abc-2.1
+X:407
+T:Deck the Halls
+T:Nos Galan
+C:Trad.
+O:Wales
+B:Peter W. Dykema, Will Earhart, Osbourne McConathy and Hollis E. Dann (eds.), Twice 55 Community Songs
++:(Boston: C. C. Birchard and Company, 1919), No. 78, "Deck the Hall. Old Welsh Air"
+B:Edward Jones, Musical and Poetical Relicks of the Welsh Bards (London, 1794), p. 159, "Nos Galan"
+B:J. P. McCaskey (ed.), Franklin Square Song Collection (New York: Harper and Brothers, 1881), p. 120
+F:https://archive.org/details/twice-55-community-songs-no-1-1919/page/n48
+F:https://archive.org/details/musicalandpoeti00jonegoog/page/n172
+F:https://archive.org/details/franklinsquares04mccagoog/page/n124
+S:The pages were looked at as scans on 2026-12-30. Ours was compared tone by tone with the upper voice
++:of the edition of 1919. It is in F major there; ours is in C major, a fourth lower, so that all fits below
++:D5. All tones and lengths are the same. The pages of that book have no numbers, but the songs do.
+N:The left hand is ours: a bass note on each beat, and the hand stays on C, to G,. Soft for the words and
++:loud for "fa la la" is an idea of the edition of 1794.
+H:The older editions have nearly the same melody. The one of 1794 differs in the second bar (F F A F for
++:F G A F), in the third "fa la la" and in the last one. That of 1881 has no third "fa la la" at all. In John
++:Hullah, The Song Book (1866), p. 325, both of these are different, too, and two more tones have a dot. All are on F.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 4
+%%piano-fox:level 7
+%%piano-fox:slow-tempo 72
+M:4/4
+L:1/4
+Q:1/4=108
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:C
+% Deck the halls with boughs of holly, 'tis the season to be jolly
+[V:RH] |: !p!!5!G3/2 !4!F/ !3!E !2!D | !1!C !2!D !3!E !1!C     | !f!!3!D/!4!E/!5!F/!3!D/ !4!E3/2 !3!D/ | !2!C !1!B, !2!C2 :|
+[V:LH] |: !5!C, !1!G, !5!C, !1!G,    | !3!E, !1!G, !5!C, !3!E, | !2!F, !1!G, !5!C, !1!G,               | !3!E, !1!G, !5!C,2 :|
+% Don we now our gay apparel
+[V:RH] !p!!1!D3/2 !2!E/ !3!F !1!D | !2!E3/2 !3!F/ !4!G !1!D | !f!!2!E/!3!^F/ !1!G !2!A/!3!B/ !4!c | !3!B !2!A !1!G2 |
+[V:LH] !1!G, !2!F, !4!D, !1!G,    | !5!C, !4!D, !3!E, !1!G, | !5!C, !3!E, !4!D, !3!E,             | !1!G, !4!D, !1!G,2 |
+% Troll the ancient Yuletide carol
+[V:RH] !p!!5!G3/2 !4!F/ !3!E !2!D | !1!C !2!D !3!E !1!C     | !f!!5!A/!5!A/!5!A/!5!A/ !4!G3/2 !4!F/ | !3!E !2!D !1!C2 |]
+[V:LH] !5!C, !1!G, !5!C, !1!G,    | !3!E, !1!G, !5!C, !3!E, | !2!F, !4!D, !3!E, !1!G,               | !5!C, !1!G, !5!C,2 |]

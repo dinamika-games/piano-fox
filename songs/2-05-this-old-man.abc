@@ -1,0 +1,36 @@
+%abc-2.1
+X:205
+T:This Old Man
+T:Nick Nack Paddy Whack
+C:Trad.
+O:England
+B:S. Baring Gould and Cecil J. Sharp, English Folk-Songs for Schools (London: J. Curwen & Sons, sixth edition, without a year; the first one about 1906), pp. 94-95, no. 46
+F:https://archive.org/details/englishfolksongs00goul/page/n105
+S:Both pages were looked at as scans on 2026-12-30: the notes, compared note by note, and
++:the words. They are in F major and 2/4. The title page has no year: the library says
++:1900, and the first edition is commonly said to be of 1906. The dedication to the
++:princes Edward and Albert of Wales points to 1901 to 1910; this sixth printing may be
++:somewhat later.
+N:Ours has all the tones in the same order, in C major. Each note is written twice as
++:long, so that there are no eighths. Only in the third line, "Nick nack paddy whack, give
++:a dog a bone", where the edition has sixteenths, is each note four times as long; so
++:this line has four bars instead of two, and runs at half the speed. New are the repeated
++:notes.
+H:Both collectors died in 1924. The melody is given there as a folk song.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 2
+%%piano-fox:level 5
+%%piano-fox:slow-tempo 84
+M:4/4
+L:1/4
+Q:1/4=112
+V:LH clef=bass
+K:C
+% This old man, he played one,
+[V:LH] !1!G, !3!E, !1!G,2 | !1!G, !3!E, !1!G,2 |
+% he played nick nack on my drum;
+[V:LH] !1!A, !2!G, !3!F, !4!E, | !5!D, !4!E, !3!F,2 |
+% nick nack paddy whack, give a dog a bone,
+[V:LH] !1!G,2 !5!C,2 | !5!C, !5!C, !5!C,2 | !5!C, !4!D, !3!E, !2!F, | !1!G,4 |
+% this old man came rolling home.
+[V:LH] !1!G, !4!D, !4!D, !2!F, | !3!E, !4!D, !5!C,2 |]

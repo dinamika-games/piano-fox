@@ -5,7 +5,7 @@ import type { PageClock } from "./input/clock.ts";
 import { isInRange, Keys, PLACES } from "./input/keys.ts";
 import { attachKeys } from "./input/pagekeys.ts";
 import type { Played } from "./input/played.ts";
-import { fill, KEYS_TEXTS, keyName } from "./texts.ts";
+import { fill, KEYS_TEXTS, keyName } from "./developertexts.ts";
 
 const isBlack = (place: number) => [1, 3, 6, 8, 10].includes(place % 12);
 

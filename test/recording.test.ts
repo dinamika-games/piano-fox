@@ -9,7 +9,7 @@ import { casesOf, HIGHEST, LEAD, lengthOf, LOWEST, PARTS, TAIL, TASKS, tasksOf, 
 import { nextTask, stateOf } from "../src/recording/progress.ts";
 import { HEADER_SIZE, type TakeFile, TakeWriter } from "../src/recording/take.ts";
 import { crc32, zip } from "../src/recording/zip.ts";
-import { TASK_TEXTS } from "../src/texts.ts";
+import { TASK_TEXTS } from "../src/developertexts.ts";
 
 describe("how many cases are needed", () => {
   it("is as docs/RECORDINGS.md says", () => {

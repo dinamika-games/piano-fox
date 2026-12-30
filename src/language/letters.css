@@ -1,0 +1,32 @@
+/* All languages in all of the game: the direction, and where a line may break. The letters are those of the device, nothing is loaded. */
+
+/* From right to left goes only what is read. Music, keys, hands, the landscape, the fox and its way stay as they are: the piano is not
+   mirrored either. All of them are placed from the left. */
+[dir="rtl"] :is(svg, canvas, .meadow, .level-place, .map-worlds, .game-sheet, .game-halos, .game-behind, .game-before, .game-fox, .game-help, .game-keys, .game-heard, .game-beat, .hello-keys, .hello-clapping) {
+  direction: ltr;
+}
+
+[dir="rtl"] .level-name {
+  direction: rtl;
+}
+
+/* A long word, as in German, rather breaks than leaves its button. */
+:is(.game-card, .who, .backup, .hello, .level) :is(p, h1, h2, h3, button, li) {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Pictures side by side stay equally wide, whatever is written below them. */
+.game-choices button {
+  overflow-wrap: anywhere;
+}
+
+/* Korean breaks between the words, and Japanese between its phrases where the browser can do it. */
+:lang(ko) {
+  word-break: keep-all;
+}
+
+:lang(ja) {
+  line-break: strict;
+  word-break: auto-phrase;
+}

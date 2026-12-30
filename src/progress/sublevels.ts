@@ -1,46 +1,47 @@
 // The six sublevels of a level (DESIGN.md, section 3): what each is played with, which ones are open, and which one comes next.
-// How we read the rules, where they leave something open: docs/LEVEL.md. Knows no browser.
+// How we read the rules, where they leave something open: docs/LEVEL.md. Which level is open: `levels.ts`. Knows no browser.
 
 import type { Day, Stars } from "../game/stars.ts";
 import type { Way } from "../hello/flow.ts";
+import { GAME_NAMES, type GameName, PLAN, type StopName, type SublevelName, type With, worksWith } from "./plan.ts";
 
-export type SublevelName = "listen" | "ear" | "eye" | "beat" | "phrases" | "concert";
-/** As in `gamesOf` (`src/level/games.ts`). */
-export type GameName = "listen" | "burrows" | "stones" | "hurdles" | "run" | "concert";
+export type { GameName, StopName, SublevelName } from "./plan.ts";
 
-export interface Sublevel {
-  readonly name: SublevelName;
-  /** What the child plays with. For "nothing", it only listens. */
-  readonly with: "nothing" | "piano" | "hands";
-  /** NOTE: As soon as a child knows two, it chooses (TODO.md, step 2). Until then, the first one is taken. */
+export interface Sublevel<Name extends StopName = SublevelName> {
+  readonly name: Name;
+  /** That of its first game. */
+  readonly with: With;
+  /** All which are planned. The first one is there in each level; which others a child can choose tells `gamesFor`. */
   readonly games: readonly [GameName, ...GameName[]];
 }
 
+function sublevel<Name extends StopName>(name: Name): Sublevel<Name> {
+  const games = GAME_NAMES.filter((game) => PLAN[game].in === name) as [GameName, ...GameName[]];
+  return { name, with: PLAN[games[0]].with, games };
+}
+
 /** In their order. */
-export const SUBLEVELS: readonly Sublevel[] = [
-  { name: "listen", with: "nothing", games: ["listen"] },
-  { name: "ear", with: "piano", games: ["burrows"] },
-  { name: "eye", with: "piano", games: ["stones"] },
-  { name: "beat", with: "hands", games: ["hurdles"] },
-  { name: "phrases", with: "piano", games: ["run"] },
-  { name: "concert", with: "piano", games: ["concert"] },
-];
+export const SUBLEVELS: readonly Sublevel[] = (["listen", "ear", "eye", "beat", "phrases", "concert"] as const).map((name) => sublevel(name));
+/** Beside the way: nothing waits for it. */
+export const EXTRA: Sublevel<"extra"> = sublevel("extra");
+export const STOPS: readonly Sublevel<StopName>[] = [...SUBLEVELS, EXTRA];
 
 /** What has to be known of a level to tell what is open. */
 export interface Reached {
   readonly stars: Stars;
   /** When each sublevel was won first. */
-  readonly done: Partial<Record<SublevelName, Day>>;
+  readonly done: Partial<Record<StopName, Day>>;
 }
 
-/** Whether it works as the child plays now: who only claps has no keys; with those of the screen, all of it works. */
-export const canPlay = (sublevel: Sublevel, way: Way): boolean => sublevel.with !== "piano" || way !== "claps";
+/** Whether it works as the child plays now. */
+export const canPlay = (sublevel: Sublevel<StopName>, way: Way): boolean => worksWith(sublevel.with, way);
 
 /**
  * Whatever was won once can be repeated at any time. The others open one after the other; those which cannot be played now
  * are stepped over, so that nobody without a piano is stuck.
  */
-export function isOpen({ done }: Reached, name: SublevelName, way: Way): boolean {
+export function isOpen({ stars, done }: Reached, name: StopName, way: Way): boolean {
+  if (name === "extra") return canPlay(EXTRA, way) && (done.extra !== undefined || done.phrases !== undefined || stars.notes !== undefined);
   const at = SUBLEVELS.findIndex((one) => one.name === name);
   if (!canPlay(SUBLEVELS[at], way)) return false;
   return done[name] !== undefined || SUBLEVELS.slice(0, at).every((one) => done[one.name] !== undefined || !canPlay(one, way));
@@ -48,7 +49,7 @@ export function isOpen({ done }: Reached, name: SublevelName, way: Way): boolean
 
 /**
  * The one clear next step. When all is won, that is the concert as long as it brings a star today; otherwise `undefined`, and the
- * child plays whatever it likes.
+ * child goes on to another level, or plays whatever it likes.
  */
 export function nextOf({ stars, done }: Reached, way: Way, today: Day): SublevelName | undefined {
   const next = SUBLEVELS.find((one) => done[one.name] === undefined && canPlay(one, way));

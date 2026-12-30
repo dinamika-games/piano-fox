@@ -29,6 +29,8 @@ Looked up on 2026-12-29.
 
 **The data does not move there by itself.** The game on the home screen has a storage of its own. A comment of 2022 at [WebKit bug 181849](https://bugs.webkit.org/show_bug.cgi?id=181849), which is still open, says that this is by design. So the backup is the first step of the explanation, and restoring it the last.
 
+**The files of the game**, kept for playing without a connection ([OFFLINE.md](OFFLINE.md)), are in the same storage, 49 MB. When a browser deletes, it deletes them together with the stars, and what we ask it to keep are both.
+
 ## When we ask
 
 * **After a game**, back on the screen of the level, and only if something is won or begun. Never when the page opens, and never in the midst of a game.
@@ -36,7 +38,7 @@ Looked up on 2026-12-29.
 * **In Firefox never by ourselves**, as its question would come before a child who cannot read it. There, an adult finds a button.
 * **Where it is missing**, as without HTTPS, nothing happens.
 
-**An adult sees the answer** at *For an adult*, *Back up & restore …*, below the backup: promised, not promised, or not known. If it is not promised, there is a button to ask; on iPhone and iPad, the way to the home screen instead.
+**An adult sees the answer** at *For an adult*, *The page for parents …*, *Back up & restore …*, below the backup: promised, not promised, or not known. If it is not promised, there is a button to ask; on iPhone and iPad, the way to the home screen instead.
 
 ## The home screen of iPhone and iPad
 
@@ -45,11 +47,11 @@ A line below the pictures of the level tells an adult, with a button to the expl
 * **An iPad** calls itself a Mac, but has a touchscreen, which no Mac has. From the home screen, `navigator.standalone` is true.
 * **The steps** follow Apple's guides for the [iPhone](https://support.apple.com/guide/iphone/iphea86e5236/ios) and the [iPad](https://support.apple.com/guide/ipad/ipadc602b75b/ipados). Where *Share* is depends on the version and the settings, so the text names both places. The names of the buttons are those of an English device.
 * **The pictures are our own**, and only show the idea. Apple [forbids its symbols, and what can be confused with them,](https://developer.apple.com/design/human-interface-guidelines/sf-symbols) in icons, logos and trademarks, and [people in its forum](https://developer.apple.com/forums/thread/739742) doubt that they may be on a website at all. So we copy neither its symbols nor its screens; the words name the button.
-* **Since iOS 26**, each page opens from the home screen [as an app](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/), if one leaves "Open as Web App" on. Before, it did so only with a manifest or with the line `apple-mobile-web-app-capable`. So this line is in `index.html`.
+* **Since iOS 26**, each page opens from the home screen [as an app](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/), if one leaves "Open as Web App" on. Before, it did so only with a manifest or with the line `apple-mobile-web-app-capable`. So this line is in `index.html`, and by now there is [a manifest](OFFLINE.md#installing-it), too.
 
 ### What is still missing
 
-* **Offline:** from the home screen, too, the game still needs a connection. The service worker and the manifest are a task of their own ([TODO.md](../TODO.md)). The explanation promises neither.
+* **Offline:** the game now runs without a connection, also from the home screen, once it was opened there with one ([OFFLINE.md](OFFLINE.md)). The explanation does not say so yet, as that needs a new text.
 * **The reminder of the backup after each world** comes with the second level and the map.
 
 ## What was tried

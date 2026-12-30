@@ -5,7 +5,8 @@ import { addTo, setText } from "./dom.ts";
 import { type Coat, type Fur, FURS, PAINTED, type Scarf, SCARVES } from "./game/coat.ts";
 import { drawFox, type FoxPictures, loadFox, wantsLessMotion } from "./game/foxpictures.ts";
 import { frameAt, secondsOf } from "./game/sprite.ts";
-import { fill, FOX_TEXTS as TEXTS, WHO_TEXTS } from "./texts.ts";
+import { FOX_TEXTS as TEXTS } from "./developertexts.ts";
+import { fill, WHO_TEXTS } from "./texts.ts";
 import "./style.css";
 
 // Which movements there are.

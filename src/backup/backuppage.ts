@@ -1,5 +1,5 @@
 // Back up & restore, for an adult: behind a sum, all children of this device go into one file, and such a file is added to them, or replaces them.
-// It only needs a place to be opened from, so it can move to the page for the parents. See docs/BACKUP.md.
+// It is opened from the page for the parents, which has asked the sum already, and from the lines which remind of it. See docs/BACKUP.md.
 
 import { addTo } from "../dom.ts";
 import { PAINTED } from "../game/coat.ts";
@@ -9,14 +9,16 @@ import type { DeviceStorage } from "../hearing/pianostore.ts";
 import { isAppleTouch, isOnAppleHomeScreen } from "../keep/devices.ts";
 import { openHome } from "../keep/homepage.ts";
 import { askToKeep, isPromised, type Promised, putHomeNoteAway } from "../keep/keeping.ts";
+import { currentLanguage } from "../language/current.ts";
 import { isSameContent } from "../progress/merge.ts";
 import type { ProgressStore, Session } from "../progress/store.ts";
 import { BACKUP_TEXTS as TEXTS, fill } from "../texts.ts";
 import { createFox } from "../who/foxes.ts";
 import { createSign } from "../who/signs.ts";
-import { drawSum, isSolved, whoIs } from "../who/words.ts";
+import { whoIs } from "../who/words.ts";
 import { type Backup, type BackupProblem, childrenToBackUp, LARGEST_FILE, nameOfBackup, readBackup, writeBackup } from "./backupfile.ts";
 import { needsSheet, saveFile } from "./download.ts";
+import { askAdult } from "./gate.ts";
 import { reachedBy, rowsOf } from "./words.ts";
 import "../game/stage.css";
 import "./backup.css";
@@ -24,6 +26,8 @@ import "./backup.css";
 export interface BackupOptions {
   store: ProgressStore;
   storage: DeviceStorage;
+  /** The sum is solved already. */
+  isAdult?: boolean;
   /** `isChanged`: something was restored, so there may be other children now, or none who plays. */
   onClose(isChanged: boolean): void;
 }
@@ -32,7 +36,7 @@ export interface BackupOptions {
 const HEAD = 56;
 
 // NOTE: Whatever comes from a file is only ever shown as text (`addTo`), never as HTML.
-export function openBackup(parent: HTMLElement, { store, storage, onClose }: BackupOptions): void {
+export function openBackup(parent: HTMLElement, { store, storage, isAdult = false, onClose }: BackupOptions): void {
   const element = addTo(parent, "div", "", "game backup");
   element.setAttribute("role", "dialog");
   element.setAttribute("aria-label", TEXTS.title);
@@ -72,36 +76,7 @@ export function openBackup(parent: HTMLElement, { store, storage, onClose }: Bac
 
   // ---------------------------------------------------------------- only for an adult
 
-  function askSum(): void {
-    const scene = show(TEXTS.gate.title, close);
-    let sum = drawSum();
-    const form = addTo(scene, "form", "", "backup-box backup-gate");
-    const label = addTo(form, "label");
-    const question = addTo(label, "span");
-    const answer = addTo(label, "input");
-    Object.assign(answer, { type: "text", inputMode: "numeric", autocomplete: "off", maxLength: 3 });
-    const buttons = addTo(form, "div", "", "backup-buttons");
-    const back = addButton(buttons, TEXTS.gate.back, "main", close);
-    back.type = "button";
-    const goOn = addTo(buttons, "button", TEXTS.gate.goOn, "backup-plain");
-    const ask = () => {
-      question.textContent = fill(TEXTS.gate.sum, { one: sum.one, other: sum.other });
-      answer.value = "";
-      goOn.disabled = true;
-    };
-    answer.addEventListener("input", () => (goOn.disabled = !isSolved(sum, answer.value)));
-    // Nobody finds it by trying all numbers.
-    answer.addEventListener("change", () => {
-      if (answer.value === "" || isSolved(sum, answer.value)) return;
-      sum = drawSum();
-      ask();
-    });
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      if (isSolved(sum, answer.value)) showMain();
-    });
-    ask();
-  }
+  const askSum = () => askAdult(show(TEXTS.gate.title, close), { onSolved: () => showMain(), onBack: close });
 
   // ---------------------------------------------------------------- the two ways
 
@@ -220,7 +195,7 @@ export function openBackup(parent: HTMLElement, { store, storage, onClose }: Bac
     const rows = rowsOf(store.children, backup.children);
     const isAnyHere = rows.some(({ here }) => here !== undefined);
     const isAnyNew = rows.some(({ isNew }) => isNew);
-    const day = backup.saved === undefined ? look.unknownDay : fill(look.saved, { day: new Date(backup.saved).toLocaleDateString("en-GB", { dateStyle: "long" }) });
+    const day = backup.saved === undefined ? look.unknownDay : fill(look.saved, { day: new Date(backup.saved).toLocaleDateString(currentLanguage().lang, { dateStyle: "long" }) });
     addTo(scene, "p", isAnyNew ? day : `${day}. ${look.nothingNew}`, "backup-line");
     if (!backup.isWhole) addTo(scene, "p", look.notWhole, "backup-line backup-mind");
     const list = addTo(scene, "ul", "", "backup-list");
@@ -304,5 +279,6 @@ export function openBackup(parent: HTMLElement, { store, storage, onClose }: Bac
   window.addEventListener("keydown", ({ code, repeat }) => {
     if (code === "Escape" && !repeat) goBack();
   }, { signal: ended.signal });
-  askSum();
+  if (isAdult) showMain();
+  else askSum();
 }

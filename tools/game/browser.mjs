@@ -13,17 +13,37 @@ export const DEVICES = {
   "phone-with-bars": { width: 810, height: 330, dots: 2.8125 },
   "phone-upright": { width: 385, height: 760, dots: 2.8125 },
 };
+/** With `PIANO_FOX_ROOT`, the tools look at another build: `npx vite build --outDir FOLDER/dist`, and FOLDER is the root. */
+const ROOT = process.env.PIANO_FOX_ROOT ?? fileURLToPath(new URL("../..", import.meta.url));
+const CONFIG = fileURLToPath(new URL("../../vite.config.ts", import.meta.url));
+/**
+ * For the page: goes to the map or into level 1 first, if what is to be tapped is only there. Tools which only want this level open `?level=1-01`.
+ */
+export const showFor = (selector) => `(async () => {
+  const view = document.querySelector(".level:not([hidden])")?.dataset.view;
+  if (view === "level" && ${/level-(who|globe)|map-|data-level/.test(selector)}) document.querySelector(".level-back").click();
+  else if (view === "map" && ${/data-name/.test(selector)}) document.querySelector('[data-level="1-01"]').click();
+  else return;
+  await new Promise((resolve) => setTimeout(resolve, 600));
+})()`;
 export const wait = (seconds) => new Promise((resolve) => setTimeout(resolve, 1000 * seconds));
 
-/** What Chrome logs as an error is collected in `problems`, also what the Content Security Policy refuses. */
-export async function openPage({ port = 4391, chrome = [] } = {}) {
-  const server = await preview({ root: fileURLToPath(new URL("../..", import.meta.url)), logLevel: "error", preview: { port, host: "127.0.0.1" } });
+/**
+ * What Chrome logs as an error is collected in `problems`, also what the Content Security Policy refuses. `language`: chosen already, so that the page
+ * does not ask for it (docs/LANGUAGES.md); `undefined`: as on a new device. `root`: another folder with a `dist/`.
+ */
+export async function openPage({ port = 4391, chrome = [], root = ROOT, ...more } = {}) {
+  const language = "language" in more ? more.language : "en";
+  const server = await preview({ root, configFile: CONFIG, logLevel: "error", preview: { port, host: "127.0.0.1" } });
   const address = server.resolvedUrls.local[0];
   const browser = await openBrowser("chrome", `${address}games.html`, chrome);
   const { run, send, kill } = browser;
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: `window.problems = []; addEventListener("error", (event) => problems.push(event.message)); addEventListener("unhandledrejection", (event) => problems.push(String(event.reason))); document.addEventListener("securitypolicyviolation", (event) => problems.push("refused: " + event.blockedURI));`,
   });
+
+  // Where nothing can be stored, `?language=en` in the address does it.
+  if (language !== undefined) await send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("piano-fox-language", ${JSON.stringify(language)}); } catch {}` });
 
   async function resize({ width, height, dots }) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: dots, mobile: dots > 1 });

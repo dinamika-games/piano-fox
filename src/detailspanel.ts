@@ -10,7 +10,7 @@ import { soundingKeys } from "./hearing/strikes.ts";
 import type { TimedStrike } from "./hearing/striketimes.ts";
 import type { NetworkState, Report } from "./hearing/worker.ts";
 import { type AppliedSettings, describeApplied } from "./input/applied.ts";
-import { DETAILS_LABEL, DETAILS_TEXTS, fill, keyName, NETWORK_TEXTS, ONSET_TEXTS } from "./texts.ts";
+import { DETAILS_LABEL, DETAILS_TEXTS, fill, keyName, NETWORK_TEXTS, ONSET_TEXTS } from "./developertexts.ts";
 
 export interface DetailsPanel {
   element: HTMLElement;

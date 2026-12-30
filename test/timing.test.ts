@@ -182,6 +182,26 @@ describe("the constant delay", () => {
     }
   });
 
+  it("does not take an unsteady long try for one which runs away, but notices a real one", () => {
+    // As much as it may be off without a mistake: 90 ms.
+    const misses = [0, 0.015].map((drift) => {
+      let missed = 0;
+      for (let seed = 1; seed <= 600; seed++) {
+        const random = randomNumbers(seed);
+        const keeper = new Timekeeper({ strikes: { claps: [] } });
+        const verdicts = Array.from({ length: 20 }, (_, i) => ({ result: "right", strike: { way: "claps", due: 0.6 * i, beat: 0.6, room: 0.6, late: 0.04 + 0.18 * (random() - 0.5) * (drift === 0 ? 1 : 0.5) - drift * 0.6 * i } }));
+        keeper.learn({ verdicts, mistakes: [] } as unknown as Ending);
+        // Straightened, the strikes lie elsewhere.
+        const isDrift = keeper.state.strikes.claps?.some(({ late }, i) => Math.abs(late - verdicts[i].strike.late) > 1e-9) ?? false;
+        if (isDrift !== (drift !== 0)) missed++;
+      }
+      return missed;
+    });
+    // With the rule for short tries, it was 15 of these 600, now 5.
+    expect(misses[0]).toBeLessThanOrEqual(8);
+    expect(misses[1]).toBe(0);
+  });
+
   it("learns nothing from another beat, or from between the beats", () => {
     for (const late of [0.5, 0.25, -0.5]) {
       const keeper = new Timekeeper();

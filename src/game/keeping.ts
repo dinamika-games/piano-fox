@@ -1,9 +1,11 @@
 // What is to be kept of a game after each change, and when it is won. The page does it in `gamepage.ts`, and the robot of the tests in
 // the same way, so that neither can lose what was reached without the other. Knows no browser.
 
+import type { PaceShelf } from "../judge/pace.ts";
 import type { RepetitionState } from "../judge/repetition.ts";
 import type { Timekeeper, TimekeeperState } from "../judge/timekeeper.ts";
 import { type AnyChange, progressOf, type Rules } from "./rules.ts";
+import type { SongShelf } from "../progress/ownsongs.ts";
 import type { Performance, PerformanceWatcher } from "./stars.ts";
 
 /** Plain data, to be kept with the session of the child. */
@@ -23,6 +25,10 @@ export interface Keeping {
   onWon?(performance: Performance): void;
   /** The same for each game: all is won, or heard. Whoever leaves now, or closes the page, has reached it. */
   onReached?(): void;
+  /** What the child has made in "The fox's own song". */
+  songs?: SongShelf;
+  /** How quickly the child has read on earlier days, for "Goose chase". */
+  paces?: PaceShelf;
 }
 
 /** Tells `keeping` at each change of the rules. `phrases`: of the song, if there is one; `progress`: from an earlier `keep`. */

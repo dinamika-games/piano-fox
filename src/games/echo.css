@@ -1,0 +1,138 @@
+/* "Echo valley", see `echo.ts`. Where all is, `valley.ts` works out. */
+
+.echo-hills,
+.echo-listeners,
+.echo-air,
+.echo-flowers {
+  position: absolute;
+  inset: 0;
+}
+
+.echo-hills svg {
+  position: absolute;
+  overflow: visible;
+}
+
+.echo-hills path {
+  fill: #dbe3b2;
+}
+
+/* The hills stand in their place. */
+.game-backdrop:has(.echo-hills) ~ :is(.meadow-far, .meadow-middle, .meadow-front) {
+  display: none;
+}
+
+/* There is no beat, and the bubbles tell what was heard. */
+.echo .game-beat,
+.echo .game-heard {
+  display: none;
+}
+
+.echo .game-message {
+  right: 6.5rem;
+  left: 3.25rem;
+}
+
+/* The first key is always shown. */
+.echo.game-over .game-help {
+  visibility: visible;
+}
+
+/* All other notes of the song step back. */
+.game-sheet .echo-rests {
+  opacity: 0.3;
+}
+
+/* While the notes are there, nothing else is. */
+.echo-reads :is(.echo-listeners, .echo-air, .hide-again) {
+  visibility: hidden;
+}
+
+.echo-reads .game-sheet {
+  animation: echo-notes 0.7s ease-out;
+}
+
+@keyframes echo-notes {
+  from {
+    opacity: 0;
+  }
+}
+
+.echo-bubble {
+  position: absolute;
+  border: 3px solid #4a3222;
+  border-radius: 50%;
+  background: rgb(255 253 246 / 0.9);
+  opacity: 0;
+}
+
+.echo-bubble.echo-out {
+  opacity: 1;
+  animation: echo-flies 0.35s ease-out;
+}
+
+/* From the mouth of the fox. */
+@keyframes echo-flies {
+  from {
+    opacity: 0.4;
+    translate: var(--from);
+    scale: 0.3;
+  }
+}
+
+/* The child is to play this one: a second ring. */
+.echo-bubble.echo-next {
+  outline: 4px solid #e8701a;
+  outline-offset: 3px;
+}
+
+.echo-bubble.echo-full {
+  background: radial-gradient(#4a3222 32%, #f6b73c 36%);
+}
+
+/* It was another key. */
+.echo-bubble.echo-wrong {
+  animation: echo-shakes 0.5s;
+}
+
+@keyframes echo-shakes {
+  25% {
+    translate: -30% 0;
+  }
+
+  75% {
+    translate: 30% 0;
+  }
+}
+
+.echo-comes {
+  animation: echo-comes 0.4s ease-out both;
+}
+
+@keyframes echo-comes {
+  from {
+    opacity: 0;
+    translate: 0 40%;
+  }
+}
+
+/* Upright, there is no room beside the buttons. */
+@container screen (max-width: 500px) and (orientation: portrait) {
+  .echo.game-over .game-message {
+    inset: 4.5rem 5rem auto 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .echo-reads .game-sheet,
+  .echo-bubble.echo-out,
+  .echo-bubble.echo-wrong,
+  .echo-comes {
+    animation: none;
+  }
+
+  /* What does not shake is dashed. */
+  .echo-bubble.echo-wrong {
+    border-style: dashed;
+  }
+}

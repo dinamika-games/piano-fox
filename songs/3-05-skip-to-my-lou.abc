@@ -1,0 +1,36 @@
+%abc-2.1
+X:305
+T:Skip to My Lou
+C:Trad.
+O:USA
+B:Leah Jackson Wolford, The Play-Party in Indiana (Indianapolis: Indiana Historical Commission, 1916), p. 89
+F:https://archive.org/details/playpartyinindia00wolf/page/n96
+S:The page and the title page were looked at as scans on 2026-12-30. All tones and lengths were
++:compared: it is in C major, in 2/4.
+N:Ours has the same tones, without the upbeat on "The". Each note is written twice as long, so
++:that there are no sixteenths. The melody comes twice, and what one hand asks, the other one
++:answers: the left hand always plays one octave lower. Today, the last line is sometimes sung
++:with D E F instead of D F F.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 3
+%%piano-fox:level 5
+%%piano-fox:slow-tempo 76
+M:4/4
+L:1/4
+Q:1/4=100
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:C
+% Flies in the buttermilk, skip to my Lou, (twice)
+[V:RH] !3!E !3!E/!3!E/ !1!C/!1!C/ !1!C | !3!E !3!E/!3!E/ !5!G2 | Z | Z |
+[V:LH] Z | Z | !3!D, !3!D,/!3!D,/ !5!B,,/!5!B,,/ !5!B,, | !3!D, !3!D,/!3!D,/ !1!F,2 |
+% Flies in the buttermilk, skip to my Lou, skip to my Lou, my darling.
+[V:RH] !3!E !3!E/!3!E/ !1!C/!1!C/ !1!C | !3!E !3!E/!3!E/ !5!G2 | Z | Z |
+[V:LH] Z | Z | !3!D, !1!F,/!1!F,/ !2!E, !3!D, | !4!C,2 !4!C,2 |
+% Now the left hand asks, and the right one answers.
+[V:RH] Z | Z | !3!D !3!D/!3!D/ !1!B,/!1!B,/ !1!B, | !3!D !3!D/!3!D/ !5!F2 |
+[V:LH] !3!E, !3!E,/!3!E,/ !5!C,/!5!C,/ !5!C, | !3!E, !3!E,/!3!E,/ !1!G,2 | Z | Z |
+% Skip to my Lou, my darling.
+[V:RH] Z | Z | !2!D !4!F/!4!F/ !3!E !2!D | !1!C2 !1!C2 |]
+[V:LH] !3!E, !3!E,/!3!E,/ !5!C,/!5!C,/ !5!C, | !3!E, !3!E,/!3!E,/ !1!G,2 | Z | Z |]

@@ -12,7 +12,8 @@ import { Level } from "./level.ts";
 import { type KeysHeard, Listener } from "./listener.ts";
 import { NETWORK_DELAY } from "./network.ts";
 import { type Onset, OnsetDetector } from "./onsets.ts";
-import { type AfterModel, type DownloadProgress, loadNetwork, NetworkMissing } from "./runtime.ts";
+import type { DownloadProgress } from "./download.ts";
+import { type AfterModel, loadNetwork, NetworkMissing } from "./runtime.ts";
 import { SoundStream, STEP_SIZE } from "./soundstream.ts";
 import { correctionOf, gainFor, type PianoTuning } from "./tuning.ts";
 

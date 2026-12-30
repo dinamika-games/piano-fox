@@ -2,7 +2,7 @@
 // NOTE: Orange or striped, not two colours: both must be told apart without seeing colours.
 
 import { addTo } from "../dom.ts";
-import { noteName, RECORDING_TEXTS } from "../texts.ts";
+import { noteName, RECORDING_TEXTS } from "../developertexts.ts";
 import { type Action, type Cue, HIGHEST, LOWEST, type Task } from "./plan.ts";
 
 const TEXTS = RECORDING_TEXTS;

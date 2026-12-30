@@ -6,9 +6,12 @@ export function player() {
   window.slower = 1;
   const PLACES = "KeyA KeyW KeyS KeyE KeyD KeyF KeyT KeyG KeyY KeyH KeyU KeyJ KeyK KeyO KeyL KeyP Semicolon Quote".split(" ");
   const press = (code) => ["keydown", "keyup"].forEach((type) => dispatchEvent(new KeyboardEvent(type, { code })));
-  let [seen, asked, left] = [0, 0, 60];
+  let [seen, asked] = [0, 0];
   let timers = [];
   const strike = (keys) => {
+    // NOTE: The game itself moves the keys to where most of its notes are (`Keys.reach`), so begin at the left end: C2.
+    let left = 36;
+    for (let i = 0; i < 3; i++) press("ArrowLeft");
     for (const key of keys) {
       for (; key < left; left -= 12) press("ArrowLeft");
       for (; key > left + 17; left += 12) press("ArrowRight");

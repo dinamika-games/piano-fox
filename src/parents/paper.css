@@ -1,0 +1,75 @@
+/* A song on paper, see `paper.ts`. On the screen, it is only there to be measured. */
+
+.paper {
+  position: fixed;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  color: #000;
+  background: #fff;
+}
+
+.paper h1 {
+  margin: 0;
+  text-align: center;
+  font-size: 1.6rem;
+}
+
+.paper p {
+  margin: 0;
+}
+
+.paper .paper-composer {
+  margin-bottom: 1rem;
+  text-align: end;
+}
+
+.paper .score-line {
+  margin-bottom: 0.75rem;
+  break-inside: avoid;
+}
+
+.paper svg {
+  display: block;
+  direction: ltr;
+}
+
+.paper footer {
+  margin-top: 1rem;
+  font-size: 0.7rem;
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  @page {
+    margin: 15mm;
+  }
+
+  html:has(.paper) {
+    background: #fff;
+  }
+
+  /* `<body>` is the screen of the game, perhaps turned (`../turning.css`), and a screen is only one page high. */
+  body.turning:has(> .paper) {
+    position: static;
+    container: none;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    background: #fff;
+    transform: none;
+  }
+
+  body:has(> .paper) > :not(.paper) {
+    display: none;
+  }
+
+  .paper {
+    position: static;
+    visibility: visible;
+    margin: 0 auto;
+  }
+}

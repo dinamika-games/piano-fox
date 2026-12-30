@@ -1,0 +1,9 @@
+{
+ "voice": "en_GB-cori-high",
+ "address": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/en/en_GB/cori/high/",
+ "hashes": {
+  ".onnx": "470b4dd634c98f8a4850d7626ffc3dfc90774628eeef6605a6dd8f88f30a5903",
+  ".onnx.json": "9e7fb5b5671612c22f3c81cbe46c1ae87b031a4632bcb509e499dad6f1e2adec"
+ },
+ "slower": 1.15
+}

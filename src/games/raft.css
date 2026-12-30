@@ -1,0 +1,231 @@
+/* "The raft", see `raft.ts`. The river is that of *Stepping stones*. */
+
+/* The river takes the place of the meadow. NOTE: The meadow also moves on at each beat, and in the fog nothing may tell it. */
+.raft .meadow > :is(.meadow-middle, .meadow-front) {
+  display: none;
+}
+
+.raft .meadow-far {
+  visibility: hidden;
+}
+
+.raft-water {
+  position: absolute;
+  inset: 0;
+  background-size: max(100%, 60rem) 100%;
+}
+
+.raft-boat,
+.raft-lamp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.raft-boat > svg,
+.raft-landing,
+.raft-light,
+.raft-float {
+  position: absolute;
+  overflow: visible;
+}
+
+.raft-boat,
+.raft-landing {
+  stroke: #4a3222;
+  stroke-width: 0.022;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.raft-log {
+  fill: #c4915c;
+}
+
+.raft-plank {
+  fill: #d3a873;
+}
+
+.raft-post {
+  stroke: #7b5535;
+  stroke-width: 0.08;
+}
+
+.raft-rope {
+  fill: none;
+  stroke: #f0dfb8;
+  stroke-width: 0.03;
+}
+
+.raft-shaft {
+  fill: none;
+  stroke-width: 0.04;
+}
+
+.raft-blade {
+  fill: #a86b40;
+}
+
+.raft-lantern {
+  fill: #ffd34d;
+}
+
+.raft-splash {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.035;
+}
+
+.raft-light {
+  fill: none;
+  stroke: #4a3222;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.raft-glass {
+  fill: rgb(255 253 246 / 0.7);
+}
+
+.raft-lit .raft-glass {
+  fill: #ffc933;
+}
+
+.raft-rays {
+  stroke: #a55a00;
+  stroke-width: 2.6;
+}
+
+.raft-float {
+  stroke: #4a3222;
+  stroke-width: 0.13;
+  stroke-linejoin: round;
+}
+
+.raft-buoy {
+  fill: #fffdf6;
+}
+
+.raft-band {
+  fill: none;
+  stroke: #b4532a;
+  stroke-width: 0.26;
+}
+
+.raft-flag {
+  fill: #e8863a;
+}
+
+/* The one which was missed last. */
+.raft-glows {
+  fill: #ffe9a6;
+  stroke: #a55a00;
+  stroke-width: 0.2;
+}
+
+/* It lies on the river from the start, so one sees where it begins. Thin, one sees all through it. */
+.raft-fog {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.5;
+  background:
+    radial-gradient(ellipse 14rem 5rem at 30% 30%, #fff, rgb(255 255 255 / 0)),
+    radial-gradient(ellipse 18rem 6rem at 75% 65%, #fff, rgb(255 255 255 / 0)),
+    radial-gradient(ellipse 12rem 4rem at 45% 85%, #fff, rgb(255 255 255 / 0)),
+    #e6ecec;
+  mask-image: linear-gradient(90deg, transparent, #000 var(--edge)), linear-gradient(transparent, #000 var(--dense), #000 var(--thins), transparent);
+  mask-composite: intersect;
+}
+
+.raft-thick {
+  opacity: 0.97;
+}
+
+.raft-lifts {
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+
+/* The beat which one sees goes into the fog as well. */
+.raft .game-beat {
+  transition: opacity 0.5s;
+}
+
+.raft-alone .game-beat {
+  opacity: 0;
+}
+
+/* Over the fog: where the raft is. */
+.raft-lamp {
+  visibility: hidden;
+}
+
+.raft-lamp::before,
+.raft-gleam {
+  content: "";
+  position: absolute;
+  left: calc(-0.58 * var(--high) - 9px);
+  top: calc(-0.56 * var(--high) - 9px);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
+.raft-lamp::before {
+  background: radial-gradient(#ffc933 35%, rgb(255 201 51 / 0) 72%);
+}
+
+.raft-alone .raft-lamp {
+  visibility: visible;
+}
+
+/* A clap was heard. */
+.raft-gleam {
+  box-sizing: border-box;
+  border: 3px solid #a55a00;
+  opacity: 0;
+  animation: raft-gleam 0.45s ease-out;
+}
+
+@keyframes raft-gleam {
+  from {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.raft-new {
+  transform-origin: center;
+  animation: raft-new 0.2s ease-out;
+}
+
+@keyframes raft-new {
+  from {
+    transform: scale(0.3);
+  }
+}
+
+/* Less motion: things only change. */
+@media (prefers-reduced-motion: reduce) {
+  .raft-new {
+    animation: none;
+  }
+
+  .raft-gleam {
+    transform: scale(1.8);
+    animation-timing-function: steps(1);
+  }
+
+  .raft-lifts,
+  .raft .game-beat {
+    transition: none;
+  }
+}

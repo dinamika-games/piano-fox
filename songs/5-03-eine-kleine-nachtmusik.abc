@@ -1,0 +1,41 @@
+%abc-2.1
+X:503
+T:Eine kleine Nachtmusik
+T:A Little Night Music
+T:Une petite musique de nuit
+C:Wolfgang Amadeus Mozart (1756-1791)
+O:Austria
+B:W. A. Mozart, Serenade für zwei Violinen, Alt, Violoncell und Contrabass, No. 2 der nachgelassnen Werke, Ausgabe nach dem Original-Manuscript (Offenbach am Main: Joh. André, first edition about 1826; this copy about 1870), Violino I, p. 2, and Violoncello e Basso, p. 1
+F:https://archive.org/details/b25700340
+S:Both pages were looked at as a scan on 2026-12-30. The first violin was compared tone by tone in bars 1 to 17
++:of the Allegro, the bass in the same bars. The years are those of the catalogue of the library, not printed.
+N:Excerpt, bars 1 to 17 and a last tone; in the original key, the violin an octave lower. Bars 1 to 4 are in octaves
++:in both hands, as in the print. Left out: trills, small notes before the beat, and in bars 9 and 10 the sixteenths,
++:for which the main tone stands. From bar 5 on, the left hand is ours: it keeps the G or
++:its chord where the print has a drum bass, and the steps of the bass in bars 9 and 10.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 5
+%%piano-fox:level 3
+%%piano-fox:slow-tempo 66
+M:4/4
+L:1/8
+Q:1/4=116
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:G
+% Both hands the same
+[V:RH] !f! !2!G2 z !1!D !2!G2 z !1!D | !2!G !1!D !2!G !3!B !5!d2 z2 | !5!c2 z !3!A !5!c2 z !3!A | !5!c !3!A !2!F !3!A !1!D2 z2 |
+[V:LH] !3!G,2 z !5!D, !3!G,2 z !5!D, | !3!G, !5!D, !3!G, !2!B, !1!D2 z2 | !1!C2 z !2!A, !1!C2 z !2!A, | !1!C !2!A, !4!F, !2!A, !5!D,2 z2 |
+% Each hand on its own
+[V:RH] !mf! !2!G2 !2!G3 !4!B !3!A !2!G | !2!G !1!F !1!F3 !3!A !5!c !1!F | !3!A !2!G !2!G3 !4!B !3!A !2!G | !2!G !1!F !1!F3 !3!A !5!c !1!F |
+[V:LH] [!4!G,!2!B,]2 [!4!G,!2!B,]2 [!4!G,!2!B,]2 [!4!G,!2!B,]2 | [!3!A,!1!C]2 [!3!A,!1!C]2 [!3!A,!1!C]2 [!3!A,!1!C]2 | [!4!G,!2!B,]2 [!4!G,!2!B,]2 [!4!G,!2!B,]2 [!4!G,!2!B,]2 | [!3!A,!1!C]2 [!3!A,!1!C]2 [!3!A,!1!C]2 [!3!A,!1!C]2 |
+% Up the stairs
+[V:RH] !3!G !3!G !2!F !2!F !1!G !1!G !2!A !2!A | !3!B !3!B !4!c !4!c !5!d2 z2 |
+[V:LH] !3!G,2 !2!A,2 !1!B,2 !4!F,2 | !3!G,2 !2!A,2 !1!B,2 z2 |
+% The second theme, softly
+[V:RH] !p! !4!d4 !5!e4 | !3!c2 !3!c2 !2!B2 !2!B2 | !1!A2 !1!A2 !3!G !2!F !1!E !2!F | !3!G z !4!A z !5!B z z2 |
+[V:LH] [!5!G,!3!B,]4 [!5!G,!2!C]4 | [!5!F,!3!A,]4 [!4!G,!2!B,]4 | [!5!D,!2!A,]4 [!5!D,!2!A,]4 | !2!G,2 !5!D,2 !2!G,2 z2 |
+% The same with shorter notes, and the end
+[V:RH] !4!d4 !5!e4 | !4!d !3!c !3!c !3!c !3!c !2!B !2!B !2!B | !2!B !1!A !1!A !1!A !3!G !2!F !1!E !2!F | !f! !3!G4 z4 |]
+[V:LH] !5!G,2 !3!B,2 !5!G,2 !2!C2 | !5!F,2 !3!A,2 !4!G,2 !2!B,2 | !5!D,2 !2!A,2 !5!D,2 !2!A,2 | [!5!G,,!2!D,]4 z4 |]

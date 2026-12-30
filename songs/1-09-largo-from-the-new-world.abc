@@ -1,0 +1,32 @@
+%abc-2.1
+X:109
+T:Largo from the New World
+T:Largo aus der Sinfonie "Aus der Neuen Welt"
+T:Largo z Novosvětské
+T:Goin' Home
+C:Antonín Dvořák (1841-1904)
+O:Bohemia
+B:Antonín Dvořák, Aus der neuen Welt: Symphonie no. 5 (now no. 9), op. 95, score (Leipzig: E. Eulenburg, 1903 in the catalogue), pp. 55-56
+F:https://archive.org/details/ausderneuenwelts00dvok/page/n58
+S:Both pages were looked at as a scan on 2026-12-30. The solo of the English horn in the
++:second movement, bars 7 to 10, was compared tone by tone. It sounds in D flat major, and
++:is as numbers of the scale 3 5 5 3 2 1 | 2 3 5 3 2 | 3 5 5 3 2 1 | 2 3 2 1 1. Publisher
++:and year are from the catalogue.
+N:Ours has the same 22 tones, with C for D flat. Each bar is written as two, and the dotted
++:eighths with sixteenths are even quarters. What follows in the symphony goes beyond five
++:keys.
+H:The words "Goin' Home" were added in 1922 by William Arms Fisher, who died in 1948. We use
++:neither them nor his arrangement.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 1
+%%piano-fox:level 9
+%%piano-fox:slow-tempo 60
+M:4/4
+L:1/4
+Q:1/4=80
+V:RH clef=treble
+K:C
+% First phrase
+[V:RH] !3!E !5!G !5!G2 | !3!E !2!D !1!C2 | !2!D !3!E !5!G !3!E | !2!D4 |
+% Second phrase
+[V:RH] !3!E !5!G !5!G2 | !3!E !2!D !1!C2 | !2!D !3!E !2!D !1!C | !1!C4 |]

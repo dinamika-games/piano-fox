@@ -1,0 +1,39 @@
+%abc-2.1
+X:403
+T:Amazing Grace
+T:New Britain
+C:Trad.
+O:USA
+B:E. O. Excell (ed.), Coronation Hymns for the Church and Sunday-School (1910), No. 282
+B:William Walker, The Southern Harmony, and Musical Companion (Spartanburg, S.C., 1835), p. 8
+F:https://archive.org/details/coronationhymns0000eoex_f0r6/page/n281
+F:https://archive.org/details/southernharmonym0000walk/page/n41
+S:Both pages were looked at as scans on 2026-12-30. Ours was compared tone by tone with the upper
++:voice of 1910, which is also in G major: tones and rhythm are the same in all 14 bars. That is
++:the form which is sung today. The older one of 1835, in C major, has the same tune in the middle
++:voice with a few other passing tones, and no dotted notes.
+N:Excell (died 1921) arranged the four voices of 1910. We use only the melody. The left hand is
++:ours: two open fifths, G and D, and C and G.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 4
+%%piano-fox:level 3
+%%piano-fox:slow-tempo 66
+M:3/4
+L:1/4
+Q:1/4=92
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:G
+% Amazing grace, how sweet the sound
+[V:RH] !1!D | !2!G2 !4!B/!2!G/ | !5!B2 !4!A       | !3!G2 !2!E       | !1!D2
+[V:LH] z    | [!5!G,,!1!D,]3   | [!5!G,,!1!D,]3 | [!5!C,!1!G,]3 | [!5!G,,!1!D,]2
+% that saved a wretch like me!
+[V:RH] !1!D | !1!G2 !3!B/!1!G/ | !3!B2 !2!A       | !5!d2
+[V:LH] z    | [!5!G,,!1!D,]3   | [!5!G,,!1!D,]3 | [!5!G,,!1!D,]2
+% I once was lost, but now am found,
+[V:RH] !3!B | !5!d3/2 !3!B/ !5!d/!3!B/ | !1!G2 !1!D       | !2!E3/2 !4!G/ !4!G/!2!E/ | !1!D2
+[V:LH] z    | [!5!G,,!1!D,]3           | [!5!G,,!1!D,]3 | [!5!C,!1!G,]3            | [!5!G,,!1!D,]2
+% was blind, but now I see.
+[V:RH] !1!D | !2!G2 !4!B/!2!G/ | !4!B2 !3!A       | !2!G2 |]
+[V:LH] z    | [!5!G,,!1!D,]3   | [!5!G,,!1!D,]3 | [!5!G,,!1!D,]2 |]

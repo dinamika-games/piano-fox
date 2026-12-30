@@ -1,0 +1,36 @@
+%abc-2.1
+X:308
+T:O Tannenbaum
+T:O Christmas Tree
+T:Mon beau sapin
+C:Trad.
+O:Germany
+B:Allgemeines Deutsches Kommersbuch, originally edited by Friedrich Silcher and Friedrich Erk (Lahr: Moritz Schauenburg, 115th-120th edition, 1920), no. 591, pp. 539-540
+F:https://archive.org/details/allgemeinesdeuts00silc_0/page/n560
+S:Both pages and the title page were looked at as scans on 2026-12-30, and all tones and lengths
++:were compared. It is in G major, in 3/4.
+N:Ours has the same tones in F major. Simplified: the dotted eighth with a sixteenth on
++:"Tannen-" became two even eighths, and the quarter with a rest on "-baum" a dotted quarter. What
++:the left hand plays is one octave lower.
+H:The song of the student book is about a girl who is not as true as the tree; the words
++:for Christmas are younger. The book dates the text of A. Zarnack before 1820.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 3
+%%piano-fox:level 8
+%%piano-fox:slow-tempo 66
+M:3/4
+L:1/4
+Q:1/4=88
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:F
+% O Tannenbaum, o Tannenbaum, wie treu sind deine Blätter!
+[V:RH] !1!C/ | !2!F/!2!F/ !2!F3/2 !3!G/ | !4!A/!4!A/ !4!A3/2 !2!F/ | !3!G/!4!A/ !5!B !1!E | !3!G !2!F z/
+[V:LH] z/ | Z | Z | Z | z2 z/
+% Du grünst nicht nur zur Sommerzeit, nein, auch im Winter, wenn es schneit.
+[V:RH] z/ | Z | z2 z/ !3!B/ | !3!B/!1!G/ !4!c3/2 !3!B/ | !3!B/!2!A/ !2!A3/2
+[V:LH] !2!C/ | !2!C/!4!A,/ !1!D3/2 !2!C/ | !2!C/!3!B,/ !3!B,3/2 z/ | Z | z2 z/
+% O Tannenbaum, o Tannenbaum, wie treu sind deine Blätter!
+[V:RH] z/ | z2 z/ !3!G/ | !4!A/!4!A/ !4!A3/2 !2!F/ | !3!G/!4!A/ !5!B !1!E | !3!G !2!F z/ |]
+[V:LH] !5!C,/ | !2!F,/!2!F,/ !2!F,3/2 z/ | Z | Z | z2 z/ |]

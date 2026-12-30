@@ -4,7 +4,7 @@
 // NOTE: This is what the browser says about itself. The device may still filter
 // the sound before the browser gets it, and only a recording can show that.
 
-import { APPLIED_TEXTS, fill } from "../texts.ts";
+import { APPLIED_TEXTS, fill } from "../developertexts.ts";
 
 const FILTERS = ["echoCancellation", "noiseSuppression", "autoGainControl"] as const;
 

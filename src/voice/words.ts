@@ -1,9 +1,9 @@
 // The words of the fox on the screen, with a loudspeaker beside them: a tap on either says them again. And the button for the pause, which
-// makes the fox silent. For whoever cannot read, both are only pictures.
+// makes the fox silent. For whoever cannot read, both are only pictures. In a language without a voice, only the words are there.
 
 import { setText } from "../dom.ts";
 import { type IconName, ICONS } from "../game/icons.ts";
-import { VOICE_TEXTS as TEXTS } from "../texts.ts";
+import { hasVoice, VOICE_TEXTS as TEXTS } from "../texts.ts";
 import { isOn, setOn } from "./voice.ts";
 import "./words.css";
 
@@ -22,7 +22,8 @@ export class Words {
     this.button.type = "button";
     this.button.innerHTML = ICONS.speaker;
     this.button.setAttribute("aria-label", TEXTS.again);
-    this.element.append(this.button, this.inner);
+    this.element.classList.toggle("words-silent", !hasVoice);
+    this.element.append(...(hasVoice ? [this.button] : []), this.inner);
     // NOTE: The whole of it, as a small button is hard to hit; the button itself is for the keyboard, and its click arrives here, too.
     this.element.addEventListener("click", onAgain);
   }
@@ -38,7 +39,7 @@ export class Words {
 
   /** Before the first tap, the browser lets nothing sound, and whoever cannot read has to know that there is something to hear: so it is large, and calls. */
   set isCalling(isCalling: boolean) {
-    this.element.classList.toggle("words-call", isCalling);
+    this.element.classList.toggle("words-call", isCalling && hasVoice);
     this.button.setAttribute("aria-label", isCalling ? TEXTS.first : TEXTS.again);
   }
 }
@@ -48,6 +49,7 @@ export function createVoiceSwitch(onChange: (isOn: boolean) => void): HTMLButton
   const button = document.createElement("button");
   button.type = "button";
   button.className = "voice-switch";
+  button.hidden = !hasVoice;
   const show = () => {
     const name: IconName = isOn() ? "speaker" : "silent";
     button.innerHTML = ICONS[name];

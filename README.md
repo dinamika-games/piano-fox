@@ -18,6 +18,8 @@ The game is at `/`; the page which tries out how well the piano and claps are he
 
 `npm run build` puts the page in `dist/`; `npm run preview` serves it.
 
+Once published, the game keeps itself on the device and runs without a connection. On this computer it does so only with `?offline` in the address, or you would see an old build after each change. [docs/OFFLINE.md](docs/OFFLINE.md) tells how it works, and **how to switch it off** if it is broken. To check it in Chrome: `node tools/game/offline.mjs`.
+
 ### On a phone
 
 Browsers allow the microphone only on a secure page, so a phone needs HTTPS. With the phone and the computer in the same home network:
@@ -167,6 +169,7 @@ node tools/decision/doubts.mjs              # what was heard when we are not sur
 
 ```
 node tools/sounds/make.mjs                  # makes public/sounds/piano.flac again from the originals (45 MB)
+node tools/sounds/band.mjs                  # the band beside the child: how loud, whether in time and without clipping; --keep FOLDER writes it as files to listen to
 node tools/sounds/check.mjs                 # pitch, time, loudness, peaks, and what our network hears
 ```
 
@@ -200,6 +203,18 @@ node tools/game/level.mjs silent over       # does the game take its own voice f
 node tools/game/level.mjs keys              # the whole level, about eight minutes; also touch, piano and claps, each with another --port
 ```
 
+### The map
+
+To look at the map, the levels behind it and the choice between two games in Chrome ([docs/WORLDS.md](docs/WORLDS.md)); a single level opens with `index.html?level=2-03`:
+
+```
+node tools/game/map.mjs                     # about five minutes; or only: way, levels, choice, look
+node tools/game/morning.mjs                 # the morning round, and the yawn after ten minutes, with a moved clock, about six minutes; or only: round, break, look
+node tools/game/notebook.mjs                # the notebook of the detective, docs/NOTEBOOK.md; or only: way, keys, play, look, quick
+```
+
+With `PIANO_FOX_ROOT`, the tools look at another build than `dist/`.
+
 ### A digital piano
 
 With a digital piano on a USB cable, the browser needs no microphone: choose it in the box for adults of "Hello, piano!". Not in Safari, thus not on an iPhone or iPad. [docs/MIDI.md](docs/MIDI.md) tells how it works, and what was tried; a real one was not. To repeat that:
@@ -227,6 +242,7 @@ node tools/game/listen.mjs                  # from the sound to the picture: a r
 node tools/game/hideandseek.mjs            # "Hide and seek": who knows, who guesses, wrong keys, a finger, and a recorded piano while the game hears itself; about ten minutes
 node tools/game/hurdles.mjs                 # "Hurdles": played by the computer, what covers what, and recorded claps as the microphone
 node tools/game/run.mjs                     # "The run": played by the computer, what covers what, and recorded pianos as the microphone; about half an hour
+node tools/game/band.mjs                    # The band which plays along in the concert, without the microphone: by the keys, the screen and MIDI
 node tools/game/concert.mjs                 # "Listen" and "The concert": the same as for "The run"
 node tools/game/wholesong.mjs               # recorded pianos play the whole song in exact time, without a browser; about ten minutes for all four
 node tools/decision/gaps.mjs                # the same without a browser, with pieces of the sound lost

@@ -32,7 +32,7 @@ export const PLACES: Readonly<Record<string, number>> = {
 };
 export const CLAP_CODE = "Space";
 
-/** The C on the left can be C2 to C5, which reaches from G2 to A5. */
+/** The C on the left can be C2 to C5, which reaches from E2 to A5. */
 const LOWEST_C = 36;
 const HIGHEST_C = 72;
 const FIRST_C = 60;
@@ -84,6 +84,15 @@ export class Keys {
     if (!this.canMove(octaves)) return;
     this.left += 12 * octaves;
     this.handlers.onChange();
+  }
+
+  /** Moves them to where most of these keys are, e.g., to the left hand in world 2. The arrows still move them. */
+  reach(wanted: readonly number[]): void {
+    const count = (left: number) => wanted.filter((key) => key >= left && key <= left + PLACES.Quote).length;
+    for (let left = LOWEST_C; left <= HIGHEST_C; left += 12) {
+      const more = count(left) - count(this.left);
+      if (more > 0 || (more === 0 && Math.abs(left - FIRST_C) < Math.abs(this.left - FIRST_C))) this.left = left;
+    }
   }
 
   /** Returns whether we took it, so that the browser should do nothing else with it. */

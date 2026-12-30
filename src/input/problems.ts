@@ -1,5 +1,5 @@
 // What can go wrong with the microphone, and how we notice it. The words for
-// it are in `src/texts.ts`.
+// it are in `src/texts/en.ts`.
 
 import { PROBLEM_TEXTS } from "../texts.ts";
 import { MicrophoneError } from "./microphone.ts";

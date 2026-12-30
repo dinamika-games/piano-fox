@@ -29,7 +29,7 @@ export interface Task {
   part: PartId;
   /** What the game listens for. */
   mode: Mode;
-  /** Which words describe it, in `TASK_TEXTS` of `src/texts.ts`. */
+  /** Which words describe it, in `TASK_TEXTS` of `src/developertexts.ts`. */
   text: string;
   /** In seconds. */
   beat: number;

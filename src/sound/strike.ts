@@ -11,6 +11,8 @@ export interface Strike {
   seconds: number;
   /** How long the key is held. */
   length: number;
+  /** By how much louder or softer than usual, which is 1. */
+  loudness?: number;
 }
 
 /** What the piano is asked to do for one strike. */
@@ -34,7 +36,7 @@ const LET_GO = 0.06;
 export function strikesOf({ notes }: Pick<Phrase, "notes">, tempo: number): Strike[] {
   if (!(tempo > 0)) throw new RangeError(`Not a tempo: ${tempo}`);
   const beat = 60 / tempo;
-  return notes.map(({ key, start, length }) => ({ key, seconds: start * beat, length: length * beat }));
+  return notes.map(({ key, start, length, loudness }) => ({ key, seconds: start * beat, length: length * beat, loudness }));
 }
 
 /**
@@ -48,10 +50,10 @@ export function planStrikes(strikes: readonly Strike[]): PlannedStrike[] {
   }
   const sorted = [...strikes].sort((a, b) => a.seconds - b.seconds || a.key - b.key);
   return sorted.map((strike, i) => {
-    const { key, seconds } = strike;
+    const { key, seconds, loudness = 1 } = strike;
     const again = sorted.slice(i + 1).find((other) => other.key === key && other.seconds > seconds);
     const free = again === undefined ? Infinity : again.seconds - seconds;
     const together = sorted.filter((other) => Math.abs(other.seconds - seconds) <= TOGETHER).length;
-    return { key, seconds, length: Math.min(strike.length, free - Math.min(LET_GO, free / 3)), gain: 1 / Math.sqrt(together) };
+    return { key, seconds, length: Math.min(strike.length, free - Math.min(LET_GO, free / 3)), gain: loudness / Math.sqrt(together) };
   });
 }

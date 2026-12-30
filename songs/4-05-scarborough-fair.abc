@@ -1,0 +1,47 @@
+%abc-2.1
+X:405
+T:Scarborough Fair
+C:Trad.
+O:England
+B:Cecil J. Sharp, One Hundred English Folksongs (Boston: Oliver Ditson Company, 1916), No. 74,
++:pp. 167-168
+B:Frank Kidson, Traditional Tunes (Oxford, 1891), pp. 43 and 172
+F:https://archive.org/details/onehundredenglis00shar/page/n220
+F:https://archive.org/details/imslp-tunes-kidson-frank/page/n46
+S:The pages were looked at as scans on 2026-12-30. Ours was compared tone by tone with the voice in
++:Sharp's first verse. It is on G and in 6/8 there. Ours is on D, and in 3/4: each bar became two,
++:and each note is written twice as long. One tone differs: before the last one, Sharp has the
++:raised seventh (F sharp, which would be C sharp here). We write C, as in the rest of the song,
++:since this world has no C sharp, and so the old scale (Dorian) stays pure.
+N:This is NOT the melody which most people know today. The left hand is ours: D and A, held like
++:the drone of a bagpipe.
+H:The two tunes in Kidson are different ones. So are those in Broadwood and Fuller Maitland, English
++:County Songs (1893), p. 12, and "Whittingham Fair" in the Monthly Chronicle of North-Country Lore
++:and Legend, January 1889, p. 7, and in Whittaker, North Countrie Ballads (1921), p. 108.
++:We looked at them, too.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 4
+%%piano-fox:level 5
+%%piano-fox:rights Compared tone by tone with the edition of 1916 named above. Sharp died in 1924.
++:The well-known melody of today was written down from a singer in 1947, as others report. It is
++:in none of the five editions from 1889 to 1921 which we looked at, so it is not used.
+%%piano-fox:slow-tempo 80
+M:3/4
+L:1/4
+Q:1/4=112
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:D dorian
+% Where are you going? To Scarborough Fair?
+[V:RH] !2!D !3!E !2!D | !1!C !2!D !3!E | !4!F3/2 !5!G/ !4!F | !3!E2 z  |
+[V:LH] [!5!D,!1!A,]3- | [D,A,]3        | [!5!D,!1!A,]3-     | [D,A,]3 |
+% Parsley, sage, rosemary and thyme,
+[V:RH] !1!D2 !2!E     | !3!F !2!E !1!D | !1!D !3!F !4!G | !5!A2
+[V:LH] [!5!D,!1!A,]3- | [D,A,]3        | [!5!D,!1!A,]3- | [D,A,]2
+% remember me to a bonny lass there,
+[V:RH] !1!D | !4!A2 !4!A      | !5!B !4!A !3!G | !5!A !1!D !1!D  | !2!C !1!D
+[V:LH] z    | [!5!D,!1!A,]3-  | [D,A,]3        | [!5!D,!1!A,]3-  | [D,A,]2
+% for once she was a true lover of mine.
+[V:RH] !3!E | !4!F !5!G !4!F  | !3!E !3!E !2!D | !1!A, !2!B, !3!C | !4!D3 |]
+[V:LH] z    | [!5!D,!1!A,]3-  | [D,A,]3        | !5!D,3-          | D,3   |]

@@ -34,6 +34,7 @@ export interface StageOptions {
   /** As in `GameKind`. */
   room?: Room;
   upright?: boolean;
+  keepsGround?: true;
   /** All of the song is played without a stop, as in the concert. */
   whole?: boolean;
   fingers: boolean;
@@ -45,8 +46,9 @@ export interface StageOptions {
   pulse(): Pulse | undefined;
   /** As in `GameKind`. */
   foxHeight?(size: { width: number; height: number }): number;
-  /** What `Stage.again` and `Stage.press` do. */
+  /** What `Stage.again`, `Stage.choose` and `Stage.press` do. */
   again?(): void;
+  choose?(witness?: number, takes?: boolean): void;
   press?(key: number, event: PointerEvent): void;
   /** A tap on the words: the fox says them again. */
   sayAgain?(): void;
@@ -120,7 +122,6 @@ export class Stage implements Game {
   private foxes: ReadonlyMap<string, FoxPictures> = new Map();
   private foxHeight = 0;
   private grown: number | undefined;
-  private leastGround = 0;
   private width = 0;
   private height = 0;
   private phrase = 0;
@@ -209,11 +210,30 @@ export class Stage implements Game {
     return place && { ...place, y: place.y + this.top };
   }
 
+  /** The same for the signs of the rests right before and after this note: only those which are shown now. */
+  restsBeside({ notes }: Expected): { before: HeadPlace[]; after: HeadPlace[] } {
+    const { rhythm } = this.options;
+    const note = notes.filter(({ hand }) => rhythm === undefined || hand === rhythm).at(-1);
+    const { before = [], after = [] } = (note && this.sheet?.restsBeside(note)) ?? {};
+    const lower = (place: HeadPlace) => ({ ...place, y: place.y + this.top });
+    return { before: before.map(lower), after: after.map(lower) };
+  }
+
   /** The line of music on which this note is now; `undefined` as for `placeOf`. */
   lineOf({ notes }: Expected): LinePlace | undefined {
     const [first] = notes;
     const line = first && this.sheet?.lineOf(first);
-    return line && { ...line, top: line.top + this.top, bottom: line.bottom + this.top, clef: line.clef + this.top, second: line.second === undefined ? undefined : line.second + this.top, end: line.end + this.top };
+    return line && this.lowered(line);
+  }
+
+  /** The lines of this phrase which are to be seen now, also if there is no note in them yet. */
+  linesOf(phrase: number): LinePlace[] {
+    return (this.sheet?.linesOf(phrase) ?? []).map((line) => this.lowered(line));
+  }
+
+  private lowered(line: LinePlace): LinePlace {
+    const { top } = this;
+    return { ...line, top: line.top + top, bottom: line.bottom + top, clef: line.clef + top, second: line.second === undefined ? undefined : line.second + top, end: line.end + top };
   }
 
   /** Where the paws of the fox are if it stands there. */
@@ -242,8 +262,6 @@ export class Stage implements Game {
   /** Keys for the fingers, over the meadow. */
   showKeys(keys: HTMLElement | undefined): void {
     this.keys.replaceChildren(...(keys === undefined ? [] : [keys]));
-    // With several lines on a phone, the lowest one would lie behind them.
-    this.leastGround = keys !== undefined && this.options.whole === true ? LEAST_TAPPED : 0;
     this.fit();
   }
 
@@ -257,9 +275,23 @@ export class Stage implements Game {
     this.element.classList.add("game-over");
   }
 
+  /** Turns to the line of a note of this try, if it is not to be seen now; only where no beat goes on, as otherwise the notes turn by themselves. */
+  turnTo(note: Expected): void {
+    const [first] = note.notes;
+    if (first === undefined || this.placeOf(note) !== undefined) return;
+    this.phrase = (this.part?.phrase ?? 0) + note.phrase;
+    this.sheet?.goTo(this.phrase, first.start);
+    this.place();
+  }
+
   /** Only in ear games: the child wants to hear it once more. That costs nothing. */
   again(): void {
     this.options.again?.();
+  }
+
+  /** Only if there are `Part.witnesses`: this one plays once more, and then the child plays. That costs nothing. Without a number, and `takes`: as in `Rules.chooseWitness`. */
+  choose(witness?: number, takes?: boolean): void {
+    this.options.choose?.(witness, takes);
   }
 
   /** The child has touched something which stands for this key, e.g., the burrow above it. */
@@ -294,6 +326,13 @@ export class Stage implements Game {
     this.onPlaced.add(onPlaced);
   }
 
+  /** On a phone, the lowest line, or the lowest notes and fingers of the left hand, would lie behind the keys to be tapped. One staff alone is high enough above them. */
+  private leastGround(): number {
+    const { whole, keepsGround } = this.options;
+    const isLow = whole === true || (this.song?.written.hands.length ?? 0) > 1;
+    return keepsGround === true || (isLow && this.keys.childElementCount > 0) ? LEAST_TAPPED : 0;
+  }
+
   /** Shares out the screen anew. Returns whether it can be played on, or the phone has to be turned. */
   fit(): boolean {
     const { clientWidth: width, clientHeight: height } = this.scene;
@@ -302,7 +341,7 @@ export class Stage implements Game {
     this.height = height;
     const { song } = this;
     const { fingers, rhythm, track, room = track, upright, whole = false } = this.options;
-    const plan = (this.plan = planStage(width, height, { song, phrases: song?.phrases.map((_, i) => i) ?? [], phrase: this.phrase, whole, fingers, rhythm, room, upright, least: this.leastGround, wishes: this.options.help?.piano === true ? HELP_WISHES : [] }));
+    const plan = (this.plan = planStage(width, height, { song, phrases: song?.phrases.map((_, i) => i) ?? [], phrase: this.phrase, whole, fingers, rhythm, room, upright, least: this.leastGround(), wishes: this.options.help?.piano === true ? HELP_WISHES : [] }));
     this.element.classList.toggle("game-upright", plan.turn);
     // NOTE: The scene ends above what the device covers at the bottom, but the meadow goes on to the edge.
     const below = this.element.clientHeight - (this.scene.offsetTop + height);
@@ -311,11 +350,12 @@ export class Stage implements Game {
     this.fitHelp(plan.ground);
     this.beat.element.style.width = `${plan.beat}px`;
     if (!plan.turn && this.sheet !== undefined) {
-      this.sheet.fit(plan.device, plan.music.width, plan.music.height, { phrases: plan.shown });
+      this.sheet.fit(plan.device, plan.music.width, plan.music.height, { phrases: plan.shown, tight: plan.tight });
       this.sheet.goTo(this.phrase, 0);
     }
     this.foxHeight = this.options.foxHeight?.({ width, height }) ?? Math.min(LARGEST_FOX, FOX_SHARE * height);
-    if (this.sheet !== undefined && !plan.turn) this.foxHeight = this.fittingFox(this.sheet.seen);
+    // Where the child still has to fill the line, there is no note to measure by.
+    if (this.sheet !== undefined && !plan.turn && this.sheet.seen.length > 0) this.foxHeight = this.fittingFox(this.sheet.seen);
     this.place();
     return !plan.turn;
   }
@@ -371,7 +411,7 @@ export class Stage implements Game {
       this.fit();
     }
     // Nobody has to play, so they would only be in the way.
-    this.element.classList.toggle("game-hears", part.do === "hear");
+    this.element.classList.toggle("game-hears", part.do === "hear" || part.do === "choose");
     if (part.song !== undefined && part.song !== this.song) {
       const { foxHeight } = this;
       this.setSong(part.song);
@@ -414,7 +454,25 @@ export class Stage implements Game {
     this.meadow.goTo(song.phrases[phrase].start + first.start + (isRunning ? note.length : 0), isRunning ? note.length * secondsPerBeat : STROLL);
   }
 
-  draw({ now }: Moment): void {
+  /**
+   * Where there is room for one line only, as for both hands on a phone, the next one comes as soon as the last note of this one has begun, so
+   * that one still sees it before it is played: after half of that note, or half a beat.
+   */
+  private turnEarly(beat: number): void {
+    const { part, sheet, song } = this;
+    if (part === undefined || sheet?.layout?.ahead !== false || song === undefined || beat < 0) return;
+    const { notes } = part.passage;
+    const next = notes.find(({ start }) => start > beat);
+    const last = next && notes[next.index - 1];
+    if (next === undefined || last === undefined || beat < last.start + Math.min(0.5, (next.start - last.start) / 2)) return;
+    if (this.placeOf(next) !== undefined) return;
+    this.phrase = part.phrase + next.phrase;
+    sheet.goTo(this.phrase, next.notes[0].start);
+    this.place();
+  }
+
+  draw({ now, beat }: Moment): void {
+    if (beat !== undefined) this.turnEarly(beat);
     const pulse = this.options.pulse();
     const picture = pulse === undefined ? undefined : beatPictureAt(pulse, now);
     this.beat.element.classList.toggle("game-beat-shown", picture !== undefined);

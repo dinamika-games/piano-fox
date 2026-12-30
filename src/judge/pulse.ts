@@ -22,6 +22,8 @@ export class Pulse {
   /** In beats: where the note is which is not answered yet. */
   private open: number | undefined;
   private stands = false;
+  /** In beats: from here on, nothing ticks, as in the fog of *The raft*. The beat goes on all the same. */
+  silentFrom = Infinity;
 
   /** All news of `Judge`. */
   hear(news: News): void {
@@ -68,6 +70,6 @@ export class Pulse {
     const { running, stands } = this;
     if (running === undefined || stands) return [];
     const { beat, count } = running;
-    return count.ticks(Math.max(running.from, beat.beatAt(from)), beat.beatAt(to)).map((tick) => ({ ...tick, seconds: beat.secondsAt(tick.beat) }));
+    return count.ticks(Math.max(running.from, beat.beatAt(from)), Math.min(this.silentFrom, beat.beatAt(to))).filter((tick) => !count.isSilentAt(tick.beat)).map((tick) => ({ ...tick, seconds: beat.secondsAt(tick.beat) }));
   }
 }

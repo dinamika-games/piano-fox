@@ -1,0 +1,40 @@
+%abc-2.1
+X:203
+T:Twinkle, Twinkle, Little Star
+T:Ah! vous dirai-je, maman
+T:Morgen kommt der Weihnachtsmann
+C:Trad.
+O:France
+B:J.-B. Weckerlin, Chansons et rondes enfantines (Paris: Garnier frères, 1885), p. 2
+B:Albert E. Wier, Songs the Children Love to Sing (New York and London: D. Appleton and Company, 1916), p. 198
+F:https://archive.org/details/chansonsetronde00weck/page/n17
+F:https://archive.org/details/songschildrenlov00wier_0/page/n199
+S:Both pages were looked at as scans on 2026-12-30, and compared note by note. Both are in
++:F major and 2/4.
+N:Ours has all the tones and the rhythm of the edition of 1916, in C major, with two of
++:its bars in one of ours. That of 1885 has the same melody, but at the end of the third
++:and the fourth line two quarters, the third and the second of the scale, where 1916 has
++:a half note. New is the jump of a fifth, from finger 5 to finger 1.
+H:The edition of 1885 has the French words, that of 1916 the English ones, which are by
++:Jane Taylor (1783-1824).
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 2
+%%piano-fox:level 3
+%%piano-fox:slow-tempo 80
+M:4/4
+L:1/4
+Q:1/4=100
+V:LH clef=bass
+K:C
+% Twinkle, twinkle, little star,
+[V:LH] !5!C, !5!C, !1!G, !1!G, | !1!A, !1!A, !1!G,2 |
+% how I wonder what you are,
+[V:LH] !2!F, !2!F, !3!E, !3!E, | !4!D, !4!D, !5!C,2 |
+% up above the world so high,
+[V:LH] !1!G, !1!G, !2!F, !2!F, | !3!E, !3!E, !4!D,2 |
+% like a diamond in the sky!
+[V:LH] !1!G, !1!G, !2!F, !2!F, | !3!E, !3!E, !4!D,2 |
+% Twinkle, twinkle, little star,
+[V:LH] !5!C, !5!C, !1!G, !1!G, | !1!A, !1!A, !1!G,2 |
+% how I wonder what you are!
+[V:LH] !2!F, !2!F, !3!E, !3!E, | !4!D, !4!D, !5!C,2 |]

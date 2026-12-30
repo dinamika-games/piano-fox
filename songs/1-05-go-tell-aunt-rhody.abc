@@ -1,0 +1,33 @@
+%abc-2.1
+X:105
+T:Go Tell Aunt Rhody
+T:The Old Gray Goose
+C:Trad.
+O:United States
+B:Mark Sullivan, Our Times: The United States, 1900-1925, vol. 2, America Finding Herself (New York: Charles Scribner's Sons, 1927), p. 77
+F:https://archive.org/details/ourtimes190019250002unse/page/n100
+S:The page was looked at as a scan on 2026-12-30, and compared tone by tone. It gives the
++:tune in F major, with "Aunt Sallie" below the notes and "Aunt Rhody" in the text. In C,
++:with our lengths, it is E2 E D | C2 C2 | D2 D F | E D C2 | G2 G F | E2 E E | D C D E | C4.
+N:Ours has the same 22 tones, one fourth lower, with C for F. Each note is written twice as
++:long, and the dotted eighths with sixteenths are even.
+H:The author of the book, who died in 1952, did not claim the tune, but calls it an old-time
++:song. A note on the same page says that children made it from the hymn "Greenville", by
++:Jean-Jacques Rousseau (1712-1778).
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 1
+%%piano-fox:level 5
+%%piano-fox:slow-tempo 80
+M:4/4
+L:1/4
+Q:1/4=104
+V:RH clef=treble
+K:C
+% Go tell Aunt Rhody,
+[V:RH] !3!E2 !3!E !2!D | !1!C2 !1!C2 |
+% Go tell Aunt Rhody,
+[V:RH] !2!D2 !2!D !4!F | !3!E !2!D !1!C2 |
+% Go tell Aunt Rhody, the
+[V:RH] !5!G2 !5!G !4!F | !3!E2 !3!E !3!E |
+% old gray goose is dead.
+[V:RH] !2!D !1!C !2!D !3!E | !1!C4 |]

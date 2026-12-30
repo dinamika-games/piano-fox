@@ -1,0 +1,40 @@
+%abc-2.1
+X:406
+T:Auld Lang Syne
+T:Nehmt Abschied, Brüder
+C:Trad.
+O:Scotland
+B:George Farquhar Graham (ed.), The Songs of Scotland Adapted to Their Appropriate Melodies, volume 2
++:(Edinburgh: Wood and Co., 1848), pp. 36-37
+F:https://archive.org/details/songsofscotland01grah/page/n43
+S:Both pages were looked at as scans on 2026-12-30, and ours was compared tone by tone with the
++:voice. It is in F major, too, but in 2/4; ours is in 4/4, and each note is written twice as long.
++:Two things differ. The upbeat before the second and the fourth line is a high F there, which is
++:out of the range of this world; we have D, like the tone before it. And where the refrain has a short
++:note before a long one ("auld", three times), we have the long one first, as in the verse.
+N:The left hand is ours: a bass which moves in half notes.
+H:The book above says that the words of Robert Burns first had another tune in Johnson's Museum, and
++:that Thomson had them arranged to the tune of today, the older "I fee'd a lad at Michaelmas".
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 4
+%%piano-fox:level 6
+%%piano-fox:slow-tempo 72
+M:4/4
+L:1/4
+Q:1/4=104
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:F
+% Should auld acquaintance be forgot, and never brought to mind?
+[V:RH] !1!C | !2!F3/2 !2!F/ !2!F !4!A | !3!G3/2 !2!F/ !3!G !4!A | !1!F !1!F !2!A !4!c | !5!d3
+[V:LH] z    | !1!F,2 !2!C,2           | !5!G,,2 !2!C,2          | !1!F,2 !2!D,2       | !4!B,,3
+% Should auld acquaintance be forgot, and days of auld lang syne?
+[V:RH] !5!d | !4!c3/2 !2!A/ !2!A !1!F | !2!G3/2 !1!F/ !2!G !3!A | !1!F3/2 !2!D/ !2!D !1!C | !4!F3
+[V:LH] z    | !5!A,,2 !2!D,2          | !5!G,,2 !2!C,2          | !3!B,,2 !2!C,2          | !1!F,3
+% For auld lang syne, my dear, for auld lang syne,
+[V:RH] !5!d | !4!c3/2 !2!A/ !2!A !1!F | !2!G3/2 !1!F/ !2!G !3!A | !5!c3/2 !3!A/ !3!A !5!c | !5!d3
+[V:LH] z    | !5!A,,2 !2!D,2          | !5!G,,2 !2!C,2          | !1!F,2 !2!D,2           | !4!B,,3
+% we'll take a cup of kindness yet, for auld lang syne.
+[V:RH] !5!d | !4!c3/2 !2!A/ !2!A !1!F | !2!G3/2 !1!F/ !2!G !3!A | !1!F3/2 !2!D/ !2!D !1!C | !4!F3  |]
+[V:LH] z    | !5!A,,2 !2!D,2          | !5!G,,2 !2!C,2          | !3!B,,2 !2!C,2          | !1!F,3 |]

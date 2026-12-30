@@ -1,0 +1,67 @@
+/* "The false rhythm", see `falserhythm.ts`. */
+
+.rhythm-bars,
+.rhythm-answers {
+  position: absolute;
+  inset: 0;
+}
+
+/* There is a beat here, unlike in the other cases. It stands left of the seats and the witness, and the words left of it. */
+.case-clapped .game-beat {
+  display: block;
+  right: var(--case-right);
+  /* Upright, only so much is free beside the pause. */
+  max-width: calc(100cqw - var(--case-right) - 4.4rem);
+}
+
+.case-clapped .game-message {
+  right: calc(var(--case-right) + 4rem);
+}
+
+.rhythm-bar {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #3b6ea5;
+  border-inline-width: 0;
+  background: rgb(59 110 165 / 0.35);
+}
+
+.rhythm-first {
+  border-left-width: 4px;
+  border-radius: 3px 0 0 3px;
+}
+
+.rhythm-last {
+  border-right-width: 2px;
+  border-top-right-radius: 3px;
+  border-bottom-right-radius: 3px;
+}
+
+/* This one is false: with stripes, so that one sees it without colours, too. */
+.rhythm-wrong {
+  border-color: #7a3b12;
+  background: repeating-linear-gradient(135deg, rgb(122 59 18 / 0.75) 0 4px, rgb(255 253 246 / 0.9) 4px 8px);
+}
+
+.rhythm-new {
+  transform-origin: left;
+  animation: rhythm-new 0.25s ease-out;
+}
+
+@keyframes rhythm-new {
+  from {
+    transform: scaleX(0.1);
+  }
+}
+
+@container screen (max-width: 500px) and (orientation: portrait) {
+  .case-clapped .game-message {
+    right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rhythm-new {
+    animation: none;
+  }
+}

@@ -6,7 +6,7 @@ import "./sheet.css";
 import { type Device, type Layout, planLayout, type Room, stepAt } from "./layout.ts";
 import type { Hand } from "./abc.ts";
 import type { Note, Song } from "./song.ts";
-import { type Box, type DrawnNote, Looks, Staff } from "./staff.ts";
+import { type Box, type DrawnMusic, type DrawnNote, type DrawnRest, Looks, Staff } from "./staff.ts";
 
 export interface SheetOptions {
   /** What is played without a stop, as indices of `song.phrases`. */
@@ -16,6 +16,8 @@ export interface SheetOptions {
   rhythm?: Hand;
   /** As in `LayoutOptions`. */
   room?: Room;
+  /** As in `LayoutOptions`. */
+  tight?: boolean;
 }
 
 /** Where a note head is now, in CSS pixels from the upper left corner of the sheet. */
@@ -53,6 +55,9 @@ export interface LinePlace {
 
 /** So much higher than its staff the treble clef is, in distances of the lines. */
 const TREBLE_CLEF = 1.7;
+
+/** The head of the note, or the sign of the rest which stands for a clap. */
+const signOf = (music: DrawnMusic | undefined, { places: [{ from }] }: Note): DrawnNote | DrawnRest | undefined => music?.notes.get(from) ?? music?.rests.find((rest) => rest.from === from);
 
 interface Line {
   element: HTMLElement;
@@ -127,7 +132,7 @@ export class Sheet {
     if (this.layout === undefined) return undefined;
     for (const line of this.visible()) {
       const drawn = line === undefined ? undefined : this.lines.get(line);
-      const head: DrawnNote | undefined = drawn?.staff.music?.notes.get(note.places[0].from);
+      const head = signOf(drawn?.staff.music, note);
       if (drawn === undefined || head === undefined) continue;
       const { offsetLeft, offsetTop } = drawn.element;
       const { x, y, width, height } = head;
@@ -140,10 +145,24 @@ export class Sheet {
   lineOf(note: Note): LinePlace | undefined {
     const { layout } = this;
     if (layout === undefined) return undefined;
-    const slot = this.visible().findIndex((line) => line !== undefined && this.lines.get(line)?.staff.music?.notes.has(note.places[0].from));
+    const slot = this.visible().findIndex((line) => line !== undefined && signOf(this.lines.get(line)?.staff.music, note) !== undefined);
+    return this.placeOfSlot(slot);
+  }
+
+  /** The lines of this one of `song.phrases` which are to be seen now, from the first to the last: also those without any note. */
+  linesOf(phrase: number): LinePlace[] {
+    const { layout, song } = this;
+    if (layout === undefined) return [];
+    const { written } = song.phrases[phrase];
+    const slots = this.visible().flatMap((line, slot) => (line !== undefined && layout.lines[line].phrase === written ? [{ line, slot }] : []));
+    return slots.sort((a, b) => a.line - b.line).flatMap(({ slot }) => this.placeOfSlot(slot) ?? []);
+  }
+
+  private placeOfSlot(slot: number): LinePlace | undefined {
+    const { layout } = this;
     const drawn = this.lines.get(this.visible()[slot] ?? -1);
     const staves = drawn?.staff.music?.staves ?? [];
-    if (drawn === undefined || staves.length === 0) return undefined;
+    if (layout === undefined || drawn === undefined || staves.length === 0) return undefined;
     const { offsetLeft, offsetTop } = drawn.element;
     const heights = staves.flatMap(({ lines }) => lines);
     return {
@@ -156,6 +175,24 @@ export class Sheet {
       end: layout.slots[slot].y + layout.slotHeight,
       lineDistance: layout.lineDistance,
     };
+  }
+
+  /** The signs of the rests right before and after this note, on the lines which are to be seen now. */
+  restsBeside({ places }: Note): { before: HeadPlace[]; after: HeadPlace[] } {
+    const { layout } = this;
+    const found: { before: HeadPlace[]; after: HeadPlace[] } = { before: [], after: [] };
+    for (const line of this.visible()) {
+      const drawn = line === undefined ? undefined : this.lines.get(line);
+      if (layout === undefined || drawn === undefined) continue;
+      const { offsetLeft, offsetTop } = drawn.element;
+      for (const { x, y, width, height, before, after } of drawn.staff.music?.rests ?? []) {
+        const place = { x: offsetLeft + x, y: offsetTop + y, width, height, lineDistance: layout.lineDistance };
+        if (before.includes(places[0].from)) found.before.push(place);
+        // A tied note is over only after its last head.
+        if (after.includes(places[places.length - 1].from)) found.after.push(place);
+      }
+    }
+    return found;
   }
 
   /** All notes which are to be seen now, for whoever must not cover them. */
@@ -232,6 +269,7 @@ export class Sheet {
       gap: layout.gap,
       width: layout.slotWidth,
       lineDistance: layout.lineDistance,
+      above: layout.above,
     });
     const made = { element, staff };
     this.lines.set(line, made);

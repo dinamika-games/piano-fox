@@ -84,7 +84,7 @@ function inRows(width: number, height: number, count: number, next: number | und
 }
 
 /** Bends softly from one to the next. */
-function pathOf(stops: readonly Stop[]): string {
+export function pathOf(stops: readonly Stop[]): string {
   return stops
     .map(({ x, y }, i) => {
       if (i === 0) return `M${x.toFixed(1)} ${y.toFixed(1)}`;

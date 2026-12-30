@@ -1,0 +1,35 @@
+%abc-2.1
+X:208
+T:Jolly Old Saint Nicholas
+T:Jolly Old St. Nicholas
+C:Trad.
+O:United States
+B:Eudora Lucas Hailmann, Songs, Games and Rhymes for the Nursery, Kindergarten and Primary School (Springfield, Mass.: Milton Bradley Company, 1887), pp. 20-21, no. 28
+F:https://archive.org/details/songsgamesrhymes00hail/page/n31
+S:Both pages were looked at as scans on 2026-12-30, and the upper voice was compared note
++:by note. It is in A major and 2/4. The melody was also compared with John W. Beattie and
++:others, The Golden Book of Favorite Songs (Chicago: Hall & McCreary, 21st edition,
++:without a year), p. 75: the same tones, in B flat major.
+N:Ours has all the tones and the same rhythm, in C major, with each note twice as long, so
++:that there are no eighths. New is that the hand moves down: in the second and the fourth
++:line, finger 5 lies on the low G.
+H:The edition says: From "School Chimes", by permission of S. Brainard's Sons. It names no
++:author. Some name James R. Murray, who died in 1905; we did not see School Chimes
++:itself.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 2
+%%piano-fox:level 8
+%%piano-fox:slow-tempo 80
+M:4/4
+L:1/4
+Q:1/4=108
+V:LH clef=bass
+K:C
+% Jolly old Saint Nicholas, lean your ear this way!
+[V:LH] !3!E, !3!E, !3!E, !3!E, | !4!D, !4!D, !4!D,2 | !5!C, !5!C, !5!C, !5!C, | !3!E,4 |
+% Don't you tell a single soul what I'm going to say:
+[V:LH] !4!A,, !4!A,, !4!A,, !4!A,, | !5!G,, !5!G,, !2!C,2 | !4!B,, !3!C, !2!D, !1!E, | !2!D,4 |
+% Christmas Eve is coming soon; now, you dear old man,
+[V:LH] !3!E, !3!E, !3!E, !3!E, | !4!D, !4!D, !4!D,2 | !5!C, !5!C, !5!C, !5!C, | !3!E,4 |
+% whisper what you'll bring to me; tell me if you can.
+[V:LH] !4!A,, !4!A,, !4!A,, !4!A,, | !5!G,, !5!G,, !2!C,2 | !2!D, !3!C, !2!D, !1!E, | !3!C,4 |]

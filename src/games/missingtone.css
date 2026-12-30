@@ -1,0 +1,88 @@
+/* "Fox detective, case 2: the missing tone", see `missingtone.ts`. What all cases have in common: `detective.css`. */
+
+/* The stolen note, with its stem and its fingers. */
+.game-sheet .tone-stolen {
+  visibility: hidden;
+}
+
+/* The last clue: where its head was, with the lines which it needs beyond the staff. */
+.game-sheet .tone-outline :is(.abcjs-notehead, .abcjs-ledger),
+.game-sheet .tone-outline:is(.abcjs-notehead) {
+  visibility: visible;
+}
+
+.game-sheet .tone-outline:is(.abcjs-notehead) {
+  fill: none;
+  stroke: #4a3222;
+  stroke-width: 0.9;
+  stroke-dasharray: 2.4 1.4;
+}
+
+/* Found again. */
+.game-sheet .tone-back {
+  animation: tone-back 0.5s ease-out;
+}
+
+@keyframes tone-back {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A tear in the paper, behind the lines. */
+.tone-hole {
+  position: absolute;
+  box-sizing: border-box;
+  border: 3px dashed #4a3222;
+  border-radius: 1rem;
+  background: rgb(255 240 200 / 0.85);
+}
+
+.tone-question {
+  position: absolute;
+  color: #4a3222;
+  font-weight: bold;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  -webkit-text-stroke: 5px #fffdf6;
+  paint-order: stroke fill;
+}
+
+.tone-hole[hidden],
+.tone-question[hidden] {
+  display: none;
+}
+
+.tone-knocks {
+  animation: tone-knocks 0.35s ease-out;
+}
+
+@keyframes tone-knocks {
+  25% {
+    transform: scale(1.18, 1.1) rotate(3deg);
+    background: #ffd34d;
+  }
+
+  60% {
+    transform: scale(1.06) rotate(-2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-sheet .tone-back {
+    animation: none;
+  }
+
+  /* It does not move, but still tells when it knocks. */
+  .tone-knocks {
+    animation-name: tone-knocks-calmly;
+  }
+
+  @keyframes tone-knocks-calmly {
+    0%,
+    80% {
+      background: #ffd34d;
+      border-style: solid;
+    }
+  }
+}

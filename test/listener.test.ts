@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type KeysHeard, Listener } from "../src/hearing/listener.ts";
 import { splitStates } from "../src/hearing/network.ts";
 import { StrikeFinder, soundingKeys } from "../src/hearing/strikes.ts";
-import { keyName } from "../src/texts.ts";
+import { keyName } from "../src/developertexts.ts";
 
 // Lets everything which is waiting run.
 const settle = () => new Promise((resolve) => setTimeout(resolve));

@@ -1,0 +1,45 @@
+%abc-2.1
+X:508
+T:William Tell
+T:Guillaume Tell
+T:Wilhelm Tell
+T:Guglielmo Tell
+C:Gioachino Rossini (1792-1868)
+O:Italy
+B:G. Rossini, Guillaume Tell, Ouverture pour la harpe par N. C. Bochsa (Paris: Léon Grus, about 1860), p. 7
+B:Overture to the celebrated opera Guillaume Tell, arranged for two performers on the piano forte, "Arrange par Rummel" (Boston: Russell and Tolman, without a year), pp. 10-11
+F:https://archive.org/details/guillaumetellouv00ross
+F:https://archive.org/details/overturetocelebr00ross
+S:The page of the harp and both pages of the duet were looked at as a scan on 2026-12-30s. The first theme of the
++:gallop was compared tone by tone with both, the second one only with the duet. Neither print has a year; that of the
++:harp is from the catalogue of the library. The score of 1829 was not reached.
+N:Excerpt from the last part of the overture: first theme, second theme, first theme again. In F major as for the
++:harp; in the duet and the opera it is in E major. The rhythm is that of the prints. The harp has a neighbouring tone
++:among the repeated ones, as they are hard for it; we follow the duet. Of the second theme, only the upper tones. The left
++:hand is simplified. The duet has 152 quarters a minute, ours is slower.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 5
+%%piano-fox:level 8
+%%piano-fox:slow-tempo 60
+M:2/4
+L:1/16
+Q:1/4=104
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:F
+% The horses come nearer
+[V:RH] !p! !1!C!1!C | !1!C2!1!C!1!C !1!C2!1!C!1!C | !2!F2!3!G2 !4!A2!1!C!1!C | !1!C2!1!C!1!C !2!F2!4!A!4!A | !3!G2!2!E2 !1!C2
+[V:LH] z2 | [!3!F,!1!A,]2 z2 [!3!F,!1!A,]2 z2 | [!3!F,!1!A,]2 [!3!F,!1!A,]2 [!3!F,!1!A,]2 z2 | [!3!F,!1!A,]2 z2 [!3!F,!1!A,]2 z2 | [!4!E,!2!G,]2 [!4!E,!2!G,]2 [!4!E,!2!G,]2
+[V:RH] !1!C!1!C | !1!C2!1!C!1!C !1!C2!1!C!1!C | !2!F2!3!G2 !4!A2!2!F!4!A | !5!c4- c!4!B!3!A!2!G | !1!F2!3!A2 !1!F2
+[V:LH] z2 | [!3!F,!1!A,]2 z2 [!3!F,!1!A,]2 z2 | [!3!F,!1!A,]2 [!3!F,!1!A,]2 [!3!F,!1!A,]2 z2 | [!5!C,!3!E,!2!G,]4 [!5!C,!3!E,!2!G,]4 | [!3!F,!1!A,]2 [!3!F,!1!A,]2 !5!F,,2
+% The second theme, in minor
+[V:RH] !mf! !2!A!2!A | !2!A2!2!A!2!A !2!A2!2!A!2!A | !2!A2!5!d2 !2!A2!5!d2 | !2!A2!5!d2 !2!A2!1!G2 | !3!F2!2!E2 !1!D2
+[V:LH] z2 | !5!D,2!2!A,2 !5!D,2!2!A,2 | !5!D,2!3!F,2 !5!D,2!3!F,2 | !5!D,2!3!F,2 !5!D,2!4!E,2 | !5!D,2!2!A,2 !5!D,2
+[V:RH] !2!A!2!A | !2!A2!2!A!2!A !2!A2!2!A!2!A | !2!A2!5!d2 !2!A2!5!d2 | !2!A2!5!d2 !4!c2!3!=B2 | !4!c2!3!=B2 !4!c2
+[V:LH] z2 | !5!D,2!2!A,2 !5!D,2!2!A,2 | !5!D,2!3!F,2 !5!D,2!3!F,2 | !4!D,2!2!F,2 !1!G,2!5!G,,2 | !2!C,2!5!G,,2 !2!C,2
+% All of them together
+[V:RH] !f! !1!C!1!C | !1!C2!1!C!1!C !1!C2!1!C!1!C | !2!F2!3!G2 !4!A2!1!C!1!C | !1!C2!1!C!1!C !2!F2!4!A!4!A | !3!G2!2!E2 !1!C2
+[V:LH] z2 | !5!F,,2!2!C,2 !5!F,,2!2!C,2 | !3!F,2!2!G,2 !1!A,2 z2 | !5!F,,2!2!C,2 !5!F,,2!2!C,2 | [!4!E,!2!G,]2 [!4!E,!2!G,]2 [!4!E,!2!G,]2
+[V:RH] !ff! !1!C!1!C | !1!C2!1!C!1!C !1!C2!1!C!1!C | !2!F2!3!G2 !4!A2!2!F!4!A | !5!c4- c!4!B!3!A!2!G | !1!F2!3!A2 !1!F2 |]
+[V:LH] z2 | !5!F,,2!2!C,2 !5!F,,2!2!C,2 | !3!F,2!2!G,2 !1!A,2 z2 | [!5!C,!3!E,!2!G,]4 [!5!C,!3!E,!2!G,]4 | [!3!F,!1!A,]2 [!3!F,!1!A,]2 !5!F,,2 |]

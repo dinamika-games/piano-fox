@@ -1,0 +1,40 @@
+%abc-2.1
+X:510
+T:The Entertainer
+C:Scott Joplin (died 1917)
+O:United States
+B:Scott Joplin, The Entertainer, a Rag Time Two Step (St. Louis: John Stark and Son, 1902), pp. 2-3
+F:https://commons.wikimedia.org/wiki/File:Scott_Joplin_-_The_entertainer_(partition).djvu
+S:Pages 2 and 3 of the first edition were looked at as a scan on 2026-12-30, and the upper tones of the right hand
++:were compared tone by tone.
+N:Excerpt, in the original key: the introduction and the first strain, without its repeat. The rhythm with all ties is that
++:of the print. The octaves and chords of the right hand are single tones: in the introduction the lower tone, and in the strain the octave
++:below the highest one. The left hand plays the second and third bar of the introduction alone. The left hand keeps the leaps
++:between bass and chord, but with fewer tones.
++:The print says "Not fast".
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 5
+%%piano-fox:level 10
+%%piano-fox:slow-tempo 44
+M:2/4
+L:1/16
+Q:1/4=72
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:C
+% The introduction walks down from hand to hand
+[V:RH] !f! !4!d!5!e!3!c!1!A- A!2!B!1!G2 | Z | Z | z4 !>! [!1!G!2!B!4!d]2
+[V:LH] Z | !2!D!1!E!2!C!4!A,- A,!3!B,!5!G,2 | !2!D,!1!E,!3!C,!5!A,,- A,,!2!B,,!3!A,,!4!_A,, | !5!G,,2 z2 !>! !5!G,,2
+% The melody begins
+[V:RH] !p! !2!D!3!^D | !1!E!5!c2!1!E !5!c2!1!E!5!c- | c4- c !1!c!2!d!3!^d | !f! !4!e!1!c!2!d!4!e- e!1!B!3!d2 | !2!c4- c2
+[V:LH] z2 | !5!C,2[!2!G,!1!C]2 !5!C,2[!2!_B,!1!C]2 | !4!F,2[!2!A,!1!C]2 !5!E,2[!3!G,!1!C]2 | !5!G,,2[!3!D,!1!F,]2 !5!G,,2[!3!D,!1!F,]2 | !5!C,2[!3!E,!2!G,]2 !5!C,2
+% It climbs over the mountain
+[V:RH] !p! !2!D!3!^D | !1!E!5!c2!1!E !5!c2!1!E!5!c- | c4- c2 !3!A!2!G | !f! !1!^F!2!A!3!c!5!e- e!4!d!3!c!1!A | !5!d4- d2
+[V:LH] z2 | !5!C,2[!2!G,!1!C]2 !5!C,2[!2!_B,!1!C]2 | !4!F,2[!2!A,!1!C]2 !2!E,2!3!_E,2 | !5!D,2[!3!^F,!1!C]2 !5!D,2[!3!F,!1!C]2 | !2!G,2!5!G,,2 !4!A,,2
+% Again
+[V:RH] !p! !2!D!3!^D | !1!E!5!c2!1!E !5!c2!1!E!5!c- | c4- c !1!c!2!d!3!^d | !f! !4!e!1!c!2!d!4!e- e!1!B!3!d2 | !2!c4- c2
+[V:LH] !3!B,,2 | !5!C,2[!2!G,!1!C]2 !5!C,2[!2!_B,!1!C]2 | !4!F,2[!2!A,!1!C]2 !5!E,2[!3!G,!1!C]2 | !5!G,,2[!3!D,!1!F,]2 !5!G,,2[!3!D,!1!F,]2 | !5!C,2[!3!E,!2!G,]2 !5!C,2
+% The end
+[V:RH] !1!c!2!d | !3!e!1!c!2!d!3!e- e!1!c!2!d!1!c | !3!e!1!c!2!d!3!e- e!1!c!2!d!1!c | !4!e!1!c!2!d!4!e- e!1!B!3!d2 | !2!c4- c2 z2 |]
+[V:LH] z2 | !5!C,2[!2!G,!1!C]2 !5!_B,,2[!2!G,!1!C]2 | !5!A,,2[!3!F,!1!A,]2 !5!_A,,2[!3!F,!1!_A,]2 | !5!G,,2[!2!E,!1!G,]2 !5!G,,2[!3!D,!1!F,]2 | !2!C,2!5!G,,2 !2!C,2 z2 |]

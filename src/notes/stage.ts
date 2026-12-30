@@ -6,7 +6,7 @@ import { planScreen } from "../music/layout.ts";
 import { Sheet } from "../music/sheet.ts";
 import { type Note, type Song, struckTogether } from "../music/song.ts";
 import { keepScreenOn } from "../screen.ts";
-import { fill, NOTES_TEXTS } from "../texts.ts";
+import { fill, NOTES_TEXTS } from "../developertexts.ts";
 
 const TEXTS = NOTES_TEXTS.stage;
 

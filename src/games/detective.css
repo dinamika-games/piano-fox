@@ -1,0 +1,209 @@
+/* What all cases of "Fox detective" have in common, see `detective.ts`. */
+
+.case-rings,
+.case-ticks,
+.case-thieves,
+.case-seats {
+  position: absolute;
+  inset: 0;
+}
+
+.case-rings > *,
+.case-ticks > *,
+.case-seats > * {
+  position: absolute;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Not in the scene which is looked at. */
+.game-sheet .case-rests {
+  opacity: 0.35;
+}
+
+/* There is no beat to play to, and the seats of the thieves are there. */
+.case .game-beat {
+  display: none;
+}
+
+.case .game-message {
+  right: var(--case-right);
+}
+
+@container screen (max-width: 500px) and (orientation: portrait) {
+  .case .game-message {
+    right: 0;
+  }
+}
+
+.case-glass {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: transform 0.16s ease-out;
+}
+
+.case-hidden {
+  display: none;
+}
+
+.case-glass svg {
+  position: absolute;
+  left: calc(var(--size) / -2);
+  top: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+  overflow: visible;
+  fill: rgb(226 242 250 / 0.85);
+  stroke: #4a3222;
+  stroke-width: 0.13;
+}
+
+.case-glass .case-handle {
+  stroke-width: 0.3;
+  stroke-linecap: round;
+}
+
+.case-no svg {
+  animation: case-no 0.8s ease-in-out;
+}
+
+@keyframes case-no {
+  20%,
+  60% {
+    transform: translateX(-28%);
+  }
+
+  40%,
+  80% {
+    transform: translateX(28%);
+  }
+}
+
+/* Here a tone sounded: around the head of a right note, or where no note is. */
+.case-ring {
+  stroke: #3b6ea5;
+  stroke-width: 0.16;
+}
+
+/* This note is as it should be. */
+.case-tick {
+  stroke: #4a3222;
+  stroke-width: 0.26;
+}
+
+.case-witness {
+  position: absolute;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 3px solid #4a3222;
+  border-radius: 50%;
+  background: #fffdf6;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.case-again,
+.case-waves {
+  position: absolute;
+  right: -10%;
+  bottom: -8%;
+  width: 42%;
+  height: 42%;
+  fill: none;
+  stroke: #4a3222;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.case-again circle,
+.case-waves circle {
+  fill: #fffdf6;
+  stroke-width: 2;
+}
+
+.case-full {
+  fill: #4a3222;
+  stroke: none;
+}
+
+.case-waves,
+.case-sounds .case-again {
+  display: none;
+}
+
+.case-sounds .case-waves {
+  display: block;
+}
+
+/* It hops while it plays. */
+.case-sounds .case-animal {
+  animation: case-plays 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes case-plays {
+  to {
+    transform: translateY(-7%);
+  }
+}
+
+.case-thief {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.case-goes {
+  transition: transform 0.65s ease-in;
+}
+
+.case-free circle {
+  stroke: #4a3222;
+  stroke-width: 0.12;
+  stroke-dasharray: 0.12 0.28;
+}
+
+.thief-body {
+  fill: #7a3b12;
+}
+
+.thief-line {
+  fill: none;
+  stroke: #7a3b12;
+  stroke-width: 0.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.thief-mask {
+  fill: #1d1712;
+  stroke: none;
+}
+
+.thief-eye {
+  fill: #fff;
+  stroke: none;
+}
+
+.thief-mouth {
+  fill: none;
+  stroke: #fffdf6;
+  stroke-width: 0.1;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-glass,
+  .case-goes {
+    transition: none;
+  }
+
+  .case-no svg,
+  .case-sounds .case-animal {
+    animation: none;
+  }
+}

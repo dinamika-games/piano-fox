@@ -1,0 +1,41 @@
+%abc-2.1
+X:301
+T:Row, Row, Row Your Boat
+C:Eliphalet Oram Lyte (1842-1913)
+O:USA
+B:J. P. McCaskey, Franklin Square Song Collection (New York: Harper & Brothers, 1881), p. 69
+B:Twice 55 Community Songs, No. 1, The Brown Book (Boston: C. C. Birchard & Co., 1919), no. 6
+F:https://archive.org/details/franklinsquares04mccagoog/page/n73
+F:https://archive.org/details/twice-55-community-songs-no-1-1919/page/n6
+S:Both pages were looked at as scans on 2026-12-30, and the title page of 1881, too. All tones
++:and lengths were compared. Both are in D major. In 1881, in 6/8, "Gently down the" has the
++:tones 3 3 3 4 of the scale; in 1919, in 2/4, it has 3 2 3 4, as it is sung today.
+N:Ours has the tones of 1919 and the rhythm of 1881, in C major. Each bar of 6/8 became two of
++:3/4, with a quarter note for each eighth, so that there are no eighths yet. The long tones at
++:the end of a line are half as long, and a rest follows. "Row, row, row your boat" and the
++:second half of "Merrily" are one octave lower, for the left hand.
+H:The print of 1881 names E. O. Lyte. The words were known before this tune, as
++:far as we know; we did not look for them.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 3
+%%piano-fox:level 1
+%%piano-fox:slow-tempo 84
+M:3/4
+L:1/4
+Q:1/4=120
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:C
+% Row, row, row your boat,
+[V:RH] Z | Z | Z | Z |
+[V:LH] !5!C,3 | !5!C,3 | !5!C,2 !4!D, | !3!E,3 |
+% Gently down the stream.
+[V:RH] !3!E2 !2!D | !3!E2 !4!F | !5!G3 | Z |
+[V:LH] Z | Z | Z | Z |
+% Merrily, merrily, merrily, merrily,
+[V:RH] !5!c !5!c !5!c | !2!G !2!G !2!G | Z | Z |
+[V:LH] Z | Z | !3!E, !3!E, !3!E, | !5!C, !5!C, !5!C, |
+% Life is but a dream.
+[V:RH] !5!G2 !4!F | !3!E2 !2!D | !1!C3 | Z |]
+[V:LH] Z | Z | Z | Z |]

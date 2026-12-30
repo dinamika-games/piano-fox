@@ -5,7 +5,7 @@ import { type Clock, clockResolution, runAtFullSpeed, runAtLivePace, type StepTi
 import { type Setup, writeReport } from "../src/speed/report.ts";
 import { generateSteps } from "../src/speed/sound.ts";
 import { figuresOf, judge, type Measurement, minutesOf, percentile } from "../src/speed/statistics.ts";
-import { fill } from "../src/texts.ts";
+import { fill } from "../src/developertexts.ts";
 
 // A clock which goes on only when somebody waits or computes.
 function fakeClock(lateMs = 0) {

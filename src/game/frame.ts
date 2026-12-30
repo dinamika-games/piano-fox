@@ -13,6 +13,7 @@ import type { News, NoteVerdict, Try } from "../judge/try.ts";
 import { Waiting } from "../judge/waiting.ts";
 import type { WrittenSong } from "../music/abc.ts";
 import type { BandNote } from "../music/band.ts";
+import { type Accompanist, DAMPED_BY } from "../sound/accompanist.ts";
 import { type Air, RINGS, type Sounding } from "../sound/air.ts";
 import type { Game, GameEvent, HeardTime, Moment } from "./game.ts";
 import type { AnyChange, Answer, Next, Part, Rules } from "./rules.ts";
@@ -92,6 +93,11 @@ export interface FrameOptions {
   now(): number;
   /** Sounds the passage from `beat.secondsAt(0)` on: tones, or knocks for claps, and with them the band, if there is one. */
   sound(passage: Passage, beat: Beat, band?: readonly BandNote[]): Sounding & { stop(): void };
+  /**
+   * Only in the concert, and only without the microphone: the band which plays along with the child (`Part.along`). `soundsKeys`: whoever plays on the
+   * keys of the computer or the screen hears them, too, or there would be a band without its tune.
+   */
+  along?: { band: Accompanist; soundsKeys: boolean };
   /** Without it, all is only shown. */
   voice?: Voice;
   /** For the distance of a wrong tone. */
@@ -119,7 +125,7 @@ export class Frame {
   /** What is to be played next. */
   private asked: Expected | undefined;
   /** Only in ear games: what comes once more, from this moment on. */
-  private repeat: { at: number; passage: Passage } | undefined;
+  private repeat: { at: number } | undefined;
   /** What sounds is such a repetition. */
   private isRepeating = false;
   /** When something happened last, and how often the game has called again by itself since then. */
@@ -131,6 +137,8 @@ export class Frame {
   private overlap: "none" | "struck" | "asked" = "none";
   /** The key of the computer or the screen. */
   private touched: { stop(): void } | undefined;
+  /** Those which sound with the band. */
+  private own: (Sounding & { stop(): void })[] = [];
   /** The try waits until the voice has finished. `since`: it could have begun then. */
   private held: { one: Try; part: Part; since: number } | undefined;
   /** What the try goes by, as long as nothing was judged yet: until then, the ticks of the count-in may still tell the delay. */
@@ -153,7 +161,9 @@ export class Frame {
 
   add(played: Played): void {
     if (played.isOverVoice && !this.answersOverVoice(played)) return;
-    if (this.options.rules.kind === "ear" && !this.hearTouch(played)) return;
+    const { kind } = this.options.rules;
+    if ((kind === "ear" || kind === "free") && !this.hearTouch(played)) return;
+    if (this.options.along?.soundsKeys === true) this.soundKey(played);
     this.judge.add(played);
   }
 
@@ -171,9 +181,27 @@ export class Frame {
 
   /** Only in ear games: the child wants to hear the same once more. It costs nothing, and answers count meanwhile, as far as we can hear them. */
   again(): void {
+    // Where the answer is in time, all of it begins anew. It costs nothing, as no try is over.
+    const { current } = this;
+    if (current.is === "playing" && current.part.do === "play" && current.part.sounds !== undefined && this.held === undefined && !this.awaitsQuiet) {
+      this.halt();
+      return this.begin();
+    }
+    if (current.is === "playing" && current.part.do === "choose") return this.choose();
     if (!this.isAnswering || this.options.air.isSounding) return;
     this.reminders = 0;
     this.planAgain(0);
+  }
+
+  /**
+   * One of several witnesses; without a number, all of them once more. It costs nothing: what is played now is given up, and it begins anew with this
+   * one. `takes`: as in `Rules.chooseWitness`.
+   */
+  choose(witness?: number, takes = false): void {
+    if (this.current.is !== "playing" || this.options.rules.chooseWitness?.(witness, takes) !== true) return;
+    this.halt();
+    this.options.onChange?.("chosen");
+    this.begin();
   }
 
   addUnclear(seconds: number): void {
@@ -281,6 +309,7 @@ export class Frame {
     }
     this.learnDelay();
     judge.setTime(now(), this.heardUntil);
+    options.along?.band.update(now());
     if (this.current.is === "between" && now() >= this.nextAt && !air.isSounding && !this.isSpeaking) this.begin();
     this.soundAgain();
     const { beat } = this.moment();
@@ -366,6 +395,8 @@ export class Frame {
     this.reminders = 0;
     this.strikes = [];
     this.overlap = "none";
+    air.pulse.silentFrom = next.fog?.from ?? Infinity;
+    this.options.along?.band.begin(next.along, next.passage.notes.length);
     this.become({ is: "playing", part: next });
     for (const game of games) game.begin?.(next);
     const [first] = next.passage.notes;
@@ -407,6 +438,8 @@ export class Frame {
     this.sounding?.stop();
     this.sounding = undefined;
     this.touched?.stop();
+    for (const one of this.own.splice(0)) one.stop();
+    this.options.along?.band.hush();
     this.repeat = undefined;
     this.held = undefined;
     this.awaitsQuiet = false;
@@ -417,10 +450,10 @@ export class Frame {
 
   /** An ear game has sounded, and the child looks for the answer. */
   private get isAnswering(): boolean {
-    return this.options.rules.kind === "ear" && this.current.is === "playing" && this.current.part.do === "find" && !this.awaitsQuiet;
+    return this.options.rules.kind === "ear" && this.current.is === "playing" && this.current.part.do === "find" && this.current.part.isSecret !== true && !this.awaitsQuiet;
   }
 
-  /** Whoever plays without a piano has to hear the tone, too; a digital piano sounds by itself. Returns whether it is an answer. */
+  /** Where no note tells how it should sound, whoever plays without a piano has to hear the tone; a digital piano sounds by itself. Returns whether it is an answer. */
   private hearTouch({ what, source }: Played): boolean {
     if (source === "microphone" || source === "midi") return true;
     // No tone, but the largest key of the computer.
@@ -430,16 +463,31 @@ export class Frame {
     }
     const { sound, now, air } = this.options;
     const { is } = this.current;
-    if (is !== "playing" && is !== "between") return true;
-    this.touched?.stop();
+    if ((is !== "playing" && is !== "between") || this.onlySounds) return true;
+    // Whoever plays freely may strike several keys together.
+    if (this.options.rules.kind === "ear") this.touched?.stop();
     const touched = sound(passageOfKeys(what), new Beat(now(), 60 / TOUCHED));
     this.touched = touched;
     air.add(touched);
     return true;
   }
 
+  /** As long as the note it is for; any other key, shortly. NOTE: Not told to `air`, as nobody listens, and nothing has to wait for it. */
+  private soundKey({ what, source }: Played): void {
+    const { sound, now } = this.options;
+    const { current, asked } = this;
+    if (what === "clap" || source === "microphone" || source === "midi" || (current.is !== "playing" && current.is !== "between") || this.onlySounds) return;
+    const isAsked = current.is === "playing" && asked !== undefined && asked.keys !== "clap" && asked.keys.includes(what);
+    const length = isAsked ? Math.max(TOUCHED, asked.length * (this.beat?.length ?? 0)) : TOUCHED;
+    const [note] = passageOfKeys(what).notes;
+    const passage = { ...passageOfKeys(what), notes: [{ ...note, notes: isAsked ? softer(asked.notes.filter(({ key }) => key === what), asked.keys.length) : [] }] };
+    this.own = this.own.filter(({ end }) => end > now() - DAMPED_BY);
+    this.own.push(sound(passage, new Beat(now(), 60 / length)));
+  }
+
   private planAgain(after: number): void {
-    if (this.current.is === "playing") this.repeat = { at: this.options.now() + after, passage: this.current.part.passage };
+    if (this.current.is !== "playing") return;
+    this.repeat = { at: this.options.now() + after };
   }
 
   /** Sounds what is planned, and calls again if nobody answers. The try goes on, and its mistakes stay. */
@@ -454,19 +502,31 @@ export class Frame {
       this.overlap = "asked";
       this.planAgain(REPEATS_AFTER);
     }
-    if (this.repeat === undefined && now() - this.busyAt >= REMINDS_AFTER && this.reminders < MOST_REMINDERS) {
+    if (this.repeat === undefined && now() - this.busyAt >= (current.part.remindsAfter ?? REMINDS_AFTER) && this.reminders < MOST_REMINDERS) {
       this.reminders++;
       this.planAgain(0);
     }
     const { repeat } = this;
     if (repeat === undefined || now() < repeat.at) return;
     this.repeat = undefined;
+    if (current.part.fromStart === true) return this.callAnew();
+    // Only now, as with a clue it may be something else.
+    const passage = current.part.sounds ?? current.part.passage;
     const beat = new Beat(now() + SOON, current.part.tempo ?? QUIET_TEMPO);
-    this.sounding = sound(repeat.passage, beat);
-    this.strikes = strikesOf(repeat.passage, beat);
+    this.sounding = sound(passage, beat);
+    this.strikes = strikesOf(passage, beat);
     this.isRepeating = true;
     air.add(this.sounding, this.strikes);
-    this.tell({ what: "sounds", passage: repeat.passage, beat, why: "again" });
+    this.tell({ what: "sounds", passage, beat, why: "again" });
+  }
+
+  /** The child plays back all of it, so whenever it sounds again, the answer begins anew, too. Nothing counts of what was played until now. */
+  private callAnew(): void {
+    const { reminders } = this;
+    this.halt();
+    this.begin();
+    this.reminders = reminders;
+    this.overlap = "asked";
   }
 
   /** What an ear game sounds after a verdict. */
@@ -475,7 +535,7 @@ export class Frame {
     this.repeat = undefined;
     this.overlap = "asked";
     if (this.isRepeating && how !== "unsure") this.sounding?.stop();
-    if (how === "right") return;
+    if (how === "right" || (this.current.is === "playing" && this.current.part.playsOn === true)) return;
     if (how === "unsure") {
       // Whoever talks must not make it call on and on.
       if (this.reminders < MOST_REMINDERS) this.planAgain(REPEATS_AFTER);
@@ -516,6 +576,7 @@ export class Frame {
     const { rules, air, keeper, written, sound, games, onChange } = this.options;
     if (news.what === "verdict" || news.what === "wait" || news.what === "end") this.open = undefined;
     air.hear(news);
+    this.options.along?.band.hear(news);
     // NOTE: Before the rules hear of it, as they then know it already.
     if (news.what === "play") {
       this.beat = news.beat;
@@ -538,6 +599,11 @@ export class Frame {
     if (news.what === "wait") this.tell({ what: "wait", note: news.note });
     if (news.what === "ask") {
       this.asked = news.note;
+      // The child compares what it heard with all of the notes, so the first line of them is back, and stays.
+      if (this.current.is === "playing" && this.current.part.sounds !== undefined && this.current.part.do === "find") {
+        this.beat = undefined;
+        this.arrive(this.current.part.playsOn === true ? news.note : this.current.part.passage.notes[0]);
+      }
       // After the game has sounded without a beat for the answer, the first one is asked for whenever the child likes.
       const isInTime = this.current.is === "playing" && this.current.part.do === "play";
       this.tell({ what: "ask", note: news.note, due: isInTime ? this.beat?.secondsAt(news.note.start) : undefined });
@@ -550,6 +616,8 @@ export class Frame {
       const how = isRight ? "right" : rules.isExcused(verdict) ? "unsure" : "mistake";
       const distance = distanceOf(verdict, this.current.is === "playing" ? (this.current.part.song?.written ?? written) : written);
       if (rules.kind === "ear") this.answerForEar(how);
+      // Whoever has lost the beat in the fog hears it again.
+      if (how === "mistake") air.pulse.silentFrom = Infinity;
       this.tell({ what: "verdict", how, note, verdict, distance, time: this.timeOf(verdict) });
       if (isRight && note !== undefined && this.current.is === "playing" && this.current.part.do === "find") this.arrive(note);
     }
@@ -562,8 +630,8 @@ export class Frame {
         this.become({ is: "between" });
       }
     } else if (change !== undefined && this.current.is === "playing" && rules.next.do !== "offer" && rules.next.do !== "done") {
-      const { showKeys, trouble } = rules.next;
-      const part = { ...this.current.part, showKeys, trouble };
+      const { showKeys, trouble, clues, tempo, sounds } = rules.next;
+      const part = { ...this.current.part, showKeys, trouble, clues, ...(rules.kind === "ear" ? { tempo, sounds } : {}) };
       // The page has to tell of the help, too.
       this.become({ is: "playing", part });
       this.tell({ what: "changed", part, change });
@@ -571,5 +639,8 @@ export class Frame {
     if (change !== undefined) onChange?.(change);
   }
 }
+
+/** Each key of a chord comes alone here, but together they shall be about as loud as one tone, as in `planStrikes`. */
+const softer = (notes: Expected["notes"], keys: number) => notes.map((note) => ({ ...note, loudness: (note.loudness ?? 1) / Math.sqrt(keys) }));
 
 const strikesOf = ({ notes }: Passage, beat: Beat) => notes.map(({ start }) => beat.secondsAt(start));

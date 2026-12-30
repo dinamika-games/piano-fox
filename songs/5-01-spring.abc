@@ -1,0 +1,52 @@
+%abc-2.1
+X:501
+T:Spring
+T:La primavera
+T:Der Frühling
+T:Le printemps
+C:Antonio Vivaldi (1678-1741)
+O:Italy
+B:Le Printems de Vivaldi, arrangé pour une Flute sans accompagnement par M. J. J. Rousseau en 1775 (Paris: Bignon, 1775), p. 2
+F:https://archive.org/details/imslp-concerto-in-e-major-rv-269-vivaldi-antonio
+S:Page 2 of this print was looked at as a scan on 2026-12-30, and compared tone by tone with ours up to
++:the end of the second theme. It is an arrangement for one flute, in D major. The first print of the
++:concerto (Amsterdam: Le Cène, 1725, in E major) could not be reached, so it was not compared.
+N:The beginning of the first movement of the concerto op. 8 no. 1, RV 269: the first theme, the second
++:one, and both again softly. Moved to G major. All notes are twice as long, so that an eighth of
++:the print is a quarter here and there are no sixteenths; so one bar of the print is two of ours.
++:The melody has the tones of the print. Left out: the trills and the small notes before the beat. The echo is
++:at the same height as the first time, not an octave lower as in the print. The chords are ours, as the
++:print has none.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 5
+%%piano-fox:level 1
+%%piano-fox:slow-tempo 76
+M:4/4
+L:1/4
+Q:1/4=126
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:G
+% The first theme
+[V:RH] !f! !1!G | !3!B !3!B !3!B !2!A/!1!G/ | !5!d3 !5!d/!4!c/ | !3!B !3!B !3!B !2!A/!1!G/ | !5!d3
+[V:LH] z | [!5!G,!3!B,!1!D]2 [!5!G,!3!B,!1!D]2 | [!5!G,!3!B,!1!D]4 | [!5!G,!3!B,!1!D]2 [!5!G,!3!B,!1!D]2 | [!5!G,!3!B,!1!D]3
+% It comes to rest
+[V:RH] !5!d/!4!c/ | !3!B !4!c/!5!d/ !4!c !3!B | !2!A2 z
+[V:LH] z | [!5!G,!3!B,!1!D]2 [!5!G,!3!B,!1!D]2 | [!5!F,!3!A,!1!D]2 z
+% The second theme
+[V:RH] !1!G | !4!d !3!c/!2!B/ !3!c !4!d | !5!e !4!d2 !1!G | !4!d !3!c/!2!B/ !3!c !4!d | !5!e !4!d2
+[V:LH] z | [!5!G,!3!B,!1!D]4 | [!5!G,!2!C!1!E] [!5!G,!3!B,!1!D]2 z | [!5!G,!3!B,!1!D]4 | [!5!G,!2!C!1!E] [!5!G,!3!B,!1!D]2
+% The end of it
+[V:RH] !1!G | !4!e !3!d2 !2!c | !1!B !3!A/!2!G/ !3!A2 | !2!G3
+[V:LH] z | [!5!G,!2!C!1!E] [!5!G,!3!B,!1!D]2 [!5!G,!2!C!1!E] | [!5!G,!3!B,!1!D]2 [!5!F,!3!A,!1!D]2 | [!5!G,!3!B,!1!D]3
+% The first theme as an echo, the left hand in two halves
+[V:RH] !p! !1!G | !3!B !3!B !3!B !2!A/!1!G/ | !5!d3 !5!d/!4!c/ | !3!B !3!B !3!B !2!A/!1!G/ | !5!d3
+[V:LH] z | !5!G,2 [!3!B,!1!D]2 | !5!G,2 [!3!B,!1!D]2 | !5!G,2 [!3!B,!1!D]2 | !5!G,2 [!3!B,!1!D]
+[V:RH] !5!d/!4!c/ | !3!B !4!c/!5!d/ !4!c !3!B | !2!A2 z
+[V:LH] z | !5!G,2 [!3!B,!1!D]2 | !5!F, [!3!A,!1!D] z
+% The second theme, softly
+[V:RH] !1!G | !4!d !3!c/!2!B/ !3!c !4!d | !5!e !4!d2 !1!G | !4!d !3!c/!2!B/ !3!c !4!d | !5!e !4!d2
+[V:LH] z | !5!G,2 [!3!B,!1!D]2 | [!5!G,!2!C!1!E] [!5!G,!3!B,!1!D]2 z | !5!G,2 [!3!B,!1!D]2 | [!5!G,!2!C!1!E] [!5!G,!3!B,!1!D]2
+[V:RH] !f! !1!G | !4!e !3!d2 !2!c | !1!B !3!A/!2!G/ !3!A2 | !2!G3 |]
+[V:LH] z | [!5!G,!2!C!1!E] [!5!G,!3!B,!1!D]2 [!5!G,!2!C!1!E] | [!5!G,!3!B,!1!D]2 [!5!F,!3!A,!1!D]2 | [!5!G,!3!B,!1!D]3 |]

@@ -1,0 +1,46 @@
+%abc-2.1
+X:504
+T:Morning Mood
+T:Morgenstemning
+T:Morgenstimmung
+T:Au matin
+C:Edvard Grieg (1843-1907)
+O:Norway
+B:Edvard Grieg, First Peer Gynt Suite op. 46, arranged for pianoforte by the composer, edited and fingered by Louis Oesterle, Schirmer's Library vol. 205 (New York: G. Schirmer, copyright 1899), pp. 3, 4 and 6
+F:https://archive.org/details/31761045200615
+S:These pages were looked at as a scan on 2026-12-30, and the melody was compared tone by tone: our bars 1 to 8
++:with the first 8 bars, 9 to 12 with bars 9 to 12, 13 to 16 with the top of p. 4, and the end with p. 6.
+N:Excerpt, moved from E major to C major. Left out: the small notes before the beat. In each second bar the
++:sixteenths are left out, so that it is the same as the first one; sixteenths come in the next level. In the print
++:the right hand also has the answer in bars 5 to 8; here the left hand plays it, an octave lower still, as the
++:orchestra passes it from the flute to the oboe. Bars 9 to 12 are an octave lower than in the print. The
++:chords are simplified, the fingers are ours.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 5
+%%piano-fox:level 4
+%%piano-fox:slow-tempo 32
+M:6/8
+L:1/8
+Q:3/8=50
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:C
+% The sun is still below the mountains
+[V:RH] !p! !5!g !3!e !2!d !1!c !2!d !3!e | !5!g !3!e !2!d !1!c !2!d !3!e | !4!g !2!e !4!g !5!a !2!e !5!a | !4!g !3!e !2!d !1!c3 |
+[V:LH] [!5!C,!1!G,]6 | [!5!C,!1!G,]6 | [!5!C,!1!G,]3 [!4!C,!1!A,]3 | [!5!C,!1!G,]3 z3 |
+% The left hand answers
+[V:RH] [!1!c!3!e]6 | [!1!c!3!e]6 | [!1!c!3!e]6 | [!1!^G!3!B]6 |
+[V:LH] !p! !1!G, !3!E, !4!D, !5!C, !4!D, !3!E, | !1!G, !3!E, !4!D, !5!C, !4!D, !3!E, | !3!G, !5!E, !3!G, !2!A, !5!E, !2!A, | !1!B, !3!^G, !4!^F, !5!E,3 |
+% In a new light: E major
+[V:RH] !mp! !5!B !3!^G !2!^F !1!E !2!F !3!G | !5!B !3!^G !2!^F !1!E !2!F !3!G | !4!B !2!^G !4!B !5!c !2!G !5!c | !5!B !3!^G !2!^F !1!E3 |
+[V:LH] [!5!E,!1!B,]6 | [!5!E,!1!B,]6 | [!5!E,!2!B,]3 [!5!E,!1!C]3 | [!5!E,!1!B,]3 z3 |
+% The sun rises
+[V:RH] !f! !5!g !3!e !2!d !1!c !2!d !3!e | !5!g !3!e !2!d !1!c !2!d !3!e | !4!g !2!e !4!g !5!a !2!e !5!a | !5!a !3!f !2!e !1!d3 |
+[V:LH] [!5!E,!3!G,!1!C]6 | [!5!E,!3!G,!1!C]6 | [!5!E,!3!G,!1!C]3 [!5!E,!2!A,!1!C]3 | [!5!F,!3!A,!1!C]3 !2!A, !4!F, !5!E, |
+% Quiet again
+[V:RH] !p! !5!g !3!e !2!d !1!c !2!d !3!e | !5!g !3!e !2!d !1!c !2!d !3!e |
+[V:LH] [!5!C,!1!G,]6 | [!5!C,!1!G,]6 |
+% The left hand has the last word
+[V:RH] !p! [!1!C!2!E!4!G]3 [!1!C!2!E!5!A]3 | [!1!C!2!E!4!G]3 [!1!C!2!E!5!A]3 | !pp! [!1!E!2!G!5!c]6 | [!1!G!2!c!4!e]6 |]
+[V:LH] z !3!E, !4!D, !5!C, !4!D, !3!E, | z !3!E, !4!D, !5!C, !4!D, !3!E, | [!5!C,!1!G,]6 | [!5!C,!1!G,]6 |]

@@ -45,6 +45,7 @@ export interface RoundsState {
 
 export class Rounds {
   private readonly passages: readonly Passage[];
+  private readonly keysAfter: number;
   private now: RoundsState;
   private current: Round;
   /** Wrong tones in a row at one note. */
@@ -53,9 +54,10 @@ export class Rounds {
   private doubts = 0;
   private trouble: Trouble | undefined;
 
-  /** The passages in the order in which they are asked for. `state` is an earlier one, for the same passages. */
-  constructor(passages: readonly Passage[], state?: unknown) {
+  /** The passages in the order in which they are asked for. `state` is an earlier one, for the same passages. `keysAfter`: where something else helps first. */
+  constructor(passages: readonly Passage[], state?: unknown, { keysAfter = KEYS_AFTER }: { keysAfter?: number } = {}) {
     this.passages = passages;
+    this.keysAfter = keysAfter;
     this.now = restored(state, passages.length);
     this.current = this.makeRound();
   }
@@ -124,7 +126,7 @@ export class Rounds {
       return "less help";
     }
     const helped = ++now.helped[phrase];
-    now.keys[phrase] = helped >= KEYS_AFTER;
+    now.keys[phrase] = helped >= this.keysAfter;
     now.offer = helped >= OFFER_AFTER && (helped - OFFER_AFTER) % OFFER_AGAIN === 0;
     return now.offer ? "offer" : "helped";
   }

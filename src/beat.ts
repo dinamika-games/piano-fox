@@ -18,7 +18,7 @@ import { createKeysPanel } from "./keyspanel.ts";
 import { loadSong } from "./music/songs.ts";
 import type { Playing } from "./sound/piano.ts";
 import type { Strike } from "./sound/strike.ts";
-import { BEAT_TRIAL_TEXTS as TEXTS, fill } from "./texts.ts";
+import { BEAT_TRIAL_TEXTS as TEXTS, fill } from "./developertexts.ts";
 import "./style.css";
 
 type What = "nothing" | "song" | "claps";

@@ -364,7 +364,8 @@ describe("everybody reaches the end", () => {
     expect(children.knows.at(-1)).toBeLessThan(35);
     expect(children["guesses, and looks where the animals are missing"].at(-1), told.join("; ")).toBeLessThan(140);
     expect(children["guesses blindly"][49], told.join("; ")).toBeLessThan(185);
-  });
+    // It takes about 20 s, and much longer on a busy computer.
+  }, 300_000);
 });
 
 describe("where the burrows are", () => {

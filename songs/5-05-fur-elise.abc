@@ -1,0 +1,47 @@
+%abc-2.1
+X:505
+T:Für Elise
+T:For Elise
+T:Lettre à Élise
+C:Ludwig van Beethoven (1770-1827)
+O:Germany
+B:Classic and Romantic Piano Works, volume 1 (New York: Charles Scribner's Sons, copyright 1913 and 1924), p. 13
+F:https://archive.org/details/classicromanticp01unse
+S:Page 13 was looked at as a scan on 2026-12-30, and both hands were compared with it tone by tone. The first print
++:(Ludwig Nohl, Neue Briefe Beethovens, 1867) could not be reached.
+N:The first part, bars 1 to 22, in the original key, without the repeat of the second half. Both hands have the
++:tones and lengths of the print, but in bars 12 to 14: there the print leaps up to the E above
++:the keys of world 5, so here the leap from E to E is played a second time instead, and the left hand answers with
++:D sharp and E one octave lower. The fingers are ours.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 5
+%%piano-fox:level 5
+%%piano-fox:slow-tempo 66
+M:3/8
+L:1/16
+Q:1/8=112
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:Am
+% The question and the answer
+[V:RH] !p! !5!e!4!^d | !5!e!4!^d!5!e!2!B!4!=d!3!c | !1!A2 z !1!C!2!E!4!A | !5!B2 z !1!E!2!^G!4!B | !5!c2 z !1!E
+[V:LH] z2 | z6 | !5!A,,!2!E,!1!A, z z2 | !5!E,,!2!E,!1!^G, z z2 | !5!A,,!2!E,!1!A, z
+[V:RH] !5!e!4!^d | !5!e!4!^d!5!e!2!B!4!=d!3!c | !1!A2 z !1!C!2!E!4!A | !5!B2 z !1!E!3!c!2!B | !1!A4
+[V:LH] z2 | z6 | !5!A,,!2!E,!1!A, z z2 | !5!E,,!2!E,!1!^G, z z2 | !5!A,,!2!E,!1!A, z
+% Once more
+[V:RH] !5!e!4!^d | !5!e!4!^d!5!e!2!B!4!=d!3!c | !1!A2 z !1!C!2!E!4!A | !5!B2 z !1!E!2!^G!4!B | !5!c2 z !1!E
+[V:LH] z2 | z6 | !5!A,,!2!E,!1!A, z z2 | !5!E,,!2!E,!1!^G, z z2 | !5!A,,!2!E,!1!A, z
+[V:RH] !5!e!4!^d | !5!e!4!^d!5!e!2!B!4!=d!3!c | !1!A2 z !1!C!2!E!4!A | !5!B2 z !1!E!3!c!2!B | !1!A2 z
+[V:LH] z2 | z6 | !5!A,,!2!E,!1!A, z z2 | !5!E,,!2!E,!1!^G, z z2 | !5!A,,!2!E,!1!A,
+% Down the stairs
+[V:RH] !mf! !1!B!2!c!3!d | !4!e3 !1!G!5!f!4!e | !3!d3 !1!F!5!e!4!d | !3!c3 !1!E!5!d!4!c | !3!B2 z
+[V:LH] z3 | !5!C,!2!G,!1!C z z2 | !5!G,,!2!G,!1!B, z z2 | !5!A,,!2!E,!1!A, z z2 | !5!E,,!2!E,!1!E
+% The hands call each other
+[V:RH] !p! !1!E!5!e z | z !1!E!5!e z z !4!^d | !5!e z z !4!^d
+[V:LH] z3 | z2 z !2!^D!1!E z | z !2!^D!1!E z
+% The beginning comes back
+[V:RH] !pp! !5!e!4!^d | !5!e!4!^d!5!e!2!B!4!=d!3!c | !1!A2 z !1!C!2!E!4!A | !5!B2 z !1!E!2!^G!4!B | !5!c2 z !1!E
+[V:LH] z2 | z6 | !5!A,,!2!E,!1!A, z z2 | !5!E,,!2!E,!1!^G, z z2 | !5!A,,!2!E,!1!A, z
+[V:RH] !5!e!4!^d | !5!e!4!^d!5!e!2!B!4!=d!3!c | !1!A2 z !1!C!2!E!4!A | !5!B2 z !1!E!3!c!2!B | !1!A4 |]
+[V:LH] z2 | z6 | !5!A,,!2!E,!1!A, z z2 | !5!E,,!2!E,!1!^G, z z2 | !5!A,,!2!E,!1!A, z |]

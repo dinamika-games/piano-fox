@@ -1,0 +1,46 @@
+%abc-2.1
+X:302
+T:Alouette
+T:Alouette, gentille alouette
+C:Trad.
+O:Canada
+B:The McGill College Song Book (Montreal: J. L. Lamplough, 1885), pp. 14-15
+B:Twice 55 Community Songs, No. 2, The Green Book (Boston: C. C. Birchard & Co., 1923), no. 53
+F:https://archive.org/details/31761111329652/page/n17
+F:https://archive.org/details/twice-55-community-songs-no-2-1923/page/n32
+S:The pages were looked at as scans on 2026-12-30, and all tones and lengths of the voice were
++:compared. The edition of 1923 is in G major and has the tones which are sung today. That of
++:1885 is in F major, begins with an upbeat, and has 2 3 2 7 1 5 for "gentille Alouette" instead
++:of 2 1 2 3 1 5; "Je te plumerai la tête" is almost the same.
+N:Ours has the tones of 1923, in C major. Simplified: the dotted notes are even, so "A-lou-et-te"
++:is four quarters. "Et la tête" comes four times, as there with its repeat: twice in the
++:right hand and twice in the left one. "Oh!" has no slide at its end. The left hand plays it and "Je te plumerai la tête" one octave lower.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 3
+%%piano-fox:level 2
+%%piano-fox:slow-tempo 72
+M:4/4
+L:1/4
+Q:1/4=96
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:C
+% Alouette, gentille Alouette,
+[V:RH] !1!C !2!D !3!E !3!E | !2!D/!1!C/ !2!D/!3!E/ !1!C z |
+[V:LH] Z | z2 z !1!G, |
+% Alouette, je te plumerai.
+[V:RH] !1!C !2!D !3!E !3!E | !2!D/!1!C/ !2!D/!3!E/ !1!C2 |
+[V:LH] Z | Z |
+% Je te plumerai la tête, je te plumerai la tête,
+[V:RH] Z | Z |
+[V:LH] !5!C,/!5!C,/ !5!C,/!3!E,/ !1!G,/!1!G,/ !1!G, | !1!G,/!2!A,/ !1!G,/!2!F,/ !3!E,/!4!D,/ !5!C, |
+% Et la tête, et la tête! (twice) Oh!
+[V:RH] !5!G/!5!G/ !5!G !5!G/!5!G/ !5!G | Z | !5!G4 |
+[V:LH] Z | !1!G,/!1!G,/ !1!G, !1!G,/!1!G,/ !1!G, | Z |
+% Alouette, gentille Alouette,
+[V:RH] !1!C !2!D !3!E !3!E | !2!D/!1!C/ !2!D/!3!E/ !1!C z |
+[V:LH] Z | z2 z !1!G, |
+% Alouette, je te plumerai.
+[V:RH] !1!C !2!D !3!E !3!E | !2!D/!1!C/ !2!D/!3!E/ !1!C2 |]
+[V:LH] Z | Z |]

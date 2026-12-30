@@ -57,16 +57,28 @@ export function rowInFront({ width, height }: { width: number; height: number })
   return { y: IN_FRONT.stands * height, size: Math.min(IN_FRONT.tall * height, WIDEST["in front"] * width) };
 }
 
+export interface FriendsOptions {
+  /** Only as high as the grass: what is below the notes belongs to the game. */
+  low?: boolean;
+  /** Who has something else to do, and only comes to the row in front. */
+  away?(): ThingName | undefined;
+}
+
 export class Friends {
   private readonly stage: Stage;
   private readonly wantsStillness: () => boolean;
+  private readonly options: FriendsOptions;
+  private count = 0;
+  /** In front, in heights of the fox: who stands higher than the others. */
+  private higher: Partial<Record<ThingName, number>> = {};
   private readonly all: { element: HTMLElement; picture: HTMLImageElement; strikes: readonly number[]; shown: string }[];
   private size = 0;
   private standing: Standing = "aside";
   private gladFrom = Infinity;
 
-  constructor(stage: Stage, wantsStillness: () => boolean) {
+  constructor(stage: Stage, wantsStillness: () => boolean, options: FriendsOptions = {}) {
     this.stage = stage;
+    this.options = options;
     this.wantsStillness = wantsStillness;
     const layer = document.createElement("div");
     layer.className = "friends";
@@ -86,11 +98,15 @@ export class Friends {
 
   /** So many are there; who is new comes up out of the grass. */
   come(count: number): void {
-    this.all.forEach(({ element }, i) => (element.hidden = i >= count));
+    this.count = count;
+    const away = this.standing === "in front" ? undefined : this.options.away?.();
+    this.all.forEach(({ element }, i) => (element.hidden = i >= count || FRIENDS[i].name === away));
   }
 
-  stand(standing: Standing): void {
+  stand(standing: Standing, higher: Partial<Record<ThingName, number>> = {}): void {
     this.standing = standing;
+    this.higher = higher;
+    this.come(this.count);
     this.place();
   }
 
@@ -121,13 +137,13 @@ export class Friends {
     const { foxSize } = stage;
     const ground = stage.plan?.ground ?? 0;
     const row = rowInFront(stage.size);
-    const highest = Math.max(TALL * ground, Math.min(ground + LANE * foxSize, foxSize) - STANDS * ground);
+    const highest = Math.max(TALL * ground, this.options.low === true ? 0 : Math.min(ground + LANE * foxSize, foxSize) - STANDS * ground);
     this.size = standing === "in front" ? row.size : Math.min(LARGER * foxSize, highest, WIDEST[standing] * width);
     const y = standing === "in front" ? row.y : height - STANDS * ground;
     this.all.forEach(({ picture, element }, i) => {
-      const { name, places } = FRIENDS[i];
+      const { name, places }: { name: ThingName; places: Readonly<Record<Standing, number>> } = FRIENDS[i];
       placeThing(picture, name, { x: 0, y: 0 }, this.size);
-      Object.assign(element.style, { left: `${places[standing] * width}px`, top: `${y}px` });
+      Object.assign(element.style, { left: `${places[standing] * width}px`, top: `${y - (this.higher[name] ?? 0) * this.size}px` });
       element.style.setProperty("--tall", `${THINGS[name].size[1] * this.size}px`);
     });
   }

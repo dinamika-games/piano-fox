@@ -9,7 +9,7 @@ import type { Onset } from "./hearing/onsets.ts";
 import type { Report } from "./hearing/worker.ts";
 import type { PageClock } from "./input/clock.ts";
 import { HIGHEST_PLAYED, LOWEST_PLAYED, type Mode, type Played } from "./input/played.ts";
-import { DECISION_TEXTS, fill, keyName } from "./texts.ts";
+import { DECISION_TEXTS, fill, keyName } from "./developertexts.ts";
 
 export interface DecisionPanel {
   element: HTMLElement;

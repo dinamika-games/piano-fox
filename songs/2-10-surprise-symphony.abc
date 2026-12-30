@@ -1,0 +1,40 @@
+%abc-2.1
+X:210
+T:Surprise Symphony
+T:Sinfonie mit dem Paukenschlag
+T:Symphony No. 94, second movement
+C:Joseph Haydn (1732-1809)
+O:Austria
+B:Joseph Haydn, The Surprise: Haydn's Celebrated Symphony, no. 3, for the piano by Muzio Clementi (London: Clementi, Collard & Collard, about 1823), p. 8
+B:Wm. Vincent Wallace, The Surprise: Andante from Haydn's Symphony (New York: William Hall & Son, 1854), p. 3
+F:https://archive.org/details/surprisehaydnsce00hayd/page/n29
+F:https://archive.org/details/loc-american-sheet-mus-2023809430-the-surprise-andante-from-haydn-s-sympho
+S:Both pages were looked at as scans on 2026-12-30, and the melody was compared note by
++:note. Both are in C major and 2/4, and both have the loud stroke in the sixteenth bar,
++:after two times eight soft ones. The year 1823 is that of the library.
+N:Ours has the first sixteen bars one octave lower, with each note twice as long, so that
++:there are no eighths. Changed: in the bars 7 and 15, the edition has the high C twice
++:and F sharp twice, which this world does not have; ours has A and F instead. The loud
++:chord is one low G. The last four bars are the end of the second part of the theme (bars
++:21 to 24), made simpler: a part of it an octave lower, and without the short notes, so
++:that the song ends on C. Our arrangement does not use those of the two editions, which
++:only show the melody. New: soft, softer, and then LOUD.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 2
+%%piano-fox:level 10
+%%piano-fox:slow-tempo 80
+M:4/4
+L:1/4
+Q:1/4=108
+V:LH clef=bass
+K:C
+% Soft
+[V:LH] !p! !5!C, !5!C, !3!E, !3!E, | !1!G, !1!G, !3!E,2 | !1!F, !1!F, !2!D, !2!D, | !3!B,, !3!B,, !5!G,,2 |
+% Still soft
+[V:LH] !5!C, !5!C, !3!E, !3!E, | !1!G, !1!G, !3!E,2 | !1!A, !1!A, !3!F, !3!F, | !2!G,2 !5!G,, z |
+% Very soft
+[V:LH] !pp! !5!C, !5!C, !3!E, !3!E, | !1!G, !1!G, !3!E,2 | !1!F, !1!F, !2!D, !2!D, | !3!B,, !3!B,, !5!G,,2 |
+% And then ...
+[V:LH] !5!C, !5!C, !3!E, !3!E, | !1!G, !1!G, !3!E,2 | !1!A, !1!A, !3!F, !3!F, | !2!G, z !ff! !5!G,,2 |
+% The end
+[V:LH] !p! !3!E, !3!E, !1!G, !1!G, | !5!C, !5!C, !3!E,2 | !4!D, !4!D, !5!B,, !5!B,, | !4!C, !4!C, !4!C,2 |]

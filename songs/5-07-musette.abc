@@ -1,0 +1,46 @@
+%abc-2.1
+X:507
+T:Musette in D
+T:Musette D-Dur
+C:Trad.
+O:Germany
+B:Johann Sebastian Bachs Notenbüchlein für Anna Magdalena Bach (1725), edited by Richard Batka (Munich: Georg D. W. Callwey, foreword of 1906; this copy is of the seventh printing, without a year), p. 71
+F:https://archive.org/details/31761108662891
+S:Page 71 was looked at as a scan on 2026-12-30, and both hands were compared with it tone by tone.
+N:Nobody knows who wrote it; it stands without a name in the notebook of 1725, so nobody who may have
++:written it died later than the 18th century. The whole piece (BWV Anh. 126), in the original key, without the repeats. Three changes: the octaves of the left
++:hand on D are one octave higher than in the print, as the keys of world 5 end at E; and in each second bar
++:(2, 6, 22, 26) the last E is left out, so that the hand has time to go down
++:to the next tone; for the same reason the last D of the right hand in bars 4 and 24, which the left hand has too, and
++:the second A of the left hand in bar 12. All other tones and
++:lengths are those of the print. The octaves on A and E are as printed. The fingers are ours.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 5
+%%piano-fox:level 7
+%%piano-fox:slow-tempo 50
+M:2/4
+L:1/8
+Q:1/4=84
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:D
+% The bagpipe
+[V:RH] !f! !5!a2 !4!g/!3!f/!2!e/!1!d/ | !5!a2 !4!g/!3!f/ !1!d | !3!F/!4!G/!5!A !4!G!3!F | !2!E!5!A !3!F z |
+[V:LH] !5!D,!1!D !5!D,!1!D | !5!D,!1!D !5!D,!1!D | !3!F,/!2!G,/!1!A, !2!G,!3!F, | !4!E,!1!A, !3!F,!5!D, |
+[V:RH] !5!a2 !4!g/!3!f/!2!e/!1!d/ | !5!a2 !4!g/!3!f/ !1!d | !3!F/!4!G/!5!A !4!G!3!F | !2!E!5!A !1!D2 |
+[V:LH] !5!D,!1!D !5!D,!1!D | !5!D,!1!D !5!D,!1!D | !3!F,/!2!G,/!1!A, !2!G,!3!F, | !4!E,!1!A, !5!D,2 |
+% The middle part, over A
+[V:RH] !mf! !1!c/!2!d/!3!e !1!c/!2!d/!3!e | !5!a!2!e !2!e2 | !5!a!2!e !5!a!2!e | !4!d/!3!c/!2!B/!1!A/ !2!B!1!E |
+[V:LH] !5!A,,!1!A, !5!A,,!1!A, | !5!A,,!1!A, !5!A,,!1!A, | !5!A,,!1!A, !5!A,,!1!A, | !5!A,,2 !5!E,,!1!E, |
+% Over E, with ties
+[V:RH] !p! !5!e!4!^d !1!E!4!=d-|d!3!c !5!a!4!^g | !5!e!4!^d !1!E!4!=d-|d!3!c !5!a!4!^g |
+[V:LH] !5!E,,!1!E, !5!E,,!1!E, | !5!E,,!1!E, !5!E,,!1!E, | !5!E,,!1!E, !5!E,,!1!E, | !5!E,,!1!E, !5!E,,!1!E, |
+% The way back
+[V:RH] !mf! !5!e/!4!^d/!3!c/!4!d/ !5!e/!4!d/!3!c/!4!d/ | !5!e!1!^G !2!A!5!=d | !3!c/!4!d/!5!e !2!A!1!D | !1!C/!2!D/!3!E !1!A,2 |
+[V:LH] !5!E,,!1!E, !5!E,,!1!E, | !5!E,,!1!D, !2!C,!1!D, | !1!E,2 !5!A,,!2!D, | !3!C,/!2!D,/!1!E, !5!A,,2 |
+% The bagpipe again
+[V:RH] !f! !5!a2 !4!g/!3!f/!2!e/!1!d/ | !5!a2 !4!g/!3!f/ !1!d | !3!F/!4!G/!5!A !4!G!3!F | !2!E!5!A !3!F z |
+[V:LH] !5!D,!1!D !5!D,!1!D | !5!D,!1!D !5!D,!1!D | !3!F,/!2!G,/!1!A, !2!G,!3!F, | !4!E,!1!A, !3!F,!5!D, |
+[V:RH] !5!a2 !4!g/!3!f/!2!e/!1!d/ | !5!a2 !4!g/!3!f/ !1!d | !3!F/!4!G/!5!A !4!G!3!F | !2!E!5!A !1!D2 |]
+[V:LH] !5!D,!1!D !5!D,!1!D | !5!D,!1!D !5!D,!1!D | !3!F,/!2!G,/!1!A, !2!G,!3!F, | !4!E,!1!A, !5!D,2 |]

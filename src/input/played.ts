@@ -2,8 +2,8 @@
 // section 9), whether the microphone, a MIDI cable, the keys of the computer or a
 // finger on the screen told of it.
 
-/** The range of the songs, G2 to A5, as MIDI numbers. */
-export const LOWEST_PLAYED = 43;
+/** The range of the songs, E2 to A5, as MIDI numbers. Below G2, there are only some notes of world 5. */
+export const LOWEST_PLAYED = 40;
 export const HIGHEST_PLAYED = 81;
 
 /**
@@ -16,7 +16,7 @@ export const HIGHEST_PLAYED = 81;
 export type Source = "microphone" | "midi" | "computer keys" | "screen";
 
 /**
- * What the child does in this game. No game wants both at the same moment, so only one is
+ * What is listened for in this game. No game wants both at the same moment ("The mill" has claps between tones, and is a "piano"), so only one is
  * listened for: claps would make the network hear keys, and a key is no clap.
  */
 export type Mode = "piano" | "clapping";

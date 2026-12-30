@@ -1,0 +1,12 @@
+/* On the first visit, at the lower edge of the main screen: how much of the game is on the device. It vanishes when all is there. */
+
+.offline-line {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 3px;
+  background: #d9641c;
+  pointer-events: none;
+  transform: scaleX(var(--share, 0));
+  transform-origin: left;
+}

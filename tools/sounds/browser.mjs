@@ -30,7 +30,7 @@ async function connect(url, onEvent = () => {}) {
   };
 }
 
-/** `run` takes an expression, waits for its promise, and gives its value; `close` ends the browser. Only Chrome: `send` is its DevTools protocol, `more` are further arguments, `onEvent` gets its events, and `kill` ends it as an empty battery does. */
+/** `run` takes an expression, waits for its promise, and gives its value; `close` ends the browser. Only Chrome: `send` is its DevTools protocol, `more` are further arguments, `onEvent` gets its events, `openTab` opens another tab behind this one, with a `run` of its own, and `kill` ends it as an empty battery does. */
 export async function openBrowser(name, page, more = [], onEvent) {
   const isFirefox = name === "firefox";
   // NOTE: The Firefox of Ubuntu (a snap) cannot see our /tmp, only this folder of its own.
@@ -85,13 +85,18 @@ export async function openBrowser(name, page, more = [], onEvent) {
     const send = await connect(targets.find(({ type }) => type === "page").webSocketDebuggerUrl, onEvent);
     await send("Page.enable", {});
     await send("Page.navigate", { url: page });
-    const run = async (expression) => {
+    const runBy = (send) => async (expression) => {
       const answer = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true });
       if (answer.exceptionDetails) throw new Error(answer.exceptionDetails.exception?.description ?? answer.exceptionDetails.text);
       return answer.result.value;
     };
+    const run = runBy(send);
+    const openTab = async (url) => {
+      const { targetId } = await send("Target.createTarget", { url, background: true });
+      return { run: runBy(await connect(`ws://127.0.0.1:${port}/devtools/page/${targetId}`)) };
+    };
     while (!(await run(`document.readyState === "complete" && location.href !== "about:blank"`))) await new Promise((resolve) => setTimeout(resolve, 50));
-    return { run, close, send, kill: () => browser.kill("SIGKILL") };
+    return { run, close, send, openTab, kill: () => browser.kill("SIGKILL") };
   } catch (error) {
     await close();
     throw error;

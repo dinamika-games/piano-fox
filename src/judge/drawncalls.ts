@@ -1,4 +1,4 @@
-// Which tone calls in *Hide and seek* (DESIGN.md, sections 3 and 4): each of the eight white keys from middle C to the C above it, once,
+// Which tone calls in *Hide and seek* (DESIGN.md, sections 3 and 4): each of the eight white keys of an octave from a C on, once,
 // in an order drawn by lot. The child guesses until it has found the key. The choices are in docs/REPETITION.md. Knows no browser.
 
 import type { Passage } from "./passage.ts";
@@ -7,6 +7,8 @@ import type { News } from "./try.ts";
 
 /** From middle C to the C above it, so with both. */
 export const OCTAVE: readonly number[] = [60, 62, 64, 65, 67, 69, 71, 72];
+/** The same for the left hand: from the C below middle C up to it. */
+export const LOW_OCTAVE: readonly number[] = OCTAVE.map((key) => key - 12);
 /** After so many wrong keys at one call, as many as there are burrows, the animal comes out by itself, so that nobody gets stuck. */
 export const MOST_WRONG = OCTAVE.length;
 

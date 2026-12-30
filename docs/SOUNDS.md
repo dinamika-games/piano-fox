@@ -21,6 +21,7 @@ await playing.quiet;                         // now the child may answer
 * **`stop()`** fades all out within 20 ms, also what is still to come. Then `quiet` comes, too.
 * If the browser holds the AudioContext, as during a call, the music waits, and `quiet` with it. If the AudioContext is closed, as when the microphone is given up, it is quiet; make a new `GamePiano` then. The loaded tones can be used again.
 * **A key which is struck again** is let go 60 ms before. **The tones of a chord** are softer, by the square root of their number, so that a chord is about as loud as one tone.
+* **Loud and soft** (`src/music/dynamics.ts`): the game plays the signs of a song, for both hands, wherever they stand, until the next one: pp 0.6, p 0.72, mp 0.86, mf 1, f 1.2, ff 1.45 of the usual loudness; an accent and sfz 1.15 of what is there. So from pp to ff there are 7.7 dB: the joke of the *Surprise Symphony* is heard, but nobody is frightened, and pp is not lost on a phone. Songs without signs sound as before. The band is as loud as its tune. On the real tones, the loudest moment of all songs is the encore of 5-08 with 0.95, after the limiter, which bends 5 of 100,000 samples there; the others stay below 0.8. When the microphone does not count depends only on the times, not on the loudness. The child is never judged by it.
 * Keys outside E2 to A5 are refused.
 
 ## The tones
@@ -51,6 +52,26 @@ FLAC gives the very same samples in each browser. MP3 adds a short silence at th
 ### If the file cannot be loaded
 
 Then the tones are computed: sums of fading partials, at the same places, so nothing else changes. This happens after an error, or after 15 s of waiting. `loadPianoSound` never fails; it tells the reason in `problem`, and tries again when it is called the next time. Computed tones sound like a simple electric piano.
+
+## The band beside the child
+
+In the concert without the microphone, the band plays along with the child ([GAMES.md](GAMES.md#the-band-plays-along)), with a quarter of the usual loudness (`ALONG` in `src/sound/bandsetting.ts`). It follows the signs of the song, as the tune does. Measured by `node tools/sounds/band.mjs` on 2026-12-30: Chrome computes the concert with the code of the game, the tune on the piano of the game, as for who plays on the screen.
+
+| Song | Band against tune, all of it | The same on a phone | Tune above the band at a strike, median and least | Peak of all |
+|---|---|---|---|---|
+| 1-01 | −9.4 LU | −10.5 | 11.2 and 10.5 dB | 0.43 |
+| 3-01 | −10.9 | −11.1 | 11.7 and 10.7 | 0.48 |
+| 4-04 | −11.8 | −11.2 | 12.3 and 10.9 | 0.56 |
+| 5-01 | −12.5 | −14.2 | 11.1 and 10.3 | 0.67 |
+| 5-08 | −16.1 | −16.5 | 12.0 and 9.8 | 0.87 |
+
+* **At each strike the child is about 10 dB louder** than the band, or more. While a long tone of the child fades, a chord of the band may be up to 11 dB louder than what is left of it.
+* **The tick stays clear:** at its pitch, it is at least 14 dB above the band.
+* **No clipping:** only in 5-08 the limiter bends 38 samples.
+* **In time:** the band starts 0.1 to 0.6 ms before the beat, as all recorded tones do. After a mistake it is silent within 75 ms, a picture and 20 ms of fading.
+* **It costs nearly nothing:** two tones a beat at most. In Chrome, the pictures of the game took as long with the band as without it, within what a busy computer lets us see.
+
+**Nobody has listened to it.** With `--keep DIRECTORY` the tool writes each song as a WAV file. A digital piano may be louder or softer than ours; there, only the loudness of the computer can be changed.
 
 ## What we measured
 

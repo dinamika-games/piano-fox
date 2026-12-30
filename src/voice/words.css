@@ -11,6 +11,10 @@
   display: none;
 }
 
+.words-silent {
+  cursor: auto;
+}
+
 .words-again {
   flex: none;
   min-width: 0;
@@ -66,6 +70,8 @@
 /* In the pause, below the large pictures. */
 .voice-row {
   display: flex;
+  /* On an upright phone, below each other. */
+  flex-wrap: wrap;
   justify-content: center;
   gap: 1rem;
   margin-top: 1rem;
@@ -77,6 +83,10 @@
   gap: 0.5rem;
   color: #4a3222;
   background: #fffdf6;
+}
+
+.voice-row button[hidden] {
+  display: none;
 }
 
 .voice-row .icon {

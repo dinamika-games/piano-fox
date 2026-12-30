@@ -1,0 +1,38 @@
+%abc-2.1
+X:304
+T:Yankee Doodle
+C:Trad.
+O:USA
+B:Patriotic Songs of America (Chicago: W. W. Kimball Co., 1898), page with the title "Yankee Doodle"
+B:Edward L. White, The Popular National Melody of Yankee Doodle, with Variations (Boston: Wm. H. Oakes, no year printed; 1841 in the Levy Collection), p. 2
+F:https://archive.org/details/patrioticsongsof00wwki/page/n9
+F:https://archive.org/details/hdl-levy-001-124
+S:Both were looked at as scans on 2026-12-30, and all tones and lengths of the melody were
++:compared. Both are in C major, one octave higher than ours. The verse is the same in both, but
++:for upbeats and small notes at the ends. The second part is ours only in the edition of 1898;
++:that of 1841 has another one there.
+N:Ours has the tones of 1898. Without the upbeats, as in "Yankee Doodle went to town". Simplified:
++:the dotted notes of the second part are even eighths. "Goodwin" is C B in 1898, as in ours.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 3
+%%piano-fox:level 4
+%%piano-fox:slow-tempo 72
+M:2/4
+L:1/4
+Q:1/4=96
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:C
+% Yankee Doodle went to town, riding on a pony,
+[V:RH] !2!C/!2!C/ !3!D/!4!E/ | !2!C/!4!E/ !3!D/!1!B,/ | !2!C/!2!C/ !3!D/!4!E/ | !2!C !1!B, |
+[V:LH] Z | Z | Z | Z |
+% Stuck a feather in his cap and called it macaroni.
+[V:RH] !2!C/!2!C/ !3!D/!4!E/ | !5!F/!4!E/ !3!D/!2!C/ | Z | !2!C !2!C |
+[V:LH] Z | Z | !1!B,/!3!G,/ !2!A,/!1!B,/ | Z |
+% Yankee Doodle, keep it up, Yankee Doodle dandy,
+[V:RH] Z | Z | Z | Z |
+[V:LH] !3!A,/!2!B,/ !3!A,/!4!G,/ | !3!A,/!2!B,/ !1!C | !2!G,/!1!A,/ !2!G,/!3!F,/ | !4!E, !2!G, |
+% Mind the music and the step, and with the girls be handy.
+[V:RH] Z | Z | z/ !2!C/ !1!B,/!3!D/ | !2!C !2!C |]
+[V:LH] !3!A,/!2!B,/ !3!A,/!4!G,/ | !3!A,/!2!B,/ !1!C/!3!A,/ | !4!G,/ z/ z | Z |]

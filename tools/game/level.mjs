@@ -37,7 +37,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: { port: { type: "string", default: "4399" }, device: { type: "string" }, piano: { type: "string", default: "knight" }, from: { type: "string", default: "listen" }, still: { type: "boolean", default: false }, seed: { type: "string", default: "1" }, mute: { type: "boolean", default: false }, pictures: { type: "string" } },
 });
-const { GAME_TEXTS: TEXTS } = await load("src/texts.ts");
+const TEXTS = (await load("src/texts/en.ts")).default.game;
 const NAMES = ["listen", "ear", "eye", "beat", "phrases", "concert"];
 /** In these, the page is closed when so many tries went well. */
 const REOPENED = { ear: 4, eye: 2, beat: 1, phrases: 2, concert: 2 };
@@ -122,7 +122,7 @@ async function open(page, device) {
   await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: values.still ? "reduce" : "no-preference" }] });
   // Another address first, so that it is loaded anew.
   await page.send("Page.navigate", { url: "about:blank" });
-  await page.send("Page.navigate", { url: `${page.address}?watch` });
+  await page.send("Page.navigate", { url: `${page.address}?watch&language=en&level=1-01` });
   await wait(0.5);
   await must(page, `(document.querySelector(".level-words")?.textContent ?? "") !== ""`, 20);
   // The fox is painted last, up to a second later.
@@ -890,9 +890,9 @@ function overlaps() {
   add("title", document.querySelector(".level-head h1"));
   add("stars", document.querySelector(".level-stars"));
   add("way", document.querySelector(".level-way"));
-  add("who", document.querySelector(".level-who"));
+  add("back", document.querySelector(".level-back"));
   add("words", document.querySelector(".level-words"));
-  for (const stop of document.querySelectorAll(".level-stop")) {
+  for (const stop of document.querySelectorAll(".level-place .level-stop:not([hidden])")) {
     add(stop.dataset.name, stop);
     add(`name of ${stop.dataset.name}`, stop.querySelector(".level-name"));
   }

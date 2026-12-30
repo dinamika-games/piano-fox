@@ -3,11 +3,12 @@
 // text away. See docs/VOICE.md.
 
 import { gameStorage } from "../hearing/pianostore.ts";
+import { currentLanguage } from "../language/current.ts";
 import { isVoiceOn, setVoiceOn } from "./setting.ts";
 import { Memory, type Mouth, Speaker, type SpeakerOptions, type Spoken } from "./speaker.ts";
 
 /** One folder for each language. */
-const FOLDER = "voice/en/";
+const FOLDER = `voice/${currentLanguage().code}/`;
 /** In Hz: that of the files, so that decoding makes nothing larger. */
 const RATE = 22050;
 /** So many files are loaded at the same time, as the browser has other things to load, too. */

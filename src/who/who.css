@@ -54,7 +54,7 @@
 .who-fox {
   position: relative;
   display: grid;
-  /* The words stand on the left, as the pencil is on the right. */
+  /* The words begin on the one side, as the pencil is on the other. */
   justify-items: start;
   align-content: end;
   gap: 0 2px;
@@ -129,7 +129,7 @@
 /* Smaller than all else: it is not what one mostly wants. */
 .who-change {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
   display: grid;
   place-items: center;

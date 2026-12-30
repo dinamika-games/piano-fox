@@ -71,8 +71,8 @@ export function planBurrows({ width, height }: { width: number; height: number }
 }
 
 /** The middle of the burrow of this key. A black one of the octave has none, and lies between two. `undefined`: it is not within the octave. */
-export function placeOf({ keys, step }: BurrowPlan, key: number): number | undefined {
-  if (key < OCTAVE[0] || key > OCTAVE[OCTAVE.length - 1]) return undefined;
-  const below = OCTAVE.filter((one) => one < key).length;
+export function placeOf({ keys, step }: BurrowPlan, key: number, octave: readonly number[] = OCTAVE): number | undefined {
+  if (key < octave[0] || key > octave[octave.length - 1]) return undefined;
+  const below = octave.filter((one) => one < key).length;
   return keys.left + (below + (isBlack(key) ? 0 : 0.5)) * step;
 }

@@ -1,0 +1,46 @@
+%abc-2.1
+X:502
+T:Canon in D
+T:Kanon in D-Dur
+C:Johann Pachelbel (1653-1706)
+O:Germany
+B:Gustav Beckmann, Johann Pachelbel als Kammerkomponist, in: Archiv für Musikwissenschaft 1 (Leipzig: Breitkopf & Härtel, 1918-1919), pp. 271-272
+B:The manuscript Mus. ms. 16481-8 of the Staatsbibliothek zu Berlin, first page
+F:https://archive.org/details/ArchivFrMusikwissenschaft011918-19/page/n293
+F:https://commons.wikimedia.org/wiki/File:Pachelbel's_Canon_-_Mus.MS_16481-8_Page_1.jpg
+S:Both were looked at as a scan on 2026-12-30: of the edition, pages 271 and the top of 272, which have the first
++:12 bars, and the first page of the manuscript. The first violin was compared tone by tone in bars 3 to 10,
++:the two bars of the bass as well (the manuscript writes them only once); both sources agree there.
+N:Excerpt, in the original key. The melody of the first violin in bars 3 to 10 has all tones and
++:lengths of the edition, but in bar 10 the last dotted eighth and sixteenth are two even eighths. The second violin,
++:which follows two bars later, is in the thirds of the second phrase. The low D of the bass is an octave
++:higher, as the keys of world 5 end at E. At the end the theme comes back over a bass in eighths, which is ours.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 5
+%%piano-fox:level 2
+%%piano-fox:slow-tempo 50
+M:4/4
+L:1/4
+Q:1/4=80
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:D
+% The bass alone, then the theme of the first violin
+[V:RH] Z | Z | !p! !5!f !4!e !3!d !2!c | !1!B !2!A !1!B !2!c |
+[V:LH] !p! !1!D, !4!A,, !3!B,, !5!F,, | !4!G,, !1!D, !4!G,, !3!A,, | !1!D, !4!A,, !3!B,, !5!F,, | !4!G,, !1!D, !4!G,, !3!A,, |
+% The second violin joins in
+[V:RH] [!3!d!5!f] [!2!c!4!e] [!1!B!3!d] [!3!A!5!c] | [!2!G!4!B] [!1!F!3!A] [!2!G!4!B] [!1!E!5!c] |
+[V:LH] !1!D, !4!A,, !3!B,, !5!F,, | !4!G,, !1!D, !4!G,, !3!A,, |
+% Eighths
+[V:RH] !mp! !1!D/!3!F/ !5!A/!4!G/ !3!F/!1!D/ !3!F/!2!E/ | !1!D/!1!B,/ !1!D/!4!A/ !3!G/!5!B/ !4!A/!3!G/ |
+[V:LH] !1!D, !4!A,, !3!B,, !5!F,, | !4!G,, !1!D, !4!G,, !3!A,, |
+% Up and down
+[V:RH] !mf! !3!F/!1!D/ !2!E/!1!c/ !2!d/!3!f/ !5!a/!1!A/ | !5!B/!3!G/ !4!A/!2!F/ !1!D/!5!d/ !5!d/!4!c/ |
+[V:LH] !1!D, !4!A,, !3!B,, !5!F,, | !4!G,, !1!D, !4!G,, !3!A,, |
+% The theme again; now the left hand has the eighths
+[V:RH] !f! !5!f !4!e !3!d !2!c | !1!B !2!A !1!B !2!c |
+[V:LH] !3!D,/!1!F,/ !5!A,,/!3!C,/ !4!B,,/!2!D,/ !5!F,,/!3!A,,/ | !4!G,,/!2!B,,/ !3!D,/!1!F,/ !5!G,,/!3!B,,/ !4!A,,/!2!C,/ |
+% The end
+[V:RH] !mf! !4!d !3!c !2!B !1!A | !3!G !2!F !3!G !1!E | !p! !1!D4 |]
+[V:LH] !1!D, !4!A,, !3!B,, !5!F,, | !4!G,, !1!D, !4!G,, !3!A,, | !1!D,4 |]

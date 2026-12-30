@@ -1,0 +1,359 @@
+/* "The badger's maze", see `maze.ts`. */
+
+.maze {
+  border-radius: 1.1rem 0.7rem 1.2rem 0.6rem / 0.8rem 1rem 0.7rem 0.9rem;
+}
+
+.adventure-roots {
+  background: linear-gradient(#e6d3b0, #dcc29a);
+}
+
+.adventure-ladders {
+  background: linear-gradient(#e3cdb8, #d6b79d);
+}
+
+.adventure-echo {
+  background: linear-gradient(#d3d3e2, #c3c0d3);
+}
+
+.adventure-bedroom {
+  background: linear-gradient(#ecd3c9, #dfbdb2);
+}
+
+.adventure-stars {
+  background: linear-gradient(#c4d2e4, #d9c7a8);
+}
+
+.maze-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.maze-svg path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.maze-wall,
+.maze-path,
+.maze-way {
+  fill: none;
+}
+
+.maze-wall {
+  stroke: #94704c;
+}
+
+.maze-path {
+  stroke: #f3e5cb;
+}
+
+.maze-way {
+  stroke: #ffc93f;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.maze-way.maze-lit {
+  opacity: 1;
+}
+
+.maze-rung,
+.maze-asleep {
+  fill: none;
+}
+
+.maze-rung {
+  stroke: #94704c;
+}
+
+/* Between the lanterns. */
+.maze-root,
+.maze-stones,
+.maze-arcs,
+.maze-picture {
+  fill: none;
+  stroke: rgb(110 78 48 / 0.4);
+  stroke-width: 0.08;
+}
+
+.maze-star {
+  fill: #fff8dc;
+}
+
+.maze-frame {
+  fill: none;
+  stroke: #5d4128;
+  stroke-width: 0.09;
+}
+
+.maze-rays {
+  fill: none;
+  stroke: #b06f00;
+  stroke-width: 0.08;
+}
+
+.maze-glow {
+  fill: #ffe694;
+}
+
+.maze-flame {
+  fill: #f08a24;
+}
+
+.maze-lamp > :is(.maze-rays, .maze-glow, .maze-flame) {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.maze-lamp.maze-lit > * {
+  opacity: 1;
+}
+
+.maze-dark {
+  fill: #5a4231;
+}
+
+.maze-asleep {
+  stroke: #f3e5cb;
+}
+
+.maze-eye {
+  fill: #fffdf6;
+  visibility: hidden;
+}
+
+.maze-pupil {
+  fill: #2f2119;
+}
+
+:is(.maze-woken, .maze-awake .maze-home) > .maze-eye {
+  visibility: visible;
+}
+
+:is(.maze-woken, .maze-awake .maze-home) > .maze-asleep {
+  visibility: hidden;
+}
+
+.maze-pop > path {
+  fill: #fff3cf;
+  stroke: #7a5232;
+  stroke-width: 0.25;
+}
+
+.maze-pop {
+  animation: maze-pop 0.45s ease-out;
+}
+
+@keyframes maze-pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+.maze-arch {
+  fill: #4e3828;
+  stroke: #6b4a30;
+  stroke-width: 0.06;
+}
+
+.maze-open .maze-arch {
+  fill: #b98a5a;
+}
+
+.maze-won .maze-arch {
+  fill: #ffd766;
+}
+
+.maze-finish .maze-arch {
+  fill: #35466b;
+}
+
+.maze-boards {
+  fill: none;
+  stroke: #7d5735;
+  stroke-width: 0.05;
+}
+
+.maze-knob {
+  fill: #5d4128;
+}
+
+.maze-leaf {
+  fill: #b98a5a;
+  stroke: #6b4a30;
+  stroke-width: 0.05;
+}
+
+.maze-moon {
+  fill: #fff0b0;
+}
+
+/* The badger. */
+.maze-wears {
+  position: absolute;
+  overflow: visible;
+}
+
+.maze-cloth {
+  fill: #7d9fc6;
+  stroke: #3f5775;
+  stroke-width: 6;
+}
+
+.maze-hem {
+  fill: none;
+  stroke: #fffdf6;
+  stroke-width: 15;
+  stroke-linecap: round;
+}
+
+.maze-tassel {
+  fill: #fffdf6;
+  stroke: #3f5775;
+  stroke-width: 6;
+}
+
+.maze-snores,
+.maze-mark {
+  fill: none;
+  stroke: #4a3222;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.maze-mark {
+  stroke-width: 14;
+}
+
+.maze-burst {
+  fill: #ffd23f;
+  stroke: #7a5232;
+  stroke-width: 0.08;
+}
+
+/* He is turned round, but his snoring still has to be read. */
+.adventure-guest[style*="scaleX(-1)"] .maze-snores {
+  transform: translateX(598px) scaleX(-1);
+}
+
+.maze-snores {
+  animation: maze-snores 2.4s ease-in-out infinite;
+}
+
+@keyframes maze-snores {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.maze-bang,
+.maze-awake :is(.maze-cap, .maze-snores) {
+  visibility: hidden;
+}
+
+.maze-startled .maze-bang {
+  visibility: visible;
+}
+
+/* The cap flies off, and he comes down again after it. */
+.maze-startled .adventure-guest > * {
+  animation: maze-jumps 0.9s cubic-bezier(0.2, 0.8, 0.4, 1);
+}
+
+@keyframes maze-jumps {
+  8% {
+    transform: scale(1.12, 0.84);
+  }
+
+  35%,
+  50% {
+    transform: translateY(var(--jump)) scale(0.96, 1.04);
+  }
+
+  80% {
+    transform: scale(1.08, 0.9);
+  }
+}
+
+.maze-startled .adventure-lanes {
+  animation: maze-flash 1.2s ease-out;
+}
+
+@keyframes maze-flash {
+  15% {
+    filter: brightness(1.18);
+  }
+}
+
+/* At the end. */
+.maze-earth {
+  fill: #dcc29a;
+  stroke: #94704c;
+  stroke-width: 3;
+}
+
+.maze-light {
+  fill: #fff3b8;
+  stroke: #b06f00;
+  stroke-width: 1.5;
+}
+
+.maze-map {
+  animation: maze-comes 0.6s ease-out;
+}
+
+@keyframes maze-comes {
+  from {
+    opacity: 0;
+  }
+}
+
+.maze-all {
+  stroke-dasharray: 1;
+  animation: maze-all 3.5s linear 0.3s backwards;
+}
+
+@keyframes maze-all {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.maze-mound {
+  position: absolute;
+  border: 2px solid #6b4a30;
+  border-radius: 45% 50% 0 0 / 80% 90% 0 0;
+  background: linear-gradient(#b98a5a, #9c7146);
+}
+
+.maze-badger {
+  animation: maze-hops 0.5s ease-out infinite alternate;
+}
+
+@keyframes maze-hops {
+  to {
+    transform: translateY(-14%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maze-way,
+  .maze-lamp > :is(.maze-rays, .maze-glow, .maze-flame) {
+    transition: none;
+  }
+
+  .maze-pop,
+  .maze-snores,
+  .maze-startled .adventure-guest > *,
+  .maze-startled .adventure-lanes,
+  .maze-map,
+  .maze-all,
+  .maze-badger {
+    animation: none;
+  }
+}

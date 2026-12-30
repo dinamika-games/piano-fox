@@ -12,7 +12,7 @@ import type { TimedStrike } from "../hearing/striketimes.ts";
 import type { NetworkState, Report } from "../hearing/worker.ts";
 import type { Mode } from "../input/played.ts";
 import { GOAL_MS } from "../speed/statistics.ts";
-import { DETAILS_LABEL, fill, keyName, LIVE_TEXTS, NETWORK_TEXTS } from "../texts.ts";
+import { DETAILS_LABEL, fill, keyName, LIVE_TEXTS, NETWORK_TEXTS } from "../developertexts.ts";
 import { HeardLog, type HeardTone } from "./heard.ts";
 import type { SoundState } from "./sound.ts";
 

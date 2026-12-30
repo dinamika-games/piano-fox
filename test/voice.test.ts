@@ -1,8 +1,8 @@
 // The voice of the fox (docs/VOICE.md): which files there have to be, when it speaks, and what the game hears meanwhile.
 
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { beforeAll, describe, expect, it } from "vitest";
 import { Frame, type Voice } from "../src/game/frame.ts";
 import type { GameEvent } from "../src/game/game.ts";
 import { type RulesChoice, rulesOf } from "../src/game/rules.ts";
@@ -10,19 +10,29 @@ import { ClapFinder, playedOf } from "../src/hearing/clapfinder.ts";
 import { isOnlyVoice, type Span } from "../src/hearing/deaf.ts";
 import { passageOfKeys } from "../src/judge/passage.ts";
 import { Timekeeper } from "../src/judge/timekeeper.ts";
+import type { Texts as LanguageTexts } from "../src/language/current.ts";
 import { Air, RINGS } from "../src/sound/air.ts";
-import { CONCERT_TEXTS, GAME_TEXTS, HELLO_TEXTS, HIDE_TEXTS, HURDLES_TEXTS, LEVEL_TEXTS, LISTEN_TEXTS, RUN_TEXTS, SAYS, STONES_TEXTS, TROUBLE_TEXTS, WHO_TEXTS } from "../src/texts.ts";
-import { fileOf, filesFor, filesForGame, SENTENCES } from "../src/voice/sentences.ts";
+import { offerOf, WRITTEN } from "../src/level/offers.ts";
+import { CONCERT_TEXTS, GAME_TEXTS, HELLO_TEXTS, HIDE_TEXTS, HURDLES_TEXTS, LEVEL_TEXTS, MAP_TEXTS, LISTEN_TEXTS, RUN_TEXTS, SAYS, STONES_TEXTS, TROUBLE_TEXTS, WHO_TEXTS } from "../src/texts.ts";
+import { fileOf, filesFor, filesForGame, filesIn, SENTENCES } from "../src/voice/sentences.ts";
 import { isVoiceOn, setVoiceOn } from "../src/voice/setting.ts";
 import { BREATH, Memory, type Mouth, Speaker, type Spoken } from "../src/voice/speaker.ts";
 import { pointerIn } from "../tools/recordings/rules.mjs";
 import { SONGS } from "./game.ts";
 
-const FOLDER = new URL("../public/voice/en/", import.meta.url);
-const INDEX = JSON.parse(readFileSync(new URL("index.json", FOLDER), "utf8")) as { voice: string; sentences: Record<string, { text: string; seconds: number; sha256: string }> };
+const VOICES = new URL("../public/voice/", import.meta.url);
+const LANGUAGES_WITH_VOICE = readdirSync(VOICES).filter((code) => existsSync(new URL(`${code}/index.json`, VOICES)));
 
-describe("the files of the voice", () => {
-  // If one of these fails: `npm run voice`, see docs/VOICE.md.
+describe.each(LANGUAGES_WITH_VOICE)("the files of the voice for %s", (code) => {
+  const FOLDER = new URL(`${code}/`, VOICES);
+  const INDEX = JSON.parse(readFileSync(new URL("index.json", FOLDER), "utf8")) as { voice: string; sentences: Record<string, { text: string; seconds: number; sha256: string }> };
+  let SENTENCES: { name: string; text: string }[];
+  beforeAll(async () => {
+    const { says } = ((await import(`../src/texts/${code}.ts`)) as { default: LanguageTexts }).default;
+    SENTENCES = Object.entries(says).map(([name, text]) => ({ name, text }));
+  });
+
+  // If one of these fails: `npm run voice -- --language …`, see docs/VOICE.md.
   it("are there for all texts as they are now, and no others", () => {
     expect(Object.fromEntries(Object.entries(INDEX.sentences).map(([name, { text }]) => [name, text]))).toEqual(Object.fromEntries(SENTENCES.map(({ name, text }) => [name, text])));
     expect(readdirSync(FOLDER).sort()).toEqual([...SENTENCES.map(({ name }) => `${name}.mp3`), "index.json"].sort());
@@ -56,7 +66,7 @@ describe("what the fox can say", () => {
   // On a digital piano, the same is another word.
   const { beginByKey: _byKey, ...hurdles } = HURDLES_TEXTS;
   it.each(Object.entries({
-    level: LEVEL_TEXTS.says, who: WHO_TEXTS.says, hello: HELLO_TEXTS.says, stones: STONES_TEXTS, hurdles: [hurdles, GAME_TEXTS.ready], run: RUN_TEXTS, listen: LISTEN_TEXTS, concert: CONCERT_TEXTS, hide,
+    level: LEVEL_TEXTS.says, "the map": [LEVEL_TEXTS.says.go, MAP_TEXTS.round, MAP_TEXTS.yawns], who: WHO_TEXTS.says, hello: HELLO_TEXTS.says, stones: STONES_TEXTS, hurdles: [hurdles, GAME_TEXTS.ready], run: RUN_TEXTS, listen: LISTEN_TEXTS, concert: CONCERT_TEXTS, hide,
   }) as [string, Texts][])("is at most four phrases for %s, all spoken", (name, texts) => {
     const phrases = new Set(all(texts).filter((text) => text !== ""));
     for (const text of phrases) expect(fileOf(text), text).toBeDefined();
@@ -66,11 +76,12 @@ describe("what the fox can say", () => {
   });
 
   it("is each phrase somewhere, so that no file is there for nothing", () => {
-    expect([...filesFor("level", "who", "hello", "card", "song", "concert", "listen", "reading", "ear", "clapping")].sort()).toEqual(SENTENCES.map(({ name }) => name).sort());
+    const inGames = filesIn(WRITTEN.map((name) => offerOf(name).says));
+    expect([...new Set([...filesFor("level", "map", "who", "hello", "card", "song", "concert", "listen", "reading", "ear", "clapping"), ...inGames])].sort()).toEqual(SENTENCES.map(({ name }) => name).sort());
   });
 
   it("is nothing for an adult", () => {
-    for (const text of [...Object.values(TROUBLE_TEXTS), GAME_TEXTS.late, GAME_TEXTS.lateHint, GAME_TEXTS.noPiano, LEVEL_TEXTS.needsPiano, ""]) expect(fileOf(text)).toBeUndefined();
+    for (const text of [...Object.values(TROUBLE_TEXTS), GAME_TEXTS.late, GAME_TEXTS.lateHint, GAME_TEXTS.noPiano, MAP_TEXTS.opening, ""]) expect(fileOf(text)).toBeUndefined();
   });
 
   it("is loaded for each game before it begins", () => {

@@ -21,6 +21,13 @@ export interface Question {
   keys: readonly number[] | "clap";
   /** What was struck before this moment does not count; on the clock of `Played`. */
   since: number;
+  /**
+   * The keys which are due so soon after these that they may sound within `TOGETHER`, as in quick eighths over a chord. They are no wrong
+   * keys then, and not taken for a part of this answer.
+   */
+  next?: readonly number[];
+  /** In seconds: keys which are expected together may come so far apart. Without it, `TOGETHER`. */
+  together?: number;
 }
 
 export interface Verdict {
@@ -68,6 +75,8 @@ export const THRESHOLDS: Readonly<Thresholds> = {
 export const TOGETHER_SINGLE = 0.06;
 /** Keys which are expected together may come so far apart (DESIGN.md, section 9). */
 export const TOGETHER = 0.15;
+/** The same for whoever just learns to play with both hands. Ours, and tried with nobody yet. */
+export const TOGETHER_AT_FIRST = 0.25;
 /**
  * After something unclear, we ask again only when nothing else came for so long: perhaps
  * something clear follows, and nobody should be asked while somebody talks.
@@ -138,7 +147,7 @@ export class Decision {
 
   private decide(): void {
     if (this.question === undefined) return;
-    const { keys, since } = this.question;
+    const { keys, since, next = [], together: apart = TOGETHER } = this.question;
     const { thresholds, complete } = this;
     const played = this.played.filter(({ seconds }) => seconds >= since);
     if (keys === "clap") return this.decideClap(played, since);
@@ -146,19 +155,26 @@ export class Decision {
     const counts = (one: Played) => one.certainty >= (isExpected(one) ? thresholds.expected : thresholds.other);
 
     for (const first of played.filter((one) => one.what !== "clap" && counts(one))) {
-      const together = keys.length > 1 ? TOGETHER : TOGETHER_SINGLE;
+      const together = keys.length > 1 ? apart : TOGETHER_SINGLE;
       const group = played.filter(({ seconds }) => Math.abs(seconds - first.seconds) <= together);
       const best = keys.map((key) => Math.max(0, ...group.filter(({ what }) => what === key).map(({ certainty }) => certainty)));
-      const others = group.filter((one) => one.what !== "clap" && !isExpected(one) && !isEcho(one.what, keys));
+      // If none of the expected keys was heard, the next one tells that this note was left out.
+      const isBegun = best.some((certainty) => certainty >= thresholds.expected);
+      const isNext = ({ what, seconds }: Played) => isBegun && what !== "clap" && next.includes(what) && seconds >= first.seconds;
+      const others = group.filter((one) => one.what !== "clap" && !isExpected(one) && !isEcho(one.what, keys) && !isNext(one));
       const other = Math.max(0, ...others.map(({ certainty }) => certainty));
       const weakest = Math.min(...best);
       const doubtful = best.some((certainty) => certainty >= thresholds.expected && certainty < thresholds.echo);
 
       const end = first.seconds + together;
       if (complete < end) return;
+      // The next note may have been struck before the end, also the same key again.
+      const own = keys.map((key) => group.find(({ what, certainty }) => what === key && certainty >= thresholds.expected)?.seconds ?? first.seconds);
+      const isAgain = keys.some((key) => next.includes(key));
+      const until = next.length === 0 ? end : Math.min(end, Math.max(...own) + (isAgain ? TOGETHER_SINGLE : 1e-3));
       if (weakest >= thresholds.expected) {
         if (other >= thresholds.extra && !doubtful) return this.tell("wrong", group, first, other, end);
-        if (other < thresholds.other || !doubtful) return this.tell("right", group, first, weakest, end);
+        if (other < thresholds.other || !doubtful) return this.tell("right", group, first, weakest, until);
       } else if (other >= thresholds.other && !doubtful) {
         return this.tell("wrong", group, first, other, end);
       }
@@ -187,7 +203,7 @@ export class Decision {
     const first = Math.min(...unclear);
     if (complete < Math.min(Math.max(...unclear) + QUIET, first + PATIENCE)) return;
     // From here on, only what comes later can ask again.
-    this.question = { keys: this.question!.keys, since: complete };
+    this.question = { ...this.question!, since: complete };
     this.onVerdict({ result: "not sure", played, seconds: first, certainty: 0, until: complete });
   }
 

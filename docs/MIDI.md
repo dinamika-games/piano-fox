@@ -12,6 +12,7 @@ A digital piano can tell the computer over a USB cable which key was struck and 
 
 * **The clapping games are played on any key** of the piano, as there is no microphone to hear claps. We chose this so that a family with a cable never needs the microphone; who wants to clap, chooses "Yes, listen!" in "Hello, piano!", which brings the microphone back.
 * **The game does not sound the keys**: the piano does it itself. A keyboard which has no sound of its own, or whose *Local Control* is off, stays silent.
+* **The band plays along** in the concert, as nobody has to hear anything: [GAMES.md](GAMES.md#the-band-plays-along). How loud the digital piano is, the page does not know; if the band is too loud or too soft beside it, turn the computer down or up.
 * **It earns the stars** as a piano heard by the microphone.
 
 ## What happens

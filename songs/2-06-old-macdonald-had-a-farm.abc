@@ -1,0 +1,38 @@
+%abc-2.1
+X:206
+T:Old MacDonald Had a Farm
+T:Old MacDonald
+C:Trad.
+O:United States
+B:Boy Scouts of America, Boy Scout Song Book (Boston: C. C. Birchard & Company, 1920), p. 50
+F:https://archive.org/details/boyscout00boys/page/n55
+S:The page was looked at as a scan on 2026-12-30, and compared note by note. It is in G
++:major and 4/4.
+N:The first two lines have all the tones and the rhythm of the edition, in F major. They
++:are played twice, for "Old MacDonald had a farm" and "And on this farm he had some
++:chicks", and once more at the end, as in the edition. The upbeats ("And", "With a") are
++:left out, as world 2 has none. In the lines of the chicks, the edition has eighths on
++:one tone; ours has fewer notes there, on the same tone, and one low C for "and a". New
++:is F as the home note, with one flat at the clef; no B is played.
+H:The book names no author, though it does for the song above.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 2
+%%piano-fox:level 6
+%%piano-fox:slow-tempo 84
+M:4/4
+L:1/4
+Q:1/4=112
+V:LH clef=bass
+K:F
+% Old MacDonald had a farm,
+[V:LH] |: !2!F, !2!F, !2!F, !2!F, | !4!D, !4!D, !5!C,2 |
+% E-I-E-I-O!
+[V:LH] !1!A, !1!A, !2!G, !2!G, | !3!F,2 z2 :|
+% With a chick, chick here, and a chick, chick there,
+[V:LH] !2!F, !2!F, !2!F, !5!C, | !2!F, !2!F, !2!F,2 |
+% here a chick, there a chick, everywhere a chick, chick,
+[V:LH] !2!F, !2!F, !2!F, !2!F, | !2!F, !2!F, !2!F,2 |
+% Old MacDonald had a farm,
+[V:LH] !2!F, !2!F, !2!F, !2!F, | !4!D, !4!D, !5!C,2 |
+% E-I-E-I-O!
+[V:LH] !1!A, !1!A, !2!G, !2!G, | !3!F,2 z2 |]

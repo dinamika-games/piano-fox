@@ -1,0 +1,37 @@
+%abc-2.1
+X:108
+T:Jingle Bells
+T:The One Horse Open Sleigh
+C:James Lord Pierpont (1822-1893)
+O:United States
+B:Boyd B. Chambers, Songs of Marshall College (New York: Lloyd Adams Noble, 1916), pp. 58-59
+B:J. Pierpont, The One Horse Open Sleigh (Boston: Oliver Ditson, 1857), p. 4
+F:https://archive.org/details/songsofmarshallc0000boyd/page/n61
+F:https://archive.org/details/songsofmarshallc0000boyd/page/n62
+F:https://archive.org/details/loc-american-sheet-mus-2023812429-the-one-horse-open-sleigh
+S:The pages were looked at as a scan on 2026-12-30. Ours was compared tone by tone with the
++:chorus of 1916, which is in A flat major. The first edition of 1857 has another tune in
++:the chorus, 3 3 3 | 5 5 5 at the beginning, so it only shows who wrote the song.
+N:Ours has the tones of 1916, with C for A flat. Each note is written twice as long, and
++:dotted notes are even. "In a", two sixteenths on one tone, is one note. In bar 8, both
++:tones are half notes, while the first one is short in the edition. In bar 7, many sing E D
++:D E today; the edition has E D D C.
+H:We did not find out who changed the chorus between 1857 and 1916. The edition of 1916
++:names nobody else for it.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 1
+%%piano-fox:level 8
+%%piano-fox:slow-tempo 80
+M:4/4
+L:1/4
+Q:1/4=120
+V:RH clef=treble
+K:C
+% Jingle bells, jingle bells, jingle all the way!
+[V:RH] !3!E !3!E !3!E2 | !3!E !3!E !3!E2 | !3!E !5!G !1!C !2!D | !3!E4 |
+% Oh, what fun it is to ride in a one-horse open sleigh!
+[V:RH] !4!F !4!F !4!F !4!F | !4!F !3!E !3!E !3!E | !3!E !2!D !2!D !1!C | !2!D2 !5!G2 |
+% Jingle bells, jingle bells, jingle all the way!
+[V:RH] !3!E !3!E !3!E2 | !3!E !3!E !3!E2 | !3!E !5!G !1!C !2!D | !3!E4 |
+% Oh, what fun it is to ride in a one-horse open sleigh!
+[V:RH] !4!F !4!F !4!F !4!F | !4!F !3!E !3!E !3!E | !5!G !5!G !4!F !2!D | !1!C4 |]

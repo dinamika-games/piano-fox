@@ -64,7 +64,8 @@ async function until(isGood, seconds) {
     if (performance.now() - began > 1000 * seconds) return [false, now];
   }
 }
-const isPlaying = ({ sound, card, events }) => sound === "running" && card === "" && events > 0;
+/** The last one is that of the game: the screen under it rests. */
+const isPlaying = ({ sound, card, events }) => /(^|,)running$/.test(sound) && card === "" && events > 0;
 const isPaused = ({ card }) => card !== "";
 const told = (now) => JSON.stringify(now);
 
@@ -89,7 +90,7 @@ async function begin(device, locks = "real") {
   await page.send("Emulation.setTouchEmulationEnabled", { enabled: device !== "computer" });
   await page.send("Page.navigate", { url: "about:blank" });
   // Another host than the one on which `openPage` has already tapped, so to speak: its taps would count here.
-  await page.send("Page.navigate", { url: `${page.address.replace("127.0.0.1", "localhost")}?watch` });
+  await page.send("Page.navigate", { url: `${page.address.replace("127.0.0.1", "localhost")}?watch&level=1-01` });
   for (;;) {
     await wait(0.2);
     if (await look(`document.querySelector('.level-stop[data-state="next"]') !== null && document.querySelector(".level-words").textContent !== ""`).catch(() => false)) return;

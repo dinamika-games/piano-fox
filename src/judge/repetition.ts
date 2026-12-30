@@ -256,7 +256,7 @@ export class Repetition {
    */
   private mayBeTooSoft({ result, note }: NoteVerdict): boolean {
     if (result !== "missing" || note === undefined || this.forgiven >= MOST_FORGIVEN) return false;
-    return this.numberOf(note) !== this.silent && !this.told.some(({ strike }) => strike !== undefined && strike.way !== "piano");
+    return this.numberOf(note) !== this.silent && !this.told.some(({ strike }) => strike !== undefined && strike.way !== "piano" && strike.way !== "claps");
   }
 
   /** Whether the music stops at this verdict. */
@@ -316,8 +316,8 @@ export class Repetition {
 
   /** The number of the first note from this phrase on. */
   private firstOf(phrase: number): number {
-    const first = this.song.phrases.slice(phrase).flatMap(({ notes }) => notes).at(0);
-    return first === undefined ? Infinity : (this.numbers.get(first) ?? Infinity);
+    const first = passageOf(this.song, this.song.phrases.slice(phrase)).notes.at(0);
+    return first === undefined ? Infinity : this.numberOf(first);
   }
 
   private finishUntil(phrase: number): void {

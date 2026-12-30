@@ -2,14 +2,14 @@
 
 import { type Day, starCount, type Stars } from "../game/stars.ts";
 import type { Way } from "../hello/flow.ts";
-import { nextOf, type Reached, type SublevelName } from "../progress/sublevels.ts";
+import { nextOf, type Reached, type StopName } from "../progress/sublevels.ts";
 import { LEVEL_TEXTS } from "../texts.ts";
 
 const { says } = LEVEL_TEXTS;
 
 /** From which game the child comes back, and what it knew before. */
 export interface Return {
-  from: SublevelName;
+  from: StopName;
   isDone: boolean;
   before: Stars;
 }
@@ -22,6 +22,5 @@ export function lineOf(reached: Reached, way: Way, today: Day, back?: Return): s
     if (count > starCount(back.before)) return says.star;
     if (way === "keys" && (back.from === "concert" || back.from === "phrases") && stars.beat === undefined) return says.done;
   }
-  if (nextOf(reached, way, today) !== undefined) return says.go;
-  return way === "claps" ? LEVEL_TEXTS.needsPiano : says.done;
+  return nextOf(reached, way, today) !== undefined ? says.go : says.done;
 }

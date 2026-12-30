@@ -1,0 +1,42 @@
+%abc-2.1
+X:303
+T:Sur le pont d'Avignon
+T:Le pont d'Avignon
+T:Auf der Brücke von Avignon
+C:Trad.
+O:France
+B:Vieilles chansons pour les petits enfants, avec accompagnements de Ch. M. Widor (Paris: Plon-Nourrit, no year printed; the catalogue of McGill University has 1883), p. 15
+F:https://archive.org/details/McGillLibrary-rbsc_vieilles-chansons-petits-enfants_M1993W53V51900z-25297/page/n18
+S:The page was looked at as a scan on 2026-12-30, and all tones and lengths of the voice were
++:compared. It is in G major, in 2/4, and begins with "Sur le" as an upbeat.
+N:Ours has the same tones in C major. The bar lines are moved, so that it begins on the first
++:beat, as it is often written today. "Les belles dames" is free in time there, with a pause on
++:"comme"; ours has the same tones in eighths and quarters without
++:a pause. In the second half of it, the left hand is
++:one octave lower. The first part is written out again, as the D. C. there asks for.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 3
+%%piano-fox:level 3
+%%piano-fox:slow-tempo 66
+M:2/4
+L:1/4
+Q:1/4=88
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:C
+% Sur le pont d'Avignon, l'on y danse, l'on y danse,
+[V:RH] !1!C/!1!C/ !1!C | !2!D/!2!D/ !2!D | !3!E/!4!F/ !5!G/!1!C/ | Z |
+[V:LH] Z | Z | Z | !3!B,/!2!C/ !1!D/!5!G,/ |
+% Sur le pont d'Avignon, l'on y danse tout en rond.
+[V:RH] !1!C/!1!C/ !1!C | !2!D/!2!D/ !2!D | !3!E/!4!F/ !5!G/!1!C/ | Z |
+[V:LH] Z | Z | Z | !1!D/!3!B,/ !2!C |
+% Les belles dames font comme ça, et puis encore comme ça.
+[V:RH] !1!C/!1!C/ !1!C/!1!C/ | !1!C/!2!D/ !1!C | Z | Z |
+[V:LH] Z | Z | !2!C,/!2!C,/ !2!C,/!2!C,/ | !1!D, !2!C, |
+% Sur le pont d'Avignon, l'on y danse, l'on y danse,
+[V:RH] !1!C/!1!C/ !1!C | !2!D/!2!D/ !2!D | !3!E/!4!F/ !5!G/!1!C/ | Z |
+[V:LH] Z | Z | Z | !3!B,/!2!C/ !1!D/!5!G,/ |
+% Sur le pont d'Avignon, l'on y danse tout en rond.
+[V:RH] !1!C/!1!C/ !1!C | !2!D/!2!D/ !2!D | !3!E/!4!F/ !5!G/!1!C/ | Z |]
+[V:LH] Z | Z | Z | !1!D/!3!B,/ !2!C |]

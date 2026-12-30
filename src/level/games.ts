@@ -1,35 +1,22 @@
-// Which game with which rules a sublevel opens, from the song of the level.
+// Which games a child can choose from in a sublevel, and each with its rules, made from the song of the level. What is written of the games: `offers/`;
+// which one comes when: `../progress/plan.ts`.
 
 import type { GameKind } from "../game/game.ts";
+import { hasClaps, type Song } from "../music/song.ts";
 import type { RulesChoice } from "../game/rules.ts";
-import { concert } from "../games/concert.ts";
-import { hideAndSeek } from "../games/hideandseek.ts";
-import { hurdles } from "../games/hurdles.ts";
-import { listen } from "../games/listen.ts";
-import { steppingStones } from "../games/steppingstones.ts";
-import { theRun } from "../games/therun.ts";
-import { OCTAVE } from "../judge/drawncalls.ts";
-import type { Song } from "../music/song.ts";
-import type { GameName } from "../progress/sublevels.ts";
+import type { Way } from "../hello/flow.ts";
+import { type GameName, gamesFor, PLAN, type StopName, worksWith } from "../progress/plan.ts";
+import { nameOfLevel } from "../progress/store.ts";
+import { isWritten, offerOf } from "./offers.ts";
 
-/** The calls of "Hide and seek", in beats a minute. */
-const CALLS_TEMPO = 80;
+export const gameOf = (name: GameName, song: Song): { game: GameKind; rules: RulesChoice } => offerOf(name).make(song);
 
-/** NOTE: Reading takes the tones of the song, and no others: in level 1, C, D and E. For the ear, it is always the same octave. */
-export function gameOf(name: GameName, song: Song): { game: GameKind; rules: RulesChoice } {
-  const keys = song.phrases.flatMap(({ notes }) => notes.map(({ key }) => key));
-  switch (name) {
-    case "listen":
-      return { game: listen, rules: { kind: "listen", song } };
-    case "burrows":
-      return { game: hideAndSeek, rules: { kind: "ear", drawn: { tones: OCTAVE }, tempo: CALLS_TEMPO } };
-    case "stones":
-      return { game: steppingStones, rules: { kind: "reading", drawn: { tones: [...new Set(keys)].sort((a, b) => a - b) } } };
-    case "hurdles":
-      return { game: hurdles, rules: { kind: "clapping", song } };
-    case "run":
-      return { game: theRun, rules: { kind: "song", song } };
-    case "concert":
-      return { game: concert(song.phrases.length), rules: { kind: "concert", song, encore: true } };
-  }
+/** The song in which its phrases are really played, in time and phrase by phrase, so that it can be kept how well each went; `undefined`: another kind of game. */
+export const songPlayedIn = (rules: RulesChoice): Song | undefined =>
+  (rules.kind === "song" || rules.kind === "concert") && !hasClaps(rules.song) ? rules.song : undefined;
+
+/** One, or two to choose from; none only for "extra", or if it cannot be played now. */
+export function gamesIn(stop: StopName, song: Song, way: Way): GameName[] {
+  const { world, level } = song.written;
+  return gamesFor(stop, nameOfLevel(world, level), (name) => isWritten(name) && worksWith(PLAN[name].with, way) && offerOf(name).fits?.(song) !== false);
 }

@@ -49,7 +49,7 @@ async function open(size, { agent, touch = agent !== FIREFOX, standalone, storag
   await reload();
 }
 async function reload() {
-  await send("Page.navigate", { url: page.address });
+  await send("Page.navigate", { url: `${page.address}?level=1-01` });
   await must(`document.querySelector(".level .words, .level .level-words")?.textContent`);
   await wait(1);
 }
@@ -92,10 +92,14 @@ const faults = (inside) => run(`(() => {
   }
   return found.join(", ");
 })()`);
+const HAS_KEPT = `document.querySelector(".backup-kept p")?.textContent`;
 async function openBackup() {
   await tap(".level-way");
-  await tap(".level-adult button", "Back up");
+  await tap(".level-adult button", "The page for parents");
   await solve();
+  await must(`document.querySelector(".parents-boxes")`);
+  await tap(".parents button", "Back up");
+  await must(HAS_KEPT);
 }
 async function solve() {
   await must(`document.querySelector(".backup-gate")`);
@@ -103,7 +107,6 @@ async function solve() {
   await tap(".backup-gate input");
   await send("Input.insertText", { text: String(answer) });
   await tap(".backup-gate button", "Go on");
-  await must(`document.querySelector(".backup-kept p").textContent`);
 }
 const kept = () => run(`document.querySelector(".backup-kept p").textContent`);
 const isAskShown = () => run(`[...document.querySelectorAll(".backup-kept button")].some((one) => one.textContent.startsWith("Ask") && one.checkVisibility())`);
@@ -126,6 +129,7 @@ try {
   await tap(".level-home button", "What helps");
   await tap(".home button", "Back up");
   await solve();
+  await must(HAS_KEPT);
   tell((await kept()).includes("home screen") && !(await isAskShown()), "iPad: the backup tells of the home screen, and does not offer to ask");
   await keep("ipad-backup");
   await tap(".backup-kept button", "How to use");

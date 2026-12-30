@@ -2,11 +2,11 @@
 
 import { PAINTED } from "../game/coat.ts";
 import type { Session } from "../progress/store.ts";
-import { fill, WHO_TEXTS as TEXTS } from "../texts.ts";
+import { fill, fillCounted, WHO_TEXTS as TEXTS } from "../texts.ts";
 
 /** Its name, or which fox it has. */
 export function whoIs({ name, coat = PAINTED }: Pick<Session, "name" | "coat">): string {
-  return name ?? fill(TEXTS.fox, { fur: TEXTS.furs[coat.fur], scarf: TEXTS.scarves[coat.scarf] });
+  return name ?? fill(TEXTS.fox, { fur: TEXTS.foxFurs[coat.fur], scarf: TEXTS.foxScarves[coat.scarf] });
 }
 
 /** By the calendar, not by hours: what was before midnight was yesterday. Both in milliseconds. */
@@ -16,7 +16,7 @@ export function lastPlayed(played: number | undefined, now: number): string {
   const noon = (time: number) => new Date(time).setHours(12, 0, 0, 0);
   const days = Math.round((noon(now) - noon(played)) / (24 * 3600 * 1000));
   if (days <= 0) return TEXTS.played.today;
-  return days === 1 ? TEXTS.played.yesterday : fill(TEXTS.played.days, { count: days });
+  return days === 1 ? TEXTS.played.yesterday : fillCounted(TEXTS.played.days, days);
 }
 
 export interface Sum {

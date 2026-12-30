@@ -1,13 +1,13 @@
 # The voice of the fox
 
-What the fox says is shown and spoken, so that a child who cannot read can play. The language is English for now, and the voice is provisional; German, Croatian/Bosnian/Serbian and the final voices come in step 5 of [TODO.md](../TODO.md).
+What the fox says is shown and spoken, so that a child who cannot read can play. So far, it speaks only English, and that voice is provisional. In a [language](LANGUAGES.md) without a voice, the words are only shown; the other voices are in [TODO.md](../TODO.md#languages).
 
 **Decided by the user after trying it with long texts** (2026-12-29): all is much shorter, about two words, and what the fox begins, it says to its end. Before, there were 179 files of up to 7.5 s, and whoever played, clapped or tapped cut them.
 The user listened to a sample of 19 of the former texts and finds the voice ok. Nobody has listened to the present files yet.
 
 ## In short
 
-* **25 phrases, 23 s in all**, the longest 1.25 s ("Ask a grown-up!"). They are in `SAYS` in `src/texts.ts`, and nothing else is spoken. Each game and each screen has at most four of them, the same ones wherever they fit; a test counts them.
+* **29 phrases, 27 s in all**, the longest 1.3 s ("Time for a break!"). They are in `says` in `src/texts/en.ts`, and nothing else is spoken. Each game and each screen has at most four of them, the same ones wherever they fit; a test counts them.
 * **What the fox begins, it says to its end.** Only a pause, leaving, and switching the voice off stop it. Whatever goes on by itself waits.
 * **Most events have no words:** the picture tells them. What is for an adult is one short sentence, and only shown.
 * The phrases are files, spoken beforehand by a program on our own computer. The browser's own speech differs from device to device, some browsers send the text to a server, and nobody can tell beforehand how long a phrase will last.
@@ -18,9 +18,12 @@ The user listened to a sample of 19 of the former texts and finds the voice ok. 
 ```
 npm run voice                                  # speaks what is new or has changed, and deletes what is no longer said
 npm run voice -- --again found turn      # these anew: they sound a little different each time
+npm run voice -- --language de           # those of another language
 ```
 
-Before adding a phrase to `SAYS`, look whether a picture or one of the others does it. `test/voice.test.ts` fails if a phrase has no file, if it was changed after its file was made, if it is longer than four words, if no screen says it, or if a screen has more than four. Commit the files together with the text; they go through Git LFS.
+Before adding a phrase to `says`, look whether a picture or one of the others does it. `test/voice.test.ts` fails if a phrase has no file, if it was changed after its file was made, if it is longer than four words, if no screen says it, or if a screen has more than four. Commit the files together with the text; they go through Git LFS.
+
+**"Shh!" is made in another way:** the program spells it as three letters, and a "sh" without a vowel becomes a hum. So it says "Hush!", and `make.py` takes the "sh" from it and makes it longer (`HISSES`, `hiss_of`). A language with a voice of its own needs a word with this sound there, too.
 
 To install the program once (it needs `ffmpeg`, too):
 
@@ -35,7 +38,16 @@ Nothing is sent anywhere: only the program and its voice are downloaded. It is [
 
 ### Another language, or another voice
 
-A language is a folder, `public/voice/<language>/`, with an `index.json`; now there is only `en`, whose name is in `src/voice/voice.ts`, `tools/voice/make.py` and the test. Another voice is another file for the program, or other files with the same names. If a real person speaks, see [RECORDINGS.md](RECORDINGS.md#what-may-be-published) first.
+A language is a folder, `public/voice/<code>/`, with an `index.json`; now there is only `en`. For another one:
+
+1. Its texts have to be there: `says` in `src/texts/<code>.ts`.
+2. Describe its voice in `tools/voice/models/<code>.json`, as in `en.json`: which one, from where, its hashes, and how much slower it speaks. First see whether its license lets us use it ([LICENSES.md](LICENSES.md#the-voice)); many do not.
+3. `npm run voice -- --language <code>`.
+4. Set `hasVoice: true` in `src/texts/<code>.ts`. A test fails if it does not fit the folder, and the tests of the files run for each language which has one.
+
+With `hasVoice: false`, no file is asked for, there is no loudspeaker beside the words, and none to switch on or off. No other language is spoken instead. How well the microphone tells the voice from the piano was only measured in English.
+
+Another voice is another file for the program, or other files with the same names. If a real person speaks, see [RECORDINGS.md](RECORDINGS.md#what-may-be-published) first.
 
 ## When the fox speaks
 
@@ -131,7 +143,7 @@ A speech recognizer (Whisper `base.en`, [Radford et al., 2022](REFERENCES.md#the
 
 ## Not known
 
-* **No person has listened to the present 25 files yet:** whether each sounds friendly, and whether it is too slow or too fast.
+* **No person has listened to the present 29 files yet:** whether each sounds friendly, and whether it is too slow or too fast. "Shh!" was only measured: nothing but noise, 85% of it between 2 and 5 kHz and the middle at 3.5 kHz, as in a spoken "sh", without any pitch.
 * Whether a child understands by the pictures alone what is no longer said.
 * **Children:** whether they understand a British voice, or find it annoying after a week.
 * **A real loudspeaker and microphone in a room**, and the Galaxy A15: how loud the voice is there beside the piano, and what its echo makes of the numbers above.

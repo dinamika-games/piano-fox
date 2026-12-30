@@ -5,7 +5,7 @@ import { HelloPiano, type HelloPianoState } from "./hearing/hellopiano.ts";
 import type { KeyMeasured } from "./hearing/keylistener.ts";
 import { deviceStorage, forgetPiano, loadPiano, savePiano, type StoredPiano } from "./hearing/pianostore.ts";
 import { ASKED_KEYS, type PianoTuning } from "./hearing/tuning.ts";
-import { fill, keyName, TUNING_TEXTS } from "./texts.ts";
+import { fill, keyName, TUNING_TEXTS } from "./developertexts.ts";
 
 export interface TuningPanel {
   element: HTMLElement;

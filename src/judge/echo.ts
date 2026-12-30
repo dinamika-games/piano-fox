@@ -26,6 +26,8 @@ export interface EchoOptions {
    * cannot be mistaken for the game, and who knows the answer at once has not done anything wrong.
    */
   early?: boolean;
+  /** In time: at least so many beats lie between the end of what sounded and the answer; 1 if it is not given. */
+  leastCountIn?: number;
   /** Without a beat: as in `Waiting`. */
   guessing?: Guessing;
 }
@@ -93,12 +95,12 @@ export class Echo implements Try {
     for (const [from, to] of this.lost) this.answer.addLost(from, to);
   }
 
-  /** The beat of what sounded goes on: the answer comes with the next bar, at least one beat later. */
+  /** The beat of what sounded goes on: the answer comes with the next bar, at least `leastCountIn` beats later. */
   private nextBar(quiet: number): { from: number; countIn: number } {
-    const { sounds, answer } = this.options;
+    const { sounds, answer, leastCountIn = 1 } = this.options;
     // The first beat of a bar or between which is not over yet. An upbeat may begin in between.
     const first = sounds.upbeat + Math.ceil(this.beat.beatAt(quiet) - sounds.upbeat - 1e-6);
-    const bars = Math.ceil((first + 1 + answer.upbeat - sounds.upbeat) / sounds.beatsPerBar - 1e-6);
+    const bars = Math.ceil((first + leastCountIn + answer.upbeat - sounds.upbeat) / sounds.beatsPerBar - 1e-6);
     const start = sounds.upbeat + bars * sounds.beatsPerBar - answer.upbeat;
     return { from: this.beat.secondsAt(first), countIn: start - first };
   }

@@ -1,0 +1,81 @@
+/* What the big adventures have in common, see `adventure.ts`. */
+
+.adventure-lanes,
+.adventure-lane {
+  position: absolute;
+  inset: 0;
+}
+
+/* What still lies ahead is pale; it is no part of the music. */
+.adventure-lane {
+  opacity: 0.7;
+  transition: opacity 0.6s;
+}
+
+.adventure-won {
+  opacity: 1;
+}
+
+.adventure-ground {
+  position: absolute;
+  border-radius: 1rem 0.6rem 1.2rem 0.5rem / 0.7rem 0.9rem 0.6rem 0.8rem;
+}
+
+.adventure-guest {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+/* Black on its darkest line is still easy to read. */
+.adventure-pale {
+  opacity: 0.5;
+}
+
+.adventure-guest[hidden],
+.adventure-gone {
+  display: none;
+}
+
+/* All stand before the child, and the guest among them. */
+.game-over .adventure-guest {
+  opacity: 0;
+}
+
+.adventure-flag {
+  position: absolute;
+}
+
+.adventure-pole {
+  fill: none;
+  stroke: #6b4a30;
+  stroke-width: 0.14;
+  stroke-linecap: round;
+}
+
+.adventure-cloth {
+  fill: #f08a3c;
+  stroke: #6b4a30;
+  stroke-width: 0.06;
+}
+
+.adventure-paw {
+  fill: #fffdf6;
+}
+
+.adventure-white {
+  fill: #fffdf6;
+  stroke: #4a3222;
+  stroke-width: 0.06;
+}
+
+.adventure-black {
+  fill: #4a3222;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adventure-lane {
+    transition: none;
+  }
+}

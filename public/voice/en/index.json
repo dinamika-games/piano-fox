@@ -126,6 +126,26 @@
    "text": "All again?",
    "seconds": 0.891,
    "sha256": "6bf437d6a6aa7e46a4f087833900df3186a8dac7ddbb5806a3e3b9765c8dc86b"
+  },
+  "morning": {
+   "text": "Good morning!",
+   "seconds": 0.863,
+   "sha256": "bc1aecec499c62abf34efe24223395db0cb96f7171b0f97d7692c9e84bdc8fb6"
+  },
+  "pause": {
+   "text": "Time for a break!",
+   "seconds": 1.305,
+   "sha256": "7ec4cddb0bede4da18045a74b9631359b40a200df72fdc144addd3f568b56581"
+  },
+  "which": {
+   "text": "Which one was it?",
+   "seconds": 1.087,
+   "sha256": "9527e6c5a8c3734edc2abf216f44983a13c63f04d87954efee25d825d13c2a0a"
+  },
+  "hush": {
+   "text": "Shh!",
+   "seconds": 0.65,
+   "sha256": "cf67ef8d4a946c67df2c0753782c3bea7191b12baae8e3dd6376362e916155ea"
   }
  }
 }

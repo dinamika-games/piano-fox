@@ -1,0 +1,386 @@
+/* "The sledge ride", see `sledge.ts`. All between the staffs lies behind the notes, so the night is pale. */
+
+.adventure-ground.adventure-night {
+  border-radius: 0;
+  background: linear-gradient(#c3cde8, #dbe2f3 60%, #e9edf7);
+}
+
+.adventure-ground.adventure-mill {
+  background: linear-gradient(#cbc9e6, #dfdcf0 60%, #ebe9f6);
+}
+
+.sledge-svg,
+.sledge-wears,
+.sledge-wears svg,
+.sledge-dress,
+.sledge-village {
+  position: absolute;
+  overflow: visible;
+}
+
+.sledge-svg,
+.sledge-wears,
+.sledge-wears svg {
+  left: 0;
+  top: 0;
+}
+
+.sledge-svg path,
+.sledge-wears path,
+.sledge-dress path,
+.sledge-village path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sledge-drawing,
+.sledge-wears svg {
+  stroke: #5a4a44;
+  stroke-width: 0.05;
+}
+
+.sledge-snow {
+  fill: #fbfdff;
+}
+
+.sledge-edge {
+  fill: none;
+  stroke: #7d93b8;
+  stroke-width: 1.5;
+}
+
+.sledge-water {
+  fill: #8fc4de;
+}
+
+.sledge-tracks path,
+.sledge-track {
+  fill: #a9bad8;
+  stroke: #7189b3;
+  stroke-width: 0.03;
+}
+
+/* Snow on something: with an edge, or one would not see it on the snow. */
+.sledge-cap {
+  fill: #fbfdff;
+  stroke: #6d83a8;
+}
+
+.sledge-shade,
+.sledge-puff {
+  fill: none;
+  stroke: #9fb1cf;
+}
+
+.sledge-fir {
+  fill: #a5c3a4;
+  stroke: #5f7f69;
+}
+
+.sledge-wood {
+  fill: #c69c74;
+}
+
+.sledge-wall {
+  fill: #f0dcc0;
+}
+
+.sledge-roof {
+  fill: #cf8259;
+}
+
+.sledge-light {
+  fill: #ffe07a;
+}
+
+.sledge-face {
+  fill: #cdbda9;
+}
+
+.sledge-sack {
+  fill: #ecdcbc;
+}
+
+.sledge-carrot,
+.sledge-bunting {
+  fill: #ef8f4c;
+}
+
+.sledge-hat {
+  fill: #6b6378;
+}
+
+.sledge-line,
+.sledge-rim,
+.sledge-rays {
+  fill: none;
+}
+
+.sledge-rim {
+  stroke: #a8805a;
+  stroke-width: 0.14;
+}
+
+.sledge-rays {
+  stroke: #a5700e;
+}
+
+.sledge-dots {
+  fill: none;
+  stroke-width: 0.09;
+}
+
+/* After a mistake, what stands there gets a fright, too. */
+.sledge-jolts .sledge-hops,
+.sledge-jolts .sledge-turns {
+  animation: sledge-hops 0.7s ease-out;
+}
+
+.sledge-jolts .sledge-turns {
+  animation-name: sledge-creaks;
+  transform-origin: 0 -0.75px;
+}
+
+@keyframes sledge-hops {
+  40% {
+    transform: translate(0, -0.3px) rotate(12deg);
+  }
+}
+
+@keyframes sledge-creaks {
+  30% {
+    transform: rotate(-14deg);
+  }
+
+  65% {
+    transform: rotate(9deg);
+  }
+}
+
+/* The sledge. One em is one unit of the lane; `--tall` is 1.5 of them. */
+.sledge .adventure-guest {
+  font-size: calc(var(--tall) / 1.5);
+}
+
+.sledge .adventure-guest > img {
+  translate: -0.4em var(--mother, 0);
+}
+
+.sledge-wears img {
+  translate: 0 var(--mouse, 0);
+}
+
+.sledge-wears svg {
+  top: 0.32em;
+  width: 1em;
+  height: 1em;
+  transform-origin: 0 0;
+}
+
+.sledge-runner {
+  fill: none;
+  stroke: #6b4a30;
+  stroke-width: 0.1;
+}
+
+.sledge-seat {
+  fill: #d9543f;
+}
+
+.sledge-puff {
+  visibility: hidden;
+  stroke: #6d83a8;
+  stroke-width: 0.08;
+}
+
+.sledge-pushes .sledge-puff {
+  visibility: visible;
+}
+
+.sledge-caps,
+.sledge-buries {
+  visibility: hidden;
+}
+
+.sledge-capped .sledge-caps {
+  visibility: visible;
+}
+
+/* It is over them just when the sledge stops, and they come out before they go back. */
+.sledge-stuck .sledge-buries {
+  animation: sledge-buries 0.8s linear;
+}
+
+@keyframes sledge-buries {
+  0%,
+  30% {
+    visibility: hidden;
+    transform: scaleY(0.2);
+  }
+
+  40%,
+  80% {
+    visibility: visible;
+    transform: none;
+  }
+
+  100% {
+    visibility: visible;
+    transform: scaleY(0.2);
+  }
+}
+
+.sledge-heap {
+  animation: sledge-heap 0.5s backwards;
+}
+
+@keyframes sledge-heap {
+  0%,
+  80% {
+    opacity: 0;
+  }
+}
+
+/* "f" and "p" may stand in the snow, where the sledge comes by. */
+.sledge .game-sheet .abcjs-dynamics {
+  paint-order: stroke;
+  stroke: #f4f6fc;
+  stroke-width: 3;
+}
+
+/* At the end: the can-can. */
+.sledge-dress {
+  stroke: #6b3a34;
+  stroke-width: 0.018;
+}
+
+.sledge-late {
+  animation: sledge-appears 0.3s 1s backwards;
+}
+
+.sledge-red {
+  fill: #dd5a49;
+}
+
+.sledge-white,
+.sledge-stocking {
+  fill: #fffaf2;
+}
+
+.sledge-pink {
+  fill: #f7bdb4;
+}
+
+.sledge-stripes {
+  fill: none;
+  stroke: #dd5a49;
+  stroke-width: 0.05;
+}
+
+.sledge-boot {
+  fill: #4a3222;
+}
+
+.sledge-leg {
+  transform: rotate(18deg);
+  animation: sledge-kicks 1s ease-in-out infinite;
+}
+
+/* Up at one beat, and behind them at the next one. */
+@keyframes sledge-kicks {
+  0%,
+  100% {
+    transform: rotate(80deg) scaleY(0.12);
+  }
+
+  40%,
+  60% {
+    transform: rotate(18deg);
+  }
+}
+
+.sledge-dances {
+  animation: sledge-dances 0.5s ease-out infinite alternate;
+}
+
+@keyframes sledge-dances {
+  to {
+    translate: 0 -6%;
+  }
+}
+
+.sledge-village {
+  stroke: #57607c;
+  stroke-width: 1;
+}
+
+.sledge-sky {
+  fill: #b9c4e4;
+}
+
+.sledge-moon {
+  fill: #fff0ae;
+}
+
+.sledge-stars {
+  fill: none;
+  stroke: #fffdf0;
+  stroke-width: 2;
+}
+
+.sledge-shimmer {
+  fill: #b5e8c9;
+  stroke: none;
+}
+
+.sledge-mountain {
+  fill: #dfe6f5;
+}
+
+.sledge-snowfield {
+  fill: #fbfdff;
+}
+
+.sledge-dark {
+  fill: #8a8fa8;
+}
+
+.sledge-village .sledge-track {
+  fill: #6d81ae;
+  stroke: #45598a;
+  stroke-width: 0.04;
+}
+
+.sledge-appears {
+  animation: sledge-appears 0.4s var(--waits, 1s) backwards;
+}
+
+@keyframes sledge-appears {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sledge-jolts .sledge-hops,
+  .sledge-jolts .sledge-turns,
+  .sledge-heap,
+  .sledge-late,
+  .sledge-leg,
+  .sledge-dances,
+  .sledge-appears {
+    animation: none;
+  }
+
+  /* Only there, and gone again. */
+  .sledge-stuck .sledge-buries {
+    animation: sledge-buried 0.95s;
+  }
+
+  @keyframes sledge-buried {
+    0%,
+    99% {
+      visibility: visible;
+    }
+  }
+}

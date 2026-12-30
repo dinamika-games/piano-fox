@@ -1,0 +1,27 @@
+/* A small picture of a song, see `songpicture.ts`. */
+
+.song-picture {
+  display: block;
+  width: 100%;
+}
+
+.song-picture-line {
+  fill: none;
+  stroke: #8a7a6c;
+  stroke-width: 0.8;
+}
+
+.song-picture-head {
+  fill: #2b1d14;
+}
+
+.song-picture-open {
+  fill: #fffdf6;
+  stroke: #2b1d14;
+  stroke-width: 2.2;
+}
+
+.song-picture-stem {
+  stroke: #2b1d14;
+  stroke-width: 2;
+}

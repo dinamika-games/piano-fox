@@ -14,6 +14,7 @@ import {
   type WrittenRest,
   type WrittenSong,
 } from "./abc.ts";
+import { loudnessOf } from "./dynamics.ts";
 
 export { SongError } from "./abc.ts";
 
@@ -30,6 +31,8 @@ export interface Note {
   length: number;
   /** Where it is written: its note head first, then those which are tied to it. */
   places: Place[];
+  /** How loud the game plays it, if not as usual, which is 1: `dynamics.ts`. */
+  loudness?: number;
 }
 
 export interface Rest {
@@ -53,6 +56,20 @@ export interface Phrase {
   /** By start, then from the lowest key up. */
   notes: Note[];
   rests: Rest[];
+  /** Only in "The mill": the rests which are clapped, each once, where it begins. They have the place of the rest, and no key. */
+  claps?: Note[];
+  /** Only this hand plays, and the notes of the other one are only to be seen; without it, both. See `eachHandFirst`. */
+  plays?: Hand;
+  /** With `plays`, in beats from the start of the phrase: from here on, it is the turn of the other hand. See `turnsFirst`. */
+  turnsAt?: number;
+}
+
+/** Whether rests are clapped between the keys, by the same child or by somebody beside it. */
+export const hasClaps = ({ phrases }: Pick<Song, "phrases">): boolean => phrases.some(({ claps = [] }) => claps.length > 0);
+
+/** Which notes of a phrase are to be played. */
+export function playedIn({ notes, plays, turnsAt = Infinity }: Pick<Phrase, "notes" | "plays" | "turnsAt">): Note[] {
+  return plays === undefined ? notes : notes.filter(({ hand, start }) => (hand === plays) === (start < turnsAt - 1e-6));
 }
 
 export interface Song {
@@ -73,6 +90,8 @@ export function readSong(file: string, text: string): Song {
   compareHands(source, written);
   const [first, second] = written.hands.map(({ hand }) => play(source, written, hand));
   const beats = (length: number) => length / written.beat;
+  const loudness = loudnessOf(written);
+  const loud = ({ places: [{ from }] }: Note) => (loudness.has(from) ? { loudness: loudness.get(from) } : {});
   const phrases = first.map((phrase, i): Phrase => {
     const parts = second === undefined ? [phrase] : [phrase, second[i]];
     const notes = parts.flatMap((part) => part.notes).sort((a, b) => a.start - b.start || a.key - b.key);
@@ -87,7 +106,7 @@ export function readSong(file: string, text: string): Song {
       length: beats(phrase.length),
       upbeat: beats(phrase.upbeat),
       tempo: { slow: (written.slowTempo * tempo) / written.tempo, song: tempo },
-      notes: notes.map((note) => ({ ...note, start: beats(note.start), length: beats(note.length) })),
+      notes: notes.map((note) => ({ ...note, start: beats(note.start), length: beats(note.length), ...loud(note) })),
       rests: parts
         .flatMap((part) => part.rests)
         .sort((a, b) => a.start - b.start)

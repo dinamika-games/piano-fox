@@ -2,7 +2,8 @@
 // Legibility goes first (DESIGN.md, section 7): the landscape gets only what the notes do not need, and the fox
 // covers neither the next note nor a finger. Knows no browser.
 
-import { COMFORTABLE, type Device, type Layout, planLayout, planScreen, type Room } from "../music/layout.ts";
+import { LOWEST_TAPPED } from "./helpplan.ts";
+import { COMFORTABLE, type Device, type Layout, planLayout, planScreen, type Room, SMALLEST } from "../music/layout.ts";
 import type { SeenNote } from "../music/sheet.ts";
 import type { Box } from "../music/staff.ts";
 import type { Song } from "../music/song.ts";
@@ -36,6 +37,8 @@ export interface StagePlan {
   bar: number;
   /** Below the bar. Empty without a song. */
   music: { width: number; height: number };
+  /** For the sheet, as in `LayoutOptions`. */
+  tight: boolean;
   /** Which phrases are on the sheet: on a phone, only the present one, unless they are played without a stop. */
   shown: readonly number[];
   /** From the bottom of the screen up to the highest tree: here are no notes. */
@@ -64,10 +67,13 @@ export function planStage(width: number, height: number, { song, phrases, phrase
   // NOTE: On larger screens the whole song stays there, so that no line changes its place when a phrase is won.
   const shown = (device === "phone" || isNarrow) && !whole ? [phrase] : phrases;
   if (song === undefined) {
-    return { device, turn: false, bar, music: { width, height: 0 }, shown: [], ground: Math.round(ONLY_GROUND * height), help: hands, beat: LARGEST_BEAT };
+    return { device, turn: false, bar, music: { width, height: 0 }, tight: false, shown: [], ground: Math.round(ONLY_GROUND * height), help: hands, beat: LARGEST_BEAT };
   }
-  const layoutWith = (ground: number) => planLayout(song, { phrases: shown, fingers, rhythm, room, device, width: music.width, height: height - bar - ground });
+  const layoutWith = (ground: number, tight = false) => planLayout(song, { phrases: shown, fingers, rhythm, room, device, width: music.width, height: height - bar - ground, tight });
   const grounds = GROUNDS.map((share) => Math.round(Math.max(share * height, hands, lowest)));
+  // On a phone, the notes of world 5 may need all there is.
+  const isTight = device === "phone" && lowest < grounds[grounds.length - 1] && layoutWith(grounds[grounds.length - 1]).tooLarge;
+  if (isTight) grounds.push(lowest);
   const least = layoutWith(grounds[grounds.length - 1]);
   const isGood = (layout: Layout) =>
     layout.ahead === least.ahead &&
@@ -79,18 +85,35 @@ export function planStage(width: number, height: number, { song, phrases, phrase
   const wanted = layoutWith(usual);
   const isSame = ({ lineDistance, lines, slots, ahead, fingers, tooLarge }: Layout) =>
     lineDistance === wanted.lineDistance && lines.length === wanted.lines.length && slots.length === wanted.slots.length && ahead === wanted.ahead && fingers === wanted.fingers && tooLarge === wanted.tooLarge;
-  const found = wishes.find((wish) => wish > usual && !wanted.tooLarge && isSame(layoutWith(wish))) ?? usual;
-  const layout = layoutWith(found);
+  // With two staffs, the keys to be tapped leave too little: then the fox stands lower, before the notes get small or the fingers go.
+  const isBoth = rhythm === undefined && song.written.hands.length > 1;
+  const isShort = device === "phone" && lowest > 0 && !whole && isBoth;
+  let close = isShort ? { ground: lowest, layout: layoutWith(lowest, true) } : undefined;
+  // Some bars of world 5: a little lower keys, before the notes get very small.
+  const lower = Math.min(lowest, LOWEST_TAPPED);
+  if (close !== undefined && (close.layout.tooLarge || close.layout.lineDistance < SMALLEST)) close = { ground: lower, layout: layoutWith(lower, true) };
+  const tight = close !== undefined && isEasier(close.layout, wanted);
+  const found = tight ? close!.ground : wishes.find((wish) => wish > usual && !wanted.tooLarge && isSame(layoutWith(wish))) ?? usual;
+  const layout = layoutWith(found, tight);
   const free = Math.max(0, layout.slots[0].y);
   return {
     device, bar, shown,
     // Many short notes do not fit upright.
     turn: turn || (layout.tooLarge && width < height) || (isNarrow && !layout.ahead),
     music: { width: music.width, height: height - bar - found },
+    tight,
     ground: found,
     help: hands,
     beat: Math.round(Math.min(LARGEST_BEAT, bar + free)),
   };
+}
+
+/** What counts most comes first, as in `planLayout`. */
+function isEasier(one: Layout, other: Layout): boolean {
+  const worth = ({ ahead, tooLarge, fingers, lineDistance }: Layout) => [Number(ahead), Number(!tooLarge), Number(fingers), lineDistance];
+  const [here, there] = [worth(one), worth(other)];
+  const i = here.findIndex((value, n) => value !== there[n]);
+  return i >= 0 && here[i] > there[i];
 }
 
 /** How high the fox stands, in distances of the lines: as we like it, and the least which one can still make out. */

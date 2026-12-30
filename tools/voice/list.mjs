@@ -1,8 +1,11 @@
-// Writes all which the fox can say as JSON, for make.py: from `src/voice/sentences.ts`, so from the texts of the page themselves.
+// Writes all which the fox can say in a language as JSON, for make.py: `says` of its file in `src/texts/`.
+//
+//     node tools/voice/list.mjs en
 
 import { runnerImport } from "vite";
 import { fileURLToPath } from "node:url";
 
-const path = fileURLToPath(new URL("../../src/voice/sentences.ts", import.meta.url));
-const { SENTENCES } = (await runnerImport(path, { configFile: false, logLevel: "error" })).module;
-process.stdout.write(JSON.stringify(SENTENCES));
+const [language = "en"] = process.argv.slice(2);
+const path = fileURLToPath(new URL(`../../src/texts/${language}.ts`, import.meta.url));
+const { says } = (await runnerImport(path, { configFile: false, logLevel: "error" })).module.default;
+process.stdout.write(JSON.stringify(Object.entries(says).map(([name, text]) => ({ name, text }))));

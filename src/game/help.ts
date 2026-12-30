@@ -8,7 +8,7 @@ import type { Box } from "../music/staff.ts";
 import { HELP_TEXTS as TEXTS } from "../texts.ts";
 import type { Game, GameEvent } from "./game.ts";
 import { addHands } from "./hands.ts";
-import { fingersOf, handsShown, type HelpKind, keysOf, keysShown } from "./helpsteps.ts";
+import { fingersOf, handsShown, type HelpKind, keysShown, signsFor } from "./helpsteps.ts";
 import { PianoPicture } from "./pianopicture.ts";
 import type { Part } from "./rules.ts";
 import type { Stage } from "./stage.ts";
@@ -100,7 +100,7 @@ export class Help implements Game {
     card.className = "help-card";
     const { part, resting } = this;
     const at = this.at ?? part?.passage.notes.at(0);
-    const { left, right, keys } = fingersOf(at);
+    const { left, right } = fingersOf(at);
     if (this.options.hands) {
       const hands = addHands(card, resting);
       hands.left.point(left);
@@ -112,7 +112,7 @@ export class Help implements Game {
       const [width, height] = [560, 150];
       picture.element.setAttribute("viewBox", `0 0 ${width} ${height}`);
       picture.draw({ piano: { x: 0, y: 0, width, height: 30 }, keys: { x: 30, y: 44, width: width - 60, height: height - 45 }, ...range, tapped: false });
-      picture.show({ now: keysShown(part) === "next" ? keys : [], others: keysOf(part.passage.notes) });
+      picture.show(signsFor(part, at));
       card.append(picture.element);
     }
     return card;
@@ -122,10 +122,11 @@ export class Help implements Game {
     const { part, stage, hands, options, isOver } = this;
     if (part === undefined) return;
     const { helpPlan } = stage;
-    const { left, right, keys } = fingersOf(this.at);
+    const { left, right } = fingersOf(this.at);
     const shown = options.piano ? keysShown(part) : "none";
     this.picture.element.classList.toggle("help-shown", shown !== "none");
-    this.picture.show({ now: shown === "next" ? keys : [], others: isOver ? [] : keysOf(part.passage.notes) });
+    const signs = signsFor(part, this.at);
+    this.picture.show(isOver ? { ...signs, others: [] } : signs);
     const strength = options.hands ? handsShown(part, options.song?.phrases.length ?? 1, options.isConcert) : "gone";
     if (hands !== undefined) {
       for (const [hand, fingers] of [[hands.left, left], [hands.right, right]] as const) {

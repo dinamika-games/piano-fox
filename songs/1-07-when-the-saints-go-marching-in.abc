@@ -1,0 +1,43 @@
+%abc-2.1
+X:107
+T:When the Saints Go Marching In
+T:Oh, When the Saints
+C:Trad.
+O:United States
+B:R. E. Winsett, Soul Inspiring Songs (Chattanooga, Tennessee: R. E. Winsett, 1929), no. 183
+B:R. E. Winsett, Voice of Glory (Chattanooga, Tennessee: R. E. Winsett, 1927 in the catalogue), no. 148
+F:https://archive.org/details/soulinspiringson00wins/page/n185
+F:https://archive.org/details/voiceofglorybook00unse/page/n150
+S:Both pages were looked at as a scan on 2026-12-30, and compared tone by tone; they have
++:the same music, in A flat major. As numbers of the scale, the upper voice is 3 4 | 5 3 2 3
++:| 5 3 4 | 5 3 1 3 | 2 5 5 3 | 1 2 3 5 5 | 5 4 3 4 | 5 3 1 2 | 1. The title page of the
++:second book names December 28, 1927, so it was hardly printed before 1928.
+N:Ours has these 31 tones in the same order, with 1 as C, and each note is written about
++:twice as long, with rests for the ends of the long tones. Only the C in bars 1 and 5 is
++:added by us, for the "Oh" which everybody sings.
+H:The book calls the author "Anon & R. E. W.": Robert Emmett Winsett (1876-1952) arranged
++:it, and wrote some of the words. Other songs have nearly the same title, but another tune,
++:as no. 119 in Trumpets of Jubilee (1929).
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 1
+%%piano-fox:level 7
+%%piano-fox:rights Compared tone by tone with the edition of 1929 named above, and with the
++:older book of the same publisher. Today bars 3, 9 and 10 are mostly sung
++:with other tones, such as C E F G again for "go marching in". We found no
++:print of that form from 1930 or before, so it is not used. The C for "Oh"
++:in bars 1 and 5 is not in the old prints either: it is one home note,
++:added by us. The arranger died in 1952, over 70 years ago.
+%%piano-fox:slow-tempo 80
+M:4/4
+L:1/4
+Q:1/4=116
+V:RH clef=treble
+K:C
+% Oh, when the saints go marching in,
+[V:RH] z !1!C !3!E !4!F | !5!G4 | z !3!E !2!D !3!E | !5!G4 |
+% Oh, when the saints go marching in,
+[V:RH] z !1!C !3!E !4!F | !5!G4 | z !3!E !1!C !3!E | !2!D4 |
+% Dear Lord, I want to be in that number
+[V:RH] z !5!G !5!G !3!E | !1!C3 !2!D | !3!E2 !5!G !5!G | !5!G !4!F3 |
+% When the saints go marching in.
+[V:RH] z2 !3!E !4!F | !5!G3 !3!E | !1!C2 !2!D2 | !1!C4 |]

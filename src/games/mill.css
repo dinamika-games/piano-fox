@@ -1,0 +1,145 @@
+/* "The mill", see `mill.ts`. The mill stands at the top, where on the other side the beat hangs. */
+
+.mill {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(0.04 * var(--size));
+}
+
+.mill-house {
+  width: var(--size);
+  height: var(--size);
+  overflow: visible;
+  stroke: #4a3222;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mill-wall {
+  fill: #f6e7c8;
+}
+
+.mill-roof {
+  fill: #c0693f;
+}
+
+.mill-door {
+  fill: #8a5a36;
+}
+
+.mill-window {
+  fill: #fff8dc;
+}
+
+.mill-brook {
+  fill: #a9d3e6;
+  stroke: #5e93ad;
+}
+
+.mill-paddle,
+.mill-rim {
+  fill: none;
+  stroke-width: 3;
+}
+
+.mill-hub {
+  fill: #c4915c;
+}
+
+.mill-axle,
+.mill-wheel {
+  transform-origin: 34px 60px;
+}
+
+.mill-wheel {
+  transition: transform 0.35s ease-out;
+}
+
+.mill-creaks {
+  animation: mill-creaks 0.6s ease-in-out;
+}
+
+.mill-runs {
+  animation: mill-runs 2.4s ease-in-out;
+}
+
+.mill-store {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), auto);
+  gap: calc(0.02 * var(--size));
+  align-content: end;
+}
+
+.mill-goods {
+  height: calc(0.46 * var(--size));
+  width: auto;
+  overflow: visible;
+  fill: none;
+  stroke: #6d4d34;
+  stroke-width: 1.6;
+  stroke-dasharray: 2 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Nobody has to know the colours: what is there has a whole outline. */
+.mill-there {
+  fill: #fffdf6;
+  stroke: #4a3222;
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+
+.mill-loaf.mill-there {
+  fill: #dca561;
+}
+
+.mill-new {
+  animation: mill-drops 0.35s ease-in;
+}
+
+.mill-clap {
+  position: absolute;
+  color: #4a3222;
+}
+
+.mill-clap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes mill-creaks {
+  30% {
+    transform: rotate(-14deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes mill-runs {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mill-drops {
+  from {
+    transform: translateY(-90%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mill-wheel {
+    transition: none;
+  }
+
+  .mill-creaks,
+  .mill-runs,
+  .mill-new {
+    animation: none;
+  }
+}

@@ -1,6 +1,6 @@
 // The result as short text, which the user copies and sends to us.
 
-import { fill, SPEED_TEXTS } from "../texts.ts";
+import { fill, SPEED_TEXTS } from "../developertexts.ts";
 import {
   type Figures,
   figuresOf,

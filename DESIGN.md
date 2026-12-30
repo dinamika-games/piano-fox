@@ -23,7 +23,7 @@ There are five worlds with ten levels each, and every level is a different old, 
 We assume children of about **five to ten** without previous knowledge, with an adult near for the first set-up.
 
 * All instructions are spoken and shown, so that a child who does not read yet can play: phrases of about two words, at most four in a game, each said to its end before anything goes on ([docs/VOICE.md](docs/VOICE.md)).
-* A session is three or four sublevels, about ten minutes. Then the fox yawns and suggests a break.
+* A session is three or four sublevels, about ten minutes. Then the fox yawns and suggests a break, between two sublevels; one tap goes on ([docs/SESSIONS.md](docs/SESSIONS.md#the-end-of-a-session)).
 * Several children can play on one device, each in a session of their own (section 11).
 
 It does not replace a teacher: it cannot see the posture, the hands or the fingers.
@@ -47,7 +47,7 @@ It has six **sublevels**, each about two to four minutes long. Each can be repea
 * The first level starts with the four simplest games. After that, a level introduces at most **one new game**, and never together with a difficult new note.
 
 * **Listen** plays the whole song three times: slowly, once more to clap along, and at its own tempo with a band. It judges nothing, and the microphone is off ([docs/GAMES.md](docs/GAMES.md#listen)).
-* **In the concert, a friend from the meadow comes for each finished phrase.** With the microphone, the band is silent while the child plays; when the song is won, it plays it once more as a reward (section 8, and [docs/GAMES.md](docs/GAMES.md#the-concert)). Until the animals of the solved cases are there, the band are the mouse, the hedgehog, the rabbit and the hare.
+* **In the concert, a friend from the meadow comes for each finished phrase.** With the microphone, the band is silent while the child plays; without it, it plays along softly. When the song is won, it plays it once more as a reward (section 8, and [docs/GAMES.md](docs/GAMES.md#the-concert)). Until the animals of the solved cases are there, the band are the mouse, the hedgehog, the rabbit and the hare.
 
 ### The rules under the games
 
@@ -79,7 +79,7 @@ What happens after a mistake is always the same (section 4). The fox may stumble
 | Game | What happens | What it teaches |
 |---|---|---|
 | **Hide and seek** (echo) | Eight burrows, one for each white key from middle C to the C above it. One tone sounds, and nothing tells where it comes from. The child guesses a key, and the fox runs to its burrow: there is an animal, or nobody. An arrow comes only if the key was too low or too high for the octave. When all eight animals are out, it is won. The user asked for it to be this simple (2026-12-29): [docs/GAMES.md](docs/GAMES.md#hide-and-seek) | Recognizing tones |
-| **Echo valley** (echo) | The fox calls two to five tones of the song over the valley, and the child is the echo. The staff appears when the answer is right | Remembering a motif; from the ear to the staff |
+| **Echo valley** (echo) | The fox calls two to five tones of the song over the valley, and the child is the echo. The staff appears when the answer is right ([docs/GAMES.md](docs/GAMES.md#echo-valley)) | Remembering a motif; from the ear to the staff |
 
 **Ear and eye together: piano, or clapping**
 
@@ -121,7 +121,7 @@ A wrong suspicion costs nothing: the fox shakes its head, and the witness repeat
 "Fuchs, du hast die Gans gestohlen", sing the farmers: *fox, you have stolen the goose*. But our fox did not do it! So it becomes a detective, to prove its innocence.
 
 * **Each level is a small case.** An animal has lost its song, and the fox gets it back, phrase by phrase. The won song is the solved case.
-* **Each solved case brings a clue** (a feather, a footprint, a strange tune) into the detective's notebook, which is also the list of the songs one can play.
+* **Each solved case brings a clue** (a feather, a footprint, a strange tune) into the detective's notebook, which is also the list of the songs one can play ([docs/NOTEBOOK.md](docs/NOTEBOOK.md)).
 * **Each world ends with a discovery.** In the meadow the goose is gone; in the burrow the badger has an alibi; at the river, in level 10, the farmers sing the song of the accusation, and the fox answers it by playing it. In the village the tracks lead up the mountain; and there the goose is found: nobody stole her. She has gone up to hear the northern lights sing, and she conducts the last concert.
 * The story takes seconds, not minutes: one short spoken phrase and a picture before and after a level. It can be skipped, and no child has to understand it to play.
 
@@ -134,6 +134,8 @@ A wrong suspicion costs nothing: the fox shakes its head, and the witness repeat
 | 3. River | Raft, Mother and cub (taking turns), Goose chase; the false rhythm | Two banks, two hands; eighths need a steady beat |
 | 4. Village | Snowed tracks, The mill, Mother and cub (together); the swapped bars | Reading ahead is needed for two hands |
 | 5. Mountain | No new game: all of them, faster and mixed; the unknown song | The songs are hard enough |
+
+The exact level of each game: [docs/WORLDS.md](docs/WORLDS.md#which-game-comes-when).
 
 **Everything with clapping also works without a piano**, on the sofa or in the train, and needs no large download. The beat games of the songs already open can therefore be played anywhere.
 
@@ -168,7 +170,7 @@ This is the heart of the game. It follows what the best pianists did in the stud
 * **If the computer was not sure** (section 9), nothing counts. If something sounded in time and nothing tells against the child, the music goes on, and the phrase comes again at its end; then only the tones which were not clear have to be so. If another key seems to have sounded, the music stops, and all of the phrase comes again.
 * **If nothing was heard at a note**, the child may have left it out or played it too softly. The music stops and the note is asked for without the beat, but it is no mistake the first time. It is one if the same note is not heard again, or after three such tries in a row, once the game has told what may help.
 * So "once without mistakes" means: **each tone was clearly right in the beat**, in tries in which the music never had to stop. A tone which was not clear is never taken for played.
-* **After three tries in a row which were not clear**, the game tells what may help: closer, a little louder, quiet around the piano, "Hello, piano!" once more, or the keys of the computer. It offers a break, and keeps the place. No word, picture or counter may make it look like a mistake of the child. With two hands, a key left out sounds like one which we did not hear, so whoever leaves out another one each time may win: to be decided anew before world 4. How often a wrong tone slips through: [docs/REPETITION.md](docs/REPETITION.md#when-we-are-not-sure).
+* **After three tries in a row which were not clear**, the game tells what may help: closer, a little louder, quiet around the piano, "Hello, piano!" once more, or the keys of the computer. It offers a break, and keeps the place. No word, picture or counter may make it look like a mistake of the child. With two hands, a key left out sounds like one which we did not hear, so by the microphone, whoever leaves out another one each time may still win. Whoever always leaves it out at the same note does not. We looked for a stricter rule and found none which does not also hold up those who play right ([docs/REPETITION.md](docs/REPETITION.md#two-hands)). So each hand first plays its phrase alone, and a digital piano, which misses no key, counts a missing one as a mistake. How often a wrong tone slips through: [docs/REPETITION.md](docs/REPETITION.md#when-we-are-not-sure).
 * **A right tone after one which we missed is not called wrong.** Without a beat, only the key tells which note was meant. So if we miss a tone and the child plays on, each right tone after it looks like a wrong one. When what we heard is one of the next notes, as if the child had gone on, we say that we were not sure, and ask again for the note which is open. In the same way, the key which was right just before is ignored once if it is heard again, as a ringing tone can seem to be struck anew. **It never moves on by itself:** the missed tone must still be clearly heard. The price: whoever really leaves a note out, or strikes the key of the next note by mistake, is told so only the second time, and may win the phrase with it. We chose this side on purpose, as a false "wrong" does more harm than a mistake which is told late. How often each happens, and which other rules we compared: [docs/REPETITION.md](docs/REPETITION.md#a-tone-which-we-missed).
 * **If the device is too slow,** and sound is lost or heard more than a second late, nothing counts: the game shows that it waits, tells an adult what helps, and begins the phrase again by itself.
 * **Hesitating is allowed on the first tries** of a phrase: a tone which is right but late makes the fox balance on its note, and the beat waits. Two of the three best pianists in Duke et al. (2009) slowed down before a hard spot, too. To win the phrase, it must be in time. The first tries are two; the beat waits up to 4 seconds and goes on from the late tone; such a try is no mistake, but after two of them the tempo drops ([docs/REPETITION.md](docs/REPETITION.md#hesitating)).
@@ -179,7 +181,7 @@ This is the heart of the game. It follows what the best pianists did in the stud
 
 Each level has three stars:
 
-* ★ **the notes**: every phrase won at a slow tempo. This opens the next level.
+* ★ **the notes**: every phrase won at a slow tempo. This opens the next level. Who has no piano goes on without it ([docs/WORLDS.md](docs/WORLDS.md#what-is-open)).
 * ★★ **the beat**: the concert at the tempo of the song.
 * ★★★ **by heart or by surprise**: the concert on another day, without any help.
 
@@ -187,7 +189,7 @@ Only the real piano earns stars. On the keys of the computer or the screen, all 
 
 The third star needs another day on purpose: what counts is what stays. What "help" is, and all else which this leaves open: [docs/GAMES.md](docs/GAMES.md#the-stars).
 
-* **The morning round.** A session starts with two or three short phrases from earlier levels, chosen by how long ago and how shaky they were. That mixes old and new: beginners on the clarinet who practised in mixed order played faster at a later test (Stambaugh, 2011).
+* **The morning round.** A session starts with two or three short phrases from earlier levels, chosen by how long ago and how shaky they were. That mixes old and new: beginners on the clarinet who practised in mixed order played faster at a later test (Stambaugh, 2011). One tap leaves it out, it brings no star, and a phrase which goes wrong comes back another day: [docs/SESSIONS.md](docs/SESSIONS.md#the-morning-round).
 * **What the fox collects:** each song won brings a clue for the notebook, and its animal into the band of the world. At the end of the world, the band plays the ten songs with the child.
 * **No** coins, shop, daily streaks, leaderboards or advertising.
 
@@ -266,7 +268,7 @@ The list was written from memory: before a song goes in, its melody is compared 
 | 4 | Silent Night | F. X. Gruber, 1818 | Changing fifths |
 | 5 | Scarborough Fair | English, traditional | A drone, an old scale |
 | 6 | Auld Lang Syne | Scottish, traditional | A moving bass |
-| 7 | We Wish You a Merry Christmas | English, traditional | A bass note on each beat |
+| 7 | Deck the Halls | Welsh, 18th century or older | A bass note on each beat |
 | 8 | Greensleeves | English, 16th century | 6/8; G♯ |
 | 9 | Swan Lake | P. I. Tchaikovsky, 1876 | Broken chords |
 | 10 | The Can-Can | J. Offenbach, 1858 | Fast |
@@ -318,9 +320,9 @@ The list was written from memory: before a song goes in, its melody is compared 
 What the loudspeaker plays, the microphone hears. Therefore:
 
 * **The game and the child take turns.** While the fox plays, the computer does not listen. What counts is when something was struck, not when we recognize it, so a child who begins right afterwards is heard ([docs/BEAT.md](docs/BEAT.md)). In ear games, a key of the computer or the screen counts already while the last tone sounds, as it cannot be mistaken for the game; and if the microphone has noticed a strike during the call, the call soon comes again. **The voice is the exception:** the child may answer while the fox speaks, and the fox finishes all the same. The microphone needs a very clear strike then, and only the right key counts; another one is no mistake, as it may have been the voice ([docs/VOICE.md](docs/VOICE.md)).
-* While the child plays, there is **no accompaniment**, only a visible beat and a soft tick. Neither does the band answer in the rests of the concert: a piano is heard surely only about 0.6 s after the end of a tone of the game, and the rests of the first song last 1.1 s. It plays when the song is over.
+* While the child plays and the microphone listens, there is **no accompaniment**, only a visible beat and a soft tick. Neither does the band answer in the rests of the concert: a piano is heard surely only about 0.6 s after the end of a tone of the game, and the rests of the first song last 1.1 s. It plays when the song is over.
 * A tick and a clap are both short. The tick is therefore a soft, low tone (below 1 kHz), but above A5, the highest key of the songs, as the network takes it for a key (about 960 Hz; [docs/DECISION.md](docs/DECISION.md)). And claps are looked for well above it (from 2 kHz).
-* With **headphones or a MIDI cable**, the band accompanies the child. This is an option for the set-up.
+* **Without the microphone, the band plays along** in the concert and in the big adventures: over a MIDI cable, on the keys of the computer, and on the screen. It is soft, falls silent at a mistake, and can be switched off in the pause ([docs/GAMES.md](docs/GAMES.md#the-band-plays-along)). With the microphone it stays silent, also with headphones: how much of it leaks out of them, nobody has measured.
 * The tones of the game are tuned to the child's piano, since old pianos are often a little flat. They are recorded piano tones, made so that low keys can also be heard on a phone ([docs/SOUNDS.md](docs/SOUNDS.md)).
 * After its last note, the game is not silent at once: the dampers take 0.34 to 0.6 s. But what rings on is not taken for a new strike. So the microphone counts again 0.1 s after the last key was let go, as the microphone hears it. How late that is, the game learns from its own ticks, as browsers tell only a part of it.
 
@@ -398,7 +400,7 @@ How loud the child claps ("Hello, hands!"), and when the game expects a clap, ca
 | The child **counts aloud** or sings while clapping | Wanted! A vowel starts softly and has a pitch, so it is not a clap. Consonants are the difficulty: a "t" is sudden and has no pitch. While the child claps, few of them count, but while it only counts, as in the rests, about 2 or 3 a minute do, unless we know that its claps are much louder than its voice |
 | Tapping on the table or the knees | The table is accepted, if loud enough, but not each time: of recorded taps and knocks, about 6 in 10. The knees are too soft |
 | Somebody else claps | Cannot be told apart. In games for two, the two take turns, or one claps and one plays |
-| Clap and piano at the same time | Not used in any game |
+| Clap and piano at the same time | Not used in any game. *The mill* has them one after the other: at a rest, any sharp sound which is no tone is the clap |
 | A quiet clap, a small child | "Hello, hands!": at the start the child claps four times, which sets the level. If the claps get softer later, the level follows |
 | **Noise suppression** of a phone or tablet | It may remove the claps as noise. Switched off where possible, and tested in step 0; otherwise one taps on the screen |
 
@@ -436,7 +438,7 @@ In a study with 37 children (Kertész and Honbolygó, 2023), first graders were 
 The constant delay of the device and of the child is estimated from the last notes and taken out, for claps, the piano, the keys of the computer and the screen each on its own. It changes only between two tries, and a tempo which runs away does not count as a delay.
 With made-up children, as unsteady as those of the study, a delay of 150 ms is learned after one to three phrases. The very first phrase is often judged unfairly, so it must not count as a mistake. An average first grader is then still told "off" in about 7 of 100 right phrases of eight notes, an unsteady one in about 25, unless an adult widens the tolerance. Swapped long and short notes never pass, but uneven eighths do in every second phrase: [docs/TIMING.md](docs/TIMING.md).
 The songs of the first worlds have 80 to 120 beats a minute, where the children of the same study were steadier than at 150.
-Two notes of a chord count as together within 150 ms, more at the start of world 4.
+Two notes of a chord count as together within 150 ms, more at the start of world 4: 250 ms in its first three levels, a number of ours.
 
 ### How good it has to be
 
@@ -465,7 +467,7 @@ These goals are our guesses of what feels fair, not values from the literature. 
 ## 10. Technical outline
 
 A static web page, as *Learn by Boxing*: TypeScript, Vite, Vitest, no server, published on GitHub Pages.
-It runs in the browser of a **computer, a tablet or a phone**, without an installation. It can also be put on the home screen, and then works offline.
+It runs in the browser of a **computer, a tablet or a phone**, without an installation. It can also be put on the home screen. After the first complete visit, it works offline: [docs/OFFLINE.md](docs/OFFLINE.md).
 We chose the web over Godot because one page serves all these devices, and because audio input, MIDI and music engraving are readily available there.
 
 | | Computer | Android tablet, phone | iPad, iPhone |
@@ -483,6 +485,7 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 | Part | Contents | Built with |
 |---|---|---|
 | `src/hearing/` | The network, onsets, claps, tuning, decision; the decision is testable without a browser | AudioWorklet, ONNX Runtime Web in a web worker |
+| `src/map/` | The main screen with the map of the five worlds, and how each looks ([docs/WORLDS.md](docs/WORLDS.md)) | Plain DOM and SVG |
 | `src/main.ts`, `src/level/` | What a child opens: the screen of the level with its six sublevels ([docs/LEVEL.md](docs/LEVEL.md)) | The pictures of the games |
 | `src/testpage.ts` | The page `test.html`, the test page of step 0: connects the microphone and the recognition with the parts of the page | |
 | `src/live/` | What is heard right now, how loud, how late, and whether the device keeps up; readable from the music stand | Plain TypeScript, drawn with the pictures of the screen |
@@ -508,7 +511,7 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 | `src/game/help.ts`, `helpsteps.ts`, `helpplan.ts`, `pianopicture.ts`, `hands.ts` | The help: how much of it, where it stands, the picture of the keys, the two hands; the second and third without a browser ([docs/GAMES.md](docs/GAMES.md#the-help)) | SVG, drawn in code |
 | `src/game/heardcorner.ts`, `lastheard.ts` | The tone heard last; the second without a browser | SVG |
 | `src/game/listening.ts`, `stars.ts` | The game plays and nobody is judged; which stars a sublevel brings; without a browser | Plain TypeScript |
-| `src/music/band.ts` | What a band plays to any tune | Plain TypeScript |
+| `src/music/band.ts` | What a band plays to any tune, and along with the child | Plain TypeScript |
 | `src/game/gamepage.ts`, `sound.ts` | Opens a game: the sound, the microphone, the start, the pause, the questions | The same |
 | `src/hello/` | "Hello, piano!" and "Hello, hands!": the scenes and the ways on, where things stand, both without a browser; the microphone; the page ([docs/GAMES.md](docs/GAMES.md#hello-piano-and-hello-hands)) | As the games |
 | `src/gamespage.ts`, `src/games/trial.ts` | The page `games.html`, for developers, with a very plain game | The same |
@@ -525,14 +528,17 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 | `src/game/things.ts`, `tools/things/`, `public/things/` | The things and animals: how large they are beside the fox, where they stand, loading; made from the paintings in `dev/pictures/` ([docs/PICTURES.md](docs/PICTURES.md)) | Plain TypeScript; Python |
 | `tools/fox/`, `dev/` | Makes the sprites and the icons from the painting and the movements; for development only, never in the built page | Python; Blender only to try out actions of the 3D model |
 | `src/who/` | Who is playing: the foxes of all children, a new one, its colours and name, deleting ([docs/SESSIONS.md](docs/SESSIONS.md)) | As the games |
-| `src/progress/` | The children of this device, what each has won, what is open and what comes next; later the morning round (section 11) | localStorage, as *Learn by Boxing* |
+| `src/parents/` | The page for the parents: what helps the child, what an adult can set, songs on paper ([docs/PARENTS.md](docs/PARENTS.md)) | `window.print` |
+| `src/progress/` | The children of this device, what each has won, what is open and what comes next; how well each phrase went, and the morning round; how long a child has played | localStorage, as *Learn by Boxing* |
 | `tools/songs/` | `npm run song`: whether a song fits its world, can be played by a child, has its rights, and fits on a phone; also in the tests ([songs/README.md](songs/README.md#what-is-checked)) | Plain TypeScript, Node.js |
 | `songs/` | One text file per song, with phrases, fingers, source and rights ([how to write one](songs/README.md)) | ABC notation |
-| `src/texts.ts` | The texts which people read, apart from the code, for the translations | Plain data |
+| `src/texts/`, `src/texts.ts` | The texts which children and parents read, one file for each language; which of them the fox says when ([docs/LANGUAGES.md](docs/LANGUAGES.md)) | Plain data |
+| `src/language/` | Which languages there are, the choice, and loading only the chosen one | `import.meta.glob` of Vite |
+| `src/developertexts.ts`, `src/developers.ts` | The texts of the pages for developers, only in English; opens these pages | Plain data |
 
 * **The songs are data.** ABC notation is plain text which one can read, compare and correct, so a new song needs no programming.
 * **Privacy.** The sound is processed in memory; it is never saved or sent. The only exception is the page for the test recordings: an adult starts it, reads first what is saved, and saves the files; it sends nothing either ([docs/RECORDINGS.md](docs/RECORDINGS.md)). As the repository is public, no recording with voices gets into it: a check runs before each commit.
-* **Languages.** English, German and Croatian/Bosnian/Serbian first. The **names of the notes** are a setting of their own: C D E F G A B; C D E F G A **H** (with B for B♭); or do re mi.
+* **Languages.** Fourteen, chosen at the very beginning and later by the button with the globe; English is the original ([docs/LANGUAGES.md](docs/LANGUAGES.md)). The **names of the notes** are a setting of their own: C D E F G A B; C D E F G A **H** (with B for B♭); or do re mi.
 
 ### Tests
 
@@ -545,7 +551,7 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 
 ### Sessions
 
-As in *Learn by Boxing*, every child has a **session** of their own, chosen on the first screen. There are no accounts and no passwords.
+As in *Learn by Boxing*, every child has a **session** of their own, chosen on the first screen. Only the language is asked before, once for each device. There are no accounts and no passwords.
 
 * A new session lets the child choose the colours of their fox, so that who cannot read finds their own, and a name can be typed. The very first child is asked nothing, and plays at once with the painted fox. How it is built, and what belongs to the child and what to the device: [docs/SESSIONS.md](docs/SESSIONS.md).
 * A session keeps: the child's own songs, the open levels and sublevels, the stars and their dates, for each phrase how well it went and when, for each note how quickly it is read, the names of the notes, and the tolerance of the rhythm.
@@ -555,12 +561,12 @@ As in *Learn by Boxing*, every child has a **session** of their own, chosen on t
 
 ### The page for the parents
 
-A page behind a small sum shows, for each child, which notes are read quickly, which are mixed up, and which phrases are hard.
-There one can skip a level, set the tolerance of the rhythm, repeat "Hello, piano!", back up, and print the songs to play without the computer.
+A page behind a small sum shows, for each child, how much it played lately, which levels are won, which notes are read quickly, which are mixed up, and which phrases are hard: in plain sentences, without marks, and nothing where too little is known.
+There one can skip a part or a level, set the tolerance of the rhythm, repeat "Hello, piano!", back up, and print the songs to play without the computer. How it is built, and by which rules it tells: [docs/PARENTS.md](docs/PARENTS.md).
 
 ## 12. Rights
 
-* **Songs:** each file names the composer with the year of death, or an old printed source, and is CC0 for our arrangement. A song is free for us if its authors died over 70 years ago. The old edition must be older than 95 years, as the page can also be opened in the USA. The tests check the years; whether they are true, a person has to check. To be looked at with special care: *Happy Birthday*, *When the Saints*, *We Wish You a Merry Christmas* and *Scarborough Fair*, which have well-known later versions.
+* **Songs:** each file names the composer with the year of death, or an old printed source, and is CC0 for our arrangement. A song is free for us if its authors died over 70 years ago. The old edition must be older than 95 years, as the page can also be opened in the USA. The tests check the years; whether they are true, a person has to check. To be looked at with special care: *Happy Birthday*, *When the Saints* and *Scarborough Fair*, which have well-known later versions.
 * **Piano sounds, pictures and voices:** our own, or CC0. For the painting and the 3D model of the fox, see [docs/LICENSES.md](docs/LICENSES.md#the-fox); [the meadow](docs/LICENSES.md#the-meadow) has the same license.
 * **Code:** MIT, as the repository.
 * **The network:** the weights are not ours, and our MIT license must not seem to cover them. It has its own notice in `public/network/`; what we found is in [docs/LICENSES.md](docs/LICENSES.md).

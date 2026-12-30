@@ -8,6 +8,8 @@
   width: var(--tapped-width);
   height: 100%;
   touch-action: none;
+  /* Or the black keys would lie over the signs of the help, and over the fox. */
+  isolation: isolate;
 }
 
 .screen-key-white,

@@ -2,7 +2,7 @@
 
 import { addTo } from "./dom.ts";
 import { describeProblem, type Problem, platformOf } from "./input/problems.ts";
-import { DETAILS_LABEL } from "./texts.ts";
+import { DETAILS_LABEL } from "./developertexts.ts";
 
 export interface ProblemPanel {
   element: HTMLElement;

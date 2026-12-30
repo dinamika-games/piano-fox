@@ -3,7 +3,7 @@
 // So the answers are the same whether the time comes in small steps or in one leap.
 
 import { PAUSE } from "../hearing/clapfinder.ts";
-import { Decision, THRESHOLDS, TOGETHER_SINGLE, type Verdict } from "../hearing/decision.ts";
+import { Decision, type Question, THRESHOLDS, TOGETHER_SINGLE, type Verdict } from "../hearing/decision.ts";
 import type { Played } from "../input/played.ts";
 import type { Sound } from "./doubt.ts";
 import type { Expected } from "./passage.ts";
@@ -38,9 +38,9 @@ export class Answers {
     this.now = seconds;
   }
 
-  /** The answer may come before this returns, if the note was already struck. */
-  ask(keys: Expected["keys"] | undefined, since: number): void {
-    this.decision.ask(keys === undefined ? undefined : { keys, since });
+  /** The answer may come before this returns, if the note was already struck. The rest as in `Question`. */
+  ask(keys: Expected["keys"] | undefined, since: number, { next, together }: Pick<Question, "next" | "together"> = {}): void {
+    this.decision.ask(keys === undefined ? undefined : { keys, since, next, together });
   }
 
   add(played: Played): void {
@@ -108,7 +108,10 @@ export class Answers {
     return this.past.filter(({ seconds, played, lostFrom = seconds }) => {
       if (seconds < from || lostFrom > to) return false;
       // As in the decision: while somebody counts aloud, much sounds which is no clap.
-      return keys !== "clap" || played === undefined || (played.what === "clap" && played.certainty >= THRESHOLDS.maybeClap);
+      if (keys !== "clap" || played === undefined) return true;
+      if (played.what === "clap") return played.certainty >= THRESHOLDS.maybeClap;
+      // Where a tone is no clap, the network may take a clap for a tone, but never for a clear one.
+      return !this.anyStrike && this.wayOf(played) === "piano" && played.certainty >= THRESHOLDS.expected && played.certainty < THRESHOLDS.other;
     });
   }
 }

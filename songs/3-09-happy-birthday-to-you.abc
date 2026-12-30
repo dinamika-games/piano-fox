@@ -1,0 +1,49 @@
+%abc-2.1
+X:309
+T:Happy Birthday to You
+T:Good Morning to All
+T:Zum Geburtstag viel Glück
+T:Joyeux anniversaire
+C:Mildred J. Hill (1859-1916)
+C:Patty Smith Hill (1868-1946)
+O:USA
+B:Mildred J. Hill and Patty S. Hill, Song Stories for the Kindergarten, new edition (Chicago: Clayton F. Summy Co., 1896), p. 3, "Good-Morning to All"
+B:The Everyday Song Book (Chicago: The Cable Company, 1922), p. 20, no. 16, "Good Morning and Birthday Song"
+F:https://archive.org/download/SongStoriesForTheKindergarten/ss015.gif
+F:https://commons.wikimedia.org/wiki/File:The_Everyday_Song_Book,_page_20.jpg
+F:https://commons.wikimedia.org/wiki/File:GoodMorningToAll_1893_song.jpg
+S:The pages were looked at as scans on 2026-12-30, and all tones and lengths of the voice were
++:compared. The third address is a scan of the same page 3, which Wikimedia Commons dates to the
++:first edition of 1893; it shows no title page, so we cannot tell. The title page of 1896 was
++:seen. The place and the publisher of the book of 1922 are from what is known of it, and its
++:year from Commons: we saw only page 20. 1896 is in G major, 1922 in A flat major.
+N:Ours has the same tones in G major, with the two eighths of 1922 at the beginning of each line.
++:It comes twice. What the left hand plays is one octave lower, but for the upbeat before
++:the highest tone.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 3
+%%piano-fox:level 9
+%%piano-fox:rights Compared note by note with two prints of "Good Morning to All" (1896, and a
++:scan which is dated 1893) and with one of 1922 which has the words of the birthday song below
++:the notes. The melody is the same in all. Only the first tone of each line is struck twice for
++:"Hap-py": the print of 1922 has these two eighths, too, and ours nothing beyond it.
+%%piano-fox:slow-tempo 80
+M:3/4
+L:1/4
+Q:1/4=108
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:G
+% Happy birthday to you, happy birthday to you,
+[V:RH] !1!D/!1!D/ | !2!E !1!D !4!G | !3!F2 z | Z | z2
+[V:LH] z | Z | z2 !5!D,/!5!D,/ | !4!E, !5!D, !1!A, | !2!G,2
+% Happy birthday, dear (name), happy birthday to you.
+[V:RH] z | !5!d !3!B !1!G | !2!F !1!E !5!c/!5!c/ | !4!B !2!G !3!A | !2!G2
+[V:LH] !1!D/!1!D/ | Z | Z | Z | z2
+% Happy birthday to you, happy birthday to you,
+[V:RH] z | Z | z2 !1!D/!1!D/ | !2!E !1!D !5!A | !4!G2
+[V:LH] !5!D,/!5!D,/ | !4!E, !5!D, !2!G, | !3!F,2 z | Z | z2
+% Happy birthday, dear (name), happy birthday to you.
+[V:RH] z | !5!d !3!B !1!G | !2!F !1!E !5!c/!5!c/ | !4!B !2!G !3!A | !2!G2 |]
+[V:LH] !1!D/!1!D/ | Z | Z | Z | z2 |]

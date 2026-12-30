@@ -1,0 +1,41 @@
+%abc-2.1
+X:409
+T:Swan Lake
+T:Лебединое озеро
+T:Le Lac des cygnes
+T:Schwanensee
+C:Pyotr Ilyich Tchaikovsky (1840-1893)
+O:Russia
+B:P. Tchaikovsky, Le Lac des cygnes, full score (Moscow: P. Jurgenson, 1895, plate 4432),
++:Act II, No. 10, Scène, pp. 223-225
+F:https://archive.org/details/imslp-lake-ballet-op20-tchaikovsky-pyotr/Swan_Lake_-_No._10
+S:The three pages were looked at as scans on 2026-12-30, in the file "Swan_Lake_-_No._10". The scan is of a
++:reprint (New York: Broude Brothers, B.B. 59, 1951); that it reproduces the score of 1895 is what
++:the catalogue of imslp.org says. Ours was compared tone by tone with the oboe, bars 2 to 13. It is in B
++:minor there; ours is in A minor, a ninth lower. All tones and lengths are the same but
++:one: the last tone of the eighth bar, which leads on to the next part, is a rest here.
+N:Shortened: the theme (8 bars), the first four bars of what follows, and again the second half of the theme,
++:where the score goes on to a climax. The left hand is ours: broken chords in quarter notes.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 4
+%%piano-fox:level 9
+%%piano-fox:slow-tempo 60
+M:4/4
+L:1/4
+Q:1/4=80
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:Am
+% The theme
+[V:RH] !5!E2 !1!A,/!2!B,/!3!C/!4!D/ | !5!E3/2 !3!C/ !5!E3/2 !3!C/ | !5!E3/2 !1!A,/ !3!C/!2!A,/!1!F,/!4!C/ | !1!A,2- A,/!4!D/ !3!C/!2!B,/ |
+[V:LH] !5!A,, !3!C, !1!E, !3!C,     | !5!A,, !3!C, !1!E, !3!C,    | !5!A,, !3!C, !5!A,, !3!C,             | !5!A,, !3!C, !1!E, z           |
+% Again, with its end
+[V:RH] !5!E2 !1!A,/!2!B,/!3!C/!4!D/ | !5!E3/2 !3!C/ !5!E3/2 !3!C/ | !5!E3/2 !1!A,/ !3!C/!2!A,/!1!F,/!4!C/ | !1!A,3 z            |
+[V:LH] !5!A,, !3!C, !1!E, !3!C,     | !5!A,, !3!C, !1!E, !3!C,    | !5!A,, !3!C, !5!A,, !3!C,             | !5!A,, !3!C, !5!A,, z |
+% Climbing higher and higher
+[V:RH] !1!B, !2!C !1!D !2!E/!3!F/ | !4!G3/2 !3!F/ !1!E !2!F/!3!G/ | !4!A3/2 !3!G/ !2!F !3!G/!4!A/ | !5!B3/2 !4!A/ !5!E/!3!C/!2!B,/!1!A,/ |
+[V:LH] !5!G,, !3!B,, !1!D, !3!B,, | !5!G,, !3!B,, !1!E, !3!B,,    | !5!A,, !2!D, !1!F, !2!D,      | !5!^G,, !1!E, !5!A,, !3!C,             |
+% The theme for the last time
+[V:RH] !5!E2 !1!A,/!2!B,/!3!C/!4!D/ | !5!E3/2 !3!C/ !5!E3/2 !3!C/ | !5!E3/2 !1!A,/ !3!C/!2!A,/!1!F,/!4!C/ | !1!A,4                 |]
+[V:LH] !5!A,, !3!C, !1!E, !3!C,     | !5!A,, !3!C, !1!E, !3!C,    | !5!A,, !3!C, !5!A,, !3!C,             | [!5!A,,!3!C,!1!E,]4 |]

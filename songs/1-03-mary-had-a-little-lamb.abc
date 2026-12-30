@@ -1,0 +1,38 @@
+%abc-2.1
+X:103
+T:Mary Had a Little Lamb
+T:Merrily We Roll Along
+C:Trad.
+O:United States
+B:Mabel Betsy Hill (pictures) and Carrie Bullard (music), The Most Popular Mother Goose Songs (New York: Hinds, Noble & Eldredge, 1915), p. 12
+B:Henry Randall Waite, College Songs (Boston: Oliver Ditson, 1887), p. 51
+B:Ferdinand V. D. Garretson, Carmina Yalensia (New York: Taintor Brothers, 1867), p. 47, "Good Night"
+F:https://archive.org/details/mostpopularmothe00hill/page/n15
+F:https://archive.org/details/collegesongscoll00wait/page/n56
+F:https://archive.org/details/carminayalensiac00garr_0/page/n52
+S:All three pages were looked at as a scan on 2026-12-30, and compared tone by tone. As
++:numbers of the scale, that of 1915 has 3 2 1 2 | 3 3 3 | 2 2 2 | 3 5 5 | 3 2 1 2 | 3 3 3 3
++:| 2 2 3 2 | 1. The other two have 3 3 3 in bar 4, and are else the same, that of 1867 with
++:the words "Merrily we roll along".
+N:Ours has the 26 tones of the edition of 1915, with 1 as C, and with the two high tones in
++:bar 4 which are sung today. Each note is written twice as long, and the dotted eighths
++:with sixteenths are even. The upbeat of the later verses is left out.
+H:The words are by Sarah Josepha Hale (1788-1879). The tune is the quick part of "Good
++:Night, Ladies"; none of the three editions names who wrote it.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 1
+%%piano-fox:level 3
+%%piano-fox:slow-tempo 80
+M:4/4
+L:1/4
+Q:1/4=108
+V:RH clef=treble
+K:C
+% Mary had a little lamb,
+[V:RH] !3!E !2!D !1!C !2!D | !3!E !3!E !3!E2 |
+% little lamb, little lamb,
+[V:RH] !2!D !2!D !2!D2 | !3!E !5!G !5!G2 |
+% Mary had a little lamb, its
+[V:RH] !3!E !2!D !1!C !2!D | !3!E !3!E !3!E !3!E |
+% fleece was white as snow.
+[V:RH] !2!D !2!D !3!E !2!D | !1!C4 |]

@@ -7,7 +7,7 @@ import type { Note, Song } from "./music/song.ts";
 import { Staff } from "./music/staff.ts";
 import { MUSIC, openMusic } from "./notes/music.ts";
 import { openStage } from "./notes/stage.ts";
-import { fill, NOTES_TEXTS as TEXTS } from "./texts.ts";
+import { fill, NOTES_TEXTS as TEXTS } from "./developertexts.ts";
 import "./style.css";
 import "./notes/notes.css";
 

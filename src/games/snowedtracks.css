@@ -1,0 +1,213 @@
+/* "Snowed tracks", see `snowedtracks.ts` and `snowfox.ts`. All but the paw prints and the animals is drawn in code. */
+
+/* A note under the snow, with its stem and its signs. */
+.game-sheet .snowed-gone {
+  visibility: hidden;
+}
+
+.snowed-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.snowed-picture,
+.snowed-ground {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.snowed-ground path {
+  fill: rgb(247 251 255 / 0.88);
+  stroke: #a9bed4;
+  stroke-width: 2;
+}
+
+/* NOTE: White on pale paper is hardly seen, so the edge tells where the snow is, and a cold shade tells it from the paper. */
+.snowed-edge {
+  fill: none;
+  stroke: #57769a;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+/* Its own edge closes the gap between two which touch. */
+.snowed-fill {
+  fill: #e6eff8;
+  stroke: #e6eff8;
+  stroke-width: 1;
+}
+
+/* Only the snow over the notes to come has crystals; on that which was played are the paw prints. */
+.snowed-crystal {
+  fill: none;
+  stroke: #57769a;
+  stroke-linecap: round;
+}
+
+/* The one which is to be played now. */
+.snowed-now .snowed-edge {
+  stroke: #2f4f75;
+  stroke-width: 6;
+}
+
+.snowed-now .snowed-crystal {
+  stroke: #2f4f75;
+}
+
+.snowed-falls {
+  animation: snowed-falls 0.25s ease-in both;
+}
+
+@keyframes snowed-falls {
+  from {
+    transform: translateY(-1.5rem);
+    opacity: 0;
+  }
+}
+
+.snowed-melts {
+  animation: snowed-melts 0.7s ease-out both;
+}
+
+@keyframes snowed-melts {
+  to {
+    transform: translateY(1rem);
+    opacity: 0;
+  }
+}
+
+/* Over the note, so only its edge. */
+.snowed-ring {
+  background: none;
+}
+
+.snowed-flake {
+  position: absolute;
+  border: 1px solid #b4c7da;
+  border-radius: 50%;
+  background: #fff;
+  animation: snowed-flake linear infinite;
+}
+
+@keyframes snowed-flake {
+  from {
+    transform: translate(0, -60cqh);
+  }
+
+  50% {
+    transform: translate(1.5rem, 0);
+  }
+
+  to {
+    transform: translate(0, 60cqh);
+  }
+}
+
+.snowed-ball-picture,
+.snowed-dress {
+  position: absolute;
+  overflow: visible;
+}
+
+.snowed-ball,
+.snowed-fur {
+  fill: #f4f9fe;
+  stroke: #57769a;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.snowed-place {
+  fill: none;
+  stroke: #57769a;
+  stroke-width: 1.4;
+  stroke-dasharray: 2.8 2.2;
+}
+
+.snowed-shade {
+  fill: none;
+  stroke: #a9bed4;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.snowed-inside {
+  fill: #c3d4e6;
+}
+
+.snowed-coal {
+  fill: #2d2520;
+}
+
+.snowed-scarf {
+  fill: #c8452f;
+  stroke: #4a3222;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.snowed-stripe {
+  fill: none;
+  stroke: #fffdf6;
+  stroke-width: 2.2;
+}
+
+.snowed-grows {
+  animation: snowed-grows 0.8s ease-out both;
+}
+
+@keyframes snowed-grows {
+  from {
+    transform: scale(0.3) rotate(-120deg);
+  }
+
+  60% {
+    transform: scale(1.7);
+  }
+}
+
+.snowed-rolls {
+  animation: snowed-rolls 0.8s cubic-bezier(0.5, 0, 0.8, 0.8) both;
+}
+
+@keyframes snowed-rolls {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-size)) rotate(-360deg);
+  }
+}
+
+.snowed-left {
+  transform: scaleX(-1);
+}
+
+.snowed-guest,
+.snowed-dress {
+  animation: snowed-comes 0.5s ease-out both;
+}
+
+@keyframes snowed-comes {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Less motion: things come and go, and nothing moves. The snow lies there. */
+@media (prefers-reduced-motion: reduce) {
+  .snowed-falls,
+  .snowed-melts,
+  .snowed-flake,
+  .snowed-grows,
+  .snowed-rolls,
+  .snowed-guest,
+  .snowed-dress {
+    animation: none;
+  }
+
+  .snowed-melts {
+    visibility: hidden;
+  }
+}

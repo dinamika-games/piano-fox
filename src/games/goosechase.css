@@ -1,0 +1,130 @@
+/* "Goose chase", see `goosechase.ts`. All but the goose is drawn in code. */
+
+.goose-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.goose,
+.goose-wreath {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.goose[hidden] {
+  display: none;
+}
+
+.goose-way {
+  position: absolute;
+  border-radius: 999px;
+  background: linear-gradient(#eef3d3, #d9e6b0);
+}
+
+.goose-last-way {
+  border-radius: 0;
+}
+
+.goose-earlier {
+  opacity: 0.5;
+}
+
+/* Over the note, so only its edge. */
+.goose-ring {
+  background: none;
+}
+
+.goose-startled {
+  animation: goose-startled 0.6s ease-out;
+}
+
+@keyframes goose-startled {
+  25% {
+    transform: translateY(-22%) rotate(-8deg);
+  }
+
+  50% {
+    transform: translateY(0) rotate(6deg) scale(1.06, 0.92);
+  }
+}
+
+.goose-daisy,
+.goose-day {
+  position: absolute;
+  overflow: visible;
+}
+
+.goose-petals {
+  fill: #fffdf6;
+  stroke: #8a6a4a;
+  stroke-width: 0.9;
+}
+
+.goose-eye {
+  fill: #f2b632;
+  stroke: #4a3222;
+  stroke-width: 1;
+}
+
+.goose-bud {
+  fill: #9dbb62;
+  stroke: #4a3222;
+  stroke-width: 1;
+}
+
+.goose-stalk {
+  fill: none;
+  stroke: #6f8f3e;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.goose-sun,
+.goose-rays {
+  fill: #f6c945;
+  stroke: #a5530f;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.goose-moon {
+  fill: #dfe3f2;
+  stroke: #56618a;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.goose-opens {
+  animation: goose-opens 0.8s ease-out both;
+}
+
+@keyframes goose-opens {
+  from {
+    transform: scale(0.3) rotate(-60deg);
+  }
+
+  60% {
+    transform: scale(1.7);
+  }
+}
+
+.goose-wreath {
+  animation: goose-wreath 0.5s ease-out both;
+}
+
+@keyframes goose-wreath {
+  from {
+    transform: translateY(-1.5rem);
+    opacity: 0;
+  }
+}
+
+/* Less motion: things come and go, and nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .goose-startled,
+  .goose-opens,
+  .goose-wreath {
+    animation: none;
+  }
+}

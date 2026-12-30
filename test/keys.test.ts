@@ -38,7 +38,7 @@ describe("the keys of the computer", () => {
     expect(played).toEqual([{ what: 60, seconds: 1.2345, certainty: 1, source: "computer keys" }]);
   });
 
-  it("reach each key from G2 to A5 by octaves, and none beyond", () => {
+  it("reach each key from E2 to A5 by octaves, and none beyond", () => {
     const { keys, whats } = start();
     while (keys.canMove(-1)) keys.move(-1);
     for (;;) {

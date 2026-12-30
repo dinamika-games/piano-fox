@@ -10,7 +10,7 @@ const file = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 const load = async (path) => (await runnerImport(file(path), { configFile: false, logLevel: "error" })).module;
 const { casesNeeded, highestMean } = await load("src/recording/cases.ts");
 const { casesOf, lengthOf, PARTS, TASKS, tasksOf } = await load("src/recording/plan.ts");
-const { RECORDING_TEXTS } = await load("src/texts.ts");
+const { RECORDING_TEXTS } = await load("src/developertexts.ts");
 
 const minutes = (seconds) => (seconds / 60).toFixed(1);
 

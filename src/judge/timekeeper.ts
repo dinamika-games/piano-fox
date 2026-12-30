@@ -68,6 +68,12 @@ const LOST = 0.2;
 const ENOUGH = 5;
 /** So clear and so large, in seconds over the try, a drift has to be. */
 const CLEAR = 3;
+/**
+ * With so many strikes, as in a concert, a real drift is far clearer, so we ask for more. Else about one long try in twelve of an unsteady child seems to
+ * run away by mere chance, and as then only its start counts, the delay gets wrong by up to 0.07 s.
+ */
+const LONG = 10;
+const CLEARER = 4;
 const DRIFT = 0.06;
 
 /** In beats: the tolerance shrinks down to this, and to 120 ms. */
@@ -234,7 +240,7 @@ function steady(struck: readonly Strike[]): number[] {
   const straight = struck.map((strike) => strike.late - slope * (strike.due - first));
   const mean = struck.reduce((sum, { due }) => sum + due, 0) / struck.length;
   const length = Math.sqrt(struck.reduce((sum, { due }) => sum + (due - mean) ** 2, 0));
-  const isDrift = Math.abs(slope) * (last - first) > DRIFT && Math.abs(slope) * length > CLEAR * spreadOf(straight);
+  const isDrift = Math.abs(slope) * (last - first) > DRIFT && Math.abs(slope) * length > (struck.length < LONG ? CLEAR : CLEARER) * spreadOf(straight);
   return isDrift ? straight : late;
 }
 

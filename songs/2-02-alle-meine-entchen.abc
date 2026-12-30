@@ -1,0 +1,38 @@
+%abc-2.1
+X:202
+T:Alle meine Entchen
+T:All My Little Ducklings
+C:Trad.
+O:Germany
+B:Max Böhm, Volkslied, Volkstanz und Kinderlied in Mainfranken (Nürnberg: Franz Zorn, 1929), p. 213, no. 228
+B:Franz Magnus Böhme, Deutsches Kinderlied und Kinderspiel (Leipzig: Breitkopf und Härtel, 1897), p. 140, no. 645 (only the words)
+F:https://archive.org/details/IA41533901_0020/page/n220
+F:https://archive.org/details/bub_gb_va1EAQAAIAAJ/page/n208
+S:Both pages were looked at as scans on 2026-12-30. That of 1929 has the melody, written
++:down in Nürnberg, in F major and 2/4; ours was compared with it note by note. That of
++:1897 has the words "Alle unsre Enten", but no melody.
+N:Ours has all the tones in the same order, in C major. Each note is written twice as
++:long, so that there are no eighths; nothing else is changed. Some sing the last line
++:with G instead of D; the edition has the tone which we have, the second of the scale.
++:New is the A: the thumb goes one key up, and back to G.
+H:We found no older print with this melody. Max Böhm, born in 1889, did not write it: the
++:book gives it as an example of the many children's songs which go up and down the scale.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 2
+%%piano-fox:level 2
+%%piano-fox:slow-tempo 80
+M:4/4
+L:1/4
+Q:1/4=104
+V:LH clef=bass
+K:C
+% Alle meine Entchen
+[V:LH] !5!C, !4!D, !3!E, !2!F, | !1!G,2 !1!G,2 |
+% schwimmen auf dem See,
+[V:LH] !1!A, !1!A, !1!A, !1!A, | !1!G,4 |
+% schwimmen auf dem See,
+[V:LH] !1!A, !1!A, !1!A, !1!A, | !1!G,4 |
+% Köpfchen in das Wasser,
+[V:LH] !2!F, !2!F, !2!F, !2!F, | !3!E,2 !3!E,2 |
+% Schwänzchen in die Höh.
+[V:LH] !4!D, !4!D, !4!D, !4!D, | !5!C,4 |]

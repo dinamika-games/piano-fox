@@ -1,0 +1,308 @@
+/* "The rapids", see `rapids.ts`. All between the staffs lies behind the notes, so it is pale. */
+
+.adventure-ground.river {
+  border-radius: 0;
+}
+
+.adventure-reeds,
+.adventure-farm {
+  background: linear-gradient(#cfe9f0, #b9dfea, #cfe9f0);
+}
+
+.adventure-stones,
+.adventure-falls {
+  background: linear-gradient(#c3e0ee, #a6d2e6, #c3e0ee);
+}
+
+.adventure-mist {
+  background: linear-gradient(#e2ecef, #d2e3e9, #e2ecef);
+}
+
+.rapids-svg,
+.rapids-feathers,
+.rapids-landscape,
+.rapids-wears {
+  position: absolute;
+  overflow: visible;
+}
+
+.rapids-svg,
+.rapids-wears {
+  left: 0;
+  top: 0;
+}
+
+.rapids-svg path,
+.rapids-landscape path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rapids-wave {
+  fill: none;
+  stroke: #82bdd6;
+}
+
+.rapids-foam {
+  stroke: #fff;
+}
+
+.rapids-bank {
+  fill: #cbdc9a;
+  stroke: #93ab5b;
+  stroke-width: 1;
+}
+
+.rapids-flower {
+  fill: #fffdf6;
+  stroke: #d99a3a;
+  stroke-width: 1;
+}
+
+.rapids-turned {
+  transform: scaleX(-1);
+}
+
+.rapids-drawing {
+  stroke: #6b7f63;
+  stroke-width: 0.07;
+}
+
+.rapids-leaf {
+  fill: #a9cd8b;
+}
+
+.rapids-petals {
+  fill: #fffdf6;
+  stroke: #d59aa0;
+}
+
+.rapids-stalks {
+  fill: none;
+  stroke: #8aa65c;
+  stroke-width: 0.12;
+}
+
+.rapids-cobs {
+  fill: none;
+  stroke: #b48a5c;
+  stroke-width: 0.26;
+}
+
+.rapids-mist {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.2;
+}
+
+/* Who looks out of the water. */
+.rapids-creature .rapids-drawing {
+  stroke: #4a5a44;
+}
+
+.rapids-frog {
+  fill: #a6d37c;
+}
+
+.rapids-fish {
+  fill: #f2b285;
+}
+
+.rapids-duck {
+  fill: #fff0b0;
+}
+
+.rapids-beak {
+  fill: #f0a04a;
+}
+
+.rapids-dot {
+  fill: none;
+  stroke-width: 0.17;
+}
+
+.rapids-line,
+.rapids-ring {
+  fill: none;
+}
+
+.rapids-creature .rapids-ring {
+  stroke: #fff;
+}
+
+.rapids-creature,
+.rapids-splash {
+  animation: rapids-comes 0.35s ease-out;
+}
+
+@keyframes rapids-comes {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.rapids-feather {
+  fill: #fffef9;
+  stroke: #7a6a5c;
+  stroke-width: 0.045;
+}
+
+/* They are large there. */
+.game-over .rapids-feather {
+  stroke-width: 0.03;
+}
+
+/* The end of a phrase. */
+.rapids-post .rapids-drawing {
+  stroke: #6b4a30;
+  stroke-width: 0.045;
+}
+
+.rapids-pole {
+  fill: none;
+  stroke: #8a6244;
+  stroke-width: 0.07;
+}
+
+.rapids-post .rapids-ring {
+  stroke: #fff;
+}
+
+.rapids-glass {
+  fill: #ffe694;
+}
+
+.rapids-flame {
+  fill: #f08a24;
+  stroke: none;
+}
+
+.rapids-rays {
+  fill: none;
+  stroke: #a55a00;
+}
+
+.rapids-board {
+  fill: #f3e1bd;
+}
+
+/* "f" and "p" may stand in the river, where the raft comes by. */
+.rapids .game-sheet .abcjs-dynamics {
+  paint-order: stroke;
+  stroke: #eaf5f8;
+  stroke-width: 3;
+}
+
+/* The hedgehog on his raft. `--lean`: they rock together. */
+.rapids .adventure-guest > * {
+  rotate: var(--lean, 0deg);
+}
+
+.rapids .adventure-guest .rapids-feathers {
+  left: calc(-1.05 * var(--tall));
+  top: calc(-1.47 * var(--tall));
+  width: calc(2.1 * var(--tall));
+  height: calc(2.1 * var(--tall));
+}
+
+/* After a mistake, it turns round once. */
+.rapids-turns .adventure-guest > * {
+  animation: rapids-turns 0.9s ease-in-out;
+}
+
+@keyframes rapids-turns {
+  50% {
+    scale: -1 1;
+  }
+}
+
+/* At the end. */
+.rapids-landscape {
+  stroke: #6b4a30;
+  stroke-width: 1;
+  animation: rapids-shows 0.8s ease-out;
+}
+
+@keyframes rapids-shows {
+  from {
+    opacity: 0;
+  }
+}
+
+.rapids-sky {
+  fill: #dcebf3;
+}
+
+.rapids-moon,
+.rapids-window {
+  fill: #ffe08a;
+}
+
+.rapids-mountain {
+  fill: #b9c3d8;
+}
+
+.rapids-snow,
+.rapids-stream {
+  stroke: none;
+}
+
+.rapids-snow {
+  fill: #fff;
+}
+
+.rapids-field {
+  fill: #d5e2a8;
+}
+
+.rapids-stream {
+  fill: #a6d2e6;
+}
+
+.rapids-house {
+  fill: #f3e1bd;
+}
+
+.rapids-roof {
+  fill: #cf8259;
+}
+
+.rapids-landscape .rapids-pole {
+  stroke-width: 3;
+}
+
+.rapids-trail {
+  animation: rapids-shows 0.5s ease-out var(--waits) backwards;
+}
+
+/* The accusation falls off. */
+.rapids-accused {
+  transform: translate(0, 290%) rotate(100deg);
+  animation: rapids-falls 1.5s ease-in 0.6s backwards;
+}
+
+@keyframes rapids-falls {
+  0% {
+    transform: none;
+  }
+
+  45% {
+    transform: rotate(35deg);
+  }
+}
+
+.rapids-pool {
+  fill: #a6d2e6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rapids-creature,
+  .rapids-splash,
+  .rapids-turns .adventure-guest > *,
+  .rapids-landscape,
+  .rapids-trail,
+  .rapids-accused {
+    animation: none;
+  }
+}

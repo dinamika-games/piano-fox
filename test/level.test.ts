@@ -193,6 +193,6 @@ describe("what the fox says", () => {
     expect(lineOf(reached(NAMES, three), "piano", "2026-12-30")).toBe(says.done);
     expect(lineOf(reached(NAMES), "keys", TODAY, { from: "concert", isDone: true, before: {} })).toBe(says.done);
     expect(lineOf(reached(NAMES), "piano", TODAY)).toBe(says.go);
-    expect(lineOf(reached(["listen", "beat"]), "claps", TODAY)).toBe(LEVEL_TEXTS.needsPiano);
+    expect(lineOf(reached(["listen", "beat"]), "claps", TODAY)).toBe(says.done);
   });
 });

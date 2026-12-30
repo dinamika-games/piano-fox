@@ -9,18 +9,14 @@ import { addTo } from "../dom.ts";
 import { isBlack, layKeys } from "./pianokeys.ts";
 import "./screenkeys.css";
 
-/** More white ones would be too narrow for the finger of a child. */
-const MOST = 15;
-
-/** From the lowest to the highest of these, with white keys at both ends; `undefined`: they would be too many. */
+/** From the lowest to the highest of these, with white keys at both ends; `undefined`: there are none. How wide they get: `planHelp`. */
 export function tappedRange(wanted: readonly number[]): { from: number; to: number } | undefined {
   if (wanted.length === 0) return undefined;
   const [low, high] = [Math.min(...wanted), Math.max(...wanted)];
-  const range = { from: isBlack(low) ? low - 1 : low, to: isBlack(high) ? high + 1 : high };
-  return layKeys(range.from, range.to).whites > MOST ? undefined : range;
+  return { from: isBlack(low) ? low - 1 : low, to: isBlack(high) ? high + 1 : high };
 }
 
-/** `undefined`: they would be too many. */
+/** `undefined`: there are none. */
 export function createScreenKeys(wanted: readonly number[], keys: Keys): HTMLElement | undefined {
   const range = tappedRange(wanted);
   if (range === undefined) return undefined;

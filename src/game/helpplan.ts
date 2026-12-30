@@ -31,11 +31,15 @@ export interface HelpOptions {
 
 /** In CSS pixels. A finger needs 44, and black keys take the upper half of the white ones. */
 export const LEAST_TAPPED = 52;
+/** Only where the notes of both hands would get very small otherwise: `stageplan.ts`. */
+export const LOWEST_TAPPED = 44;
 const LARGEST_KEYS = 128;
 /** The keys to look at may be smaller, and then need less room. */
 const LEAST_SHOWN = 34;
 const WIDEST_KEY = 96;
 const WIDEST_SHOWN = 46;
+/** So wide a white key to be tapped shall be if there is room, as `button` in style.css. */
+const FINGER = 44;
 /** The keys stand in the middle, the rest is for the hands and the friends of the concert. */
 const MIDDLE = 0.66;
 /** How high the whole piano is, as a part of the help, and from it to the large keys. */
@@ -55,12 +59,15 @@ export function planHelp({ width, height, ground, keys, piano, hands }: HelpOpti
   const room = Math.max(0, (isNarrow ? UPRIGHT : USUAL) * ground);
   const plan: HelpPlan = { height: 0 };
 
+  /** The keys of both hands need the sides as well, and the hands go behind the button. */
+  const isWide = keys?.tapped === true && keys.whites * FINGER > MIDDLE * width;
   const high = Math.min(PIANO.largest, Math.max(PIANO.least, Math.round(PIANO.share * room)));
-  const least = keys?.tapped ? LEAST_TAPPED : LEAST_SHOWN;
+  const least = keys?.tapped ? (ground >= LOWEST_TAPPED ? Math.min(LEAST_TAPPED, ground) : LEAST_TAPPED) : LEAST_SHOWN;
   const hasBoth = piano && keys !== undefined && room >= least + GAP + high;
   if (keys !== undefined && (keys.tapped || hasBoth || (!piano && room >= least))) {
     const tall = Math.min(LARGEST_KEYS, Math.max(least, room - (hasBoth ? high + GAP : 0)));
-    const wide = Math.min(MIDDLE * width, keys.whites * (keys.tapped ? WIDEST_KEY : Math.min(WIDEST_SHOWN, 0.62 * tall)));
+    const most = isWide ? Math.min(width, keys.whites * FINGER) : MIDDLE * width;
+    const wide = Math.min(most, keys.whites * (keys.tapped ? WIDEST_KEY : Math.min(WIDEST_SHOWN, 0.62 * tall)));
     plan.keys = { x: (width - wide) / 2, y: height - tall, width: wide, height: tall };
     plan.height = tall;
   }
@@ -74,7 +81,7 @@ export function planHelp({ width, height, ground, keys, piano, hands }: HelpOpti
     plan.piano = { x: 0, y: height - tall - 1, width, height: tall };
     plan.height = tall + 1;
   }
-  if (hands) {
+  if (hands && !(isWide && plan.keys !== undefined && plan.keys.width > MIDDLE * width + 1)) {
     const side = ((1 - MIDDLE) / 2) * width - 12;
     const tall = Math.min(HAND.largest, room, (side / HAND.width) * HAND.height);
     if (tall >= HAND.least) {

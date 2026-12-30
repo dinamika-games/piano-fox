@@ -1,0 +1,42 @@
+%abc-2.1
+X:410
+T:The Can-Can
+T:Galop infernal
+T:Orphée aux enfers
+C:Jacques Offenbach (1819-1880)
+O:France
+B:Jacques Offenbach, Orphée aux enfers, opéra-féerie en 4 actes, for voices and piano (Paris: Heugel,
++:no year on the pages we saw, 1874 according to the library), No. 28, Menuet et galop infernal, pp. 289-290
+F:https://archive.org/details/orpheauxenfers00offe/page/n304
+S:Both pages were looked at as scans on 2026-12-30, and ours was compared tone by tone with the upper
++:voice of the choir, from "Choeur général" to the first ending. It is in D major there; ours is in G
++:major, a fifth lower. One tone differs: the lowest one of the eighth bar is not in the right hand,
++:from which it is too far to the next one, but in the left hand, an octave lower.
++:The piano score of Bote and Bock in Berlin (plate 10779, pp. 124-125) has the same melody.
+N:Only the main theme of the long galop. The left hand is ours: one bass note, one chord.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 4
+%%piano-fox:level 10
+%%piano-fox:slow-tempo 72
+M:2/4
+L:1/4
+Q:1/4=126
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:G
+% Off we go
+[V:RH] !1!D | !1!G2                 | !2!A/!4!c/!3!B/!2!A/  | !5!d
+[V:LH] z    | !5!G,, [!3!B,,!1!D,]  | !4!A,, [!2!C,!1!D,]   | !5!G,,
+% Down
+[V:RH] !3!D | !3!D/!4!E/!1!B,/!2!C/ | !1!A,
+[V:LH] z    | !5!G,, [!3!B,,!1!D,]  | !4!A,,
+% The left hand helps on the way down
+[V:RH] !2!A | !3!A/!5!c/!4!B/!3!A/ | !2!G/!2!G/!1!F/!2!E/  | z/ !4!c/!3!B/!2!A/  | !1!G2                |
+[V:LH] z    | !4!A,, [!2!C,!1!D,]  | !5!G,, [!3!B,,!1!D,] | !1!D, [!4!A,,!2!C,] | !5!G,, [!3!B,,!1!D,] |
+% Once more
+[V:RH] !2!A/!4!c/!3!B/!2!A/ | !5!d !3!D            | !3!D/!4!E/!1!B,/!2!C/ | !1!A,
+[V:LH] !4!A,, [!2!C,!1!D,]  | !5!G,, [!3!B,,!1!D,] | !5!G,, [!3!B,,!1!D,]  | !4!A,,
+% And home
+[V:RH] !2!A | !2!A/!4!c/!3!B/!2!A/ | !1!G/!5!d/!2!A/!3!B/ | !1!G        |]
+[V:LH] z    | !4!A,, [!2!C,!1!D,]  | !5!G,, [!2!C,!1!D,]  | [!5!G,,!3!B,,!1!D,] |]

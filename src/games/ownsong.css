@@ -1,0 +1,105 @@
+/* "The fox's own song", see `ownsong.ts`. */
+
+/* The bars of the child are still empty, and must not look like silence. The question of the fox has no rests. */
+.ownsong-empty .game-sheet .abcjs-rest {
+  visibility: hidden;
+}
+
+/* The child says that it is done. The button for the pause keeps its place. */
+.game-buttons .ownsong-ready {
+  order: 1;
+  display: grid;
+  place-items: center;
+  min-width: 3.5rem;
+  color: #fffdf6;
+  background: #4a3222;
+}
+
+.game-buttons .ownsong-ready[hidden] {
+  display: none;
+}
+
+.ownsong-ready .icon {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+/* The same words stand on the card. */
+.ownsong-choosing :is(.game-message, .game-keys, .game-buttons) {
+  visibility: hidden;
+}
+
+/* As the cards of all games, `.game-card`. */
+.ownsong-card {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  align-content: safe center;
+  justify-items: center;
+  gap: 0.75rem;
+  text-align: center;
+  overflow-y: auto;
+  padding: calc(var(--safe-top) + 0.5rem) calc(var(--safe-right) + 0.75rem) calc(var(--safe-bottom) + 0.5rem) calc(var(--safe-left) + 0.75rem);
+  background: rgb(255 250 236 / 0.85);
+}
+
+.ownsong-card[hidden] {
+  display: none;
+}
+
+.ownsong-card h2 {
+  margin: 0;
+  padding: 0.25rem 1rem;
+  border-radius: 0.75rem;
+  background: #fffdf6;
+}
+
+.ownsong-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  /* At most seven in a row, so that all fourteen are two rows on a phone. */
+  max-width: calc(7 * var(--choice) + 6 * 0.6rem);
+  --choice: clamp(5.5rem, 11.5cqw, 9rem);
+}
+
+.ownsong-choices button {
+  display: grid;
+  place-items: center;
+  width: var(--choice);
+  min-width: 0;
+  height: calc(0.8 * var(--choice));
+  min-height: 0;
+  padding: 0.4rem;
+  border-radius: 1rem;
+  border-color: #4a3222;
+  color: #4a3222;
+  background: #fffdf6;
+}
+
+.ownsong-choices .ownsong-older {
+  position: relative;
+}
+
+.ownsong-choices .ownsong-heart .icon {
+  position: absolute;
+  inset-inline-end: -0.3rem;
+  top: -0.3rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #4a3222;
+  fill: #d2493c;
+}
+
+.ownsong-choices .icon {
+  height: 3.2rem;
+  width: 3.2rem;
+}
+
+/* What one mostly wants. */
+.ownsong-choices .ownsong-new {
+  color: #fffdf6;
+  background: #4a3222;
+}

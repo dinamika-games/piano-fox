@@ -37,6 +37,18 @@ const untouched = new Set<string>();
 /** Only to try whether anything can be stored. */
 const TRIAL_KEY = "piano-fox-trial";
 
+/** What would be lost if this page is loaded anew, for `bringBack`; `undefined`: nothing, as the browser has stored all. */
+export function takeAlong(): object | undefined {
+  return memory.size === 0 && untouched.size === 0 ? undefined : { memory: [...memory], untouched: [...untouched] };
+}
+
+/** On the page which was loaded anew, before anything is read. Then all is as it was before. */
+export function bringBack(taken: unknown): void {
+  const { memory: kept, untouched: names } = (taken ?? {}) as { memory?: [string, string][]; untouched?: string[] };
+  for (const [key, value] of kept ?? []) memory.set(key, value);
+  for (const key of names ?? []) untouched.add(key);
+}
+
 export interface GameStorage extends DeviceStorage {
   /** Whether the browser stores all we gave it, and would store more. */
   readonly isKept: boolean;

@@ -10,7 +10,7 @@ import { GamePiano, type Playing } from "./sound/piano.ts";
 import { computedPiano, loadPianoSound, type PianoSound } from "./sound/pianofile.ts";
 import { startWithTap } from "./sound/start.ts";
 import { HIGHEST_SOUNDED, isSounded, LOWEST_SOUNDED, type Strike, strikesOf } from "./sound/strike.ts";
-import { fill, keyName, SOUNDS_TEXTS as TEXTS } from "./texts.ts";
+import { fill, keyName, SOUNDS_TEXTS as TEXTS } from "./developertexts.ts";
 import "./style.css";
 
 const app = document.querySelector<HTMLElement>("#app")!;

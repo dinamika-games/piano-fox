@@ -3,7 +3,7 @@ import type { ClapFeatures } from "../src/hearing/clapfeatures.ts";
 import type { SoundHeard } from "../src/hearing/clapfinder.ts";
 import { loadClaps, saveClaps } from "../src/hearing/clapstore.ts";
 import { type DeviceStorage, gameStorage, loadPiano, savePiano } from "../src/hearing/pianostore.ts";
-import { type DownloadProgress, readAll } from "../src/hearing/runtime.ts";
+import { type DownloadProgress, readAll } from "../src/hearing/download.ts";
 import { ASKED_KEYS, type KeyProblem, type PianoTuning } from "../src/hearing/tuning.ts";
 import { type Choice, HelloFlow, NOBODY, NOBODY_FOR_LONG, type Scene, type What } from "../src/hello/flow.ts";
 import { KEYS_SHOWN, middleOf, planPiano } from "../src/hello/helloplan.ts";

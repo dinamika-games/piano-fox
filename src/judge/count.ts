@@ -5,7 +5,7 @@
 // further from the beat at 80 beats a minute than at 120 or 150. So below 80 we count what lies
 // between the beats, too. The limit is ours, taken from the slowest tempo of that study.
 
-import type { Passage } from "./passage.ts";
+import { isMixed, type Passage } from "./passage.ts";
 
 /** In beats per minute: below this, the eighths are counted. */
 export const SLOW = 80;
@@ -26,12 +26,23 @@ export class Count {
   readonly parts: 1 | 2 | 3;
   readonly beatsPerBar: number;
   private readonly upbeat: number;
+  /** Among keys, what is clapped, in beats. */
+  private readonly claps: readonly number[];
 
   /** For one try: when help makes it slower, or takes that away again, the next try has another one. */
-  constructor({ beatsPerBar, upbeat, partsPerBeat = 2 }: Pick<Passage, "beatsPerBar" | "upbeat" | "partsPerBeat">, perMinute: number) {
+  constructor({ beatsPerBar, upbeat, partsPerBeat = 2, notes = [] }: Pick<Passage, "beatsPerBar" | "upbeat" | "partsPerBeat"> & Partial<Pick<Passage, "notes">>, perMinute: number) {
     this.parts = perMinute < SLOW - NEAR ? partsPerBeat : 1;
     this.beatsPerBar = beatsPerBar;
     this.upbeat = upbeat;
+    this.claps = isMixed(notes) ? notes.filter(({ keys }) => keys === "clap").map(({ start }) => start) : [];
+  }
+
+  /**
+   * Among keys, nothing ticks where a clap is due: only by its moment, the microphone could not tell it from the tick, and the clap is the tick
+   * there.
+   */
+  isSilentAt(beat: number): boolean {
+    return this.claps.some((clap) => Math.abs(clap - beat) < NEAR);
   }
 
   /** The last tick at or before this beat, and which part of the way to the next one has passed, from 0 on and below 1. */

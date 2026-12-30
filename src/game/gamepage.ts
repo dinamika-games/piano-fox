@@ -7,15 +7,20 @@ import { PageClock } from "../input/clock.ts";
 import { Keys } from "../input/keys.ts";
 import { attachKeys } from "../input/pagekeys.ts";
 import { mayUseMidi, MidiKeys } from "../input/midi.ts";
+import { CLAP_CERTAINTY } from "../hearing/clapfinder.ts";
 import { loadMidi } from "../input/midistore.ts";
 import type { Mode, Played } from "../input/played.ts";
 import type { Beat } from "../judge/beat.ts";
-import type { Passage } from "../judge/passage.ts";
+import { loudnessIn, type Passage } from "../judge/passage.ts";
 import { Timekeeper } from "../judge/timekeeper.ts";
 import type { Hand } from "../music/abc.ts";
 import type { BandNote } from "../music/band.ts";
+import { hasClaps } from "../music/song.ts";
 import { keepScreenOnWhileUsed } from "../screen.ts";
 import { askToTurn, mayAskToTurn } from "../turning.ts";
+import { Accompanist } from "../sound/accompanist.ts";
+import { ALONG, isBandOn, setBandOn } from "../sound/bandsetting.ts";
+import { playKnocks } from "../sound/knock.ts";
 import { startSound } from "../sound/start.ts";
 import type { Strike } from "../sound/strike.ts";
 import { fill, GAME_TEXTS as TEXTS, HELP_TEXTS, HIDE_TEXTS, TROUBLE_OFFER_TEXTS, TROUBLE_TEXTS, VOICE_TEXTS } from "../texts.ts";
@@ -68,8 +73,6 @@ export interface GameOptions extends Keeping {
 
 /** What each game may show. */
 const USUAL_MOVEMENTS = ["stand", "breathe", "jump", "stumble", "cheer"];
-/** Until the woodpecker has a sound of its own, it knocks on this key. */
-const KNOCK_KEY = 67;
 /**
  * In milliseconds, between two pictures: about 30 a second. On a phone with 90, the browser alone would need a good part of the
  * processor for them, and that belongs to the hearing (docs/GAMES.md). The fox has only 15 to 24 pictures a second anyway.
@@ -88,18 +91,26 @@ const CARD_WAITS = 100;
 export function openGame(parent: HTMLElement, options: GameOptions): { element: HTMLElement; close(): void } {
   const { game: kind, rules: choice, fingers, coat, child, kept = {}, onAgain, onWay, closes = false, onClose } = options;
   const isClapped = choice.kind === "clapping" || choice.kind === "woodpecker";
+  /** Only in "The mill": the rests are clapped between the keys, by the same child or by somebody beside it. */
+  const isMixed = choice.kind === "song" && hasClaps(choice.song);
   /** Nobody is judged, so the microphone stays off. */
   const isListened = choice.kind === "listen";
   const own = "song" in choice ? choice.song : undefined;
+  if ("own" in choice) choice.own.open(options.songs);
+  if (choice.kind === "reading" && "drawn" in choice) choice.drawn.pace?.open(options.paces);
   const rules = rulesOf(choice, kept.rules);
   const song = own ?? ("song" in rules.next ? rules.next.song : undefined);
-  const rhythm: Hand | undefined = isClapped && song !== undefined ? ((choice as { hand?: Hand }).hand ?? song.written.hands[0].hand) : undefined;
-  const watcher = choice.kind === "song" || choice.kind === "concert" ? new PerformanceWatcher(choice.kind, choice.song, kept.watched) : undefined;
+  /** What is clapped stands on one line; only in *Fox detective*, it is compared with the tones, so they are there. */
+  const rhythm: Hand | undefined = isClapped && song !== undefined && !("cases" in choice) ? ((choice as { hand?: Hand }).hand ?? song.written.hands[0].hand) : undefined;
+  // NOTE: A tune with claps is not the whole song, so it brings no star.
+  const watcher = (choice.kind === "song" && !isMixed) || choice.kind === "concert" ? new PerformanceWatcher(choice.kind, choice.song, kept.watched) : undefined;
   const clock = new PageClock();
   const keeper = new Timekeeper(kept.time);
   const onKept = keeperOf({ rules, time: keeper, watcher, phrases: song?.phrases.length, progress: kept.progress }, options);
   let sound: GameSound | undefined;
   let frame: Frame | undefined;
+  /** Plays along with the child: only in the concert, and only without the microphone, which would take it for the child. */
+  let band: Accompanist | undefined;
   /** The phone is held upright, but the notes need its long side. */
   let isTurned = false;
   /** It was only that which paused the game. */
@@ -117,23 +128,25 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   let nextPicture = 0;
 
   // Only without the microphone: who sits at a piano needs them not. For the ear, they show which key it is, as no note does.
-  const asked = isClapped || isListened ? [] : "drawn" in choice ? choice.drawn.tones : (song?.phrases.flatMap(({ notes }) => notes.map(({ key }) => key)) ?? []);
+  const asked = isClapped || isListened ? [] : "drawn" in choice ? choice.drawn.tones : "snowed" in choice ? choice.snowed.keys : "echoes" in choice ? choice.echoes.keys : "unknown" in choice ? choice.unknown.keys : "own" in choice ? choice.tones : ("pieces" in choice ? choice.pieces : song === undefined ? [] : [song]).flatMap(({ phrases }) => phrases.flatMap(({ notes }) => notes.map(({ key }) => key)));
   const helps = helpFor(choice.kind, song, fingers);
 
   const speaker = createSpeaker(() => sound?.context, { rests: VOICE_RESTS, always: [HIDE_TEXTS.empty], waits: VOICE_WAITS, onSpeak: (spoken) => sound?.air.addVoice(spoken) });
   loadVoice(filesForGame(choice.kind), true);
 
   const stage = new Stage(parent, {
-    song, fingers, rhythm,
+    song: kind.withoutNotes === true ? undefined : song, fingers, rhythm,
     help: { ...helps, keys: asked },
     track: kind.track,
     room: kind.room,
     upright: kind.upright,
-    whole: choice.kind === "concert" || isListened,
+    keepsGround: kind.keepsGround,
+    whole: choice.kind === "concert" || isListened || choice.kind === "free",
     moment: () => frame?.moment() ?? { now: clock.now(), isWaiting: false, secondsPerBeat: 0.75 },
     pulse: () => sound?.air.pulse,
     foxHeight: kind.foxHeight,
     again: () => frame?.again(),
+    choose: (witness, takes) => frame?.choose(witness, takes),
     sayAgain: () => frame?.sayAgain(),
     press(key, { pointerId, timeStamp }) {
       if (!isPlaying()) return;
@@ -165,7 +178,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     if (sound === undefined || isListened || frame === undefined) return false;
     const { status } = frame;
     if (status.is === "late" || (status.is === "playing" && status.part.do === "hear")) return false;
-    return (isEar && !sound.listens) || !sound.air.isSounding;
+    return ((isEar || choice.kind === "free") && !sound.listens) || !sound.air.isSounding;
   }
   const card = addTo(stage.element, "div", "", "game-card");
   card.setAttribute("role", "dialog");
@@ -229,6 +242,25 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       again.addEventListener("click", () => speaker.again());
     }
     row.append(createVoiceSwitch(() => speaker.stop()));
+    if (band !== undefined) row.append(createBandSwitch(band));
+  }
+
+  /** It shows how it is now, as that of the voice. After the pause, the try begins anew, with the band or without it. */
+  function createBandSwitch(one: Accompanist): HTMLButtonElement {
+    const button = document.createElement("button");
+    button.className = "band-switch";
+    const show = () => {
+      button.innerHTML = ICONS[one.isOn ? "band" : "noBand"];
+      addTo(button, "span", one.isOn ? TEXTS.band.on : TEXTS.band.off);
+      button.setAttribute("aria-pressed", String(one.isOn));
+    };
+    button.addEventListener("click", () => {
+      one.isOn = !one.isOn;
+      setBandOn(gameStorage(), one.isOn);
+      show();
+    });
+    show();
+    return button;
   }
 
   /** What was won in this game is lost then, so nobody should do it by a slip. */
@@ -252,7 +284,10 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     frame?.add(played);
   }
   const keys = new Keys((timeStamp) => clock.secondsAt(timeStamp), { onPlayed: hear, onChange() {} });
+  keys.reach(asked);
   const isEar = choice.kind === "ear";
+  /** Also at a piano: without notes, nothing else shows which key is meant. */
+  const needsKeys = isEar && song === undefined;
   const screenKeys = asked.length === 0 ? undefined : createScreenKeys(asked, keys);
   const isPianoGone = () => midi !== undefined && midi.keys?.names.includes(midi.name) !== true;
   const isPlaying = () => frame?.status.is === "playing" || frame?.status.is === "between";
@@ -268,7 +303,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   // For clapping, the whole screen is the place to tap; only not its words, which are said again.
   stage.element.addEventListener("pointerdown", (event) => {
     if ((event.target as Element).closest(".words") !== null) return;
-    if (!isClapped || !isPlaying() || (event.target as Element).closest("button") !== null) return;
+    if (!(isClapped || isMixed) || !isPlaying() || (event.target as Element).closest("button, .screen-keys") !== null) return;
     keys.fingerDown(event.pointerId, "clap", event.timeStamp);
     keys.fingerUp(event.pointerId);
   }, { signal });
@@ -322,15 +357,33 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   }
 
   /** What the game itself plays: tones, or knocks. */
-  function play({ notes }: Passage, beat: Beat, band: readonly BandNote[] = []) {
-    const { piano } = sound as GameSound;
-    const strikes = notes.flatMap(({ keys, start, length }): Strike[] => {
-      const seconds = start * beat.length;
-      if (keys === "clap") return [{ key: KNOCK_KEY, seconds, length: Math.min(0.2, (length * beat.length) / 2) }];
-      return keys.map((key) => ({ key, seconds, length: length * beat.length }));
+  function play({ notes, knocks: others = [] }: Passage, beat: Beat, band: readonly BandNote[] = []) {
+    const { piano, context } = sound as GameSound;
+    // Claps have no pitch: the woodpecker knocks them.
+    if (notes.length > 0 && notes.every(({ keys }) => keys === "clap")) return playKnocks(context, notes.map(({ start }) => beat.secondsAt(start)));
+    const knocks = [...others, ...notes.filter(({ keys }) => keys === "clap").map(({ start }) => start)];
+    /** In seconds from the beginning. */
+    const after = (at: number) => beat.secondsAt(at) - beat.start;
+    const strikes = notes.flatMap((note): Strike[] => {
+      const { keys, start, length } = note;
+      const seconds = after(start);
+      if (keys === "clap") return [];
+      return keys.map((key) => ({ key, seconds, length: after(start + length) - seconds, loudness: loudnessIn(note, key) }));
     });
-    const others = band.map(({ key, start, length }): Strike => ({ key, seconds: start * beat.length, length: length * beat.length }));
-    return piano.play([...strikes, ...others], beat.start);
+    const accompaniment = band.map(({ key, start, length, loudness }): Strike => ({ key, seconds: after(start), length: after(start + length) - after(start), loudness }));
+    const tones = piano.play([...strikes, ...accompaniment], beat.start);
+    if (knocks.length === 0) return tones;
+    const knocked = playKnocks(context, knocks.map((at) => tones.start + after(at)));
+    return {
+      start: tones.start,
+      get end() {
+        return Math.max(tones.end, knocked.end);
+      },
+      stop() {
+        tones.stop();
+        knocked.stop();
+      },
+    };
   }
 
   function onStatus(status: Status): void {
@@ -382,6 +435,8 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   function draw(): void {
     isDrawing = false;
     if (!isDrawn()) return;
+    // The game went on to other notes, and those do not fit any more, as in "The fox's own song".
+    if (stage.plan?.turn === true && !isTurned) return fit();
     // During a call, the browser holds the sound.
     if (sound?.context.state !== "running") return frame?.pause();
     const isOnlyHeard = frame?.status.is === "playing" && frame.status.part.do === "hear";
@@ -413,7 +468,9 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
           onUnclear(seconds) {
             screen.used();
             corner?.addUnclear(seconds);
-            frame?.addUnclear(seconds);
+            // Where claps are expected between keys, each sound which is no tone may be one: docs/JUDGE.md.
+            if (isMixed) frame?.add({ what: "clap", seconds, certainty: CLAP_CERTAINTY, source: "microphone" });
+            else frame?.addUnclear(seconds);
           },
           onLost: (from, to) => frame?.addLost(from, to),
           onHeardUntil: (seconds) => frame?.setHeardUntil(seconds),
@@ -457,16 +514,21 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
       midi = { name: stored.name, keys: own };
     }
     stage.isByMidi = midi !== undefined;
-    stage.showKeys((opened.listens || midi !== undefined) && !isEar ? undefined : screenKeys);
+    stage.showKeys((opened.listens || midi !== undefined) && !needsKeys ? undefined : screenKeys);
     corner = new HeardCorner({ by: opened.listens ? "microphone" : midi !== undefined ? "keys" : isClapped ? "claps" : "keys", now: () => clock.now(), listens: listensNow });
     stage.heard.replaceChildren(corner.element);
     clock.follow(opened.context);
+    if (choice.kind === "concert" && !opened.listens) {
+      band = new Accompanist((notes, seconds, beat) => opened.piano.play(notes.map(({ key, length, loudness = 1 }) => ({ key, seconds: 0, length: length * beat, loudness: ALONG * loudness })), seconds));
+      band.isOn = isBandOn(gameStorage());
+    }
     frame = new Frame({
       rules, keeper,
       air: opened.air,
       games: [stage, help, game, corner, ...(watcher === undefined ? [] : [watcher])],
       now: () => clock.now(),
       sound: play,
+      along: band && { band, soundsKeys: midi === undefined },
       voice: {
         get isBusy() {
           return speaker.isBusy;
@@ -490,7 +552,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   function offerStart(): void {
     // NOTE: Most often the tap which opened the game has already allowed the sound.
     if (sound?.context.state === "running") return begin();
-    show(TEXTS.start.slice(2), "", [[TEXTS.start, () => sound === undefined ? undefined : void startSound(sound.context).then(begin, () => {})]]);
+    show(TEXTS.begin, "", [[TEXTS.start, () => sound === undefined ? undefined : void startSound(sound.context).then(begin, () => {})]]);
   }
 
   function begin(): void {
@@ -511,6 +573,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     midi = undefined;
     isGoneShown = false;
     frame = undefined;
+    band = undefined;
   }
 
   /** "Hello, piano!" or "Hello, hands!" once more, and then back to the same place. */

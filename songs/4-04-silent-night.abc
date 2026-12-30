@@ -1,0 +1,45 @@
+%abc-2.1
+X:404
+T:Silent Night
+T:Stille Nacht, heilige Nacht
+T:Douce nuit, sainte nuit
+C:Franz Xaver Gruber (1787-1863)
+O:Austria
+B:Ludwig Erk and Max Friedlaender (eds.), Deutscher Liederschatz, volume 1 (Leipzig: C. F. Peters,
++:no year on the pages we saw, 1890 according to the library), p. 222, "Die heilige Nacht"
+F:https://archive.org/details/deutscherlieders00erkl_0/page/n231
+S:The page was looked at as a scan on 2026-12-30, and ours was compared with it tone by tone. It is
++:in B flat major and 6/8 there. Ours is in G major, and in 3/4: each bar became two, and each note
++:is written twice as long. We left out the short neighbour tone in "alles schläft" and in "einsam
++:wacht", so each has the same tone twice, as it is often sung. In the last line but one, we end
++:"Ruh" with a full bar. All the other tones and lengths are the same.
+N:The left hand is ours: open fifths on G, D and C.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 4
+%%piano-fox:level 4
+%%piano-fox:slow-tempo 60
+M:3/4
+L:1/4
+Q:1/4=88
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:G
+% Stille Nacht, heilige Nacht!
+[V:RH] !3!D3/2 !4!E/ !3!D | !1!B,3         | !3!D3/2 !4!E/ !3!D | !1!B,3         |
+[V:LH] [!5!G,,!1!D,]3     | [!5!G,,!1!D,]3 | [!5!G,,!1!D,]3     | [!5!G,,!1!D,]3 |
+% Alles schläft, einsam wacht
+[V:RH] !5!A2 !5!A        | !3!F3         | !4!G2 !4!G     | !1!D3          |
+[V:LH] [!5!D,!1!A,]3     | [!5!D,!1!A,]3 | [!5!G,,!1!D,]3 | [!5!G,,!1!D,]3 |
+% nur das traute, hochheilige Paar.
+[V:RH] !3!E2 !3!E    | !5!G3/2 !4!F/ !3!E | !2!D3/2 !3!E/ !2!D | !1!B,3         |
+[V:LH] [!5!C,!1!G,]3 | [!5!C,!1!G,]3      | [!5!G,,!1!D,]3     | [!5!G,,!1!D,]3 |
+% Holder Knabe im lockigen Haar,
+[V:RH] !3!E2 !3!E    | !5!G3/2 !4!F/ !3!E | !2!D3/2 !3!E/ !2!D | !1!B,3         |
+[V:LH] [!5!C,!1!G,]3 | [!5!C,!1!G,]3      | [!5!G,,!1!D,]3     | [!5!G,,!1!D,]3 |
+% schlaf in himmlischer Ruh,
+[V:RH] !3!A2 !3!A    | !5!c3/2 !3!A/ !1!F | !2!G3          | !4!B3          |
+[V:LH] [!5!D,!1!A,]3 | [!5!D,!1!A,]3      | [!5!G,,!1!D,]3 | [!5!G,,!1!D,]3 |
+% schlaf in himmlischer Ruh.
+[V:RH] !5!G3/2 !2!D/ !1!B, | !5!D3/2 !4!C/ !2!A, | !1!G,3-         | G,3         |]
+[V:LH] [!5!G,,!1!D,]3      | !1!D,3              | [!5!G,,!1!D,]3- | [G,,D,]3    |]

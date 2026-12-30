@@ -34,7 +34,7 @@ judge.setTime(clock.now(), heardUntil) // many times a second
 ```
 
 * **`heardUntil`** is the last `Evidence.onComplete`; for claps, `report.seconds - CLAP_DELAY`; `undefined` if the microphone is off. While it is on, the rules wait for it, however late it is: nothing is "missing" which was only not heard yet. If the microphone fails, somebody else has to notice, and say `undefined`. If it is more than a second behind, `Frame` gives up the try and waits (status `"late"`).
-* **The concert** is one `InTime` over several phrases, so that the beat goes on. `Expected.phrase` tells where to go back to. All phrases have one tempo; a song which changes it needs more of `Beat`.
+* **The concert** is one `InTime` over several phrases, so that the beat goes on. `Expected.phrase` tells where to go back to. All its phrases have one tempo: where a song changes it (5-06), the concert counts in again. Only when it is played to the child does the beat go through all tempos, by the `changes` of `Beat`.
 * **All times are those of the strike**, on the clock of `Played`.
 
 ## The time
@@ -66,7 +66,7 @@ An answer comes about 0.3 s after the strike, and the beat has gone on meanwhile
 * **Leaps** of the time give the same as small steps.
 
 **Which note a strike belongs to:** the next one which was not answered, unless it is closer to the one after it, or comes too early. Then we wait until we know what followed (until the next note can no longer come in time, or this one), and `assign.ts` takes the reading with the fewest mistakes. So one note missing or too many is one mistake, and shifts nothing. With notes further apart than twice the tolerance, only a clap which is too early waits.
-For a rhythm, what comes more than half a beat before a note, or before half-way from the last one, is "too many", and the note stays open. For a song, the right key is then "too early" and another one "wrong". Before the first note, nothing counts until half a beat before it, so one may clap along with the count-in.
+For a rhythm, what comes more than half a beat before a note, or before half-way from the last one, is "too many", and the note stays open. For a song, the right key is then "too early" and another one "wrong". Before the first note, nothing counts until half a beat before it, so one may clap along with the count-in. If a rhythm begins with a rest, that rest counts as well, from its beginning on (less the tolerance).
 
 "Not sure" is told in time only if the note is over and something unclear was heard near it. It is no mistake, but the note stays open, so the try is not won. A song stops there as well, unless `stopsAt` lets it go on: `verdict.doubt` tells why we are not sure (`doubt.ts`), and whether something sounded when the note was due (`inTime`). "Missing" only means that nothing was heard; if sound was lost at that moment, it is "not sure" instead. What becomes of both: [REPETITION.md](REPETITION.md#when-we-are-not-sure).
 
@@ -89,6 +89,40 @@ With `waits`, the beat of a song waits for a tone which is late, and goes on fro
 | Rhythms, the concert, tries with help | The beat does not wait. The first are about the beat, the second about playing through |
 
 `Timekeeper` learns only from what came before the first `"hesitated"`: afterwards the beat follows the child, and any delay would look like the one we assume.
+
+## Alone with the beat
+
+In the fog of *The raft*, the child neither hears nor sees the beat (`aloneFrom` of `InTime`, only for a rhythm). Nobody keeps a tempo exactly then: children of kindergarten age tapped 20% faster (Šerbetar et al., 2024). By the silent beat, a child only 8% faster would be half a beat off after six claps, though it claps evenly.
+
+* **The beat goes with the child:** after each clap in time, it moves by 85% of what the clap was early or late. Not by all, as a single clap wavers.
+* **Only so far:** at most by a quarter of a beat for each beat since it fell silent. So a tempo which is far off is told, and clapping anything is not enough.
+* **A clap which was not in time** moves nothing.
+* At each such clap there is the news "beat" again, with `countIn: 0`.
+* `verdict.strike` is not given there, as with "hesitated": this beat says nothing about the delay of the device.
+
+How many of 300 rides were called wrong, at 75 beats a minute, with a tolerance of 0.375 beats, 4 beats with the tick and then 4 or 8 alone. The claps were spread by 65 ms, as those of first graders (made-up claps, not children):
+
+| Tempo when alone | 4 alone | 8 alone | 4 alone, by the silent beat | 8 alone, by the silent beat |
+|---|---|---|---|---|
+| As before | 0% | 0% | 0% | 0% |
+| 8% faster | 0% | 3% | 29% | 100% |
+| 14% faster | 5% | 16% | 99% | 100% |
+| 20% faster | 33% | 61% | 100% | 100% |
+| 30% faster | 97% | 100% | 100% | 100% |
+
+Slower gives about the same.
+
+## Keys and claps in one passage
+
+Only in *The mill*: a passage in which some `Expected.keys` are "clap" and others are not (`isMixed`). It follows the rules of a song, and each note asks only for what is due there. Nothing of this changes a song or a rhythm.
+
+* **At a rest, any sound which is no tone is a clap.** The page tells what `Evidence` calls unclear as a clap with just enough certainty (`gamepage.ts`). Why, and how well that works: [GAMES.md](GAMES.md#the-mill).
+* **A clear key at a rest** is no clap. If no clap comes, it is "missing". An unlikely one from the microphone may have been a clap, so it is "not sure".
+* **A sound before a rest** may be anything, so by the microphone it is never "too early". If nothing follows, it is "not sure". A tap or the space bar can be too early.
+* **A clap where a key is due** is no mistake: two may play, and one of them is wrong only for itself.
+* **The beat waits for a late clap**, but not for one which was left out: once the next key was struck, the clap is missing.
+* **It does not tick where a clap is due** (`Count.isSilentAt`), as what sounds at the moment of a tick is never told.
+* **The first key not heard** is still forgiven after a clap, as the microphone hears both.
 
 ## What is counted, seen and heard
 
@@ -125,4 +159,10 @@ pulse.ticks(from, to);             // { seconds, beat, kind: "bar" | "beat" | "b
 | "Not sure" asks again | Done, in `Repetition`, `Rounds` and `RhythmRepetition`: [REPETITION.md](REPETITION.md#when-we-are-not-sure) |
 | Not listening while the game plays | Done, before `Judge.add`: what the microphone heard then never gets there, see [BEAT.md](BEAT.md). `setQuiet` gets `Air.quietAt` |
 
-**Not solved here:** *The mill* mixes keys and claps, which the page cannot hear at the same time yet. A chord with a missing key is "not sure", never "missing", as the decision cannot tell the difference.
+A chord with a missing key is "not sure" by the microphone, never "missing", as the decision cannot tell the difference. The keys of a digital piano, the computer and the screen are never missed, so there it is "missing", and a mistake.
+
+**A chord of which the microphone heard only some keys, but those in time, is "not sure"**, also when the next quick note follows at once. Before, the wait for the rest of the chord swallowed that note, or the chord was called missing, and the music stopped.
+
+**Chords without a beat:** when a chord is asked for until it is right, its keys may be heard one by one, in several strikes, as the microphone may miss the same key again and again. A wrong key begins it anew. This is only for the microphone, and it wins no phrase.
+
+**When the beat waited, but the child did not:** if several notes with the same key follow each other and we miss one, the next one seems to be the missed one, played late. If a "wrong" key after it fits to the beat as it was before, or if a key comes at the moment of a later note, we take the asked note as not heard, instead of calling the child wrong.

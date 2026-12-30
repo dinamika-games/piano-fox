@@ -5,7 +5,7 @@ import { type ClapLevel, SOFTER, type SoundHeard } from "./hearing/clapfinder.ts
 import { type Clapping, forgetClaps, loadClaps, saveClaps, type StoredClaps } from "./hearing/clapstore.ts";
 import { ClapLevelFollower, HelloHands, type HelloHandsState } from "./hearing/hellohands.ts";
 import { deviceStorage } from "./hearing/pianostore.ts";
-import { fill, HANDS_TEXTS } from "./texts.ts";
+import { fill, HANDS_TEXTS } from "./developertexts.ts";
 
 export interface HandsPanel {
   element: HTMLElement;

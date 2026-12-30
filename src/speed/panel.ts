@@ -3,7 +3,7 @@
 
 import { NETWORK_FILE } from "../hearing/hearing.ts";
 import { keepScreenOn } from "../screen.ts";
-import { fill, NETWORK_TEXTS, SPEED_TEXTS } from "../texts.ts";
+import { fill, NETWORK_TEXTS, SPEED_TEXTS } from "../developertexts.ts";
 import { describeBrowser } from "./browser.ts";
 import { describeMinute, type FullSpeed, type Setup, writeReport } from "./report.ts";
 import type { SpeedMessage, SpeedStart } from "./speed.worker.ts";

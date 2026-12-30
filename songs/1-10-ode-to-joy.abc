@@ -1,0 +1,37 @@
+%abc-2.1
+X:110
+T:Ode to Joy
+T:An die Freude
+T:Freude, schöner Götterfunken
+C:Ludwig van Beethoven (1770-1827)
+O:Germany
+B:Ludwig van Beethoven, Sinfonie mit Schluss-Chor über Schillers Ode An die Freude, op. 125, score (Mainz and Paris: B. Schotts Söhne, 1826), pp. 101-102 and 113-115
+F:https://archive.org/details/sinfoniemitschlu00beet/page/n130
+F:https://archive.org/details/sinfoniemitschlu00beet/page/n142
+S:The pages were looked at as a scan on 2026-12-30. The melody of the low strings on pp.
++:101-102 was compared tone by tone, for all four lines, and the first three lines also with
++:the baritone on pp. 113-115. Where a line begins, the strings have one half note, but the
++:baritone two quarters, as ours has. Both are in D major.
+N:Ours has C for D. Three things are simpler. The dotted quarter with an eighth is two
++:quarters, in bars 4, 8 and 16. In bars 10 and 11, the two eighths E F are one F. In bar
++:12, the low tone is an octave higher, and the last line begins on the beat, not one beat
++:too early.
+H:From the last movement of the ninth symphony, finished in 1824. The words are by Friedrich
++:Schiller (1759-1805).
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 1
+%%piano-fox:level 10
+%%piano-fox:slow-tempo 80
+M:4/4
+L:1/4
+Q:1/4=112
+V:RH clef=treble
+K:C
+% Freude, schöner Götterfunken, Tochter aus Elysium,
+[V:RH] !3!E !3!E !4!F !5!G | !5!G !4!F !3!E !2!D | !1!C !1!C !2!D !3!E | !3!E !2!D !2!D2 |
+% Wir betreten feuertrunken, Himmlische, dein Heiligtum.
+[V:RH] !3!E !3!E !4!F !5!G | !5!G !4!F !3!E !2!D | !1!C !1!C !2!D !3!E | !2!D !1!C !1!C2 |
+% Deine Zauber binden wieder, was die Mode streng geteilt;
+[V:RH] !2!D !2!D !3!E !1!C | !2!D !4!F !3!E !1!C | !2!D !4!F !3!E !2!D | !1!C !2!D !5!G2 |
+% Alle Menschen werden Brüder, wo dein sanfter Flügel weilt.
+[V:RH] !3!E !3!E !4!F !5!G | !5!G !4!F !3!E !2!D | !1!C !1!C !2!D !3!E | !2!D !1!C !1!C2 |]

@@ -1,4 +1,5 @@
-// "Hide and seek" (DESIGN.md, section 3): eight burrows in a row, one for each white key from middle C to the C above it. One tone sounds, and
+// "Hide and seek" (DESIGN.md, section 3): eight burrows in a row, one for each white key from middle C to the C above it, or for the
+// left hand from the C below up to middle C. One tone sounds, and
 // nothing tells where it comes from. The child plays a key, and the fox runs to its burrow: there is the animal, or nobody. There is no beat, and
 // no note. An arrow comes only if the key was not within the octave.
 //
@@ -19,8 +20,6 @@ import { type BurrowPlan, placeOf, planBurrows } from "./burrows.ts";
 import "./hideandseek.css";
 
 const ANIMALS = ["mouse", "hedgehog", "rabbit"] as const satisfies readonly ThingName[];
-/** Each burrow has its own, so that the same ones are there after a break. */
-const animalOf = (key: number) => ANIMALS[OCTAVE.indexOf(key) % ANIMALS.length];
 /** They are all so high, in heights of a burrow, or so wide, in distances between two. */
 const HIGH = 0.85;
 const WIDE = 0.8;
@@ -34,15 +33,22 @@ const READS = 2;
 /** Shorter, as it is said anew at each wrong key. */
 const READS_WRONG = 1.2;
 
-export const hideAndSeek: GameKind = {
-  rules: "ear",
-  movements: ["run", "listen", "detective"],
-  things: ["burrow", ...ANIMALS],
-  foxHeight: (size) => planBurrows(size).fox,
-  make,
-};
+/** `octave`: the eight white keys, each with its burrow, as in the `tones` of the rules. */
+export function hideAndSeekIn(octave: readonly number[]): GameKind {
+  return {
+    rules: "ear",
+    movements: ["run", "listen", "detective"],
+    things: ["burrow", ...ANIMALS],
+    foxHeight: (size) => planBurrows(size).fox,
+    make: (stage) => make(stage, octave),
+  };
+}
 
-function make(stage: Stage): Game {
+export const hideAndSeek = hideAndSeekIn(OCTAVE);
+
+function make(stage: Stage, octave: readonly number[]): Game {
+  /** Each burrow has its own, so that the same ones are there after a break. */
+  const animalOf = (key: number) => ANIMALS[octave.indexOf(key) % ANIMALS.length];
   const { fox, behind, before, backdrop, element } = stage;
   element.classList.add("hide");
   const hill = layer("hide-hill");
@@ -75,7 +81,7 @@ function make(stage: Stage): Game {
   /** Its head is in front of the hole. */
   const places = new Map<number, { find: () => { x: number; y: number } }>();
   const inFrontOf = (key: number) => {
-    const place = places.get(key) ?? { find: () => ({ x: Math.max(0.5 * plan.fox, (placeOf(plan, key) ?? plan.rest.x) - 0.3 * plan.fox), y: plan.lane }) };
+    const place = places.get(key) ?? { find: () => ({ x: Math.max(0.5 * plan.fox, (placeOf(plan, key, octave) ?? plan.rest.x) - 0.3 * plan.fox), y: plan.lane }) };
     places.set(key, place);
     return place;
   };
@@ -123,8 +129,8 @@ function make(stage: Stage): Game {
     Object.assign(button.style, box(plan.button.x, plan.button.y, plan.button.size));
     showHill();
     row.replaceChildren(
-      ...OCTAVE.map((key) => {
-        const x = placeOf(plan, key)!;
+      ...octave.map((key) => {
+        const x = placeOf(plan, key, octave)!;
         const burrow = createThing("burrow", { x, y: ground }, size, "", stage.foxSize);
         const touch = layer("hide-touch");
         Object.assign(touch.style, { left: `${x - plan.step / 2}px`, top: `${ground - size}px`, width: `${plan.step}px`, height: `${size}px` });
@@ -142,7 +148,7 @@ function make(stage: Stage): Game {
     const kind = animalOf(key);
     const [width, height] = THINGS[kind].size;
     const measure = Math.min((HIGH * plan.size) / height, (WIDE * plan.step) / width);
-    return createThing(kind, { x: placeOf(plan, key)!, y: plan.ground + 0.04 * plan.size }, measure, name, stage.foxSize);
+    return createThing(kind, { x: placeOf(plan, key, octave)!, y: plan.ground + 0.04 * plan.size }, measure, name, stage.foxSize);
   }
 
   /** The meadow on which the burrows stand. */
@@ -189,7 +195,7 @@ function make(stage: Stage): Game {
       arrow.hidden = true;
       sayWrong();
       if (heard === undefined) return;
-      if (placeOf(plan, heard) === undefined) return showArrow(heard < OCTAVE[0]);
+      if (placeOf(plan, heard, octave) === undefined) return showArrow(heard < octave[0]);
       later = [];
       element.classList.remove("hide-sounds");
       const there = run(heard);
@@ -243,7 +249,7 @@ function layer(name: string): HTMLDivElement {
   return element;
 }
 
-/** An eighth note within an arrow which goes round. */
-const AGAIN = `<svg viewBox="0 0 64 64" aria-hidden="true"><path class="hide-line" d="M50.5 21A21.5 21.5 0 1 0 53.5 32"/><path class="hide-fill" d="M55.5 11.5V26H41Z"/><ellipse class="hide-fill" cx="28.5" cy="40" rx="5.5" ry="4.200" transform="rotate(-20 28.5 40)"/><path class="hide-line hide-thin" d="M33 39V22Q34 28 40.5 30"/></svg>`;
+/** An eighth note within an arrow which goes round. Also in *Echo valley*. */
+export const AGAIN = `<svg viewBox="0 0 64 64" aria-hidden="true"><path class="hide-line" d="M50.5 21A21.5 21.5 0 1 0 53.5 32"/><path class="hide-fill" d="M55.5 11.5V26H41Z"/><ellipse class="hide-fill" cx="28.5" cy="40" rx="5.5" ry="4.200" transform="rotate(-20 28.5 40)"/><path class="hide-line hide-thin" d="M33 39V22Q34 28 40.5 30"/></svg>`;
 const RIGHT = `<svg viewBox="0 0 100 100"><path d="M12 50H84M56 20L86 50L56 80"/></svg>`;
 const LEFT = `<svg viewBox="0 0 100 100"><path d="M88 50H16M44 20L14 50L44 80"/></svg>`;

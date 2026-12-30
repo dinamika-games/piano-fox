@@ -4,7 +4,7 @@ import { THRESHOLDS, type Verdict } from "../hearing/decision.ts";
 import type { Played } from "../input/played.ts";
 import { Answers } from "./answers.ts";
 import { countOf, isLost, isOnly, whyOf } from "./doubt.ts";
-import type { Passage } from "./passage.ts";
+import type { Expected, Passage } from "./passage.ts";
 import { endingOf, type NoteVerdict, type Tell, type Try } from "./try.ts";
 import { Whereabouts } from "./whereabouts.ts";
 
@@ -41,6 +41,8 @@ export class Waiting implements Try {
   private counted = 0;
   /** The key which was heard instead of a missed one. */
   private excused: { keys: readonly number[]; seconds: number } | undefined;
+  /** Of the asked chord, the keys which were clearly heard so far. */
+  private readonly known = new Set<number>();
   private lastRight: { keys: readonly number[]; seconds: number; mayRing: boolean } | undefined;
 
   constructor(passage: Passage, guessing?: Guessing) {
@@ -89,17 +91,21 @@ export class Waiting implements Try {
     const note = this.passage.notes.at(this.index);
     if (note === undefined) return this.end();
     this.tell({ what: "ask", note });
-    if (!this.ended) this.answers.ask(note.keys, this.since);
+    if (!this.ended) this.askFor(note, this.since);
+  }
+
+  private askFor({ keys }: Expected, since: number): void {
+    this.answers.ask(keys, since, { together: this.passage.together });
   }
 
   private onAnswer(answer: Verdict): void {
     if (this.ended) return;
     const { played, seconds, until } = answer;
-    const result = this.guessing === undefined ? answer.result : this.amongOctaves(answer);
     const note = this.passage.notes[this.index];
+    const result = this.guessing === undefined ? this.withThoseBefore(answer, note) : this.amongOctaves(answer);
     this.since = until;
     const keysFrom = (least: number) => played.flatMap(({ what, certainty }) => (what !== "clap" && certainty >= least ? [what] : []));
-    if (result === "wrong" && this.isAgain(played, seconds)) return this.answers.ask(note.keys, until);
+    if (result === "wrong" && this.isAgain(played, seconds)) return this.askFor(note, until);
 
     const verdict: NoteVerdict = { result, note, played, seconds };
     if (result === "not sure") verdict.doubt = { why: whyOf(note.keys, this.answers.doubtful(note.keys, seconds, until)) };
@@ -107,11 +113,12 @@ export class Waiting implements Try {
       // NOTE: As certain as an asked key has to be. Beside a right key, its octave may be the clearer one.
       this.follow(verdict, keysFrom(THRESHOLDS.expected), seconds);
     }
-    if (verdict.result === "wrong" && this.isRinging(played, seconds)) return this.answers.ask(note.keys, until);
+    if (verdict.result === "wrong" && this.isRinging(played, seconds)) return this.askFor(note, until);
     this.excused = verdict.doubt?.why === "missed one" ? { keys: keysFrom(THRESHOLDS.expected), seconds } : undefined;
     // The only way on.
     if (result === "right") {
       this.index++;
+      this.known.clear();
       this.lastRight = { keys: note.keys === "clap" ? [] : note.keys, seconds, mayRing: true };
       this.whereabouts.ask(this.index);
     }
@@ -121,7 +128,7 @@ export class Waiting implements Try {
     if (this.ended) return;
     if (this.verdicts.filter((one) => one.result === "wrong").length >= (this.guessing?.mostWrong ?? Infinity)) return this.end();
     if (result !== "not sure") this.ask();
-    else if (verdict.doubt?.why === "missed one" || answer.result === "right") this.answers.ask(note.keys, this.since);
+    else if (verdict.doubt?.why === "missed one" || answer.result === "right") this.askFor(note, this.since);
   }
 
   /**
@@ -141,6 +148,21 @@ export class Waiting implements Try {
     }
     if (result === "wrong" || this.answers.doubtful(keys, seconds, until).some(isLost)) return result;
     return certaintyOf((key) => !keys.includes(key)) >= THRESHOLDS.other && certaintyOf((key) => keys.includes(key)) < THRESHOLDS.expected ? "wrong" : result;
+  }
+
+  /**
+   * A chord of which we did not hear all keys at once, but by and by each of them, while the child struck it again and again: then it was
+   * right. The microphone misses some keys of a chord again and again, and the child would never get on. All else hears each key.
+   */
+  private withThoseBefore({ result, played }: Verdict, { keys }: Expected): Verdict["result"] {
+    if (keys === "clap" || keys.length < 2 || result === "right") return result;
+    if (result === "wrong") {
+      this.known.clear();
+      return result;
+    }
+    if (!played.every((one) => this.answers.wayOf(one) === "piano")) return result;
+    for (const { what, certainty } of played) if (what !== "clap" && keys.includes(what) && certainty >= THRESHOLDS.expected) this.known.add(what);
+    return this.known.size === keys.length ? "right" : result;
   }
 
   /** The key which was right before, struck too soon to be an answer. */

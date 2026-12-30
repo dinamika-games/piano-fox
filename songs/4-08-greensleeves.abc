@@ -1,0 +1,38 @@
+%abc-2.1
+X:408
+T:Greensleeves
+C:Trad.
+O:England
+B:William Chappell, Popular Music of the Olden Time, volume 1 (London: Cramer, Beale and Chappell,
++:no year in the catalogue but about 1859), p. 230, "Tune of Green Sleeves. Oldest copy"
+F:https://archive.org/details/popularmusicofol01chapuoft/page/n261
+S:The page was looked at as a scan on 2026-12-30, and ours was compared with the upper voice tone by
++:tone. It is in E minor and 6/8 there; ours is in A minor, a fifth lower, so that all fits below D5.
++:The tones are the same. The rhythm is simpler: where a dotted eighth, a sixteenth and an eighth
++:stand there, we have three even eighths, as this world has no sixteenths.
+N:Only the melody is used; the left hand is ours: two notes in a bar, a fifth apart or less.
+H:Chappell took it from William Ballet's Lute Book, and compared it with another manuscript. The
++:F is natural in the first line and sharp in the refrain and before the end, as the C sharp there.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 4
+%%piano-fox:level 8
+%%piano-fox:slow-tempo 40
+M:6/8
+L:1/8
+Q:3/8=54
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:Am
+% Alas, my love, you do me wrong, to cast me off discourteously,
+[V:RH] !1!A, | !2!C2 !3!D !4!E!5!F!4!E | !3!D2 !2!B, !1!G,!2!A,!3!B, | !4!C2 !2!A, !2!A,!1!^G,!2!A, | !5!B,2 !3!^G, !1!E,2
+[V:LH] z     | !5!A,,3 !1!E,3          | !5!G,,3 !1!D,3              | !5!A,,3 !1!E,3               | !1!E,3 !5!^G,,2
+% and I have loved you so long, delighting in your company.
+[V:RH] !1!A, | !2!C2 !3!D !4!E!5!F!4!E | !3!D2 !2!B, !1!G,!2!A,!3!B, | !5!C!4!B,!3!A, !2!^G,!1!^F,!2!^G, | !3!A,3- A,2 z |
+[V:LH] z     | !5!A,,3 !1!E,3          | !5!G,,3 !1!D,3              | !5!A,,3 !1!E,3                    | !5!A,,3- A,,2 z |
+% Greensleeves was all my joy, Greensleeves was my delight,
+[V:RH] !5!G3 !5!G!4!^F!3!E | !2!D2 !1!B, !1!G,!2!A,!3!B, | !4!C2 !2!A, !2!A,!1!^G,!2!A, | !5!B,2 !3!^G, !1!E,3 |
+[V:LH] !5!C,3 !1!G,3       | !5!G,,3 !1!D,3              | !5!A,,3 !1!E,3               | !1!E,3 !5!^G,,3       |
+% Greensleeves was my heart of gold, and who but my Lady Greensleeves.
+[V:RH] !5!G3 !5!G!4!^F!3!E | !2!D2 !1!B, !1!G,!2!A,!3!B, | !5!C!4!B,!3!A, !2!^G,!1!^F,!2!^G, | !3!A,3- A,2 |]
+[V:LH] !5!C,3 !1!G,3       | !5!G,,3 !1!D,3              | !5!A,,3 !1!E,3                    | !5!A,,3- A,,2 |]

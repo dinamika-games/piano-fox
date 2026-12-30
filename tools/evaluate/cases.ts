@@ -6,7 +6,7 @@ import { THRESHOLDS, TOGETHER, TOGETHER_SINGLE } from "../../src/hearing/decisio
 import { MATCH_TOLERANCE } from "../../src/hearing/matching.ts";
 import type { Label } from "../../src/recording/label.ts";
 import { TAIL } from "../../src/recording/plan.ts";
-import { keyName } from "../../src/texts.ts";
+import { keyName } from "../../src/developertexts.ts";
 import { randomNumbers } from "../../test/sounds.ts";
 import { judge, measureAlone, MISTAKES, otherChords, pick, resultOf } from "../decision/judge.ts";
 import { align, type Light } from "./align.ts";

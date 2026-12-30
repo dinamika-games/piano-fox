@@ -1,0 +1,40 @@
+%abc-2.1
+X:402
+T:Good King Wenceslas
+T:Tempus adest floridum
+C:Trad.
+O:Sweden and Finland
+B:G. R. Woodward (ed.), Piae Cantiones: A Collection of Church and School Song, Originally
++:Published in A.D. 1582 (London: Plainsong and Medieval Music Society, 1910), No. LII, p. 87
+B:H. R. Bramley and John Stainer, Christmas Carols, New and Old (London: Novello, no year), No. 10, p. 20
+F:https://archive.org/details/piaecantiones0000revg/page/n128
+F:https://archive.org/details/christmascarolsn00bramuoft/page/n21
+S:Both pages were looked at as scans on 2026-12-30. The first one is a new edition of the book of
++:1582, not the old print itself. Ours was compared tone by tone with the upper voice of the second
++:one, which is in A major; ours is in F major. All tones and lengths are the same. The song
++:of spring in the first one has the same tones, too, in C major.
+N:Only the melody is used. The left hand is ours: half and whole notes, which begin with the right
++:hand. The English words by John Mason Neale were put to this song of spring in the 19th century.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 4
+%%piano-fox:level 2
+%%piano-fox:slow-tempo 76
+M:4/4
+L:1/4
+Q:1/4=112
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:F
+% Good King Wenceslas looked out on the feast of Stephen,
+[V:RH] |: !4!F !4!F !4!F !5!G | !4!F !4!F !1!C2 | !2!D !1!C !2!D !3!E | !4!F2 !4!F2 :|
+[V:LH] |: !1!F,4            | !1!F,2 !4!C,2   | !5!B,,2 !4!C,2      | !1!F,4        :|
+% Brightly shone the moon that night, though the frost was cruel,
+[V:RH] !5!c !4!B !3!A !2!G | !3!A !2!G !1!F2 | !2!D !1!C !2!D !3!E | !4!F2 !4!F2 |
+[V:LH] !1!F,2 !4!C,2       | !1!F,2 !3!D,2   | !5!B,,2 !4!C,2      | !1!F,4      |
+% when a poor man came in sight,
+[V:RH] !1!C !1!C !2!D !3!E | !4!F !4!F !5!G2 |
+[V:LH] !4!C,4              | !3!D,2 !4!C,2   |
+% gathering winter fuel.
+[V:RH] !5!c !4!B !3!A !2!G | !1!F2 !4!B2   | !1!F4  |]
+[V:LH] !1!F,2 !4!C,2       | !3!D,2 !5!B,,2 | !1!F,4 |]

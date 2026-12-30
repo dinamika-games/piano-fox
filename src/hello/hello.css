@@ -120,7 +120,7 @@
   max-height: 100%;
   padding: 0.6rem 1.1rem;
   overflow: auto;
-  border-left: 0.3rem solid #2f66b0;
+  border-inline-start: 0.3rem solid #2f66b0;
   border-radius: 0.5rem;
   background: rgb(255 253 246 / 0.92);
 }
@@ -137,7 +137,7 @@
 }
 
 .hello-adult ol {
-  padding-left: 1.4rem;
+  padding-inline-start: 1.4rem;
 }
 
 .hello-details {

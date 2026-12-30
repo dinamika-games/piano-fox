@@ -1,0 +1,432 @@
+/* "The northern lights", see `northernlights.ts`. All between the staffs lies behind the notes, so the night is pale there. Nothing here changes faster than
+   within some tenths of a second, and nothing comes and goes in turn: no child may be harmed by flickering light. */
+
+.adventure-ground.adventure-northern {
+  border-radius: 0;
+  background: linear-gradient(#e3e7f6, #d6dcf1);
+}
+
+/* What still lies ahead has to show its hills, but its lights are out anyway. */
+.northern .adventure-lane {
+  opacity: 1;
+}
+
+.northern-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.northern-svg path {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.northern-stars path {
+  fill: #fff;
+}
+
+.northern-low {
+  stop-color: var(--light);
+  stop-opacity: 0.95;
+}
+
+.northern-middle {
+  stop-color: var(--light);
+  stop-opacity: 0.85;
+}
+
+.northern-high {
+  stop-color: var(--above);
+  stop-opacity: 0.12;
+}
+
+.northern-rays {
+  fill: none;
+  stroke: #fff;
+  opacity: 0.4;
+}
+
+.northern-green {
+  --light: #a5ecc4;
+  --above: #9fd8f0;
+}
+
+.northern-blue {
+  --light: #9fe3ee;
+  --above: #b9b4f2;
+}
+
+.northern-violet {
+  --light: #cdbcf8;
+  --above: #f3b6dc;
+}
+
+.northern-rose {
+  --light: #f8bfd6;
+  --above: #cdb8f5;
+}
+
+.northern-gold {
+  --light: #d3efa4;
+  --above: #9fe6cf;
+}
+
+/* A tone lets it grow. */
+.northern-lights:not(.northern-all) .northern-fold {
+  opacity: 0;
+  transition: opacity 0.7s ease-out;
+}
+
+.northern-lights:not(.northern-all) .northern-lit {
+  opacity: 1;
+}
+
+.northern-shy .northern-lit.northern-fold {
+  opacity: 0;
+}
+
+.northern-snow {
+  fill: #fdfeff;
+  stroke: #93a3c8;
+  stroke-width: 1.2;
+}
+
+.northern-peeks {
+  animation: northern-peeks 0.5s ease-out 0.25s backwards;
+}
+
+@keyframes northern-peeks {
+  from {
+    transform: translateY(2.2rem);
+    opacity: 0;
+  }
+}
+
+.northern-shy-one {
+  fill: #b5f0cf;
+  stroke: #4f8f77;
+  stroke-width: 0.06;
+}
+
+.northern-white,
+.northern-mound {
+  fill: #fff;
+}
+
+.northern-pupils {
+  fill: none;
+  stroke: #33304a;
+  stroke-width: 0.17;
+}
+
+.northern-cave {
+  fill: #fdfeff;
+  stroke: #93a3c8;
+  stroke-width: 0.05;
+}
+
+.northern-dark {
+  fill: #a3aed0;
+}
+
+.northern-star {
+  fill: none;
+  stroke: #7f8db5;
+  stroke-width: 0.2;
+}
+
+.northern-shines {
+  fill: #ffd766;
+  stroke: #a5741c;
+}
+
+/* The guests. The holder stands where their feet are. */
+.northern-holder {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.northern-pale {
+  opacity: 0.5;
+}
+
+.northern-over {
+  position: absolute;
+  overflow: visible;
+}
+
+.northern-guest {
+  animation: northern-comes 0.9s ease-out;
+}
+
+@keyframes northern-comes {
+  from {
+    opacity: 0;
+  }
+}
+
+.northern-turned {
+  transform: scaleX(-1);
+}
+
+.northern-lid {
+  fill: #bb6c3e;
+}
+
+.northern-eye {
+  fill: #fffdf6;
+  stroke: #4a2c1a;
+  stroke-width: 3;
+}
+
+.northern-pupil {
+  fill: #33201a;
+}
+
+.northern-snores {
+  fill: none;
+  stroke: #5b6a94;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The goose. She is nearly white, so notes before her stay easy to read. */
+.northern .adventure-pale {
+  opacity: 0.85;
+}
+
+.northern-feathers {
+  fill: #fdeed8;
+  stroke: #6b4a30;
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.northern-quills {
+  fill: none;
+  stroke: #a98563;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* The encore: all lights sway, each within some seconds. */
+.northern-dances .northern-lights {
+  will-change: transform;
+  animation: northern-sways 5s ease-in-out infinite alternate;
+}
+
+@keyframes northern-sways {
+  from {
+    transform: translateX(-0.35rem);
+  }
+
+  to {
+    transform: translateX(0.35rem);
+  }
+}
+
+/* The end. The petals of the other concerts would be too much here. */
+.northern .petals {
+  display: none;
+}
+
+.northern-night {
+  position: absolute;
+  background: linear-gradient(#161c42, #2c3370 55%, #5d5a98);
+}
+
+.northern-night,
+.northern-hill,
+.northern-moon {
+  animation: northern-comes 1.2s ease-out;
+}
+
+.northern-all {
+  opacity: 0.85;
+  will-change: transform;
+}
+
+.northern-dances .northern-all {
+  animation: northern-comes-up 1.6s ease-out var(--waits) backwards, northern-swings 6s ease-in-out var(--waits) infinite alternate;
+}
+
+.northern-dances .northern-all:nth-of-type(even) {
+  animation-direction: normal, alternate-reverse;
+}
+
+@keyframes northern-comes-up {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes northern-swings {
+  from {
+    transform: skewX(-7deg);
+  }
+
+  to {
+    transform: skewX(7deg);
+  }
+}
+
+.northern-peaks {
+  fill: #8289bb;
+}
+
+.northern-shade {
+  fill: #e3e9f8;
+}
+
+.northern-glad > * {
+  animation: northern-hops 0.55s ease-out var(--waits) infinite alternate;
+}
+
+.northern-glad > .northern-wing {
+  animation: northern-conducts 0.83s ease-in-out infinite alternate;
+}
+
+@keyframes northern-hops {
+  60%,
+  to {
+    translate: 0 -0.6rem;
+  }
+}
+
+@keyframes northern-conducts {
+  to {
+    transform: rotate(82deg);
+  }
+}
+
+.northern-moon {
+  position: absolute;
+}
+
+.northern-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(#fff8dd 55%, #ffeeb4 70%);
+}
+
+.northern-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.northern-board {
+  fill: #f3e1bd;
+  stroke: #6b4a30;
+  stroke-width: 2.5;
+}
+
+.northern-post {
+  fill: none;
+  stroke: #6b4a30;
+  stroke-width: 4;
+}
+
+.northern-asks {
+  fill: none;
+  stroke: #4a3222;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.northern-heart {
+  fill: #f8c3c0;
+  stroke: #b4504e;
+  stroke-width: 3;
+}
+
+/* What was thought goes, and what is true comes and stays. */
+.northern-accused {
+  opacity: 0;
+  animation: northern-turns-away 4.2s linear;
+}
+
+.northern-cleared {
+  animation: northern-turns-here 4.6s linear;
+}
+
+@keyframes northern-turns-away {
+  0%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+
+  99.9% {
+    opacity: 1;
+    transform: scaleX(0.02);
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes northern-turns-here {
+  0%,
+  91.2% {
+    opacity: 0;
+    transform: scaleX(0.02);
+  }
+
+  91.3% {
+    opacity: 1;
+    transform: scaleX(0.02);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+/* Less motion: the lights and the signs only change, and nobody hops or sways. */
+@media (prefers-reduced-motion: reduce) {
+  .northern-peeks,
+  .northern-guest,
+  .northern-dances .northern-lights,
+  .northern-glad > *,
+  .northern-glad > .northern-wing {
+    animation: none;
+  }
+
+  .northern-dances .northern-all {
+    animation: northern-comes-up 1.6s ease-out var(--waits) backwards;
+  }
+
+  .northern-glad > .northern-wing {
+    transform: rotate(82deg);
+  }
+
+  .northern-accused {
+    animation-name: northern-fades-away;
+  }
+
+  .northern-cleared {
+    animation-name: northern-fades-here;
+  }
+}
+
+@keyframes northern-fades-away {
+  0%,
+  85% {
+    opacity: 1;
+  }
+}
+
+@keyframes northern-fades-here {
+  0%,
+  78% {
+    opacity: 0;
+  }
+}

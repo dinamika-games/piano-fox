@@ -33,7 +33,7 @@ async function must(condition, seconds = 15) {
   throw new Error(`Never came: ${condition}; instead ${await run("document.body.innerText.slice(0, 600)")}`);
 }
 const click = (selector) => run(`document.querySelector(${JSON.stringify(selector)}).click()`);
-const level = `${page.address}?watch`;
+const level = `${page.address}?watch&level=1-01`;
 const { origin } = new URL(level);
 const allow = (setting) => send("Browser.setPermission", { permission: { name: "midi" }, setting, origin });
 async function open() {

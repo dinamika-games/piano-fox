@@ -5,17 +5,18 @@ import { type Day, dayOf } from "../game/stars.ts";
 import { STEADIEST } from "../judge/timekeeper.ts";
 import { WIDE } from "../judge/timing.ts";
 import { isUntouched, mergeChildren, portable } from "../progress/merge.ts";
+import { mergeSongs } from "../progress/ownsongs.ts";
 import { type Begun, isDay, isObject, isWhole, type LevelProgress, readSession, type Session } from "../progress/store.ts";
+import { upgraded, VERSION } from "../progress/versions.ts";
 import { BACKUP_TEXTS } from "../texts.ts";
 
 const APP = "piano-fox";
 const FILE = "backup";
-const VERSION = 1;
 
 /** In bytes. Browsers keep about 5 million characters for a site, and nine children have about 118 000 of them. */
 export const LARGEST_FILE = 5_000_000;
-/** Far more than anybody has: there will be 50 songs. */
 const MOST_CHILDREN = 100;
+/** There are 50. */
 const MOST_LEVELS = 100;
 /** In characters: where a child is in a game takes less than 2000. */
 const LONGEST_STATE = 20_000;
@@ -61,9 +62,10 @@ export function readBackup(text: string, now: number): Backup | BackupProblem {
     return /^\s*\{\s*"app"\s*:\s*"piano-fox"/.test(text.slice(0, 200)) || text.trim() === "" ? "damaged" : "foreign";
   }
   if (!isObject(data) || data.app !== APP || data.file !== FILE) return "foreign";
-  const { version, sessions, saved } = data;
-  if (typeof version === "number" && version > VERSION) return "newer";
-  if (version !== VERSION || !Array.isArray(sessions)) return "damaged";
+  const { version, saved } = data;
+  const sessions = upgraded(Array.isArray(data.sessions) ? data.sessions : [], version);
+  if (sessions === "newer") return "newer";
+  if (sessions === undefined || !Array.isArray(data.sessions)) return "damaged";
   try {
     const read = sessions.slice(0, MOST_CHILDREN).flatMap((one) => readChild(one));
     if (read.length === 0) return sessions.length === 0 ? "empty" : "damaged";
@@ -89,14 +91,19 @@ function readChild(data: unknown): Session[] {
     ...(isTime(share) ? { share: Math.min(Math.max(share, STEADIEST), WIDE) } : {}),
     ...(isTime(wider) ? { wider: Math.min(Math.max(wider, 1), WIDEST) } : {}),
   };
+  const { morning, days = [], notes = [], ...rest } = child;
+  const realDays = days.filter(({ day }) => isRealDay(day));
+  const realNotes = notes.filter(({ day }) => isRealDay(day));
   const levels = Object.entries(child.levels).slice(0, MOST_LEVELS).filter(([name]) => /^\d-\d\d$/.test(name));
-  return [portable({ ...child, time, levels: Object.fromEntries(levels.map(([name, level]) => [name, readLevel(level)])) })];
+  return [portable({ ...rest, ...(isRealDay(morning) ? { morning } : {}), ...(realDays.length > 0 ? { days: realDays } : {}), ...(realNotes.length > 0 ? { notes: realNotes } : {}), time, levels: Object.fromEntries(levels.map(([name, level]) => [name, readLevel(level)])) })];
 }
 
-function readLevel({ stars, done, begun }: LevelProgress): LevelProgress {
+function readLevel({ stars, done, begun, paces = [], phrases = [] }: LevelProgress): LevelProgress {
+  const days = paces.filter(({ day }) => isRealDay(day));
+  const played = phrases.filter(({ day }) => isRealDay(day));
   const real = <Days extends object>(days: Days) => Object.fromEntries(Object.entries(days).filter(([, day]) => isRealDay(day))) as Days;
   return {
-    stars: real(stars), done: real(done),
+    stars: real(stars), done: real(done), ...(days.length > 0 ? { paces: days } : {}), ...(played.length > 0 ? { phrases: played } : {}),
     begun: Object.fromEntries(Object.entries(begun).flatMap(([name, one]) => {
       const state = isRealDay(one.on) ? readState(one.state) : undefined;
       return state === undefined ? [] : [[name, { ...one, state }]];
@@ -119,10 +126,12 @@ function readState(data: Record<string, unknown>): Begun["state"] | undefined {
 /** The clock of the other device may have been wrong. What seems to come from the future would be the latest for years. */
 function notAfter(child: Session, now: number): Session {
   const timely = (time: number) => Math.min(Math.max(0, time), now);
-  const { created, updated, played, dressed } = child;
+  const { created, updated, played, dressed, songs } = child;
   return {
     ...child, created: timely(created), updated: timely(updated),
     ...(played === undefined ? {} : { played: timely(played) }),
     ...(dressed === undefined ? {} : { dressed: timely(dressed) }),
+    // NOTE: A file which was changed by hand may have more of them than we keep.
+    ...(songs === undefined ? {} : { songs: mergeSongs([], songs.map((song) => ({ ...song, made: timely(song.made), ...(song.heart === undefined ? {} : { heart: { ...song.heart, changed: timely(song.heart.changed) } }) }))) }),
   };
 }

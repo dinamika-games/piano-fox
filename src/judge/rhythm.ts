@@ -41,6 +41,14 @@ const OVER = 0.5;
 export interface Rhythm {
   passage: Passage;
   tempo: number;
+  fog?: Fog;
+}
+
+/** *The raft*: from this beat of the passage on, the beat falls silent. */
+export interface Fog {
+  from: number;
+  /** It is not to be seen either, so the child is alone with it. */
+  hides: boolean;
 }
 
 export type RhythmStep = { phrase: number } & (
@@ -58,6 +66,8 @@ export type RhythmStep = { phrase: number } & (
       countAlong: boolean;
       /** Without a mistake, the phrase is won: no help is left. */
       wins: boolean;
+      /** With help, there is less of it, or none. */
+      fog?: Fog;
       /** From the last mistake, if it was in this passage: before or at which note, and what it was. */
       missed?: Expected;
       how?: Mistake;
@@ -125,16 +135,20 @@ export interface RhythmState extends LadderState<RhythmStage> {
 export interface RhythmOptions {
   /** The game sounds first anyway, as in *Woodpecker*, so that is no help. */
   echo?: boolean;
+  /** As in `Echo`. */
+  leastCountIn?: number;
   /** From an earlier `state`. What does not fit is left out. */
   state?: unknown;
 }
 
-const ONE_CLAP: Passage = { notes: [{ index: 0, keys: "clap", start: 0, length: 1, notes: [], phrase: 0 }], length: 1, beatsPerBar: 4, upbeat: 0 };
+/** What to wait for if nobody seems to be there. */
+export const ONE_CLAP: Passage = { notes: [{ index: 0, keys: "clap", start: 0, length: 1, notes: [], phrase: 0 }], length: 1, beatsPerBar: 4, upbeat: 0 };
 const NEW_PHRASE = { at: "play", missed: undefined, how: undefined, flaws: [], forgiven: 0, unsure: 0, trouble: undefined, isThere: false } as const satisfies Omit<RhythmState, keyof LadderState<RhythmStage>>;
 
 export class RhythmRepetition {
   private readonly rhythms: readonly Rhythm[];
   private readonly isEcho: boolean;
+  private readonly leastCountIn: number | undefined;
   private readonly ladder: Ladder<RhythmStage>;
   private now: Omit<RhythmState, keyof LadderState<RhythmStage>>;
   private current: RhythmStep;
@@ -144,12 +158,13 @@ export class RhythmRepetition {
   private told: NoteVerdict[] = [];
   private isTooSoft = false;
 
-  constructor(rhythms: readonly Rhythm[], { echo = false, state }: RhythmOptions = {}) {
+  constructor(rhythms: readonly Rhythm[], { echo = false, leastCountIn, state }: RhythmOptions = {}) {
     if (rhythms.some(({ passage }) => passage.notes.length === 0 || passage.notes.some(({ keys }) => keys !== "clap"))) {
       throw new Error("Only claps, and at least one in each phrase");
     }
     this.rhythms = rhythms;
     this.isEcho = echo;
+    this.leastCountIn = leastCountIn;
     const kept = keptOf(state);
     this.ladder = new Ladder(HELP, rhythms.map(({ passage }) => passage), kept);
     this.now = restored(kept, this.ladder.passage);
@@ -175,9 +190,9 @@ export class RhythmRepetition {
     this.told = [];
     this.isTooSoft = false;
     if (step.do === "ready") return new Waiting(step.passage);
-    const { passage, tempo } = step;
-    if (step.shownFirst) return new Echo({ sounds: passage, answer: passage, tempo, answered: "in time", time });
-    return new InTime(passage, { tempo, time });
+    const { passage, tempo, fog } = step;
+    if (step.shownFirst) return new Echo({ sounds: passage, answer: passage, tempo, answered: "in time", time, leastCountIn: this.leastCountIn });
+    return new InTime(passage, { tempo, time, ...(fog?.hides === true ? { aloneFrom: fog.from } : {}) });
   }
 
   /** `ClapLevelFollower` has lowered the level: the claps of this try were not all heard, which is not the child's fault. */
@@ -320,6 +335,7 @@ export class RhythmRepetition {
     const { stage } = state;
     const wins = stage === "as written";
     const missed = now.missed === undefined ? undefined : ladder.passage?.notes[now.missed];
+    const { fog } = this.rhythms[phrase];
     const inPart = missed && part.passage.notes.find(({ start }) => isSame(part.from + start, missed.start));
     return {
       do: "play",
@@ -331,6 +347,8 @@ export class RhythmRepetition {
       shownFirst: isEcho || !wins,
       countAlong: !wins,
       wins,
+      // It comes back step by step: at first, one still sees the beat.
+      fog: stage === "as written" ? fog : stage === "shown first" ? fog && { ...fog, hides: false } : undefined,
       missed: inPart,
       how: inPart && now.how,
     };

@@ -1,0 +1,266 @@
+/* The map, see `mappage.ts`. Its stops, corners and words are those of a level: `../level/level.css`. */
+
+/* The tint of the world, until each has a landscape of its own. */
+.level > .meadow::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--tint);
+}
+
+.level[data-view="map"] .level-head {
+  gap: 0 1.5rem;
+  padding-inline: 8.25rem;
+}
+
+.map-title {
+  text-align: center;
+}
+
+/* NOTE: The headers of the pages for developers hide their lines on a low screen. */
+.level .map-song {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  color: #4a3222;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.map-worlds {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+}
+
+.map-world {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  min-width: 0;
+  height: 2.9rem;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #4a3222;
+  border-radius: 50%;
+  color: #4a3222;
+  background: rgb(255 253 246 / 0.9);
+}
+
+.map-world .icon {
+  width: 1.9rem;
+  height: 1.9rem;
+  pointer-events: none;
+}
+
+.map-world .icon-full {
+  fill: currentcolor;
+}
+
+.map-world[aria-current] {
+  color: #fffdf6;
+  background: #4a3222;
+}
+
+/* No world, so it is no circle. */
+.map-notebook {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  min-width: 0;
+  height: 2.9rem;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #4a3222;
+  border-radius: 0.7rem;
+  color: #4a3222;
+  background: #ffe9b8;
+}
+
+.map-notebook[hidden] {
+  display: none;
+}
+
+.map-notebook .icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  pointer-events: none;
+}
+
+/* Something new is in it. */
+.map-new {
+  animation: map-new 0.7s ease-in-out 3;
+}
+
+@keyframes map-new {
+  50% {
+    scale: 1.25;
+    box-shadow: 0 0 0 0.5rem rgb(255 211 77 / 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-new {
+    animation: none;
+    box-shadow: 0 0 0 0.3rem rgb(255 211 77 / 0.8);
+  }
+}
+
+/* As the closed levels. */
+.map-world[data-state="closed"]:not([aria-current]) {
+  border-style: dashed;
+  border-color: #8a7a6c;
+  color: #8a7a6c;
+  background: rgb(255 253 246 / 0.6);
+}
+
+:is(.map-world, .map-notebook):focus-visible {
+  outline: 4px solid #2f66b0;
+  outline-offset: 3px;
+}
+
+/* For an adult: everything can be tapped. */
+.level .map-opening .map-song {
+  padding-inline-start: 0.5rem;
+  border-inline-start: 0.3rem solid #2f66b0;
+  font-size: 0.85rem;
+  background: rgb(255 253 246 / 0.92);
+}
+
+.map-done {
+  min-height: 2.75rem;
+  margin: 0.2rem;
+  padding: 0.1rem 1rem;
+}
+
+.map-done[hidden] {
+  display: none;
+}
+
+/* Upright, the worlds have a row of their own. */
+@container screen (max-width: 600px) {
+  .level[data-view="map"] .level-head {
+    padding-inline: 0;
+  }
+
+  .map-title {
+    display: grid;
+    align-content: center;
+    width: 100%;
+    min-height: 3.75rem;
+    padding: 0 7.9rem 0 4rem;
+  }
+
+  .map-title h1 {
+    font-size: 1.15rem;
+  }
+
+  .level .map-song {
+    font-size: 0.8rem;
+    line-height: 1.15;
+  }
+}
+
+/* A phone on its side: all in one row. */
+@container screen (max-height: 420px) {
+  /* On the left there is only one button in the corner. */
+  .level[data-view="map"] .level-head {
+    gap: 0 0.75rem;
+    padding-inline: 0;
+    padding-right: 8.25rem;
+    padding-left: 4.25rem;
+  }
+
+  .map-title h1 {
+    font-size: 1.25rem;
+  }
+
+  .level .map-song {
+    font-size: 0.8rem;
+    line-height: 1.15;
+  }
+
+  .map-worlds {
+    gap: 0.35rem;
+  }
+}
+
+.map-number {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #4a3222;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Beside the guest of the last level. */
+.map-number-small {
+  inset: 6% auto auto 50%;
+  translate: -50% 0;
+  font-size: 0.55em;
+}
+
+.map-stars {
+  position: absolute;
+  left: 50%;
+  top: 88%;
+  display: flex;
+  justify-content: center;
+  width: 84%;
+  translate: -50% 0;
+}
+
+.map-stars img {
+  display: block;
+  width: 33%;
+}
+
+.map-stop[data-state="closed"] .map-number {
+  color: #6d5c4d;
+}
+
+/* The loudspeaker is not one of the wide buttons of a card. */
+.level-card .level-asks .words-again {
+  min-width: 2.75rem;
+}
+
+/* The morning round beside the next level, see `morninground.ts`. */
+.morning-choice {
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.morning-choice .map-face .icon {
+  position: absolute;
+  inset: 22%;
+}
+
+/* The fox yawns, beside what one can do, see `breaks.ts`; upright, above it. */
+.break {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.break-fox {
+  position: relative;
+  flex: none;
+}
+
+/* The break has begun. */
+.break-moon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30%;
+  color: #4a3222;
+}
+
+.break-moon .icon {
+  width: 100%;
+  height: auto;
+}

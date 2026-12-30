@@ -8,6 +8,7 @@ import { ICONS } from "../game/icons.ts";
 import { createMeadow } from "../game/meadow.ts";
 import { forgetClaps } from "../hearing/clapstore.ts";
 import type { DeviceStorage } from "../hearing/pianostore.ts";
+import { Sitting } from "../progress/sitting.ts";
 import { LONGEST_NAME, type ProgressStore, type Session } from "../progress/store.ts";
 import { fill, WHO_TEXTS as TEXTS } from "../texts.ts";
 import { filesFor } from "../voice/sentences.ts";
@@ -102,7 +103,7 @@ export function openWho(parent: HTMLElement, { store, storage, context, isPlayin
       if (isPlaying && child.id === store.session.id) button.setAttribute("aria-current", "true");
       button.append(createFox("whole", width - 26, child.coat), createSign((child.coat ?? PAINTED).scarf));
       // Also without a name, the line is there, so that all foxes stand side by side.
-      addTo(button, "span", child.name ?? "\u00a0", "who-name");
+      addTo(button, "span", child.name ?? "\u00a0", "who-name").dir = "auto";
       addTo(button, "span", lastPlayed(child.played, Date.now()), "who-played");
       button.setAttribute("aria-label", `${whoIs(child)}, ${lastPlayed(child.played, Date.now())}`);
       button.addEventListener("click", () => choose(child));
@@ -146,6 +147,7 @@ export function openWho(parent: HTMLElement, { store, storage, context, isPlayin
     let coat = child === undefined ? freeCoat(taken) : (child.coat ?? PAINTED);
     const name = document.createElement("input");
     Object.assign(name, { type: "text", maxLength: LONGEST_NAME, autocomplete: "off", spellcheck: false, value: child?.name ?? "" });
+    name.dir = "auto";
     name.setAttribute("autocapitalize", "words");
     name.setAttribute("enterkeyhint", "done");
     const pick = (next: Coat) => {
@@ -267,6 +269,7 @@ export function openWho(parent: HTMLElement, { store, storage, context, isPlayin
       if (!isSolved(sum, answer.value)) return;
       store.remove(child.id);
       forgetClaps(storage, child.id);
+      new Sitting(storage).forget(child.id);
       showAll();
     });
     ask();

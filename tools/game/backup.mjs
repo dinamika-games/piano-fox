@@ -31,7 +31,7 @@ async function openDevice(name, number) {
   const page = await openPage({ port: Number(values.port) + number });
   const { run, send } = page;
   const downloads = join(work, `downloads-${number}`);
-  mkdirSync(downloads);
+  mkdirSync(downloads, { recursive: true });
   await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloads });
   let device = name;
   const use = async (next) => {
@@ -88,7 +88,7 @@ async function openDevice(name, number) {
         localStorage.setItem("piano-fox-voice", "off");
       })()`);
     }
-    await send("Page.navigate", { url: page.address });
+    await send("Page.navigate", { url: `${page.address}?level=1-01` });
     await must(`document.querySelector(".level .words, .who .words") !== null`);
     await wait(1);
   }
@@ -99,10 +99,12 @@ async function openDevice(name, number) {
     await wait(0.5);
     await tap(".level-way");
     await keep(`${what ?? "x"}-0-door`);
-    await tap(".level-adult button", "Back up");
+    await tap(".level-adult button", "The page for parents");
     await must(`document.querySelector(".backup-gate") !== null`);
     if (what !== undefined) await keep(`${what}-1-sum`);
     await solve();
+    await must(`document.querySelector(".parents-boxes") !== null`);
+    await tap(".parents button", "Back up");
     await must(`document.querySelector(".backup-both") !== null`);
     await wait(0.8);
     if (what !== undefined) await keep(`${what}-2-main`);
@@ -136,7 +138,7 @@ async function openDevice(name, number) {
     await send("DOM.setFileInputFiles", { files: [file], nodeId });
     await wait(1);
   }
-  const text = () => run(`document.querySelector(".backup")?.innerText ?? ""`);
+  const text = () => run(`[...document.querySelectorAll(".backup")].at(-1)?.innerText ?? ""`);
   const stored = async () => (await run(`localStorage.getItem("piano-fox")`)) ?? "";
   const children = async () => JSON.parse((await stored()) || `{"sessions":[]}`).sessions;
   const end = async () => {
@@ -178,7 +180,7 @@ async function move() {
   await second.choose(file);
   await wait(1);
   await second.keep("move-to-3-look");
-  tell((await second.children()).length === 0 && /Will be added/.test(await second.text()) && !/replace all/.test(await second.text()), "it shows what is in the file, and nothing has changed yet");
+  tell((await second.children()).every(({ played }) => played === undefined) && /Will be added/.test(await second.text()) && !/replace all/.test(await second.text()), "it shows what is in the file, and nothing has changed yet");
   await second.tap(".backup button", "Add to this device");
   await wait(0.6);
   await second.keep("move-to-4-done");
@@ -305,11 +307,11 @@ async function files() {
   // -------------------------------- no child gets there
   await device.open([ANA]);
   await device.tap(".level-way");
-  await device.tap(".level-adult button", "Back up");
+  await device.tap(".level-adult button", "The page for parents");
   await device.tap(".backup-gate input");
   await device.write("12");
   await device.tap(".backup-gate button", "Go on");
-  tell(await device.run(`document.querySelector(".backup-both") === null`), "without the sum, one gets no further");
+  tell(await device.run(`document.querySelector(".parents-boxes") === null`), "without the sum, one gets no further");
   await device.tap(".backup-close");
   await device.must(`document.querySelector(".level:not([hidden])") !== null && document.querySelector(".backup") === null`);
   tell(true, "the button in the corner leads back to the game");
@@ -319,7 +321,7 @@ async function files() {
 /** Runs in the page: what is outside, or too small for a finger. */
 function wrongIn() {
   const wrong = [];
-  const place = document.querySelector(".backup-place");
+  const place = [...document.querySelectorAll(".backup-place")].at(-1);
   if (place.scrollWidth > place.clientWidth) wrong.push(`wider than the screen by ${place.scrollWidth - place.clientWidth}`);
   for (const one of place.querySelectorAll("button, p, h2, h3, dd, li, .backup-box")) {
     const { left, right, width, height } = one.getBoundingClientRect();
@@ -331,7 +333,7 @@ function wrongIn() {
   }
   const heading = document.createRange();
   heading.selectNodeContents(place.querySelector("h2"));
-  const [title, corner] = [heading, document.querySelector(".backup-close")].map((one) => one.getBoundingClientRect());
+  const [title, corner] = [heading, [...document.querySelectorAll(".backup-close")].at(-1)].map((one) => one.getBoundingClientRect());
   if (title.right > corner.left && title.top < corner.bottom) wrong.push("the title lies under the corner");
   return wrong;
 }

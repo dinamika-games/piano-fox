@@ -29,7 +29,8 @@ It is what the network says of the strike, made smaller by what does not look li
 
 * **An octave, a twelfth or two octaves** from an expected key never count as wrong, since they are partials: the network now and then hears them beside the right key. Alone, they give "not sure". The verdict lists what was heard, so the game can say "the same note, but higher".
 * **If an expected key has less than 50%** and another one is clear, the first may be only an echo of the other. Then it is "not sure".
-* **Several keys** may come within 150 ms of the first one. What comes within 60 ms of a single key belongs to it. A missing key is never "right".
+* **Several keys** may come within 150 ms of the first one. What comes within 60 ms of a single key belongs to it. A missing key is never "right". In the levels 1 to 3 of world 4, where children play with both hands for the first time, they may come within 250 ms (`TOGETHER_AT_FIRST`); this number is ours, and nobody has tried it.
+* **At a quick tempo, the next note may already sound within these 150 ms**, as in the sixteenths of *William Tell*. The question knows its keys (`next`) if it is due in less than twice that time. Then they are no wrong keys, and count for the next question. Before, right playing was called wrong there.
 * **A wrong key which is corrected** is wrong. If the game then asks for the same key again from the end of the last verdict on (`until`), the correction already counts as the next answer.
 * **The same key again** has to be struck again. What rings on is no strike, and what was struck before the question does not count.
 * **"Not sure" waits** until nothing else came for 0.6 s, or for 2.5 s at most. So a clear key after a cough is simply right, and the game does not ask while somebody talks. The question stays open after it.
@@ -258,6 +259,15 @@ And once the reverse: **Chrome sometimes tells the frame of a piece of 128 sampl
 | 10 ms of zeros, 0.9 s after it | 0 | 0 | yes | yes |
 
 **The price** is in the row in bold: with 10 ms of zeros just at the strike, the network would have heard the tone, and now we are not sure. We prefer that.
+
+## The low tones and the chords of worlds 4 and 5
+
+Counted on 2026-12-30, on the same four pianos, in a quiet and dry sound and in tune: each chord of the songs, 6 times (world 4) or 3 times (world 5) on each piano, the same with one hand left out, and 160 single tones from E2 to D♯3.
+
+* **Low single tones:** all 640 were right, 124 of them below G2. As a check, the same strikes were compared with a neighbouring key: never right, mostly wrong, and otherwise "not sure". The pianos were recorded from F2, F♯2 and G2 on, so the lowest ones are shifted by up to 3 semitones. **A real piano, whose low strings sound much less pure, may do worse.**
+* **Chords:** no right one was called wrong. In world 4, 54 to 81 of 100 were right at once, in world 5, 54 to 75, depending on the piano; in the others, some key was not heard.
+* **A key which is an octave, a twelfth or two octaves above another one is missed most**, in 21 to 45 of 100 cases; other keys below the top one in 4 to 13.
+* **A key which was left out was hardly ever heard**: in at most 1 of 100 cases.
 
 ## What this cannot show
 

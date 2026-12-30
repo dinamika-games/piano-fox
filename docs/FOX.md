@@ -167,4 +167,4 @@ Each child chooses the fur and the scarf of its fox ([SESSIONS.md](SESSIONS.md))
 
 ## Icons
 
-`tools/fox/icons.py` makes them from the painting. Up to 48 pixels, they show only the head. `icon-192`, `icon-512` and `maskable-512` are ready for the web manifest, which comes with the offline use (step 2); `touch-180` is for Apple devices.
+`tools/fox/icons.py` makes them from the painting. Up to 48 pixels, they show only the head. `icon-192`, `icon-512` and `maskable-512` are for the web manifest ([OFFLINE.md](OFFLINE.md#installing-it)); `touch-180` is for Apple devices.

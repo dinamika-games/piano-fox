@@ -1,0 +1,51 @@
+%abc-2.1
+X:506
+T:In the Hall of the Mountain King
+T:I Dovregubbens hall
+T:In der Halle des Bergkönigs
+T:Dans l'antre du roi de la montagne
+C:Edvard Grieg (1843-1907)
+O:Norway
+B:Edvard Grieg, First Peer Gynt Suite op. 46, arranged for pianoforte by the composer, edited and fingered by Louis Oesterle, Schirmer's Library vol. 205 (New York: G. Schirmer, copyright 1899), pp. 12, 13 and 15
+F:https://archive.org/details/31761045200615
+S:These pages were looked at as a scan on 2026-12-30, and the melody was compared tone by tone: the tune with the
++:bars 2 to 9 on p. 12, its answer with bars 10 to 13, and the end with the last lines of p. 15.
+N:Excerpt, moved from B minor to A minor. The melody has all tones and lengths of the print; the last bar of the
++:fifth phrase is that of the top of p. 13, but the left hand strikes its last tone, to spare the right one a leap. The held tone at the very beginning, the small notes before the blows at the end and most
++:repeats are left out. The basses and the off-beats are simplified. The print goes from 138 quarters
++:a minute to much faster ones; ours begins at 100 and ends at 144.
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 5
+%%piano-fox:level 6
+%%piano-fox:slow-tempo 60
+M:4/4
+L:1/8
+Q:1/4=100
+%%score {RH | LH}
+V:RH clef=treble
+V:LH clef=bass
+K:Am
+% The trolls come on tiptoe
+[V:RH] !pp! z2 .[!1!C!3!E]2 z2 .[!1!C!3!E]2 | z2 .[!1!B,!4!E]2 z2 .[!1!_B,!4!E]2 | z2 .[!1!C!3!E]2 z2 .[!1!C!3!E]2 | z2 .[!1!C!3!E]2 z2 .[!1!C!3!E]2 |
+[V:LH] .!5!A,,.!4!B,,.!3!C,.!2!D, .!1!E,.!3!C, .!1!E,2 | .!1!^D,.!3!B,, .!1!D,2 .!1!=D,.!3!_B,, .!1!D,2 | .!5!A,,.!4!=B,,.!3!C,.!2!D, .!1!E,.!3!C,.!2!E,.!1!A, | .!2!G,.!3!E,.!5!C,.!3!E, !>! !2!G,4 |
+% The answer, still lower
+[V:RH] z2 .[!1!B,!4!E]2 z2 .[!1!B,!4!E]2 | z2 .[!1!C!3!E]2 z2 .[!1!B,!4!E]2 | z2 .[!1!B,!4!E]2 z2 .[!1!B,!4!E]2 | z2 .[!1!C!3!E]2 z2 .[!1!B,!4!E]2 |
+[V:LH] .!5!E,,.!4!^F,,.!3!^G,,.!2!A,, .!1!B,,.!3!G,, .!1!B,,2 | .!1!C,.!4!^G,, .!1!C,2 .!2!B,,.!4!G,, .!2!B,,2 | .!5!E,,.!4!^F,,.!3!^G,,.!2!A,, .!1!B,,.!3!G,, .!1!B,,2 | .!1!C,.!4!^G,, .!1!C,2 !>! !2!B,,4 |
+% The right hand has the tune, a little faster
+Q:1/4=116
+[V:RH] !p! !1!A !2!B !1!c !2!d !3!e !1!c !3!e2 | !3!^d !1!B !3!d2 !3!=d !1!_B !3!d2 | !1!A !2!=B !1!c !2!d !3!e !1!c !3!e !5!a | !4!g !2!e !1!c !2!e !4!g4 |
+[V:LH] !5!A,,2 [!2!E,!1!A,]2 !5!A,,2 [!2!E,!1!A,]2 | !5!A,,2 [!4!E,!1!B,]2 !5!A,,2 [!4!E,!1!_B,]2 | !5!A,,2 [!2!E,!1!A,]2 !5!A,,2 [!2!E,!1!A,]2 | !5!C,2 [!2!G,!1!C]2 !5!C,2 [!2!G,!1!C]2 |
+% Faster and louder
+Q:1/4=132
+[V:RH] !mf! !1!E !2!^F !3!^G !4!A !5!B !3!G !5!B2 | !5!c !2!^G !5!c2 !4!B !2!G !4!B2 | !1!E !2!^F !3!^G !4!A !5!B !3!G !5!B2 | !5!c !2!^G !5!c2 !>! !4!B4 |
+[V:LH] !5!E,,2 [!2!B,,!1!E,]2 !5!E,,2 [!2!B,,!1!E,]2 | !5!A,,2 [!2!E,!1!A,]2 !5!E,,2 [!2!B,,!1!E,]2 | !5!E,,2 [!2!B,,!1!E,]2 !5!E,,2 [!2!B,,!1!E,]2 | !5!A,,2 [!2!E,!1!A,]2 !5!E,,2 [!2!B,,!1!E,]2 |
+% As fast as they can
+Q:1/4=144
+[V:RH] !f! !1!A !2!B !1!c !2!d !3!e !1!c !3!e2 | !3!^d !1!B !3!d2 !3!=d !1!_B !3!d2 | !1!A !2!=B !1!c !2!d !3!e !1!c !3!e !5!a | !3!e !1!c !3!e !5!a z4 |
+[V:LH] !5!A,,2 [!2!E,!1!A,]2 !5!A,,2 [!2!E,!1!A,]2 | !5!A,,2 [!4!E,!1!B,]2 !5!A,,2 [!4!E,!1!_B,]2 | !5!A,,2 [!2!E,!1!A,]2 !5!A,,2 [!2!E,!1!A,]2 | !5!A,,2 [!2!E,!1!A,]2 !>! !1!A4 |
+% Two blows, and once more they run
+[V:RH] z2 !sfz! [!1!c!5!a]2 z4 | z2 !sfz! [!1!c!5!a]2 z4 | !1!A, !2!B, !1!C !2!D !3!E !1!C !3!E !5!A | !3!^G !1!E !3!G !5!B !>! !4!A4 |
+[V:LH] !5!A,,2 [!5!C,!2!^F,!1!A,]2 z4 | !5!A,,2 [!4!C,!2!E,!1!A,]2 z4 | !5!F,,2 [!3!A,,!1!F,]2 !5!E,,2 [!2!C,!1!E,]2 | !5!E,,2 [!2!B,,!1!E,]2 !5!A,,2 [!2!E,!1!A,]2 |
+% The mountain falls down
+[V:RH] z2 !sfz! [!1!c!5!a]2 z4 | z2 !ff! [!1!c!5!a]2 z4 |]
+[V:LH] !5!A,,2 [!5!C,!2!^F,!1!A,]2 z4 | !5!A,,2 [!4!C,!2!E,!1!A,]2 z4 |]

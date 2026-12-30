@@ -17,6 +17,12 @@ export const lowestLine = ({ notes }: Expected) => LOWEST_LINE[notes[0].hand];
 /** Where a line or space of the staff is, counted as by `lineOf`. */
 export const yOf = ({ notes: [note] }: Expected, { y, lineDistance }: HeadPlace, line: number) => y + ((lineOf(note.key) - line) * lineDistance) / 2;
 
+/** Of all which is struck together, only the note which was missed: beside it, the heard one is drawn. */
+export function meantOf(note: Expected, { wanted }: Pick<Distance, "wanted">): Expected {
+  const own = note.notes.filter(({ key }) => key === wanted);
+  return own.length === 0 ? note : { ...note, notes: own };
+}
+
 /**
  * The heard note as a mere outline, with its ledger lines, and an arrow up or down, the way to the right one. It has no stem, and
  * its shape differs, not only its colour, so nobody takes it for one of the notes to be played.

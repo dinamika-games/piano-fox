@@ -1,0 +1,103 @@
+/* "Mother and cub", see `cub.ts`. */
+
+/* Behind the staff of the hand which plays now: as pale as paper in the sun, and with an edge, so that one sees it without its colour. */
+.cub-light {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #e2b84f;
+  border-radius: 0.9rem 0.6rem 1rem 0.5rem;
+  background: #fff3c2;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.cub-light.cub-lit {
+  opacity: 0.85;
+}
+
+.cub-mother {
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.cub-mother,
+.cub-game .game-fox {
+  transition: opacity 0.25s;
+}
+
+/* The one which waits. */
+.cub-pale,
+.cub-waits .game-fox {
+  opacity: 0.45;
+}
+
+.cub-call {
+  position: absolute;
+  fill: none;
+  stroke: #9a3f12;
+  stroke-width: 2;
+  stroke-linecap: round;
+  animation: cub-calls 0.9s ease-out forwards;
+}
+
+@keyframes cub-calls {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  25%,
+  75% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.cub-new {
+  animation: cub-new 0.3s ease-out backwards;
+}
+
+@keyframes cub-new {
+  from {
+    opacity: 0;
+  }
+}
+
+.run-flower.cub-new {
+  animation-name: cub-opens;
+  transform-origin: center;
+}
+
+@keyframes cub-opens {
+  from {
+    transform: scale(0.2) rotate(-50deg);
+    opacity: 0;
+  }
+}
+
+/* Less motion: things only change. The call is still there, but does not grow. */
+@media (prefers-reduced-motion: reduce) {
+  .cub-new,
+  .run-flower.cub-new {
+    animation: none;
+  }
+
+  .cub-light,
+  .cub-mother,
+  .cub-game .game-fox {
+    transition: none;
+  }
+
+  .cub-call {
+    animation: cub-stays 0.9s step-end forwards;
+  }
+
+  @keyframes cub-stays {
+    to {
+      opacity: 0;
+    }
+  }
+}

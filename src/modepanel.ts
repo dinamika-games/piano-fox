@@ -2,7 +2,7 @@
 
 import { addTo } from "./dom.ts";
 import type { Mode } from "./input/played.ts";
-import { MODE_TEXTS } from "./texts.ts";
+import { MODE_TEXTS } from "./developertexts.ts";
 
 export interface ModePanel {
   element: HTMLElement;

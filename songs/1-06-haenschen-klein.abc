@@ -1,0 +1,37 @@
+%abc-2.1
+X:106
+T:Hänschen klein
+T:Lightly Row
+T:Alles neu macht der Mai
+C:Trad.
+O:Germany
+B:J. P. McCaskey, Franklin Square Song Collection (New York: Harper & Brothers, 1881), p. 24, "Lightly Row"
+B:W. Labler, Kling-Klang Gloria: Deutsche Volks- und Kinderlieder (Wien: F. Tempsky, and Leipzig: G. Freytag, 1921), p. 38, "Der holde Mai"
+F:https://archive.org/details/franklinsquareso0000jpmc/page/n29
+F:https://archive.org/details/klingklanggloira00labl/page/n41
+S:Both pages were looked at as a scan on 2026-12-30, and compared tone by tone. That of 1881
++:is in F major, with English words, that of 1921 in G major, with "Alles neu macht der
++:Mai". Both have the same tones. We did not find an old print with the words "Hänschen
++:klein" below the notes.
+N:Ours has the same tones, with C as the home note, and each note is written twice as long.
++:The second and the last line end on E, as in both editions; with the words "Hänschen
++:klein", many sing C there.
+H:The edition of 1881 calls it a Spanish melody, that of 1921 a folk tune. The words of
++:"Hänschen klein" are by Franz Wiedemann (1821-1882).
+Z:abc-copyright CC0 1.0
+%%piano-fox:world 1
+%%piano-fox:level 6
+%%piano-fox:slow-tempo 80
+M:4/4
+L:1/4
+Q:1/4=108
+V:RH clef=treble
+K:C
+% Hänschen klein ging allein in die weite Welt hinein.
+[V:RH] !5!G !3!E !3!E2 | !4!F !2!D !2!D2 | !1!C !2!D !3!E !4!F | !5!G !5!G !5!G2 |
+% Stock und Hut steht ihm gut, ist gar wohlgemut.
+[V:RH] !5!G !3!E !3!E2 | !4!F !2!D !2!D2 | !1!C !3!E !5!G !5!G | !3!E3 z |
+% Doch die Mutter weinet sehr, hat ja nun kein Hänschen mehr.
+[V:RH] !2!D !2!D !2!D !2!D | !2!D !3!E !4!F2 | !3!E !3!E !3!E !3!E | !3!E !4!F !5!G2 |
+% Da besinnt sich das Kind, kehrt nach Haus geschwind.
+[V:RH] !5!G !3!E !3!E2 | !4!F !2!D !2!D2 | !1!C !3!E !5!G !5!G | !3!E3 z |]
