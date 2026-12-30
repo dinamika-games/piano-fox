@@ -4,8 +4,11 @@ import type { Texts } from "../src/language/current.ts";
 import type { Language } from "../src/language/languages.ts";
 import ENGLISH from "../src/texts/en.ts";
 
-/** Signs which mean the same everywhere, and which the English text has, too. */
-const SIGNS = /\p{Extended_Pictographic}|[↻✓⋮]/gu;
+/**
+ * Signs which mean the same everywhere, and which the English text has, too. NOTE: Not "♯", which belongs to the name of a key, as "C♯" is "Cis" in German:
+ * older versions of Unicode, as in Node 22.12, count it among the pictures.
+ */
+const SIGNS = /(?!♯)\p{Extended_Pictographic}|[↻✓⋮]/gu;
 const KINDS = new Set(["zero", "one", "two", "few", "many", "other"]);
 /** In letters; a sign of Chinese, Japanese or Korean is as wide as two. */
 const WIDEST_PHRASE = 26;
