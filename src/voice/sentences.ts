@@ -2,16 +2,12 @@
 // folder of its language in `public/voice/`. `tools/voice/make.py` makes the files, and `test/voice.test.ts` tells which are missing or old. Knows
 // no browser. See docs/VOICE.md.
 
-import { CONCERT_TEXTS, GAME_TEXTS, hasVoice, HELLO_TEXTS, HIDE_TEXTS, HURDLES_TEXTS, LEVEL_TEXTS, LISTEN_TEXTS, MAP_TEXTS, RUN_TEXTS, SAYS, STONES_TEXTS, WHO_TEXTS } from "../texts.ts";
+import { CONCERT_TEXTS, GAME_TEXTS, hasVoice, HELLO_TEXTS, HIDE_TEXTS, HURDLES_TEXTS, LEVEL_TEXTS, LISTEN_TEXTS, MAP_TEXTS, RUN_TEXTS, SAYS, STONES_TEXTS, STORIES, WHO_TEXTS } from "../texts.ts";
+import { type Sentence, sentencesOf } from "./spoken.ts";
 
 type Texts = string | readonly Texts[] | { readonly [name: string]: Texts };
 
-export interface Sentence {
-  /** Of the file, without its ending. */
-  name: string;
-  text: string;
-}
-export const SENTENCES: readonly Sentence[] = Object.entries(SAYS).map(([name, text]) => ({ name, text }));
+export const SENTENCES: readonly Sentence[] = sentencesOf({ says: SAYS, stories: STORIES });
 
 // Without a voice in this language, no text has a file.
 const names = new Map((hasVoice ? SENTENCES : []).map(({ name, text }) => [text, name]));

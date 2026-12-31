@@ -620,4 +620,17 @@ export default {
     label: "Der Takt",
     and: "und",
   },
+
+  stories: {
+    "2-01": { before: "Ist die Gans hier unten?", after: "Summ! Hier wohnen nur Bienen." },
+    "2-02": { before: "Wer quakt denn hier?", after: "Die Maus! Nicht die Gans." },
+    "2-03": { before: "Dunkel! Wir brauchen einen Stern.", after: "Jetzt sehen wir was!" },
+    "2-04": { before: "Oje, die Brücke ist kaputt!", after: "Hurra, sie hält!" },
+    "2-05": { before: "Hallo? Da antwortet jemand!", after: "Das war nur unser Echo!" },
+    "2-06": { before: "Der Hase kommt vom Bauernhof.", after: "Dort ist die Gans auch nicht!" },
+    "2-07": { before: "Hier war schon jemand.", after: "Zu groß für einen Fuchs!" },
+    "2-08": { before: "Das Kaninchen weiß etwas!", after: "Der Dachs hat große Füße!" },
+    "2-09": { before: "Dachs, schläfst du schon?", after: "Er schnarcht nur!" },
+    "2-10": { before: "Schau, er geht im Schlaf!", after: "Er hat geschlafen. Er war's nicht!" },
+  },
 } satisfies Texts;

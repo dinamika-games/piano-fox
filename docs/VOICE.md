@@ -9,7 +9,7 @@ All numbers in this document are those of the English files, unless another lang
 
 ## In short
 
-* **29 phrases, 27 s in all**, the longest 1.3 s ("Time for a break!"). They are in `says` in `src/texts/en.ts`, and nothing else is spoken. Each game and each screen has at most four of them, the same ones wherever they fit; a test counts them.
+* **29 phrases, 27 s in all**, the longest 1.3 s ("Time for a break!"). They are in `says` in `src/texts/en.ts`. Besides these, only [the stories](STORIES.md) are spoken, once each, in English and German: 20 sentences of up to six words and 3 s. Each game and each screen has at most four of them, the same ones wherever they fit; a test counts them.
 * **What the fox begins, it says to its end.** Only a pause, leaving, and switching the voice off stop it. Whatever goes on by itself waits.
 * **Most events have no words:** the picture tells them. What is for an adult is one short sentence, and only shown.
 * The phrases are files, spoken beforehand by a program on our own computer. The browser's own speech differs from device to device, some browsers send the text to a server, and nobody can tell beforehand how long a phrase will last.

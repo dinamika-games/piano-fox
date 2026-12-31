@@ -146,6 +146,106 @@
    "text": "Schhh!",
    "seconds": 0.65,
    "sha256": "873dafb02ddaf581b1d67fe12597023ae4f531d13334cbb1208a6b2654e09af3"
+  },
+  "story-2-01-before": {
+   "text": "Ist die Gans hier unten?",
+   "seconds": 1.198,
+   "sha256": "a1972f4f9881b67ef9f5619636dffac81e59637b883f67e8c286086fa2cdad7d"
+  },
+  "story-2-01-after": {
+   "text": "Summ! Hier wohnen nur Bienen.",
+   "seconds": 2.275,
+   "sha256": "23644edbfbca7bc8c019bbe9d126850ddf83a954fffcebf35d8bd0e4218ff26f"
+  },
+  "story-2-02-before": {
+   "text": "Wer quakt denn hier?",
+   "seconds": 1.276,
+   "sha256": "c0002fc04eb79a99b4ff86cba3f1be1fc438efb6117936c18687567c156a99a6"
+  },
+  "story-2-02-after": {
+   "text": "Die Maus! Nicht die Gans.",
+   "seconds": 2.168,
+   "sha256": "27ddc4bee10e3b76faeda895aa4550c65a2f0a11b85349638620b71b0178fb78"
+  },
+  "story-2-03-before": {
+   "text": "Dunkel! Wir brauchen einen Stern.",
+   "seconds": 2.331,
+   "sha256": "2ae936390e1bf18fe4ecda42f1f5b876539d01d5bbedf766b989da0cc456583e"
+  },
+  "story-2-03-after": {
+   "text": "Jetzt sehen wir was!",
+   "seconds": 1.298,
+   "sha256": "92ee847c409ab1770f6b7a5797ed7bb7df1d83022e664642cad5232d4acd77f6"
+  },
+  "story-2-04-before": {
+   "text": "Oje, die Brücke ist kaputt!",
+   "seconds": 1.907,
+   "sha256": "a8165acbb77fbfe14e0efa55a7516ac752f6654fc60780fd5d3874d9c3015c38"
+  },
+  "story-2-04-after": {
+   "text": "Hurra, sie hält!",
+   "seconds": 1.382,
+   "sha256": "d92edeea1b851441b0d7de154c07d505839f4956489be7921f9113848f12b66d"
+  },
+  "story-2-05-before": {
+   "text": "Hallo? Da antwortet jemand!",
+   "seconds": 2.194,
+   "sha256": "1e80ed87c896e369e7c4bacccc2b2ba8999267c97860badb4ce229516f7fc541"
+  },
+  "story-2-05-after": {
+   "text": "Das war nur unser Echo!",
+   "seconds": 1.4,
+   "sha256": "95ae90e7dd9c93faabcd73bd6c700762d1fec29dc1c5c866112311a39ba98fba"
+  },
+  "story-2-06-before": {
+   "text": "Der Hase kommt vom Bauernhof.",
+   "seconds": 1.906,
+   "sha256": "92e67ac23462bb003e31e019221136487b8691e71d69849eab1806cb46d932e1"
+  },
+  "story-2-06-after": {
+   "text": "Dort ist die Gans auch nicht!",
+   "seconds": 1.509,
+   "sha256": "d10868e91552c5ba9c84571db963c5d5ffa3eb25273f944a83c6ee2546801f60"
+  },
+  "story-2-07-before": {
+   "text": "Hier war schon jemand.",
+   "seconds": 1.264,
+   "sha256": "89bd7409b22fac7a299b025c67e8c8a6d53b41579eaedc2bb92d318a8703e66b"
+  },
+  "story-2-07-after": {
+   "text": "Zu groß für einen Fuchs!",
+   "seconds": 1.519,
+   "sha256": "c276c4adea3d100d813b216f2b1277ff12781dce545515e56c07d9804cd31387"
+  },
+  "story-2-08-before": {
+   "text": "Das Kaninchen weiß etwas!",
+   "seconds": 1.802,
+   "sha256": "53139691c8aed73d8d8b04bee0df3a353f928b176862152bfe53c16344995961"
+  },
+  "story-2-08-after": {
+   "text": "Der Dachs hat große Füße!",
+   "seconds": 1.656,
+   "sha256": "a617da1b47af9cdb00734722fcec51a16b6ba64c7c555efbdcca173f915d1da7"
+  },
+  "story-2-09-before": {
+   "text": "Dachs, schläfst du schon?",
+   "seconds": 1.648,
+   "sha256": "609fc8ede1fd78318274a0e72f485d133c74bc79a65d32faf7b6806753cbe1db"
+  },
+  "story-2-09-after": {
+   "text": "Er schnarcht nur!",
+   "seconds": 0.999,
+   "sha256": "6f2d2587df674b79b30b9c6548b7e13c98ccfc43b20e0faa949331c4f9c15a78"
+  },
+  "story-2-10-before": {
+   "text": "Schau, er geht im Schlaf!",
+   "seconds": 1.586,
+   "sha256": "903e4a7dcb5bc74276b66d36a04c6945fe00ecc8e3cf3e213114a1ae4c27cd7e"
+  },
+  "story-2-10-after": {
+   "text": "Er hat geschlafen. Er war's nicht!",
+   "seconds": 2.425,
+   "sha256": "85cccaaf2be5a1f2ecfd3dc9396e673e1f18377947071c722c1235a978e235dd"
   }
  }
 }

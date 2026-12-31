@@ -7,6 +7,7 @@ import type { Platform, Problem } from "./input/problems.ts";
 import type { Trouble } from "./judge/doubt.ts";
 import { currentTexts } from "./language/current.ts";
 import { fullNameOf } from "./language/notenames.ts";
+import type { Stories } from "./stories/names.ts";
 
 export { fill, fillCounted } from "./language/fill.ts";
 
@@ -85,6 +86,9 @@ export const MAP_TEXTS = {
   /** When the fox yawns. */
   yawns: SAYS.pause,
 };
+
+/** Before and after a level, `src/stories/`; not in every language yet. */
+export const STORIES: Stories = texts.stories ?? {};
 
 /** The notebook of the detective, `src/notebook/`. */
 export const NOTEBOOK_TEXTS = texts.notebook;

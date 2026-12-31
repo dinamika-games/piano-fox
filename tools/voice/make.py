@@ -52,6 +52,8 @@ KILOBITS = 40
 TRIES = 8
 # Shorter than the limit of test/voice.test.ts. What is longer is said a little faster.
 LONGEST = 1.45  # seconds
+# A sentence of a story (docs/STORIES.md), which a child hears once.
+LONGEST_STORY = 2.8  # seconds
 HISS = 0.65  # seconds
 SLOWER_HISS = 1.8  # than by itself, as a longer "sh" gives more to choose from
 
@@ -249,7 +251,7 @@ def best(tries: list[np.ndarray]) -> np.ndarray:
     return tries[int(np.argmin(faults))]
 
 
-def say(speak: Speaker, text: str, slower: float, tries: int) -> np.ndarray:
+def say(speak: Speaker, text: str, slower: float, tries: int, longest: float) -> np.ndarray:
     def some() -> Iterator[np.ndarray]:
         for _ in range(4 * tries):
             try:
@@ -260,7 +262,7 @@ def say(speak: Speaker, text: str, slower: float, tries: int) -> np.ndarray:
 
     while True:
         sound = best(list(islice(some(), tries)))
-        if len(sound) / RATE <= LONGEST or slower < 0.7:
+        if len(sound) / RATE <= longest or slower < 0.7:
             return sound
         slower -= 0.05
 
@@ -329,7 +331,7 @@ def main() -> None:
                 fetch(options.model, chosen)
                 speak = make(options.model, chosen)
             if word is None:
-                sound = say(speak, spoken(text, language, chosen.get("reads", {})), chosen["slower"], 1 if is_same else TRIES)
+                sound = say(speak, spoken(text, language, chosen.get("reads", {})), chosen["slower"], 1 if is_same else TRIES, LONGEST_STORY if name.startswith("story-") else LONGEST)
             else:
                 sound = say_hiss(speak, word)
             seconds = write(as_loud(sound, RATE), path)

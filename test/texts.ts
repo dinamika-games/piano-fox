@@ -70,6 +70,8 @@ export function faultsOf(texts: Texts, { code, lang }: Pick<Language, "code" | "
     if (isCounted(english)) return compareCounted(at, english as Record<string, string>, own as Record<string, unknown>);
     for (const key of new Set([...Object.keys(english), ...Object.keys(own)])) {
       const path = at === "" ? key : `${at}.${key}`;
+      // A language may have no stories yet, but not only some of them.
+      if (path === "stories" && !(key in own)) continue;
       if (!(key in english)) faults.push(`${path}: is not in English`);
       else compare(path, (english as Record<string, unknown>)[key], (own as Record<string, unknown>)[key]);
     }
@@ -88,6 +90,9 @@ export function faultsOf(texts: Texts, { code, lang }: Pick<Language, "code" | "
     // French has a space before "!", which is no word.
     if (text.split(/\s+/).filter((word) => /\p{L}/u.test(word)).length > 4) faults.push(`says.${name}: more than four words`);
     if (widthOf(text) > WIDEST_PHRASE) faults.push(`says.${name}: too long for the screen of a phone (${widthOf(text)} letters, at most ${WIDEST_PHRASE})`);
+  }
+  for (const [level, story] of Object.entries(texts.stories ?? {})) {
+    for (const [moment, text] of Object.entries(story)) if (text.split(/\s+/).filter((word) => /\p{L}/u.test(word)).length > 6) faults.push(`stories.${level}.${moment}: more than six words`);
   }
   for (const [name, text] of Object.entries(texts.level?.names ?? {})) if (widthOf(text) > WIDEST_NAME) faults.push(`level.names.${name}: too long to stand below its picture (${widthOf(text)} letters, at most ${WIDEST_NAME})`);
   if (new Set(texts.notes).size !== 12) faults.push("notes: two keys have the same name");

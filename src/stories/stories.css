@@ -1,0 +1,58 @@
+/* The card with a story, see `storycard.ts`. */
+
+.level-card .story {
+  position: relative;
+  /* Beside the sentence above it, on a phone on its side, too. */
+  width: min(40rem, 86cqw, (100cqh - 8.5rem) * 1.6);
+  min-width: 0;
+  aspect-ratio: 160 / 100;
+  padding: 0;
+  border: 3px solid #4a3222;
+  border-radius: 1.25rem;
+  background: #fffdf6;
+}
+
+.story:focus-visible {
+  outline: 4px solid #2f66b0;
+  outline-offset: 4px;
+}
+
+.story-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1.05rem;
+}
+
+.story-scene > * {
+  position: absolute;
+}
+
+.story-scene > :is(svg, canvas) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.story-shadow {
+  filter: brightness(0);
+  opacity: 0.45;
+}
+
+/* Half over the edge, so that it hides nothing. */
+.story-on {
+  position: absolute;
+  right: -0.9rem;
+  bottom: -0.9rem;
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border: 3px solid #4a3222;
+  border-radius: 50%;
+  background: #ffd34d;
+}
+
+.story-on .icon {
+  width: 2.1rem;
+}

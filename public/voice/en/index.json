@@ -146,6 +146,106 @@
    "text": "Shh!",
    "seconds": 0.65,
    "sha256": "cf67ef8d4a946c67df2c0753782c3bea7191b12baae8e3dd6376362e916155ea"
+  },
+  "story-2-01-before": {
+   "text": "Is the goose down here?",
+   "seconds": 1.395,
+   "sha256": "185c7598decbfa12e576a4f2c133d358a2fb03d5ce04525a44527098e466af0d"
+  },
+  "story-2-01-after": {
+   "text": "Buzz! Only bees live here.",
+   "seconds": 2.423,
+   "sha256": "bb4cc7fb7ff90d4c73dde77bf04fd5baa28367563768086aa77a49f6d15ae2b0"
+  },
+  "story-2-02-before": {
+   "text": "Who's quacking down here?",
+   "seconds": 1.651,
+   "sha256": "d5e2ffab01ffe99a81a750ce59742e331855b383782342d13b7b08f3d6d32836"
+  },
+  "story-2-02-after": {
+   "text": "The mouse! Not the goose.",
+   "seconds": 2.539,
+   "sha256": "d31de6e81804eeca9778a595fb804eb06368201426044ec5ae5622b02ffa8e25"
+  },
+  "story-2-03-before": {
+   "text": "It's dark! We need a star.",
+   "seconds": 2.24,
+   "sha256": "2e56a81c0212f3a68d73e7ff1282debfb6d07c42d56ec5526749bac68d743cda"
+  },
+  "story-2-03-after": {
+   "text": "Now we can see!",
+   "seconds": 1.405,
+   "sha256": "f5aa7e29b6f701f38939cbb48dbd8382be59ffdaaa4a3d04d6c2d029caa5986a"
+  },
+  "story-2-04-before": {
+   "text": "Oh no, the bridge is broken!",
+   "seconds": 2.089,
+   "sha256": "7796297d71b3827a70503519764511a8770a083a68c1a0ced822a9cd726c05bd"
+  },
+  "story-2-04-after": {
+   "text": "Hooray, it holds!",
+   "seconds": 1.637,
+   "sha256": "606a4f73db22ef5309fb6f2c74046131b3af0a959f1bb0564276ae9d39a09e0b"
+  },
+  "story-2-05-before": {
+   "text": "Hello? Somebody's answering!",
+   "seconds": 2.52,
+   "sha256": "7faea3a4790b62e643698afaec11d43768e5476bca28b260945aba357396edf4"
+  },
+  "story-2-05-after": {
+   "text": "That was only our echo!",
+   "seconds": 1.76,
+   "sha256": "a5e48c86fe90edda1fd8635093692395b739f66474046491d46896dbd6b6c3a6"
+  },
+  "story-2-06-before": {
+   "text": "The hare comes from the farm.",
+   "seconds": 1.695,
+   "sha256": "9218b1d7efc47722e1f629a7eeeb2993a44147edcfa0c74c88c3b3353af633d0"
+  },
+  "story-2-06-after": {
+   "text": "The goose isn't there, either!",
+   "seconds": 2.174,
+   "sha256": "e86a52ea6ed958084cd65bd9771194d9adeef26869b44b778de69cbed095da1b"
+  },
+  "story-2-07-before": {
+   "text": "Somebody was here before us.",
+   "seconds": 1.791,
+   "sha256": "37089c30c57f38ee4086ca555c4af34de3da1d50f983e77b782b0058a927ef50"
+  },
+  "story-2-07-after": {
+   "text": "Too big for a fox!",
+   "seconds": 1.395,
+   "sha256": "af7c11c511d204ea7ccab95e5d65f9b5e2de50269122ce6a018a6345ee25a3ec"
+  },
+  "story-2-08-before": {
+   "text": "Psst! The rabbit knows something.",
+   "seconds": 2.617,
+   "sha256": "d0fd8809df06257129b252a9339244d129b6190606380cf5f0397dc71d8509f2"
+  },
+  "story-2-08-after": {
+   "text": "The badger has big feet!",
+   "seconds": 1.492,
+   "sha256": "01476e3af34bf4827ebabd17c134bd485282369c2c41b903c399fcb9f28898a9"
+  },
+  "story-2-09-before": {
+   "text": "Badger, are you asleep?",
+   "seconds": 1.74,
+   "sha256": "73ac3bdcf099fad975ad6805c32c911a6ce436913b754c347b62c798d264b06d"
+  },
+  "story-2-09-after": {
+   "text": "He's only snoring!",
+   "seconds": 1.346,
+   "sha256": "633fd7861d98f3e31ab044030caa9fa68dd5e8b0384e24ba903e9464fbd7e60e"
+  },
+  "story-2-10-before": {
+   "text": "Look, he's walking in his sleep!",
+   "seconds": 2.375,
+   "sha256": "0deaea8621ac48e00c64f7f0393e6bf46d854c0adf8b941559bcd6ff31067f02"
+  },
+  "story-2-10-after": {
+   "text": "He was asleep. It wasn't him!",
+   "seconds": 2.329,
+   "sha256": "84f7d8e9c541839e45b91668aa8cc92d2f6410c624fcab36abdfc09ea4ad04e6"
   }
  }
 }

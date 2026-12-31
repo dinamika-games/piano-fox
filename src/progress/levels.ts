@@ -22,7 +22,7 @@ export function isPassed({ stars, done }: Reached, way: Way): boolean {
   return stars.notes !== undefined || done.phrases !== undefined || done[last.name] !== undefined;
 }
 
-const isTouched = ({ stars, done, begun }: LevelProgress): boolean => [stars, done, begun].some((one) => Object.keys(one).length > 0);
+export const isTouched = ({ stars, done, begun }: LevelProgress): boolean => [stars, done, begun].some((one) => Object.keys(one).length > 0);
 
 /** Whatever was begun once stays open for ever, however the child plays now. An adult can open more: `Session.opened`. */
 export function isLevelOpen(child: Child, name: string, way: Way, all: readonly string[]): boolean {

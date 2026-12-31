@@ -13,8 +13,9 @@ import { Timekeeper } from "../src/judge/timekeeper.ts";
 import type { Texts as LanguageTexts } from "../src/language/current.ts";
 import { Air, RINGS } from "../src/sound/air.ts";
 import { offerOf, WRITTEN } from "../src/level/offers.ts";
-import { CONCERT_TEXTS, GAME_TEXTS, HELLO_TEXTS, HIDE_TEXTS, HURDLES_TEXTS, LEVEL_TEXTS, MAP_TEXTS, LISTEN_TEXTS, RUN_TEXTS, SAYS, STONES_TEXTS, TROUBLE_TEXTS, WHO_TEXTS } from "../src/texts.ts";
+import { CONCERT_TEXTS, GAME_TEXTS, HELLO_TEXTS, HIDE_TEXTS, HURDLES_TEXTS, LEVEL_TEXTS, MAP_TEXTS, LISTEN_TEXTS, RUN_TEXTS, SAYS, STONES_TEXTS, STORIES, TROUBLE_TEXTS, WHO_TEXTS } from "../src/texts.ts";
 import { fileOf, filesFor, filesForGame, filesIn, SENTENCES } from "../src/voice/sentences.ts";
+import { sentencesOf } from "../src/voice/spoken.ts";
 import { isVoiceOn, setVoiceOn } from "../src/voice/setting.ts";
 import { BREATH, Memory, type Mouth, Speaker, type Spoken } from "../src/voice/speaker.ts";
 import { COMPUTED_VOICES, pointerIn } from "../tools/recordings/rules.mjs";
@@ -28,8 +29,7 @@ describe.each(LANGUAGES_WITH_VOICE)("the files of the voice for %s", (code) => {
   const INDEX = JSON.parse(readFileSync(new URL("index.json", FOLDER), "utf8")) as { voice: string; sentences: Record<string, { text: string; seconds: number; sha256: string }> };
   let SENTENCES: { name: string; text: string }[];
   beforeAll(async () => {
-    const { says } = ((await import(`../src/texts/${code}.ts`)) as { default: LanguageTexts }).default;
-    SENTENCES = Object.entries(says).map(([name, text]) => ({ name, text }));
+    SENTENCES = sentencesOf(((await import(`../src/texts/${code}.ts`)) as { default: LanguageTexts }).default);
   });
 
   // If one of these fails: `npm run voice -- --language …`, see docs/VOICE.md.
@@ -62,9 +62,10 @@ describe.each(LANGUAGES_WITH_VOICE)("the files of the voice for %s", (code) => {
     expect(readFileSync(new URL("NOTICE.md", VOICES), "utf8")).toMatch(new RegExp(`^\\| \`${code}/\` \\| .*\`${voice}\``, "m"));
   });
 
-  it("are very short, as a child hears them again and again", () => {
-    for (const { name, text } of SENTENCES) expect(text.split(" ").length, name).toBeLessThanOrEqual(4);
-    for (const [name, { seconds }] of Object.entries(INDEX.sentences)) expect(seconds, name).toBeLessThan(1.5);
+  it("are very short, as a child hears them again and again; those of a story a little less, as it comes once", () => {
+    const isStory = (name: string) => name.startsWith("story-");
+    for (const { name, text } of SENTENCES) expect(text.split(" ").length, name).toBeLessThanOrEqual(isStory(name) ? 6 : 4);
+    for (const [name, { seconds }] of Object.entries(INDEX.sentences)) expect(seconds, name).toBeLessThan(isStory(name) ? 3 : 1.5);
   });
 });
 
@@ -87,7 +88,7 @@ describe("what the fox can say", () => {
 
   it("is each phrase somewhere, so that no file is there for nothing", () => {
     const inGames = filesIn(WRITTEN.map((name) => offerOf(name).says));
-    expect([...new Set([...filesFor("level", "map", "who", "hello", "card", "song", "concert", "listen", "reading", "ear", "clapping"), ...inGames])].sort()).toEqual(SENTENCES.map(({ name }) => name).sort());
+    expect([...new Set([...filesFor("level", "map", "who", "hello", "card", "song", "concert", "listen", "reading", "ear", "clapping"), ...inGames, ...filesIn(STORIES)])].sort()).toEqual(SENTENCES.map(({ name }) => name).sort());
   });
 
   it("is nothing for an adult", () => {

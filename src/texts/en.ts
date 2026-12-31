@@ -813,4 +813,21 @@ export default {
     /** What one says between the beats when counting aloud: "one and two and". Very short, as it stands within a small circle. */
     and: "and",
   },
+
+  /**
+   * The small stories: what the fox says once before a level, and once after it is won. A child who does not read hears them, so: short, spoken words, at
+   * most six. No sentence may tell more than the games do up to its level. A language may leave them out as a whole. What is in the pictures: docs/STORIES.md.
+   */
+  stories: {
+    "2-01": { before: "Is the goose down here?", after: "Buzz! Only bees live here." },
+    "2-02": { before: "Who's quacking down here?", after: "The mouse! Not the goose." },
+    "2-03": { before: "It's dark! We need a star.", after: "Now we can see!" },
+    "2-04": { before: "Oh no, the bridge is broken!", after: "Hooray, it holds!" },
+    "2-05": { before: "Hello? Somebody's answering!", after: "That was only our echo!" },
+    "2-06": { before: "The hare comes from the farm.", after: "The goose isn't there, either!" },
+    "2-07": { before: "Somebody was here before us.", after: "Too big for a fox!" },
+    "2-08": { before: "Psst! The rabbit knows something.", after: "The badger has big feet!" },
+    "2-09": { before: "Badger, are you asleep?", after: "He's only snoring!" },
+    "2-10": { before: "Look, he's walking in his sleep!", after: "He was asleep. It wasn't him!" },
+  },
 };

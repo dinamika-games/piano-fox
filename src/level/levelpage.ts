@@ -23,7 +23,10 @@ import { PLAN } from "../progress/plan.ts";
 import { nameOfLevel, reachedOf, shareOf } from "../progress/store.ts";
 import { canPlay, type GameName, isOpen, nextOf, STOPS, type StopName, SUBLEVELS, waitsForAnotherDay } from "../progress/sublevels.ts";
 import { saveWay } from "../progress/way.ts";
-import { fill, LEVEL_TEXTS as TEXTS, MAP_TEXTS } from "../texts.ts";
+import type { Moment } from "../stories/names.ts";
+import { isAfterDue, isBeforeDue } from "../stories/stories.ts";
+import { tellStory } from "../stories/storycard.ts";
+import { fill, LEVEL_TEXTS as TEXTS, MAP_TEXTS, STORIES } from "../texts.ts";
 import { filesIn } from "../voice/sentences.ts";
 import { loadVoice } from "../voice/voice.ts";
 import { gameOf, gamesIn, songPlayedIn } from "./games.ts";
@@ -38,6 +41,11 @@ import { titleOf } from "./titles.ts";
 const NEEDS = { nothing: "ear", piano: "keys", hands: "clap" } as const;
 /** In CSS pixels: a picture on the card with two games. */
 const LARGEST_CHOICE = 210;
+/** In milliseconds: after a game, the child first sees what it has won, and the fox is glad. */
+const STORY_WAITS = 1800;
+
+/** The child and the level: these stories were told since the page was opened, so that looking around does not bring them again. */
+const told = new Set<string>();
 
 export interface LevelOptions {
   world: number;
@@ -56,7 +64,9 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
   let back: Return | undefined;
   let child = store.session.id;
   /** What the fox said when all was drawn last. */
-  let told: string | undefined;
+  let said: string | undefined;
+  /** The story which waits. */
+  let due: Moment | undefined;
 
   const head = document.createElement("header");
   head.className = "level-head";
@@ -117,7 +127,7 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
     if (song === undefined) return;
     const line = lineOf(reached, way, screen.today(), back);
     // Or "Not yet!" would vanish when the fox has been loaded.
-    if (line !== told || isFresh) screen.say((told = line));
+    if (line !== said || isFresh) screen.say((said = line));
   }
 
   function drawStop(button: HTMLButtonElement, i: number, state: keyof typeof TEXTS.states, isDone: boolean, isFresh: boolean): void {
@@ -186,8 +196,15 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
 
   // ---------------------------------------------------------------- what is tapped
 
+  /** If one waits: at once. Returns whether it does. */
+  function tellDue(): boolean {
+    const moment = due;
+    due = undefined;
+    return moment !== undefined && tellStory(screen, name, moment);
+  }
+
   function tap(one: StopName): void {
-    if (screen.isCovered || song === undefined) return;
+    if (screen.isCovered || song === undefined || tellDue()) return;
     const way = screen.way();
     // It needs a piano, and there was none: perhaps there is one now.
     if (!canPlay(STOPS[indexOf(one)], way)) {
@@ -251,7 +268,8 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
     const way = screen.way();
     saveWay(storage, way);
     const { id, coat } = store.session;
-    const before = store.level(name).stars;
+    const was = store.level(name);
+    const before = was.stars;
     const { game: kind, rules } = gameOf(game, song);
     const { kept, keep, onWon, onReached, songs, paces } = keepingOf(store, name, one, game, screen.today, songPlayedIn(rules));
     openGame(document.body, {
@@ -279,6 +297,12 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
         if (isDone) forget(store, name, one, game);
         back = { from: one, isDone, before };
         screen.uncover();
+        if (isAfterDue(name, was, store.level(name), screen.way())) {
+          due = "after";
+          window.setTimeout(() => {
+            if (!screen.isCovered && screen.card.hidden && place.isConnected) tellDue();
+          }, STORY_WAITS);
+        }
         suggestBreak(screen);
         // Now there is something to lose, and nobody is in the midst of a game.
         void askQuietly(navigator.storage, storage, navigator, store.children, screen.today());
@@ -314,9 +338,19 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
     );
   }
   load();
+  loadVoice(filesIn(STORIES[name] ?? []));
 
   return {
-    name: "level", head, place, world: worldBy(world), draw, placeFox, leave: onLeave,
+    name: "level", head, place, world: worldBy(world), draw, placeFox,
+    leave() {
+      if (!tellDue()) onLeave();
+    },
+    arrive() {
+      const mine = `${store.session.id} ${name}`;
+      if (due === undefined && isBeforeDue(store.level(name)) && !told.has(mine)) due = "before";
+      told.add(mine);
+      tellDue();
+    },
     get waitsFor() {
       return song === undefined ? "song" : undefined;
     },

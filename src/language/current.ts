@@ -2,10 +2,14 @@
 // their texts when they are loaded: `main.ts` and `developers.ts` do so, and `test/english.ts` for the tests. For another one, the page is loaded
 // anew. Knows no browser.
 
+import type { Stories } from "../stories/names.ts";
 import type { Language } from "./languages.ts";
 
 /** English is the original, so it tells which texts there are. */
-export type Texts = typeof import("../texts/en.ts").default;
+export type Texts = Omit<typeof import("../texts/en.ts").default, "stories"> & {
+  /** Not every language has them yet. */
+  readonly stories?: Stories;
+};
 
 let current: { readonly language: Language; readonly texts: Texts } | undefined;
 
