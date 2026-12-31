@@ -87,7 +87,7 @@ describe("what is kept for the parents", () => {
     expect(store.session.days).toBeUndefined();
     store.addPlayed(61);
     store.addReadings([{ key: 60, first: 62 }, { key: 60, first: 60, seconds: 1 }]);
-    expect(store.level("1-01").stars.notes).toBe(day(9));
+    expect(store.level("1-01").done.phrases).toBe(day(9));
     const again = storeFor(false, own);
     expect(again.wasDamaged).toBe(false);
     expect(again.session.days).toEqual([{ day: TODAY, seconds: 61 }]);
@@ -165,7 +165,7 @@ describe("what the page tells", () => {
   });
 
   it("finds the shaky phrases, the latest first", () => {
-    const phrases = (...all: [number, number, number, number][]) => ({ stars: {}, done: {}, begun: {}, phrases: all.map(([phrase, age, mistakes, steady]) => ({ phrase, day: day(age), mistakes, steady })) });
+    const phrases = (...all: [number, number, number, number][]) => ({ done: {}, begun: {}, phrases: all.map(([phrase, age, mistakes, steady]) => ({ phrase, day: day(age), mistakes, steady })) });
     expect(hardPhrases({ levels: { "1-01": phrases([0, 3, 2, 0], [1, 1, 1, 1]), "1-02": phrases([2, 1, 5, 0], [3, 1, 3, 0]) } })).toEqual([
       { level: "1-02", phrase: 2 }, { level: "1-02", phrase: 3 }, { level: "1-01", phrase: 0 },
     ]);
@@ -179,7 +179,7 @@ describe("leaving something out", () => {
     return [...new Set([own.at(0), own.at(-1)])].flatMap((level) => (level === undefined ? [] : [[game, level, name] as [GameName, string, StopName]]));
   }));
 
-  it.each(everywhere)("%s in %s: part by part to its end, and without a star", (game, level, stop) => {
+  it.each(everywhere)("%s in %s: part by part to its end", (game, level, stop) => {
     const own = shelf();
     const store = storeFor(true, own);
     store.change((session) => void (session.played = 5));
@@ -199,7 +199,6 @@ describe("leaving something out", () => {
     }
     const reached = store.level(level);
     expect(reached.done[stop]).toBe(TODAY);
-    expect(reached.stars).toEqual({});
     expect(reached.begun).toEqual({});
     // An adult is no child who plays.
     expect(store.session.played).toBe(5);
@@ -211,21 +210,21 @@ describe("leaving something out", () => {
     store.keep();
     const song = ALL.get("1-02")!;
     while (!skipPart(store, { level: "1-02", stop: "phrases", game: "run" }, song, () => TODAY));
-    expect(isOpen({ stars: {}, done: { listen: TODAY, ear: TODAY, eye: TODAY, beat: TODAY, ...store.level("1-02").done } }, "concert", "piano")).toBe(true);
+    expect(isOpen({ done: { listen: TODAY, ear: TODAY, eye: TODAY, beat: TODAY, ...store.level("1-02").done } }, "concert", "piano")).toBe(true);
     expect(hardPhrases(store.session).length).toBeGreaterThan(1);
   });
 
   it("goes on after a level, never back, and not past the last one", () => {
     const store = storeFor(true);
     store.keep();
-    const next = () => nextLevel(store.session, "piano", TODAY, NAMES);
+    const next = () => nextLevel(store.session, "piano", NAMES);
     for (let i = 0; i < NAMES.length - 1; i++) {
-      const skipped = levelToSkip(store, "piano", TODAY, NAMES);
+      const skipped = levelToSkip(store, "piano", NAMES);
       expect(skipped).toEqual({ level: NAMES[i], after: NAMES[i + 1] });
       store.openUpTo(skipped!.after);
       expect(next()).toBe(NAMES[i + 1]);
     }
-    expect(levelToSkip(store, "piano", TODAY, NAMES)).toEqual({ level: NAMES.at(-1) });
+    expect(levelToSkip(store, "piano", NAMES)).toEqual({ level: NAMES.at(-1) });
     expect(wonLevels(store.session, "piano", NAMES)).toEqual([]);
   });
 });

@@ -159,11 +159,10 @@ const LIMIT = 600_000;
 describe.each(SOME)("a child in %s", (name) => {
   const play = (robot: Robot, seed = 1) => playLevel(robot, seed, { song: songAt(name), won: ["listen", "ear", "eye"], only: "beat", games: { beat: "mill" }, minutes: 600 });
 
-  it.each([PERFECT, BY_KEYS, BY_MIDI].map((robot) => [robot.name, robot] as const))("%s wins without help, and gets no star for it", (_, robot) => {
-    const { problems, sittings: [sitting], stars } = play(robot);
+  it.each([PERFECT, BY_KEYS, BY_MIDI].map((robot) => [robot.name, robot] as const))("%s wins without help", (_, robot) => {
+    const { problems, sittings: [sitting] } = play(robot);
     expect(problems).toEqual([]);
     expect([sitting.isDone, sitting.mistakes, sitting.unsure]).toEqual([true, 0, 0]);
-    expect(stars).toEqual({});
   }, LIMIT);
 
   it.each([WRONG_KEYS, LEAVES_OUT, TOO_SLOW, SOMETIMES_UNHEARD, ERRS_BY_MIDI].map((robot) => [robot.name, robot] as const))("which %s comes to the end, and no promise is broken", (_, robot) => {
@@ -173,7 +172,7 @@ describe.each(SOME)("a child in %s", (name) => {
   }, LIMIT);
 
   it("which gives up finds the same place again", () => {
-    const { problems, done } = playLevel(GIVES_UP, 1, { song: songAt(name), won: ["listen", "ear", "eye"], games: { beat: "mill" }, sitsAtMost: 100, minutes: 600, days: 200 });
+    const { problems, done } = playLevel(GIVES_UP, 1, { song: songAt(name), won: ["listen", "ear", "eye"], games: { beat: "mill" }, sitsAtMost: 100, minutes: 600 });
     // It goes on to the other sublevels, which have tests of their own.
     expect(problems.filter((problem) => problem.includes(", beat on "))).toEqual([]);
     expect(done).toContain("beat");

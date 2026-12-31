@@ -1,7 +1,7 @@
 // What the stored data tell an adult about a child, for the page for the parents. Only what is really known: with too little, there is nothing. All numbers are
 // our choice, and none of them is shown (docs/PARENTS.md). Knows no browser.
 
-import type { Day } from "../game/stars.ts";
+import type { Day } from "../game/day.ts";
 import type { Way } from "../hello/flow.ts";
 import { median } from "../judge/pace.ts";
 import { isPassed } from "../progress/levels.ts";

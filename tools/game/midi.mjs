@@ -58,7 +58,7 @@ try {
   });
   await allow("prompt");
   await open();
-  await run(`localStorage.clear(); indexedDB.deleteDatabase("piano-fox"); localStorage.setItem("piano-fox", ${JSON.stringify(JSON.stringify({ app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 0, updated: 0, levels: { "1-01": { stars: {}, done: { listen: "2026-01-02", ear: "2026-01-02" }, begun: {} } } }] }))})`);
+  await run(`localStorage.clear(); indexedDB.deleteDatabase("piano-fox"); localStorage.setItem("piano-fox", ${JSON.stringify(JSON.stringify({ app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 0, updated: 0, levels: { "1-01": { done: { listen: "2026-01-02", ear: "2026-01-02" }, begun: {} } } }] }))})`);
   await open();
   const policy = await run(`({ isAllowed: document.featurePolicy?.allowsFeature("midi"), state: undefined })`);
   const state = await run(`navigator.permissions.query({ name: "midi" }).then(({ state }) => state)`);

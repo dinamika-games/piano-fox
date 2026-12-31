@@ -188,7 +188,7 @@ describe("the robot", () => {
   const songs = all.filter(({ file }) => SOME.some((name) => `/${file}`.includes(name)));
   /** Who leaves in the midst comes back until it is won; the others are at its end at once. */
   const play = (robot: Robot, song: (typeof all)[number]["song"], seed = 1): Report =>
-    playLevel(robot, seed, { song, games: { beat: "woodpecker" }, ...(robot.leaves === undefined ? { only: "beat", won: ["listen", "ear", "eye"], minutes: 240 } : { won: SUBLEVELS.map(({ name }) => name).filter((name) => name !== "beat"), sitsAtMost: 60, days: 1 }) });
+    playLevel(robot, seed, { song, games: { beat: "woodpecker" }, ...(robot.leaves === undefined ? { only: "beat", won: ["listen", "ear", "eye"], minutes: 240 } : { won: SUBLEVELS.map(({ name }) => name).filter((name) => name !== "beat"), sitsAtMost: 60 }) });
 
   it.each(songs.map(({ file, song }) => [file, song] as const))("%s without mistakes: each comes once, and nothing is called wrong or unclear", (_, song) => {
     for (const robot of [PERFECT, BY_KEYS, BY_MIDI, UNSTEADY]) {
@@ -208,7 +208,7 @@ describe("the robot", () => {
   }, 120_000);
 
   it.each(NONSENSE.map((robot) => [robot.name, robot] as const))("nobody wins who %s", (_, robot) => {
-    const report = playLevel(robot, 1, { song: songs[0].song, only: "beat", games: { beat: "woodpecker" }, won: ["ear", "eye"], minutes: 10, days: 1 });
+    const report = playLevel(robot, 1, { song: songs[0].song, only: "beat", games: { beat: "woodpecker" }, won: ["ear", "eye"], minutes: 10 });
     expect(report.problems).toEqual([]);
     expect(report.done).not.toContain("beat");
   }, 120_000);

@@ -126,7 +126,7 @@ describe("a child gets through", () => {
     const song = both.find(({ written }) => written.world === world && written.level === level)!;
     const before = LEVELS.filter((one) => one.world < world || (one.world === world && one.level < level)).map((one) => nameOfLevel(one.world, one.level)) as SublevelName[];
     // Those who err much need long, as in `robotsongs.test.ts`; in *The run* the same ones need longer.
-    return playLevel(robot, 1, { song, only: isWhole ? undefined : "phrases", games: { phrases: "cub" }, won: before, minutes: 1200, days: 2000, sitsAtMost: 2000 });
+    return playLevel(robot, 1, { song, only: isWhole ? undefined : "phrases", games: { phrases: "cub" }, won: before, minutes: 1200, sitsAtMost: 2000 });
   };
 
   it.each([PERFECT, BY_KEYS, BY_MIDI, HESITATES, WRONG_KEYS, FORGETS_A_HAND, LEAVES_OUT, SOMETIMES_UNHEARD, ERRS_BY_MIDI].map((robot) => [robot.name, robot] as const))("who %s", (_, robot) => {

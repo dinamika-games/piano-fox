@@ -256,7 +256,7 @@ describe("the case", () => {
 describe("the robot", () => {
   const OTHERS = ["listen", "eye", "beat", "phrases", "concert"] as const;
   const play = (robot: Robot, song: typeof BIRTHDAY, seed = 1) =>
-    playLevel(robot, seed, { song, games: { ear: "falserhythm" }, ...(robot.leaves === undefined ? { only: "ear", won: ["listen"], minutes: 120 } : { won: OTHERS, sitsAtMost: 60, days: 1 }) });
+    playLevel(robot, seed, { song, games: { ear: "falserhythm" }, ...(robot.leaves === undefined ? { only: "ear", won: ["listen"], minutes: 120 } : { won: OTHERS, sitsAtMost: 60 }) });
 
   it.each(songs.map((song) => [levelOf(song), song] as const))("%s without mistakes: nothing is called wrong or unclear", (_, song) => {
     for (const robot of process.env.ROBOT_ALL === undefined ? [PERFECT] : [PERFECT, BY_KEYS, BY_MIDI, UNSTEADY]) {

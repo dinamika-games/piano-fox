@@ -32,7 +32,6 @@ export default {
     all: "Trovati tutti!",
     tap: "Tocca la figura!",
     closed: "Non ancora!",
-    star: "Una stella!",
     fox: "Tocca la tua volpe!",
     colours: "Scegli i colori!",
     adult: "Chiama un grande!",
@@ -321,7 +320,7 @@ export default {
 
   map: {
     worlds: { meadow: "Il prato", burrow: "La tana", river: "Le due rive del fiume", village: "Il villaggio nella neve", mountain: "La montagna di notte" },
-    stop: "Livello {number}, {title}: {state}, {stars}",
+    stop: "Livello {number}, {title}: {state}",
     world: "{world}: {state}",
     back: "Alla mappa",
     opening: "Per un adulto: tocca un livello, e si aprono tutti fino a quello.",
@@ -356,7 +355,6 @@ export default {
       northernlights: "Aurora boreale",
     },
     states: { done: "già fatto", next: "prossima tappa", open: "disponibile", closed: "non ancora disponibile" },
-    stars: "{count} di 3 stelle",
     language: "Lingua",
     choose: "Quale gioco?",
     way: {
@@ -378,7 +376,7 @@ export default {
       damaged: "Per un adulto: alcuni dati salvati sono danneggiati e sono stati messi da parte.",
       outdated: "Per un adulto: questa pagina è vecchia e non salva più nulla. Ricaricala, per favore.",
     },
-    home: { note: "Per un adulto: questo browser potrebbe cancellare le stelle.", how: "Che cosa fare", later: "Non ora" },
+    home: { note: "Per un adulto: questo browser potrebbe cancellare le canzoni imparate.", how: "Che cosa fare", later: "Non ora" },
     failed: "Per un adulto: non è stato possibile caricare la canzone. C’è connessione? ({reason})",
     tryAgain: "↻ Riprova",
   },
@@ -408,7 +406,7 @@ export default {
     delete: "Elimina questa volpe…",
     deleting: {
       title: "{who}: eliminare per sempre?",
-      what: "Le stelle e tutto ciò che è stato vinto con questa volpe andranno persi, e nessuno potrà recuperarli. Le altre volpi non perdono nulla.",
+      what: "Tutto ciò che è stato vinto con questa volpe andrà perso, e nessuno potrà recuperarlo. Le altre volpi non perdono nulla.",
       sum: "Per eliminarla, un adulto risolve: {one} × {other} =",
       keep: "Non eliminare",
       delete: "Elimina per sempre",
@@ -418,8 +416,8 @@ export default {
   home: {
     title: "Metti Piano Fox nella schermata Home",
     close: "Chiudi",
-    why: "Se qui non si gioca per un po’, forse anche solo per una settimana, questo browser può cancellare tutte le stelle. Dalla schermata Home, di norma, non succede.",
-    apart: "Le stelle non ci vanno da sole: il gioco nella schermata Home comincia vuoto. Portale con te in un backup.",
+    why: "Se qui non si gioca per un po’, forse anche solo per una settimana, questo browser può cancellare tutte le canzoni imparate. Dalla schermata Home, di norma, non succede.",
+    apart: "Le canzoni imparate non ci vanno da sole: il gioco nella schermata Home comincia vuoto. Portale con te in un backup.",
     steps: {
       backup: "Salva in un file un backup di tutte le volpi.",
       share: "Tocca “Condividi”. Se non lo vedi, è nel menu accanto all’indirizzo.",
@@ -443,7 +441,7 @@ export default {
     },
     save: {
       title: "Backup",
-      what: "Un solo file con tutte le volpi di questo dispositivo: nomi e colori, stelle, e fin dove è arrivata ciascuna.",
+      what: "Un solo file con tutte le volpi di questo dispositivo: nomi e colori, e fin dove è arrivata ciascuna.",
       names: "Il file contiene i nomi dei bambini: conservalo dove solo tu puoi aprirlo.",
       nothingSent: "Non viene inviato nulla da nessuna parte. Per passare a un altro dispositivo, trasferisci tu il file.",
       device: "L’accordatura del pianoforte non è inclusa: ogni dispositivo la scopre da sé.",
@@ -461,7 +459,7 @@ export default {
       button: "Scegli un file…",
     },
     keep: {
-      title: "Questo browser conserva le stelle?",
+      title: "Questo browser conserva le canzoni imparate?",
       yes: "Sì: ha promesso di conservarle, anche quando lo spazio finisce. Solo tu puoi cancellarle, nelle sue impostazioni.",
       no: "Non l’ha promesso. Può cancellarle quando lo spazio finisce, anche se succede di rado. Meglio fare un backup.",
       unknown: "Questo browser non lo dice. Meglio fare un backup.",
@@ -514,7 +512,7 @@ export default {
       really: "Sostituisci per sempre",
     },
     done: { title: "Fatto!", all: "Ora su questo dispositivo ci sono queste volpi:", play: "Al gioco" },
-    reached: { stars: "Stelle: {count}", won: "Giochi vinti: {count}", phrases: "Altre frasi musicali vinte: {count}", nothing: "Ancora nessuna vittoria", played: "Ultima volta: {when}" },
+    reached: { won: "Giochi vinti: {count}", phrases: "Altre frasi musicali vinte: {count}", nothing: "Ancora nessuna vittoria", played: "Ultima volta: {when}" },
     inFile: "Un backup del gioco Piano Fox. Per ripristinarlo, apri il gioco, tocca il pulsante in alto a destra, poi La pagina per i genitori, e infine Backup e ripristino.",
   },
 
@@ -551,7 +549,7 @@ export default {
     },
     skip: {
       title: "Dare una mano",
-      what: "Se qualcosa resta troppo difficile, si può saltare. Tutto ciò che è stato vinto resta. Per ciò che si salta non c’è la stella.",
+      what: "Se qualcosa resta troppo difficile, si può saltare. Tutto ciò che è stato vinto resta.",
       part: "{game}, parte {number} di {of}",
       skipPart: "Salta questa parte",
       partSkipped: "Parte saltata. Il gioco continua con la prossima.",

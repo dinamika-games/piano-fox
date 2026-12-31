@@ -12,7 +12,7 @@ What has to be built for the full Piano Fox, in order. The *why* is in [DESIGN.m
 |---|---|---|
 | [0. The ears](#step-0-the-ears) | We know that piano and claps are recognized on all devices | **Waiting for the user** 👤: all is built; missing are the speed on the Galaxy A15 and the recordings at the real piano |
 | [1. One real level](#step-1-one-real-level) | *Hot Cross Buns*, complete, with four games | **Waiting for the user** 👤: all is built; missing are children, a real piano and the Galaxy A15 |
-| [2. World 1](#step-2-world-1-the-meadow) | Ten songs, eight games, sessions, stars, the story | **Begun** on 2026-12-30: next |
+| [2. World 1](#step-2-world-1-the-meadow) | Ten songs, eight games, sessions, the story | **Begun** on 2026-12-30: next |
 | [3. Worlds 2 and 3](#step-3-worlds-2-and-3-the-burrow-and-the-river) | Left hand, then taking turns; five more games | To be built now, after step 2 |
 | [4. Worlds 4 and 5](#step-4-worlds-4-and-5-the-village-and-the-mountain) | Both hands; the last two games | To be built now, after step 3 |
 | [5. Release](#step-5-release) | Voices, help, public page | Not started |
@@ -94,7 +94,7 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Not yet seen: a real piano, a real room, children. That comes with the recordings below
 - [x] The keys of the computer, with the same events
   - *Without a piano* on the page: the letters lie like a piano by their place, so the German and Croatian keyboards work too; the space bar is a clap; and there is a small piano for the fingers. No microphone and no network needed
-  - Each event tells its `source`, as these keys do not count for the stars of reading and songs. All inputs share the clock of `src/input/clock.ts`
+  - Each event tells its `source`, so that each is judged as it can be heard. All inputs share the clock of `src/input/clock.ts`
   - Checked in Chrome on the computer, with simulated keys and fingers. Not yet seen: real fingers on the Galaxy A15
 
 ### Clapping
@@ -176,7 +176,7 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Our reading of §6, to be changed if it was meant otherwise: "two notes at a time" in world 2, level 1 means that two new notes are learned at a time, not that two are struck together. So chords begin in world 4
   - Not checked: what is new in each level, as the songs may still be exchanged; `npm run song` asks a person instead
 - [x] Write out *Hot Cross Buns*
-  - `songs/1-01-hot-cross-buns.abc`: the version of three tones, in four phrases of two bars, 80 beats a minute for the first star and 108 for the second. All 17 tones are those of two editions of 1922 and 1928, seen as scans and compared tone by tone
+  - `songs/1-01-hot-cross-buns.abc`: the version of three tones, in four phrases of two bars, 80 beats a minute for *The run* and 108 for the concert. All 17 tones are those of two editions of 1922 and 1928, seen as scans and compared tone by tone
   - Changed: every note is twice as long, so there are no eighths. The long tone at the end of a line is a half note and a half rest, as whole notes come in level 2; so the half rest is now new in level 1 (§6). If a rest is too much for the first song, write `C4` instead of `C2 z2`
   - 👤 Decide on the rights: no older print of these three tones was found, though one of 1909 has the rhythm. The author of both books, S. N. Coleman, died only in 1961. The books call it "a well-known favorite" and count it among the folk songs, apart from the author's own ones; our use rests on that. In the USA, both prints are old enough
   - `src/music/songs.ts` finds the songs by the names of their files and loads each when it is asked for. `notes.html` and `sounds.html` show and play them
@@ -265,7 +265,7 @@ A bare test page, no game (§9). It answers the biggest risk.
   - 👤 Missing before the box is ticked: children at a real piano, and the Galaxy A15. Watch whether they understand without words that the flower means the key and the paw print the time, and whether they read, or only follow the fox
 - [ ] Listen, and the concert
   - `src/games/listen.ts` and `concert.ts`, to be tried on `games.html`. What one sees and hears, why the band only plays after the song, and what we measured: [docs/GAMES.md](docs/GAMES.md#listen)
-  - For the screen of the level: `openGame` gives out what was played with `onWon`, and `starsAfter` in `src/game/stars.ts` tells the stars; [how we read the rules](docs/GAMES.md#the-stars). Open the concert with `kept.time` of an earlier sublevel, so that the delay is known
+  - Open the concert with `kept.time` of an earlier sublevel, so that the delay is known
   - 👤 Listen to the band: nobody has heard it yet
   - 👤 Missing before the box is ticked: children at a real piano, and the Galaxy A15. Watch whether three times is too long for *Listen*, and whether the friends distract from the notes
 - [ ] The help: keyboard picture, hands with fingers, the tone heard last
@@ -286,7 +286,7 @@ A bare test page, no game (§9). It answers the biggest risk.
   - It is what opens at `index.html`; the test page is now at `test.html`. What opens what, how the child plays, what is kept, and where the next two tasks begin: [docs/LEVEL.md](docs/LEVEL.md)
   - Played in Chrome from the first screen to the end of the concert, by `tools/game/level.mjs`: [what was tried](docs/LEVEL.md#what-was-tried)
   - 👤 Missing before the box is ticked: children, a real piano, and the Galaxy A15. Watch whether they find the next step without reading, whether they find the way back after a pause, and whether the button in the corner tempts them to press it. Try a real call in the middle of a game
-  - Decided by the user on 2026-12-29: the sublevels open one after the other, and only the real piano earns stars, not the keys of the computer or the screen
+  - Decided by the user on 2026-12-29: the sublevels open one after the other
 - [ ] Keep the screen on; first tap to start the sound
   - `src/screen.ts` and `src/sound/start.ts`. When the screen may turn off, what counts as a tap in which browser, and what was tried in Chrome by `tools/game/awake.mjs`: [docs/LEVEL.md](docs/LEVEL.md#the-screen-and-the-sound)
   - 👤 Missing before the box is ticked: the Galaxy A15, a real call in the midst of a game, Safari on an iPhone or iPad, and Firefox. Watch whether the screen stays on, whether the first tap is enough for the sound, and whether a tap brings the sound back after the call
@@ -320,7 +320,7 @@ A bare test page, no game (§9). It answers the biggest risk.
 - [x] MIDI input for digital pianos, with the same events
   - An adult connects it in "Hello, piano!"; then no microphone and no download, and rhythms are played on any key: [docs/MIDI.md](docs/MIDI.md). Tried in Chrome with a virtual piano. No real digital piano, no Firefox, Edge or Android was tried
 - [x] Version number of the saved data, and reading of older versions: [docs/WORLDS.md](docs/WORLDS.md#what-is-kept). There is still only version 1, so the steps are tried with made-up ones
-- [x] Three stars, the third only on another day (§5): `src/game/stars.ts`, shown on the map and in the level
+- [x] No rewards: the user decided on 2026-12-31 to remove the three stars and the race against an earlier day in *Goose chase*. What was won opens what comes next, and stays (§5)
 - [x] The morning round: choose old phrases by age and shakiness: [docs/SESSIONS.md](docs/SESSIONS.md)
   - Tried in Chrome by the computer, with the clock moved. 👤 Not tried yet: a child, a real piano, and the microphone
   - 👤 Decide: a phrase rests 1, 2, 4, 8, 16 or 32 days, by how steady it was. This is our own choice
@@ -408,7 +408,7 @@ A bare test page, no game (§9). It answers the biggest risk.
   - Some numbers for 80 beats a minute in [docs/TIMING.md](docs/TIMING.md) no longer match the simulation, for an unknown reason
 - [x] **Goose chase**: [docs/GAMES.md](docs/GAMES.md), "Goose chase". From 3-07 on, where it is its turn
   - Played by the robot in all songs, and in Chrome by the computer. 👤 Not tried yet: a child, and a real piano
-  - 👤 Decide: the pace of an earlier day is shown only at the end, as a second goose, so that no clock presses
+  - Decided by the user on 2026-12-31: no pace is shown, and nothing is compared with an earlier day
 - [x] Fox detective, case 2: the missing tone: [docs/GAMES.md](docs/GAMES.md), "Case 2". In all songs from 2-07 on but 5-04
   - Played by the robot in all songs, and in Chrome by the computer. 👤 Not tried yet: a child, a real piano, and whether the knock is as loud as the piano
 - [x] Fox detective, case 3: the false rhythm, clapped: [docs/GAMES.md](docs/GAMES.md), "Case 3". In all songs from 3-09 on but 5-08, which is too quick

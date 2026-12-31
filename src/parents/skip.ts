@@ -1,7 +1,7 @@
-// What an adult lets a child leave out: a part of a game, or a level. Nothing of it counts as won, and there is no star for it. Knows no browser, so the tests
+// What an adult lets a child leave out: a part of a game, or a level. What is left out counts as played, and never as won. Knows no browser, so the tests
 // do it as the page does.
 
-import type { Day } from "../game/stars.ts";
+import type { Day } from "../game/day.ts";
 import { progressOf, rulesOf } from "../game/rules.ts";
 import type { Way } from "../hello/flow.ts";
 import { forget, keepingOf } from "../level/keeping.ts";
@@ -28,9 +28,9 @@ export function skipPart(store: ProgressStore, { level, stop, game }: Pick<OpenG
 }
 
 /** Where the child goes on now, and where it would go on without that level; `after` is missing if nothing comes behind it. */
-export function levelToSkip(store: ProgressStore, way: Way, today: Day, all: readonly string[]): { level: string; after?: string } | undefined {
+export function levelToSkip(store: ProgressStore, way: Way, all: readonly string[]): { level: string; after?: string } | undefined {
   const { session } = store;
-  const level = nextLevel(session, way, today, all);
+  const level = nextLevel(session, way, all);
   if (level === undefined) return undefined;
   const after = all.at(all.indexOf(level) + 1);
   // NOTE: Never back: what an adult has opened stays open.

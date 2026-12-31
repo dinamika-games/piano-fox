@@ -71,8 +71,7 @@ export const LEVEL_TEXTS = {
   says: {
     go: SAYS.tap,
     closed: SAYS.closed,
-    star: SAYS.star,
-    /** Nothing is left for now; a moon at the third star tells that it comes on another day. */
+    /** The whole song was played, or nothing is left for now. */
     done: SAYS.well,
   },
 };

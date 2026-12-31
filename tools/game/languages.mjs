@@ -32,7 +32,7 @@ const tell = (isGood, text) => {
 const devices = values.device === undefined ? Object.keys(DEVICES) : [values.device];
 
 const DAY = "2026-12-28";
-const PLAYED = { app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 1, updated: 1, played: 1, name: "Ana", time: { wider: 1.5 }, levels: { "1-01": { stars: {}, done: { listen: DAY, ear: DAY }, begun: {} } } }] };
+const PLAYED = { app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 1, updated: 1, played: 1, name: "Ana", time: { wider: 1.5 }, levels: { "1-01": { done: { listen: DAY, ear: DAY }, begun: {} } } }] };
 const SEVERAL = { ...PLAYED, sessions: [...PLAYED.sessions, { id: "b", created: 2, updated: 2, played: Date.now() - 5 * 24 * 3600 * 1000, coat: { fur: "night", scarf: "pink" }, levels: {} }, { id: "c", created: 3, updated: 3, coat: { fur: "silver", scarf: "green" }, levels: {} }] };
 
 /** `options`: for `openPage`. */
@@ -382,7 +382,7 @@ async function look(built) {
         await check("map", ".level-who, .level-way, .level-globe, .level-head h1, .map-world, .level-stop, .level-words");
         await run(showFor("[data-name]"));
         await wait(0.5);
-        await check("level", ".level-back, .level-way, .level-head h1, .level-stars, .level-stop, .level-name, .level-words");
+        await check("level", ".level-back, .level-way, .level-head h1, .level-stop, .level-name, .level-words");
         await tap(".level-way");
         await check("ways", ".level-card h2, .level-ways button, .level-adult button, .level-close", device !== "phone-with-bars");
         await tap(".level-adult button:nth-of-type(3)");

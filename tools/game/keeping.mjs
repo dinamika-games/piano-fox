@@ -18,7 +18,7 @@ const SIZES = {
   "iphone-upright": { width: 390, height: 664, dots: 3 }, iphone: { width: 750, height: 340, dots: 3 }, "iphone-small": { width: 375, height: 553, dots: 2 },
   ipad: { width: 1180, height: 746, dots: 2 }, "ipad-upright": { width: 820, height: 1106, dots: 2 },
 };
-const WON = { app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 1, updated: 2, played: 2, levels: { "1-01": { stars: {}, done: { listen: "2026-12-29" }, begun: {} } } }] };
+const WON = { app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 1, updated: 2, played: 2, levels: { "1-01": { done: { listen: "2026-12-29" }, begun: {} } } }] };
 
 let failed = 0;
 const tell = (isGood, text) => {

@@ -59,7 +59,7 @@ A tap on a song shows two pictures: hear it, or play it. Who only claps has no k
 * **What does not fit is no mistake, and nothing happens.** Whoever invents something in between, tries out a chord, or plays only a part of it is just as right. The corner shows each tone which was heard, as always.
 * **It begins where the child begins.** After a note which was left out, two fitting tones are enough to find back; anywhere else in the song, three.
 * **After the last note,** the fox and its friends are glad. Then the song is open again. It ends when the child leaves by the pause.
-* **Nothing is kept:** no star, no phrase for the morning round, no reading for the parents. Only the time counts as playing, for the yawn of the fox.
+* **Nothing is kept:** nothing is won, no phrase for the morning round, no reading for the parents. Only the time counts as playing, for the yawn of the fox.
 
 **Why not *The run* or the concert:** they stop at a wrong tone and go back, and wait for the beat. That is right for learning a song, but it is the opposite of free. **Why the fox goes along at all:** without it, a child would have to find by itself which line comes next, and on a phone nobody would turn it.
 
@@ -74,7 +74,7 @@ On the built page in Chrome, `node tools/game/notebook.mjs`: see its head. With 
 | What | Result |
 |---|---|
 | A new child, one in the midst of world 2, one with everything, one with 12 own songs; on computer, tablet and phone, upright and on its side; two of them also from right to left | Nothing lies over anything else or leaves the screen. The page of 12 own songs scrolls on a phone upright, and on its side if the bars of the browser are there |
-| 1-01, 1-06, 3-10 and 5-09 played freely, with another key, one note left out, a pause, and once more | The fox went along to the end, and no star, phrase or reading changed |
+| 1-01, 1-06, 3-10 and 5-09 played freely, with another key, one note left out, a pause, and once more | The fox went along to the end, and nothing won, no phrase and no reading changed |
 | 1-01 and an own song heard with the band | To the end, then back to the same page |
 | Hearts for 12 songs | 11 are given, for the 12th the others shake; the game shows the same ones |
 | Only with Tab, Enter and Escape; by clapping only | Works; who claps hears the song at once |

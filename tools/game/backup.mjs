@@ -152,11 +152,11 @@ async function openDevice(name, number) {
 const DAY = "2026-12-28";
 const HOUR = 3600 * 1000;
 const day = (names) => Object.fromEntries(names.map((name) => [name, DAY]));
-const level = (done, more = {}) => ({ "1-01": { stars: {}, done: day(done), begun: {}, ...more } });
+const level = (done, more = {}) => ({ "1-01": { done: day(done), begun: {}, ...more } });
 const onStones = (open) => ({ eye: { game: "stones", on: DAY, state: { rules: { rounds: { open, helped: [0, 1, 0, 0, 0], keys: [false, false, false, false, false], offer: false } }, progress: { won: 5 - open.length, of: 5 } } } });
 const now = Date.now();
 const ANA = { id: "mjr2k1x0-ana111", created: now - 90 * HOUR, updated: now - 26 * HOUR, played: now - 26 * HOUR, name: "Ana", coat: { fur: "night", scarf: "pink" }, time: { share: 0.2, wider: 1.5, strikes: { piano: [{ late: 0.1, beat: 0.5 }] }, device: { microphone: 0.2, output: 0.1 } }, levels: level(["listen", "ear"], { begun: onStones([3, 4]) }) };
-const IVO = { id: "mjr2k1x1-ivo222", created: now - 80 * HOUR, updated: now - 2 * HOUR, played: now - 2 * HOUR, levels: level(["listen", "ear", "eye", "beat", "phrases", "concert"], { stars: { notes: DAY, beat: DAY } }) };
+const IVO = { id: "mjr2k1x1-ivo222", created: now - 80 * HOUR, updated: now - 2 * HOUR, played: now - 2 * HOUR, levels: level(["listen", "ear", "eye", "beat", "phrases", "concert"]) };
 /** Of another device: its first child, with the painted fox, too. */
 const EVA = { id: "mjr2k1x2-eva333", created: now - 70 * HOUR, updated: now - 5 * HOUR, played: now - 5 * HOUR, name: "Ana", levels: level(["listen"]) };
 /** What belongs to the child, and goes into the file. */
@@ -201,7 +201,7 @@ async function move() {
   // -------------------------------- both play on, and each gets the file of the other
   const further = { ...ANA, updated: now - HOUR, played: now - HOUR, levels: level(["listen", "ear", "eye"]) };
   await first.open([further, IVO]);
-  const played = { ...portable(IVO), updated: now, played: now, levels: level(["listen", "ear", "eye", "beat", "phrases", "concert"], { stars: { notes: DAY, beat: DAY, heart: "2026-12-29" } }) };
+  const played = { ...portable(IVO), updated: now, played: now, levels: level(["listen", "ear", "eye", "beat", "phrases", "concert"]) };
   await second.open([portable(ANA), played, { ...EVA, coat: { fur: "gold", scarf: "red" } }]);
   await first.toBackup();
   await second.toBackup();
@@ -215,7 +215,7 @@ async function move() {
   await wait(0.5);
   const [a, b] = [await first.children(), await second.children()];
   tell(same(a.map(portable), b.map(portable)) && a.length === 3, "both devices have the same three children then");
-  tell(a[0].levels["1-01"].done.eye === DAY && a[1].levels["1-01"].stars.heart === "2026-12-29", "what was won on either side is there");
+  tell(a[0].levels["1-01"].done.eye === DAY && a[1].levels["1-01"].done.concert === DAY, "what was won on either side is there");
   tell(same(a[0].time, ANA.time), "the first device still knows its own delay");
   await first.tap(".backup button", "To the game");
   await first.must(`document.querySelectorAll(".who-fox:not(.who-new)").length === 3`);
@@ -256,7 +256,7 @@ async function files() {
 
   // -------------------------------- files which are no good
   const before = await device.stored();
-  const newer = JSON.stringify({ ...JSON.parse(good), version: 2 });
+  const newer = JSON.stringify({ ...JSON.parse(good), version: JSON.parse(good).version + 1 });
   for (const [name, text, answer] of [
     ["half.json", good.slice(0, 900), /damaged/], ["empty.json", "", /damaged/], ["song.json", '{"title":"x"}', /not a backup/], ["photo.png", Buffer.from([137, 80, 78, 71, 0, 255, 1]), /not a backup/],
     ["newer.json", newer, /newer version/], ["huge.json", " ".repeat(6e6), /too large/],
@@ -272,7 +272,7 @@ async function files() {
   const code = `<img src=x onerror="window.wasHurt=1">`;
   evil.sessions[0].name = code;
   evil.about = code;
-  evil.sessions[1].levels[code] = { stars: {}, done: {}, begun: {} };
+  evil.sessions[1].levels[code] = { done: {}, begun: {} };
   evil.sessions.push({ ...evil.sessions[1], id: code, name: code }, { ...evil.sessions[1], id: "evil", name: "<b>Eve</b>", coat: { fur: code, scarf: "constructor" } });
   await device.choose(make("evil.json", JSON.stringify(evil).replace("{", `{"__proto__":{"isAdmin":true},`)));
   await device.keep("files-evil");
@@ -346,7 +346,7 @@ async function look() {
   const file = await device.download();
   for (const name of values.device === undefined ? Object.keys(DEVICES) : [values.device]) {
     await device.use(name);
-    await device.open([{ ...ANA, levels: level(["listen"], { stars: { notes: DAY } }) }, { ...EVA, id: "other" }]);
+    await device.open([{ ...ANA, levels: level(["listen"]) }, { ...EVA, id: "other" }]);
     const found = [];
     const check = async (what) => {
       await wait(0.6);

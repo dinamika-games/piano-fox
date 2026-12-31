@@ -39,12 +39,12 @@ The way to the test page from the game: the button in the upper right corner, th
 
 ## What is open, and what comes next
 
-DESIGN.md says that each sublevel can be repeated at any time, and that they are six in this order. The user decided on 2026-12-29 that they open one after the other, and that only the real piano earns stars. The rest are our choices:
+DESIGN.md says that each sublevel can be repeated at any time, and that they are six in this order. The user decided on 2026-12-29 that they open one after the other, and on 2026-12-31 that there are no stars. The rest are our choices:
 
 * **They open one after the other** (decided by the user), as soon as the one before is won, no matter by which way to play. What was won stays open for ever.
 * **Who only claps** has *Listen* and *Hurdles*. The others are stepped over, not won, also *Ear* from 3-09 on, where one of its games is clapped. When both are won, the next level is open. Back at the piano, the others come in their order.
-* **On the keys of the computer or the screen**, all six work, and open the next ones. They earn no star (decided by the user), and the fox praises after *The run* and *The concert*.
-* **When all six are won**, the next step is the concert, as long as it brings a star today: the first two at the piano, or the third on another day. On the same day, a little moon stands at the third star, as it sleeps until tomorrow. After that, the child plays what it likes.
+* **On the keys of the computer or the screen**, all six work, and open the next ones, as at the piano.
+* **When all six are won**, nothing glows but the way to the map, and the child plays what it likes. The fox praises then, and after *The run* and *The concert*.
 * **The choice between two games** begins when a child knows two: a tap shows two large pictures ([WORLDS.md](WORLDS.md#which-game-comes-when)). A small second picture on the stop tells of it.
 
 ## How the child plays
@@ -126,16 +126,15 @@ In `localStorage`, under `piano-fox`, after each change:
   days?: [{ day, seconds }],               // how long it played on its last days: PARENTS.md
   notes?: [{ key, day, first, seconds }],  // how it reads each note: PARENTS.md
   levels: { "1-01": {
-    stars: { notes?, beat?, heart? },      // the days
     done: { listen?: "2026-12-29", … },    // when each sublevel was won first
     begun: { eye?: { game: "stones", on, state, isWon? } },   // state: KeptGame of openGame, without time.
                                            // The first game of a sublevel has its name, each other one its own, as "woodpecker"
     phrases?: [{ phrase, day, mistakes, steady }],   // how well each phrase went (src/progress/phrases.ts)
-    paces?: [{ day, on, seconds }],        // Goose chase: the last two days for each way to play (src/progress/paces.ts)
   } },
 }] }
 ```
 
+* **`version` is 2** since 2026-12-31. What was stored before had `stars` and `paces` as well. They are dropped when it is read, and what a star told stays: `src/progress/versions.ts`. A page which is still open with the older game asks to be loaded anew.
 * **It is a list of sessions**, one for each child. Who they are, what belongs to a child and what to the device: [SESSIONS.md](SESSIONS.md).
 * **It is read anew before each change**, so two open tabs do not wipe out each other.
 * **What cannot be read** is put aside under `piano-fox-unreadable-…`, and not deleted. Data of a later version stays where it is, and this page keeps nothing any more ([WORLDS.md](WORLDS.md#what-is-kept)).
@@ -155,18 +154,18 @@ It plays the whole level as a child does, once without a browser and once in Chr
 
 ### Without a browser, in `npm test`
 
-`test/robot.test.ts`; the child, its microphone and its clock are in `test/robot.ts`, who the children are in `test/robots.ts`. **Real are** the song, the order in which the sublevels open, the rules, the frame of the games, the beat, how the delay is learnt, the stars, what the fox says and all which is stored. **Made up are** the child, the microphone and the clock.
+`test/robot.test.ts`; the child, its microphone and its clock are in `test/robot.ts`, who the children are in `test/robots.ts`. **Real are** the song, the order in which the sublevels open, the rules, the frame of the games, the beat, how the delay is learnt, what the fox says and all which is stored. **Made up are** the child, the microphone and the clock.
 
 | Who | Where it has to come to |
 |---|---|
-| Without mistakes; hesitates; strikes wrong keys; leaves notes out; never quite exact; too fast; too slow; gives up and comes back another day; plays right, but is not heard at 7 of 100 strikes and unclearly at 3 | All six sublevels, ★★, and ★★★ on another day |
-| Without mistakes, on the keys of the computer | All six, without a star |
-| On a digital piano, whose cable is pulled out several times in the midst of a try | All six, ★★ and ★★★, without a mistake, an offer or any help |
-| Wrong keys and wrong moments, on a digital piano | All six, ★★ and ★★★ |
+| Without mistakes; hesitates; strikes wrong keys; leaves notes out; never quite exact; too fast; too slow; gives up and comes back another day; plays right, but is not heard at 7 of 100 strikes and unclearly at 3 | All six sublevels |
+| Without mistakes, on the keys of the computer | All six |
+| On a digital piano, whose cable is pulled out several times in the midst of a try | All six, without a mistake, an offer or any help |
+| Wrong keys and wrong moments, on a digital piano | All six |
 | Only claps | *Listen* and *Hurdles*, then it needs a piano |
-| Only guesses in *Hide and seek*, else without mistakes | All six, ★★ and ★★★ |
+| Only guesses in *Hide and seek*, else without mistakes | All six |
 | Nonsense: silence, claps on and on, claps now and then | *Listen*, and nothing in any later game within four minutes each |
-| Nonsense with keys: always C, always E, any keys, up and down the keys | *Listen* and *Hide and seek*, which one may win by guessing; nothing in any other game within four minutes each, and no star |
+| Nonsense with keys: always C, always E, any keys, up and down the keys | *Listen* and *Hide and seek*, which one may win by guessing; nothing in any other game within four minutes each |
 
 **What it watches on the way**, with its own notes of what was really struck:
 
@@ -194,7 +193,7 @@ ROBOT_ALL=1 npx vitest run test/robotgames.test.ts -t "world 4"     # 4 minutes 
 ROBOT_ALL=1 npx vitest run test/robotgames.test.ts -t "whole way"
 ```
 
-On the whole way, the child goes to the one clear next level each time (`nextLevel`), and to all stars. No level was empty, nothing held it up, and who always takes the first of two games meets all of them.
+On the whole way, the child goes to the one clear next level each time (`nextLevel`), to the last one. No level was empty, nothing held it up, and who always takes the first of two games meets all of them.
 
 **How long each game takes**, in minutes on the clock of the made-up child, one seed each, on 2026-12-30, with the rule that [a mistake takes back only one step of the help](REPETITION.md#a-mistake-while-the-help-is-taken-away): the middle one of all levels, and in brackets the longest and its level. "Slips" makes 1 mistake in 20 strikes at first, "wrong keys" 3 in 10; both learn, and never lose heart.
 
@@ -261,7 +260,7 @@ The games without a beat were measured before 4-07 had its song, and are without
 * **Right playing was called wrong in quick songs,** as the next note was taken for a part of the chord ([DECISION.md](DECISION.md#the-verdict)), and after two missed tones in a row ([JUDGE.md](JUDGE.md#where-the-later-rules-fit-in)). Mended.
 * **Mended in part:** the child which is off by up to 90 ms was called "too late" a few times in the concerts of two quick songs, 3-05 and 5-05. The delay which was learnt from its strikes was wrong by some 70 ms there, and at 100 beats a minute, a quarter of a beat is only 150 ms. The cause: by chance, its strikes seemed to run away, so only the start of the try counted for the delay. Long tries now need a clearer drift ([TIMING.md](TIMING.md)). With 300 made-up children in these two songs, the wrong calls went from 34 to 15, and the children who met one from 6 to 3. Why the rest remain is not looked into; an even stricter rule did not help in a smaller trial.
 * **In 501 games in all levels, no fault of a game or a rule** (2026-12-30). What the robot complained of was its own: it did not know that a phrase of a single note cannot be halved, so that the fox plays it first instead; it had forgotten the mistakes in *Echo valley* when it came back; and if the key of a chord was not heard, and the same key came again at once, it did not expect that the second one is asked for. Before, it also looked at what is kept only for the first game of each sublevel; now for each.
-* **The place in the concert was lost.** Whoever won the concert but left before the band had played, and came back another day for the third star, began at the first phrase again on each further day. Mended in `src/level/keeping.ts`.
+* **The place in the concert was lost.** Whoever won the concert but left before the band had played, and came back another day, began at the first phrase again on each further day. Mended in `src/level/keeping.ts`.
 * **"From the beginning" did not ask once more** if the page had been in the background while *Stepping stones* or *Hide and seek* offered a break, though something was won. Mended in `src/game/rules.ts`.
 
 **How long it takes**, with 40 seeds each on 2026-12-30; the middle one, and from the least to the most:
@@ -314,7 +313,7 @@ So run it by hand after a change of the pages, and before publishing.
 With `tools/game/level.mjs`, on the built page in Chrome 2026-12-29, on a computer which was busy with other work. A program was the child, and knew what to play from `gameEvents`; so this tells that the parts fit together, not that a child finds its way.
 
 * **The whole level, from the first screen to the end of the concert:** on the keys of the computer (6.5 minutes); with a finger on the screen of a phone lying (7.1); on the keys with reduced motion on a tablet held upright (8.0). In each sublevel but the first, the page was loaded anew in the midst, and the game went on at the same phrase.
-* **With a recorded piano** the same, in one go (7.5 minutes): 15 cents flat, by a made-up microphone which also hears the game. "Hello, piano!" came before the second sublevel, "Hello, hands!" before the fourth, and neither came again after the page was loaded anew. ★ after the run, ★★ after the concert; no right note was called wrong, two were *not sure*. The third star, on another day, is only in the unit tests.
+* **With a recorded piano** the same, in one go (7.5 minutes): 15 cents flat, by a made-up microphone which also hears the game. "Hello, piano!" came before the second sublevel, "Hello, hands!" before the fourth, and neither came again after the page was loaded anew. No right note was called wrong, two were *not sure*.
 * **On an overloaded computer** (load 34 on 12 cores), the game told in the run and the concert that it hears too late, and stopped, as it should.
 * **By clapping only,** with recorded claps, chosen in "Hello, piano!": *Listen* and *Hurdles*, and then the way to the piano is shown.
 * **Pause:** nothing goes on in it; going on, leaving and coming back, and beginning anew do what they say; when the page was in the background, the game waits for a tap.

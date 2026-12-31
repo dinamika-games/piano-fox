@@ -15,8 +15,8 @@ const FIREFOX = browser("Mozilla/5.0 (X11; Linux x86_64; rv:145.0) Gecko/2010010
 const CHROME = browser("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36");
 
 const child = (levels: Session["levels"]): Session => ({ id: "a", created: 1, updated: 1, levels });
-const NEW = [child({}), child({ "1-01": { stars: {}, done: {}, begun: {} } })];
-const WON = [...NEW, child({ "1-01": { stars: {}, done: { listen: "2026-12-29" }, begun: {} } })];
+const NEW = [child({}), child({ "1-01": { done: {}, begun: {} } })];
+const WON = [...NEW, child({ "1-01": { done: { listen: "2026-12-29" }, begun: {} } })];
 
 function storageOf(): DeviceStorage {
   const all = new Map<string, string>();

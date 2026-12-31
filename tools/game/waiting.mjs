@@ -92,7 +92,7 @@ const { dots, ...size } = DEVICES[values.device];
 await send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: dots, mobile: dots > 1 });
 
 const stored = {
-  "piano-fox": { app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 0, updated: 0, coat: { fur: "night", scarf: "pink" }, levels: { "1-01": { stars: {}, done: { listen: "2026-01-02", ear: "2026-01-02", eye: "2026-01-02" }, begun: {} } } }] },
+  "piano-fox": { app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 0, updated: 0, coat: { fur: "night", scarf: "pink" }, levels: { "1-01": { done: { listen: "2026-01-02", ear: "2026-01-02", eye: "2026-01-02" }, begun: {} } } }] },
   "piano-fox-way": { version: 1, by: "piano", at: 0 },
   "piano-fox-piano": { version: 1, cents: 0, certainty: 1, level: -30, measuredAt: 0 },
 };

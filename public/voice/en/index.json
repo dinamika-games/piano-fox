@@ -97,11 +97,6 @@
    "seconds": 0.983,
    "sha256": "3600b60f7835b4580def50cb99dc1819c43e24ae40027a2cc8d740c19011a22e"
   },
-  "star": {
-   "text": "A star!",
-   "seconds": 0.799,
-   "sha256": "c8cae6f3381efbdc866b24da94f228976e66d13b4c71fdb890899f4325c0712a"
-  },
   "fox": {
    "text": "Tap your fox!",
    "seconds": 1.172,

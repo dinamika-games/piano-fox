@@ -3,7 +3,6 @@
 
 import { addTo } from "../dom.ts";
 import { ICONS } from "../game/icons.ts";
-import { starCount } from "../game/stars.ts";
 import { drawingOf, isTunePicture, type TunePicture, TUNE_PICTURES, UNKNOWN } from "../games/tunepictures.ts";
 import { pictureOf } from "../games/songpicture.ts";
 import { TUNES } from "../games/unknowntunes.ts";
@@ -15,7 +14,7 @@ import { worldBy, WORLDS } from "../map/worlds.ts";
 import { songOf } from "../music/ownsong.ts";
 import type { Song } from "../music/song.ts";
 import { loadSong } from "../music/songs.ts";
-import { isWorldOpen, levelIn, worldOf } from "../progress/levels.ts";
+import { isWorldOpen, worldOf } from "../progress/levels.ts";
 import { hasHeart, type OwnSong } from "../progress/ownsongs.ts";
 import { PLAN } from "../progress/plan.ts";
 import { fill, LEVEL_TEXTS, MAP_TEXTS, NOTEBOOK_TEXTS as TEXTS, OWN_TEXTS } from "../texts.ts";
@@ -191,7 +190,7 @@ export function createNotebook(screen: MainScreen, { world: first, onLeave }: No
     const isWon = button.dataset.state === "won";
     const song = isWon ? songs.get(level) : undefined;
     const name = song === undefined ? "…" : titleOf(song, currentLanguage().code);
-    button.setAttribute("aria-label", fill(MAP_TEXTS.stop, { number: numberOf(level), title: name, state: LEVEL_TEXTS.states[isWon ? "done" : "closed"], stars: fill(LEVEL_TEXTS.stars, { count: starCount(levelIn(store.session, level).stars) }) }));
+    button.setAttribute("aria-label", fill(MAP_TEXTS.stop, { number: numberOf(level), title: name, state: LEVEL_TEXTS.states[isWon ? "done" : "closed"] }));
     if (!isWon) return;
     const known = pictures.get(level);
     const place = button.querySelector(".notebook-picture")!;

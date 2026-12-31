@@ -13,6 +13,7 @@ import { songOf } from "../src/music/ownsong.ts";
 import { loadSong } from "../src/music/songs.ts";
 import { isSameContent, mergeChild, mergeChildren, portable } from "../src/progress/merge.ts";
 import { type LevelProgress, nameOfLevel, PROGRESS_STORAGE_KEY, ProgressStore, type Session } from "../src/progress/store.ts";
+import { VERSION } from "../src/progress/versions.ts";
 import { hasHeart, mergeSongs, MOST_SONGS, type OwnSong } from "../src/progress/ownsongs.ts";
 import { mergePhrases, type PhraseRecord } from "../src/progress/phrases.ts";
 import { SUBLEVELS } from "../src/progress/sublevels.ts";
@@ -48,7 +49,6 @@ function madeUp(random: () => number) {
   const played = (all: PhraseRecord[]) => (all.length > 0 ? { phrases: all } : {});
   const level = (): LevelProgress => ({
     ...played(phrases()),
-    stars: { ...maybe(0.4, () => ({ notes: day() })), ...maybe(0.3, () => ({ beat: day() })), ...maybe(0.2, () => ({ heart: day() })) },
     done: Object.fromEntries(SUBLEVELS.flatMap(({ name }) => (random() < 0.4 ? [[name, day()]] : []))),
     begun: Object.fromEntries(SUBLEVELS.flatMap(({ name, games: [game] }) => (random() < 0.4
       ? [[name, { game, on: day(), ...maybe(name === "concert" ? 0.4 : 0, () => ({ isWon: true })), state: { rules: { tried: pick([1, 2]) }, ...maybe(0.9, () => ({ progress: { won: pick([0, 1, 2, 3]), of: 4 } })) } }]]
@@ -80,9 +80,7 @@ function lossesOf(before: Session, after: Session | undefined): string[] {
   if ((after.played ?? 0) < (before.played ?? 0) || after.updated < before.updated || after.created > before.created) losses.push("a time");
   for (const [name, level] of Object.entries(before.levels)) {
     const now = after.levels[name];
-    for (const what of ["stars", "done"] as const) {
-      for (const [one, day] of Object.entries(level[what])) if (!((now?.[what] as Record<string, string>)?.[one] <= day)) losses.push(`${what} ${one}`);
-    }
+    for (const [one, day] of Object.entries(level.done)) if (!((now?.done as Record<string, string>)?.[one] <= day)) losses.push(`done ${one}`);
     for (const { name: one } of SUBLEVELS) {
       const isWonSince = level.done[one] === undefined && now?.done[one] !== undefined;
       if (!isWonSince && wonIn(now, one) < wonIn(level, one)) losses.push(`phrases of ${one}`);
@@ -132,10 +130,9 @@ describe(`merging, with ${PAIRS} made-up pairs of devices`, () => {
           if (heart !== undefined) expect(before.map((one) => one.heart)).toContainEqual(heart);
         }
         expect(songs.length).toBeLessThanOrEqual(Math.max(MOST_SONGS, songs.filter(hasHeart).length + 1));
-        for (const [name, { stars, done, begun, phrases = [] }] of Object.entries(levels)) {
+        for (const [name, { done, begun, phrases = [] }] of Object.entries(levels)) {
           const from = sides.flatMap((one) => one.levels[name] ?? []);
           for (const one of phrases) expect(from.flatMap((side) => side.phrases ?? [])).toContainEqual(one);
-          for (const [star, day] of Object.entries(stars)) expect(from.map((one) => one.stars[star as "beat"])).toContain(day);
           for (const [one, day] of Object.entries(done)) expect(from.map((side) => side.done[one as "ear"])).toContain(day);
           for (const [one, what] of Object.entries(begun)) expect(from.map((side) => side.begun[one as "ear"])).toContainEqual(what);
         }
@@ -177,9 +174,9 @@ describe(`merging, with ${PAIRS} made-up pairs of devices`, () => {
   });
 });
 
-const child = (id: string, more: Partial<Session> = {}): Session => ({ id, created: 1, updated: 2, played: 2, levels: { [LEVEL]: { stars: {}, done: { listen: DAY }, begun: {} } }, ...more });
+const child = (id: string, more: Partial<Session> = {}): Session => ({ id, created: 1, updated: 2, played: 2, levels: { [LEVEL]: { done: { listen: DAY }, begun: {} } }, ...more });
 const eye = (won: number, on = DAY): LevelProgress["begun"] => ({ eye: { game: "stones", on, state: { rules: { at: won }, progress: { won, of: 5 } } } });
-const levelOf = (level: Partial<LevelProgress>): Session["levels"] => ({ [LEVEL]: { stars: {}, done: {}, begun: {}, ...level } });
+const levelOf = (level: Partial<LevelProgress>): Session["levels"] => ({ [LEVEL]: { done: {}, begun: {}, ...level } });
 
 describe("the same child on both devices", () => {
   const merged = (one: Partial<Session>, other: Partial<Session>) => mergeChildren([child("a", one)], [child("a", other)])[0];
@@ -190,7 +187,7 @@ describe("the same child on both devices", () => {
 
   it("does not go back to a game which it has won on the other device, but goes on when it plays that once more", () => {
     const won = { levels: levelOf({ done: { eye: DAY } }) };
-    expect(merged(won, { levels: levelOf({ begun: eye(4) }) }).levels[LEVEL]).toEqual({ stars: {}, done: { eye: DAY }, begun: {} });
+    expect(merged(won, { levels: levelOf({ begun: eye(4) }) }).levels[LEVEL]).toEqual({ done: { eye: DAY }, begun: {} });
     expect(merged(won, { levels: levelOf({ done: { eye: DAY }, begun: eye(1) }) }).levels[LEVEL].begun).toEqual(eye(1));
   });
 
@@ -230,7 +227,7 @@ const read = (text: string) => {
   return backup;
 };
 const twoChildren = [
-  child("a", { name: "Ana", coat: { fur: "night", scarf: "pink" }, dressed: 4, levels: levelOf({ stars: { notes: DAY }, done: { listen: DAY, ear: DAY }, begun: eye(3) }), time: { share: 0.2, wider: 1.5, strikes: { piano: [{ late: 0.1, beat: 0.5 }] }, device: { microphone: 0.2, output: 0.1 } } }),
+  child("a", { name: "Ana", coat: { fur: "night", scarf: "pink" }, dressed: 4, levels: levelOf({ done: { listen: DAY, ear: DAY }, begun: eye(3) }), time: { share: 0.2, wider: 1.5, strikes: { piano: [{ late: 0.1, beat: 0.5 }] }, device: { microphone: 0.2, output: 0.1 } } }),
   child("b", { name: "Đorđe 🦊 <b>" }),
 ];
 
@@ -327,7 +324,7 @@ describe("what is told before anything changes", () => {
   });
 
   it("says how far a child is", () => {
-    expect(reachedBy(child("a", { played: NOW, levels: levelOf({ stars: { notes: DAY, beat: DAY }, done: { listen: DAY }, begun: eye(3) }) }), NOW)).toBe("Stars: 2 · Games won: 1 · More phrases won: 3 · Played: today");
+    expect(reachedBy(child("a", { played: NOW, levels: levelOf({ done: { listen: DAY }, begun: eye(3) }) }), NOW)).toBe("Games won: 1 · More phrases won: 3 · Played: today");
     expect(reachedBy(child("a", { played: undefined, levels: {} }), NOW)).toBe("Nothing won yet");
   });
 });
@@ -339,7 +336,7 @@ describe("a file which is not what it should be", () => {
 
   it("is told apart", () => {
     for (const foreign of ["%PDF-1.7", "[]", "5", "null", "{}", { app: "learn-by-boxing", version: 1, sessions: [] }, { app: "piano-fox", version: 1, last: "", sessions: [] }]) expect(problemOf(foreign), JSON.stringify(foreign)).toBe("foreign");
-    expect(problemOf({ ...data(), version: 2 })).toBe("newer");
+    expect(problemOf({ ...data(), version: VERSION + 1 })).toBe("newer");
     // Whatever a later version has made of it.
     expect(problemOf({ app: "piano-fox", file: "backup", version: 7, children: {} })).toBe("newer");
     for (const damaged of ["", good.slice(0, 700), good.slice(0, -1), { ...data(), version: "1" }, { ...data(), sessions: {} }, { ...data(), sessions: [5, { id: 5 }] }]) expect(problemOf(damaged)).toBe("damaged");
@@ -362,14 +359,14 @@ describe("a file which is not what it should be", () => {
   it("gives only the good parts, and says so", () => {
     const some = data();
     some.sessions[0].levels[LEVEL].done.ear = "2026-02-31";
-    some.sessions[0].levels["<img src=x>"] = { stars: { notes: DAY }, done: {}, begun: {} };
+    some.sessions[0].levels["<img src=x>"] = { done: {}, begun: {} };
     some.sessions[0].levels[LEVEL].begun.eye.state.progress = { won: 1e9, of: 5 };
     some.sessions[0].levels[LEVEL].begun.beat = { game: "hurdles", on: DAY, state: { rules: { much: "x".repeat(30_000) } } };
     some.sessions.push({ ...some.sessions[1], id: '"><script>' });
     const { children, isWhole } = read(JSON.stringify(some));
     expect(isWhole).toBe(false);
     expect(children.map(({ id }) => id)).toEqual(["a", "b"]);
-    expect(children[0].levels).toEqual(levelOf({ stars: { notes: DAY }, done: { listen: DAY }, begun: { eye: { game: "stones", on: DAY, state: { rules: { at: 3 } } } } }));
+    expect(children[0].levels).toEqual(levelOf({ done: { listen: DAY }, begun: { eye: { game: "stones", on: DAY, state: { rules: { at: 3 } } } } }));
   });
 
   it("cannot be later than now, and brings nobody out of the rules", () => {
@@ -414,9 +411,9 @@ describe("a file which is not what it should be", () => {
     const begun = Object.fromEntries(SUBLEVELS.map(({ name, games: [game] }) => {
       const rules = rulesOf(gameOf(game, SONG).rules);
       rules.skip();
-      return [name, { game, on: DAY, state: { rules: rules.state, watched: { helped: [0], byFinger: [1] }, progress: { won: 1, of: 4 } } }];
+      return [name, { game, on: DAY, state: { rules: rules.state, progress: { won: 1, of: 4 } } }];
     }));
-    const base = JSON.stringify({ ...data(), sessions: [child("a", { name: "Ana", coat: { fur: "night", scarf: "pink" }, dressed: 3, time: { share: 0.2, wider: 1 }, songs: [own(1)], morning: DAY, levels: levelOf({ stars: { notes: DAY }, done: { listen: DAY }, phrases: [{ phrase: 0, day: DAY, mistakes: 1, steady: 1 }], begun: begun as LevelProgress["begun"] }) }), child("b")] });
+    const base = JSON.stringify({ ...data(), sessions: [child("a", { name: "Ana", coat: { fur: "night", scarf: "pink" }, dressed: 3, time: { share: 0.2, wider: 1 }, songs: [own(1)], morning: DAY, levels: levelOf({ done: { listen: DAY }, phrases: [{ phrase: 0, day: DAY, mistakes: 1, steady: 1 }], begun: begun as LevelProgress["begun"] }) }), child("b")] });
     const places: (string | number)[][] = [];
     const walk = (value: unknown, path: (string | number)[]) => {
       if (path.length > 0) places.push(path);

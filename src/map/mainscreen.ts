@@ -11,7 +11,7 @@ import { FoxView } from "../game/foxview.ts";
 import { type IconName, ICONS } from "../game/icons.ts";
 import type { LandscapeName } from "../game/landscapes.ts";
 import { createMeadow, loadLandscape } from "../game/meadow.ts";
-import { type Day, dayOf } from "../game/stars.ts";
+import { type Day, dayOf } from "../game/day.ts";
 import { createWaitingSign } from "../game/waiting.ts";
 import { loadPiano } from "../hearing/pianostore.ts";
 import { openHello, type Way, type What } from "../hello/hellopage.ts";

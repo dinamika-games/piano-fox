@@ -13,7 +13,6 @@
   "grass": {"size": [0.604, 0.45], "anchor": [0.302, 0.444]},
   "paw-print": {"size": [0.274, 0.25], "anchor": [0.136, 0.124]},
   "star": {"size": [0.422, 0.4], "anchor": [0.21, 0.199]},
-  "star-outline": {"size": [0.42, 0.4], "anchor": [0.209, 0.198]},
   "goose": {"size": [0.757, 1.0], "anchor": [0.378, 0.992]},
   "bear-asleep": {"size": [1.614, 1.2], "anchor": [0.807, 1.186]},
   "bear-grunt": {"size": [1.608, 1.35], "anchor": [0.804, 1.337]},

@@ -97,11 +97,6 @@
    "seconds": 0.905,
    "sha256": "8e2efb242707a0b01be574a1a95f0bfae6eee0fdf2937785236a572a8a8c4b70"
   },
-  "star": {
-   "text": "Una stella!",
-   "seconds": 0.793,
-   "sha256": "891fe68bcb45cc20a004b9c3ea11fefcbb8b0a8dc9c186861f41c91a6d427e5f"
-  },
   "fox": {
    "text": "Tocca la tua volpe!",
    "seconds": 1.145,

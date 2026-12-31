@@ -36,7 +36,7 @@ export const hurdles: GameKind = {
 | `badger`, `bear-asleep`, `bear-grunt`, `fox-mother` | 1.25, 1.2, 1.35, 1.4 | |
 | `grass` | 0.45 | |
 | `splash` | 0.62 | The middle of the rings |
-| `star`, `star-outline`, `paw-print` | 0.4, 0.4, 0.25 | The middle, as they are signs |
+| `star`, `paw-print` | 0.4, 0.25 | The middle, as they are signs |
 | `stone-pale` | 0.6 | See below |
 
 The heights are our proposal, so that the animals fit together. They are in `THINGS` of `tools/things/make.py`, and nobody has judged them in a game yet.

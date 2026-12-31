@@ -79,13 +79,13 @@ describe("an old page beside a newer one", () => {
 
 describe("the storage", () => {
   const damaged = (sessions: unknown) => JSON.stringify({ app: "piano-fox", version: 1, last: "a", sessions });
-  const whole = { id: "a", created: 1, updated: 2, played: 2, levels: { [LEVEL]: { stars: {}, done: { listen: TODAY }, begun: {} } } };
+  const whole = { id: "a", created: 1, updated: 2, played: 2, levels: { [LEVEL]: { done: { listen: TODAY }, begun: {} } } };
 
   it("puts a copy aside if only a part is damaged, once, and goes on with the rest", () => {
     for (const sessions of [
       [whole, { ...whole, id: 5 }],
       [{ ...whole, levels: { [LEVEL]: { ...whole.levels[LEVEL], begun: { eye: "?" } } } }],
-      [{ ...whole, levels: { [LEVEL]: { ...whole.levels[LEVEL], stars: { notes: 12 } } } }],
+      [{ ...whole, levels: { [LEVEL]: { ...whole.levels[LEVEL], done: { listen: TODAY, ear: 12 } } } }],
     ]) {
       const text = damaged(sessions);
       const storage = shelf({ [PROGRESS_STORAGE_KEY]: text });

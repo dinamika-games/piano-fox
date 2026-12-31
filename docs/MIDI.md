@@ -13,7 +13,6 @@ A digital piano can tell the computer over a USB cable which key was struck and 
 * **The clapping games are played on any key** of the piano, as there is no microphone to hear claps. We chose this so that a family with a cable never needs the microphone; who wants to clap, chooses "Yes, listen!" in "Hello, piano!", which brings the microphone back.
 * **The game does not sound the keys**: the piano does it itself. A keyboard which has no sound of its own, or whose *Local Control* is off, stays silent.
 * **The band plays along** in the concert, as nobody has to hear anything: [GAMES.md](GAMES.md#the-band-plays-along). How loud the digital piano is, the page does not know; if the band is too loud or too soft beside it, turn the computer down or up.
-* **It earns the stars** as a piano heard by the microphone.
 
 ## What happens
 
@@ -57,8 +56,8 @@ On 2026-12-29, in Chrome 159 without a window, on Linux, on the built page, at a
 
 * **The real Web MIDI of Chrome with a virtual piano** (`tools/game/midi.mjs`): the policies allow MIDI; refused by the browser, the page tells an adult what to do; switched on after that, the piano is found by itself; set an octave too high, "Hello, piano!" asked for it and kept it. "Stepping stones" was then won with 45 of 45 keys right, though the piano was switched off and on in the midst of it. In two trials, the time stamps came 0.2 to 5.9 ms after the strike, mostly 0.2 to 0.3. Permission was given by the program, not by a tap on the question of the browser.
 * **The whole level with a made-up Web MIDI** (`level.mjs`), loaded anew in the midst of each sublevel but the first:
-  * Without mistakes, on a computer: 8.3 minutes, ★★. The cable was pulled out again and again, and no key was called a mistake or *not sure*.
-  * With 49 mistakes on purpose, on the screen of a phone lying: 13.6 minutes, ★★. No right key was called a mistake; one, in the concert, was *not sure*, at a load of 41.
+  * Without mistakes, on a computer: 8.3 minutes, all won. The cable was pulled out again and again, and no key was called a mistake or *not sure*.
+  * With 49 mistakes on purpose, on the screen of a phone lying: 13.6 minutes, all won. No right key was called a mistake; one, in the concert, was *not sure*, at a load of 41.
   * The microphone was never asked for, and nothing of the network was loaded.
 * **Without a browser:** `test/midi.test.ts`, `test/hello.test.ts`, and two children of the [robot](LEVEL.md#the-robot).
 

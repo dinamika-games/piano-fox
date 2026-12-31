@@ -127,7 +127,7 @@ A game which is written comes into the levels by **one new file**, `src/level/of
 5. **Test it** in a file of its own, `test/<name>.test.ts`. `test/plan.test.ts` makes each game from each song for which it is offered, and counts its phrases (at most four), without a change there. Which games a level offers: `gamesIn(sublevel, song, way)` in `src/level/games.ts`; so the robot finds a new game, too.
 
 * **A new phrase** for the fox goes into `says` in `src/texts/en.ts`, and needs a file of the voice ([VOICE.md](VOICE.md#changing-a-text)). That is a common place: better none.
-* **A big adventure** needs the rules of the kind `concert`, or level 10 brings no ★★ and ★★★. How to: [The big adventures](#the-big-adventures).
+* **A big adventure** needs the rules of the kind `concert`, or level 10 can never be won as a whole. How to: [The big adventures](#the-big-adventures).
 * **The fox's own song** has the sublevel `extra`: it is beside the way, and nothing waits for it.
 * **Another first level:** change `from` in `PLAN`; a test sees that no level gets two new games. The first game of a sublevel has to stay the first, as what was begun in it is kept under the name of the sublevel.
 
@@ -250,28 +250,20 @@ To try all this, choose *As after five mistakes* on `games.html`.
 
 ## Goose chase
 
-`src/games/goosechase.ts`; which notes come and how the geese run at the end is in `chase.ts`, how the time is measured in `src/judge/pace.ts`. The goose runs ahead on a way below the staff, stops below the note which is to be read, looks back, and waits. The fox follows on the notes. There are 6 phrases of 8 notes, and the hands take turns from phrase to phrase.
+`src/games/goosechase.ts`; which notes come is in `chase.ts`, how the time is measured in `src/judge/pace.ts`. The goose runs ahead on a way below the staff, stops below the note which is to be read, looks back, and waits. The fox follows on the notes. There are 6 phrases of 8 notes, and the hands take turns from phrase to phrase.
 
 **How it differs from *Stepping stones* and *Climbing tree*:** those teach what a note is, and how far it is to the next one. This one is about reading many notes in a row, so
 
 * **the notes are mixed:** the tones of the song, and all which the hand knows from before (`KNOWN`: right C4 to D5, left G2 to D4; those which have a sign at the clef only if the song has them). A phrase lies within an octave;
 * **all notes of the phrase are there,** so one can look ahead, and nothing covers them: the goose is below, and the fox on what was played;
 * **a note which took long comes more often,** and not only one which was wrong;
-* **the time is measured**, but nobody sees it before the end.
+* **the time is measured** only for that, and nobody sees it.
 
 **Nothing hurries the child.** The goose never goes on by itself, and nothing on the screen moves faster or slower than the child plays. We thought of a goose which runs at yesterday's pace beside the notes, and left it out: that would be a clock which one can lose against.
 
-**The two geese at the end.** The goose of today runs over the meadow, with the fox behind it. Above it runs that of an earlier day, pale and with a moon; today's has a sun. Their times are as the two paces are, the slower one at most 1.7 times as long. Who is there first turns round and waits. **Then the same happens, whoever was first:** all hop, and the goose of today gets a wreath of the daisies.
+**At the end,** the goose runs over the meadow with the fox behind it, both hop, and the goose gets a wreath of the daisies. It is the same each time, however quick the child was. Until 2026-12-31, the goose of an earlier day ran there, too, as fast as the child had read then; it went with the stars, as nobody is to be measured.
 
-| | What is seen |
-|---|---|
-| The first day | Only the goose of today. The next day, it is the one with the moon |
-| Faster, or slower | The one or the other goose arrives first. No word tells it |
-| Less than a fifth apart | Both arrive together, as chance alone makes such a difference |
-
-* **Which day:** the last one before today, never today. First of the same level, else of the same world: songs of other worlds have other notes. So the first chase of a world has no moon.
-* **The same way to play:** microphone, digital piano and keys on the screen are never compared with each other.
-* What is measured, and why it is fair: [REPETITION.md](REPETITION.md#the-pace). What is kept: [LEVEL.md](LEVEL.md#what-is-kept).
+* What is measured: [REPETITION.md](REPETITION.md#the-pace). What is kept: [LEVEL.md](LEVEL.md#what-is-kept).
 
 **After each phrase** the fox jumps down to the goose: caught! It is a game among friends, as the fox never stole her. If there was no mistake, a bud at the top becomes a daisy; the shape differs, not only the colour.
 
@@ -439,7 +431,7 @@ With two staffs, the signs of the time stand between them. The shapes differ, so
 2. A note of two beats or more ends one beat earlier. What is held by a tie ends before its last note.
 3. If a phrase has fewer than two claps even so, a tone of one beat which only repeats the one before it is clapped, as in the song *Bingo*.
 
-Each sign is clapped once, where it begins, however long it is. Phrases without any rest are left out. **It is offered** if two phrases and four claps are left: from 4-05 on everywhere but in 4-08, 4-10, 5-02 and 5-08. As it is not the whole song, it brings no star.
+Each sign is clapped once, where it begins, however long it is. Phrases without any rest are left out. **It is offered** if two phrases and four claps are left: from 4-05 on everywhere but in 4-08, 4-10, 5-02 and 5-08.
 
 *Sleeping bear* teaches the opposite: there, a clap in a rest wakes the bear. In both, a rest has its exact time. Whether that confuses a child, we do not know yet.
 
@@ -472,7 +464,7 @@ So the clap finder is not used here, as it misses almost half of the claps betwe
 
 | Time | Tempo | What sounds | Who is there |
 |---|---|---|---|
-| 1 | Slow, as for the first star | The tune | The fox |
+| 1 | Slow, as in *The run* | The tune | The fox |
 | 2 | The same | The tune. "Clap along, if you like" | Four friends hop with each note, as if they clapped |
 | 3 | That of the song | The tune with the band. "Sing along" | Each friend hops with what it plays |
 
@@ -581,7 +573,7 @@ That was one recorded piano (*knight*) and one song, with the computer adding bo
 
 ## The race against the hare
 
-`src/games/race.ts`; what it shares with the other adventures is in `adventure.ts` and `stretches.ts` ([below](#the-big-adventures)). It takes the place of the concert in level 1-10, with *Ode to Joy*. The rules, the encore and the stars are those of the concert.
+`src/games/race.ts`; what it shares with the other adventures is in `adventure.ts` and `stretches.ts` ([below](#the-big-adventures)). It takes the place of the concert in level 1-10, with *Ode to Joy*. The rules and the encore are those of the concert.
 
 **Where things are.** The fox runs over the notes, as in *The run*. Below the notes of each line is a lane, on which the hare runs along. Each phrase is another stretch:
 
@@ -609,7 +601,7 @@ What lies ahead is pale. A finished stretch gets its full colours and a flag wit
 
 ## The badger's maze
 
-`src/games/maze.ts`; where the paths lie, where they fork, and which stroke is the loud one, is in `sett.ts`, without a browser. It takes the place of the concert in level 2-10, with the *Surprise Symphony*, and has its rules, its encore and its stars. What it shares with the race: [below](#the-big-adventures).
+`src/games/maze.ts`; where the paths lie, where they fork, and which stroke is the loud one, is in `sett.ts`, without a browser. It takes the place of the concert in level 2-10, with the *Surprise Symphony*, and has its rules and its encore. What it shares with the race: [below](#the-big-adventures).
 
 **The story.** The badger walks in his sleep through his own sett, with a nightcap, exactly on the beat. The song is soft, softer, and then comes the loud chord. Nobody races and nobody can lose: the child leads him through.
 
@@ -635,7 +627,7 @@ What lies ahead is pale. A finished stretch gets its full colours and a flag wit
 
 ## The rapids
 
-`src/games/rapids.ts`; which hand plays on which bank, and where the raft drifts, is in `stream.ts`, without a browser. It takes the place of the concert in level 3-10, with *Fuchs, du hast die Gans gestohlen*, and has its rules, its encore and its stars. What it shares with the others: [below](#the-big-adventures).
+`src/games/rapids.ts`; which hand plays on which bank, and where the raft drifts, is in `stream.ts`, without a browser. It takes the place of the concert in level 3-10, with *Fuchs, du hast die Gans gestohlen*, and has its rules and its encore. What it shares with the others: [below](#the-big-adventures).
 
 **The story.** The farmers sing that the fox has stolen the goose, and the fox answers by playing their song. The hedgehog drifts down the river to them and gathers the feathers which she has lost on her way: they are the proof.
 
@@ -664,7 +656,7 @@ What lies ahead is pale. A finished stretch gets its full colours and a flag wit
 
 ## The sledge ride
 
-`src/games/sledge.ts`; how the slope goes, where the brook is, and when who rises is in `slope.ts`, without a browser. It takes the place of the concert in level 4-10, with *The Can-Can*, and has its rules, its encore and its stars. What it shares with the others: [below](#the-big-adventures).
+`src/games/sledge.ts`; how the slope goes, where the brook is, and when who rises is in `slope.ts`, without a browser. It takes the place of the concert in level 4-10, with *The Can-Can*, and has its rules and its encore. What it shares with the others: [below](#the-big-adventures).
 
 **The story.** At night, the mother of the fox and the mouse ride down through the village on a sledge, and follow the tracks of the goose in the snow. In each house somebody wakes up from the music.
 
@@ -697,7 +689,7 @@ What lies ahead is pale. A finished stretch gets its full colours and a flag wit
 
 ## The concert under the northern lights
 
-`src/games/northernlights.ts`; how high the lights are, their folds, and how the wing beats, is in `lights.ts`, without a browser. It takes the place of the concert in level 5-10, with *The Entertainer*, and has its rules, its encore and its stars. It is the end of the whole game. What it shares with the others: [below](#the-big-adventures).
+`src/games/northernlights.ts`; how high the lights are, their folds, and how the wing beats, is in `lights.ts`, without a browser. It takes the place of the concert in level 5-10, with *The Entertainer*, and has its rules and its encore. It is the end of the whole game. What it shares with the others: [below](#the-big-adventures).
 
 **The story.** The goose is found, and nobody has stolen her: she has gone up to hear the northern lights. Now she conducts the last concert, and all who were met on the way come to it.
 
@@ -842,24 +834,6 @@ If the browser stores nothing, all this holds until the page is closed (`gameSto
 * **Not tried:** a child, a real piano, a real loudspeaker with a real microphone, any browser but Chrome, a phone (only its size).
 
 **The spoken words:** the four phrases are in `HELLO_TEXTS.says`, and go through `say` in `hellopage.ts`. What the game shows comes only after its words, and nobody has to answer before the fox has finished: [VOICE.md](VOICE.md#hello).
-
-## The stars
-
-`src/game/stars.ts` works out what a sublevel brings (DESIGN.md, [section 5](../DESIGN.md#5-stars-and-progress)); it shows and saves nothing. `openGame` calls `onWon(performance)` as soon as a `song` or a `concert` is won, before the band plays:
-
-```ts
-onWon: (performance) => (stars = starsAfter(stars, performance, dayOf(new Date()))),   // { notes?: day, beat?: day, heart?: day }
-```
-
-How we read the rules, where they leave something open:
-
-* **★** also comes with the concert: who plays all phrases at the tempo of the song can play them slowly, too.
-* **★★** the concert, however often a phrase had to be repeated and with whatever help on the way, as each phrase is only won without help and at full tempo.
-* **★★★** on another day than ★★, by the calendar of the device. "Without any help" means: never slower, never in halves, no keys shown, and the fox did not play it first. One mistake in a phrase is allowed, as the second try has no help yet. The fingers above the notes are no help for this: they belong to the music as it is written.
-* **None** if a tone which counted came from the keys of the computer or the screen, or if an adult skipped a phrase.
-* What was won stays, with the day on which it was won first.
-
-The game itself shows no stars, as it does not know those won before: that does the screen of the level ([LEVEL.md](LEVEL.md)).
 
 ## Songs with both hands
 

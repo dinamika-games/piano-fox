@@ -164,7 +164,7 @@ This is the heart of the game. It follows what the best pianists did in the stud
 | 6 | The keyboard picture shows the keys; the fox plays the phrase first |
 | 7 and more | The fox suggests a short game of stepping stones with just these notes, or a break. The phrase waits for another day |
 
-* When a phrase is won with help, the help is taken away again step by step. A mistake on this way takes back only one step, and not all of the help ([docs/REPETITION.md](docs/REPETITION.md#a-mistake-while-the-help-is-taken-away)). To win a phrase, it must be played **once without mistakes, without the picture of the keys and at the tempo of the level's first star**.
+* When a phrase is won with help, the help is taken away again step by step. A mistake on this way takes back only one step, and not all of the help ([docs/REPETITION.md](docs/REPETITION.md#a-mistake-while-the-help-is-taken-away)). To win a phrase, it must be played **once without mistakes, without the picture of the keys and at the slow tempo of the level**.
 * In the **concert**, the finished phrases are checkpoints: after a mistake the song goes on from the start of the current phrase, not from the beginning of the song.
 * **The game never moves on by itself after failures.** Only an adult can skip, on the page for the parents.
 * **If the computer was not sure** (section 9), nothing counts. If something sounded in time and nothing tells against the child, the music goes on, and the phrase comes again at its end; then only the tones which were not clear have to be so. If another key seems to have sounded, the music stops, and all of the phrase comes again.
@@ -177,19 +177,14 @@ This is the heart of the game. It follows what the best pianists did in the stud
 * **Slower is not always easier for children.** In Kertész and Honbolygó (2023), third graders were further from the beat at 80 beats a minute than at 120 or 150. Below about 80 beats a minute the game counts the eighths as well ("1-and-2-and"), and in 6/8 to six.
 * There are no lives, no points taken away, and no angry sounds.
 
-## 5. Stars and progress
+## 5. Progress
 
-Each level has three stars:
+**There are no stars, points, times or grades** (decided by the user on 2026-12-31; until then, there were three stars for each level). What a child has won opens what comes next, and stays. The reward is the song itself.
 
-* ★ **the notes**: every phrase won at a slow tempo. This opens the next level. Who has no piano goes on without it ([docs/WORLDS.md](docs/WORLDS.md#what-is-open)).
-* ★★ **the beat**: the concert at the tempo of the song.
-* ★★★ **by heart or by surprise**: the concert on another day, without any help.
+* **A level is passed** when every phrase was won at a slow tempo. This opens the next level. Who has no piano goes on with what works without it ([docs/WORLDS.md](docs/WORLDS.md#what-is-open)).
+* **The concert** is the song at its own tempo. The map leads to it once; nobody has to win it.
 
-Only the real piano earns stars. On the keys of the computer or the screen, all can be played and opens the next sublevel, but without a star (decided by the user on 2026-12-29).
-
-The third star needs another day on purpose: what counts is what stays. What "help" is, and all else which this leaves open: [docs/GAMES.md](docs/GAMES.md#the-stars).
-
-* **The morning round.** A session starts with two or three short phrases from earlier levels, chosen by how long ago and how shaky they were. That mixes old and new: beginners on the clarinet who practised in mixed order played faster at a later test (Stambaugh, 2011). One tap leaves it out, it brings no star, and a phrase which goes wrong comes back another day: [docs/SESSIONS.md](docs/SESSIONS.md#the-morning-round).
+* **The morning round.** A session starts with two or three short phrases from earlier levels, chosen by how long ago and how shaky they were. That mixes old and new: beginners on the clarinet who practised in mixed order played faster at a later test (Stambaugh, 2011). One tap leaves it out, and a phrase which goes wrong comes back another day: [docs/SESSIONS.md](docs/SESSIONS.md#the-morning-round).
 * **What the fox collects:** each song won brings a clue for the notebook, and its animal into the band of the world. At the end of the world, the band plays the ten songs with the child.
 * **No** coins, shop, daily streaks, leaderboards or advertising.
 
@@ -337,9 +332,9 @@ What the loudspeaker plays, the microphone hears. Therefore:
 | **Microphone** | Any piano | The main case |
 | **MIDI** (USB) | Digital pianos | Exact and immediate, without a microphone or a download; once an adult has connected it in "Hello, piano!", it is used instead of the microphone, and rhythms are played on any key. In Chrome, Edge and desktop Firefox, also in Chrome on Android; not on an iPhone or iPad: [docs/MIDI.md](docs/MIDI.md) |
 | **Clapping**, through the microphone | The rhythm games | Any device, no piano needed |
-| **Keys of the computer, or touch** | Trying it out, testing, and the rhythm games if clapping is not heard | Not for the stars of reading and songs |
+| **Keys of the computer, or touch** | Trying it out, testing, and the rhythm games if clapping is not heard | Everything can be played with them |
 
-All of them give the same event, `{ key or clap, time, certainty, source }`, so the games treat them alike. Only the stars look at the source: a finger on the screen earns none in reading and songs.
+All of them give the same event, `{ key or clap, time, certainty, source }`, so the games treat them alike.
 All times are on one clock, that of the sound (or of the page while the microphone is off), and mean the moment of the strike, not of its handling. A clap over the microphone still comes later than a tap at the same moment, by the constant delay of the device (see "Timing").
 
 ### The method: a neural network which knows pianos, and the score
@@ -510,7 +505,7 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 | `src/game/waiting.ts` | What the page is doing while one waits: a ring that turns, and tiny words ([docs/GAMES.md](docs/GAMES.md#while-it-loads)) | CSS |
 | `src/game/help.ts`, `helpsteps.ts`, `helpplan.ts`, `pianopicture.ts`, `hands.ts` | The help: how much of it, where it stands, the picture of the keys, the two hands; the second and third without a browser ([docs/GAMES.md](docs/GAMES.md#the-help)) | SVG, drawn in code |
 | `src/game/heardcorner.ts`, `lastheard.ts` | The tone heard last; the second without a browser | SVG |
-| `src/game/listening.ts`, `stars.ts` | The game plays and nobody is judged; which stars a sublevel brings; without a browser | Plain TypeScript |
+| `src/game/listening.ts`, `day.ts` | The game plays and nobody is judged; the day by the calendar of the child; without a browser | Plain TypeScript |
 | `src/music/band.ts` | What a band plays to any tune, and along with the child | Plain TypeScript |
 | `src/game/gamepage.ts`, `sound.ts` | Opens a game: the sound, the microphone, the start, the pause, the questions | The same |
 | `src/hello/` | "Hello, piano!" and "Hello, hands!": the scenes and the ways on, where things stand, both without a browser; the microphone; the page ([docs/GAMES.md](docs/GAMES.md#hello-piano-and-hello-hands)) | As the games |
@@ -554,7 +549,7 @@ The network is downloaded once, during "Hello, piano!", or when the first game w
 As in *Learn by Boxing*, every child has a **session** of their own, chosen on the first screen. Only the language is asked before, once for each device. There are no accounts and no passwords.
 
 * A new session lets the child choose the colours of their fox, so that who cannot read finds their own, and a name can be typed. The very first child is asked nothing, and plays at once with the painted fox. How it is built, and what belongs to the child and what to the device: [docs/SESSIONS.md](docs/SESSIONS.md).
-* A session keeps: the child's own songs, the open levels and sublevels, the stars and their dates, for each phrase how well it went and when, for each note how quickly it is read, the names of the notes, and the tolerance of the rhythm.
+* A session keeps: the child's own songs, the open levels and sublevels, when each was won, for each phrase how well it went and when, for each note how quickly it is read, the names of the notes, and the tolerance of the rhythm.
 * Every won phrase is saved at once. Whoever is called to dinner continues at the same phrase, with the same help: [docs/SESSIONS.md](docs/SESSIONS.md#nothing-which-was-won-gets-lost).
 * Everything stays in the browser of this device. **"Back up & restore"** saves all sessions to a file, and merges such a file on another device: that is how a child moves from the tablet to the computer. How it merges, and what is in the file: [docs/BACKUP.md](docs/BACKUP.md). There is no automatic synchronization, since there is no server.
 * **Safari may delete the data of a page which nobody has used for some time:** after seven days of use of the browser, says Apple; after 30, says its present code, and even that may end. On an iPhone or iPad, the game therefore explains how to put it on the home screen, where this is not expected to happen. The data does not move there by itself, but in a backup. On every device it asks the browser to keep the data, once something is won; in Firefox, only an adult can ask, as it shows a question. After each world, it reminds the parents of the backup. The rules of each browser: [docs/KEEPING.md](docs/KEEPING.md).
@@ -579,7 +574,7 @@ The biggest risk comes first, and each step ends with something to try at the pi
 |---|---|---|
 | **0. The ears** | A bare page with online_amt and the clap detector: play or clap, and see what was heard. Tried with your acoustic piano on the computer and on the Galaxy A15; you record right and wrong tones | The goals of section 9 for single notes and claps are met on each of them, and we know how two hands do. Otherwise plan B |
 | **1. One real level** | *Hot Cross Buns*, with all six sublevels, the repetition, and four games: Stepping stones, Hurdles, Hide and seek, The run | Your children play it, and want to play it again |
-| **2. World 1** | Ten songs, Woodpecker, Fox detective, Sleeping bear, The fox's own song, the story of the meadow, stars, sessions with backup, the morning round; layouts for computer, tablet and phone | A child gets through the world without the help of an adult |
+| **2. World 1** | Ten songs, Woodpecker, Fox detective, Sleeping bear, The fox's own song, the story of the meadow, sessions with backup, the morning round; layouts for computer, tablet and phone | A child gets through the world without the help of an adult |
 | **3. Worlds 2 and 3** | Bass clef, grand staff, black keys; their games | |
 | **4. Worlds 4 and 5** | Two hands; the accompaniment with headphones or MIDI | The goals for two hands are met |
 | **5. Release** | Languages, voices, the page for the parents, other pianos and devices | |

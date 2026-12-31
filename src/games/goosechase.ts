@@ -1,6 +1,6 @@
 // "Goose chase" (DESIGN.md, section 3): the goose runs ahead below mixed notes, stops below the one which is to be read, looks back, and waits.
-// The fox follows on the notes. There is no beat, and nothing hurries the child: only when all is won, the goose of today and that of an earlier
-// day run side by side. The goose was never stolen; it is a game of catch among friends. Which notes: `chase.ts`. Why so: docs/GAMES.md.
+// The fox follows on the notes. There is no beat, and nothing hurries the child: when all is won, the fox and the goose run over the
+// meadow together. The goose was never stolen; it is a game of catch among friends. Which notes: `chase.ts`. Why so: docs/GAMES.md.
 
 import type { Where } from "../game/foxactor.ts";
 import { wantsLessMotion } from "../game/foxpictures.ts";
@@ -10,10 +10,8 @@ import { shape } from "../game/shape.ts";
 import type { Stage } from "../game/stage.ts";
 import { createThing, placeThing, THINGS } from "../game/things.ts";
 import type { Distance } from "../judge/distance.ts";
-import type { PaceBook } from "../judge/pace.ts";
 import type { Expected } from "../judge/passage.ts";
 import { SAYS } from "../texts.ts";
-import { runsOf } from "./chase.ts";
 import { heardNote, meantOf } from "./heardnote.ts";
 import { type Lane, lanesOf, ROOM } from "./stretches.ts";
 import "./goosechase.css";
@@ -33,28 +31,27 @@ const CAUGHT = 0.95;
 const DAISY = { size: 24, apart: 25, right: 62, y: 23 };
 /** After this time without a sound, the fox tells that it waits; in seconds. */
 const PATIENT = 20;
-/** At the end. The ways of the two geese, as parts of the height and the width; all else in heights of the fox. */
-const FINALE = { tall: 0.3, wide: 0.15, rows: 2.35, from: 0.2, to: 0.84, behind: 1.05, sign: 0.42, stands: 0.94 };
-/** In seconds: before they run, and to look at them after that. */
+/** At the end. The way, as parts of the height and the width; all else in heights of the fox. */
+const FINALE = { tall: 0.3, wide: 0.15, rows: 1.2, from: 0.2, to: 0.84, behind: 1.05, stands: 0.94 };
+/** In seconds: before they run, how long, and to look at them after that. */
 const READY = 0.6;
+const RUNS = 1.6;
 const CHEERS = 2;
 
-export const gooseChase = (pace: PaceBook): GameKind => ({
+export const gooseChase: GameKind = {
   rules: "reading",
   movements: ["wobble", "listen", "run"],
   things: ["goose"],
   large: { movements: ["breathe", "stand", "cheer", "run"], things: ["goose"] },
   room: { above: 0, below: ROOM },
-  make: (stage) => make(stage, pace),
-});
+  make,
+};
 
 interface Run {
   from: number;
   to: number;
   at: number;
   until: number;
-  /** With less motion it is there only at the end of this time, as then the time is what is told. */
-  tellsTime: boolean;
 }
 
 /** Hops along, or stands. */
@@ -62,7 +59,7 @@ class Goose {
   readonly element = layer("goose");
   private readonly picture: HTMLImageElement;
   private tall = 0;
-  private run: Run = { from: 0, to: 0, at: 0, until: 0, tellsTime: false };
+  private run: Run = { from: 0, to: 0, at: 0, until: 0 };
   private y = 0;
   private shown = "";
 
@@ -82,13 +79,13 @@ class Goose {
 
   stand(x: number, y: number): void {
     this.y = y;
-    this.run = { from: x, to: x, at: 0, until: 0, tellsTime: false };
+    this.run = { from: x, to: x, at: 0, until: 0 };
   }
 
-  runTo(x: number, y: number, now: number, seconds: number, tellsTime = false): void {
+  runTo(x: number, y: number, now: number, seconds: number): void {
     // On another line of music, it is simply there.
     if (y !== this.y) return this.stand(x, y);
-    this.run = { from: this.xAt(now), to: x, at: now, until: now + seconds, tellsTime };
+    this.run = { from: this.xAt(now), to: x, at: now, until: now + seconds };
   }
 
   /** `back`: whether it looks back while it stands. */
@@ -107,14 +104,14 @@ class Goose {
   }
 
   private xAt(now: number): number {
-    const { from, to, at, until, tellsTime } = this.run;
+    const { from, to, at, until } = this.run;
     if (now >= until) return to;
-    if (wantsLessMotion()) return tellsTime ? from : to;
+    if (wantsLessMotion()) return to;
     return from + (to - from) * Math.max(0, (now - at) / (until - at));
   }
 }
 
-function make(stage: Stage, pace: PaceBook): Game {
+function make(stage: Stage): Game {
   const { fox, behind, before } = stage;
   const ways = layer("goose-layer");
   const daisies = layer("goose-layer");
@@ -149,8 +146,8 @@ function make(stage: Stage, pace: PaceBook): Game {
   let hasBegun = false;
   let isOver = true;
   let isAtEnd = false;
-  /** The last run is on: all geese on the screen. */
-  let finale: Goose[] | undefined;
+  /** The last run is on: the goose on the meadow. */
+  let finale: Goose | undefined;
 
   const after = (seconds: number, act: () => void) => later.push({ at: now + seconds, act });
   const laneOf = (note: Expected): Lane | undefined => {
@@ -217,13 +214,9 @@ function make(stage: Stage, pace: PaceBook): Game {
     if (picture !== undefined) signs.append(picture);
   }
 
-  /**
-   * The goose of today runs with the fox behind it, and above it that of the earlier day, pale and with a moon. The faster one is there first and
-   * waits for the other. Then all are together, whoever was first, and the goose of today gets a wreath of the daisies. Returns how long it takes.
-   */
+  /** The goose runs over the meadow with the fox behind it, and then it gets a wreath of the daisies. Returns how long it takes. */
   function finish(): number {
     const { size, helpPlan, helpRange, plan } = stage;
-    const { today, earlier } = runsOf(pace.compared);
     const top = plan?.bar ?? 0;
     // Above the keys to tap.
     const ground = Math.min(FINALE.stands * size.height, helpRange?.tapped === true && helpPlan.keys !== undefined ? helpPlan.keys.y - 6 : Infinity);
@@ -235,36 +228,25 @@ function make(stage: Stage, pace: PaceBook): Game {
     daisies.replaceChildren();
     goose.element.hidden = true;
     stage.growFox(tall);
-    const rowOf = (y: number, isToday: boolean): Goose => {
-      const one = new Goose(tall);
-      one.fit(tall);
-      one.stand(from + ahead, y);
-      const way = layer(`goose-way goose-last-way${isToday ? "" : " goose-earlier"}`);
-      Object.assign(way.style, { left: "0", top: `${y - 0.12 * tall}px`, width: "100%", height: `${0.24 * tall}px` });
-      if (!isToday) one.element.classList.add("goose-earlier");
-      const sign = daySign(isToday, 0.1 * size.width, y - 0.5 * tall, FINALE.sign * tall);
-      before.append(way, one.element, sign);
-      return one;
-    };
-    const old = earlier === undefined ? undefined : rowOf(ground - 1.15 * tall, false);
-    const own = rowOf(ground, true);
-    finale = [own, ...(old === undefined ? [] : [old])];
+    const last = (finale = new Goose(tall));
+    last.fit(tall);
+    last.stand(from + ahead, ground);
+    const way = layer("goose-way goose-last-way");
+    Object.assign(way.style, { left: "0", top: `${ground - 0.12 * tall}px`, width: "100%", height: `${0.24 * tall}px` });
+    before.append(way, last.element);
     const foxAt = (x: number): Where => ({ find: () => ({ x, y: ground }) });
     fox.stand(foxAt(from));
     after(READY, () => {
-      own.runTo(to, ground, now, today, true);
-      old?.runTo(to, ground - 1.15 * tall, now, earlier!, true);
-      // With less motion, the fox comes together with its goose, too, and not before it.
-      if (wantsLessMotion()) after(today, () => fox.stand(foxAt(to - ahead)));
-      else fox.runTo(foxAt(to - ahead), now, now + today);
+      last.runTo(to, ground, now, RUNS);
+      if (wantsLessMotion()) fox.stand(foxAt(to - ahead));
+      else fox.runTo(foxAt(to - ahead), now, now + RUNS);
     });
-    const arrived = READY + Math.max(today, earlier ?? 0);
-    after(arrived + 0.1, () => {
+    after(READY + RUNS + 0.1, () => {
       fox.act("cheer");
-      for (const one of finale ?? []) one.startle();
-      own.element.append(wreathPicture(progress.of, tall));
+      last.startle();
+      last.element.append(wreathPicture(progress.of, tall));
     });
-    return arrived + CHEERS;
+    return READY + RUNS + CHEERS;
   }
 
   return {
@@ -334,9 +316,8 @@ function make(stage: Stage, pace: PaceBook): Game {
         goose.startle();
       });
       if (change !== "all won") return caught + 1.6;
-      const { today, earlier = 0 } = runsOf(pace.compared);
       after(caught + 1, finish);
-      return Math.min(8, caught + 1 + READY + Math.max(today, earlier) + CHEERS);
+      return Math.min(8, caught + 1 + READY + RUNS + CHEERS);
     },
     placed: place,
     draw(moment) {
@@ -345,8 +326,7 @@ function make(stage: Stage, pace: PaceBook): Game {
       later = later.filter((one) => one.at > now);
       for (const { act } of due) act();
       goose.draw(now, true);
-      // The one which is there first turns round and waits for the other.
-      for (const one of finale ?? []) one.draw(now, true);
+      finale?.draw(now, true);
       if (!isOver && heard === undefined && !isUnsure && now - quietSince > PATIENT) {
         quietSince = Infinity;
         stage.say(GOOSE_SAYS.turn);
@@ -376,16 +356,6 @@ function wreathPicture(count: number, tall: number): HTMLElement {
     wreath.append(daisyPicture(true, 0.105 * tall - 0.16 * tall * Math.cos(angle), -0.86 * tall - 0.12 * tall * Math.sin(angle), size));
   }
   return wreath;
-}
-
-/** A sun: today. A moon: the goose of an earlier day. */
-function daySign(isToday: boolean, x: number, y: number, size: number): SVGSVGElement {
-  const svg = shape("svg", { class: "goose-day", viewBox: "-11 -11 22 22", width: size, height: size, "aria-hidden": "true" });
-  svg.innerHTML = isToday
-    ? `<path class="goose-rays" d="${Array.from({ length: 8 }, (_, i) => `M${(7 * Math.cos((i * Math.PI) / 4)).toFixed(1)} ${(7 * Math.sin((i * Math.PI) / 4)).toFixed(1)}L${(10 * Math.cos((i * Math.PI) / 4)).toFixed(1)} ${(10 * Math.sin((i * Math.PI) / 4)).toFixed(1)}`).join("")}"/><circle class="goose-sun" r="5"/>`
-    : '<path class="goose-moon" d="M3 -9A9 9 0 1 0 9 4A7.500 7.500 0 0 1 3 -9Z"/>';
-  Object.assign(svg.style, { left: `${x - size / 2}px`, top: `${y - size / 2}px` });
-  return svg;
 }
 
 function layer(name: string): HTMLDivElement {

@@ -107,7 +107,7 @@ const foxOn = (selector) => run(`(() => {
 })()`);
 
 const DAY = "2026-12-28";
-const levels = (names) => ({ "1-01": { stars: {}, done: Object.fromEntries(names.map((name) => [name, DAY])), begun: {} } });
+const levels = (names) => ({ "1-01": { done: Object.fromEntries(names.map((name) => [name, DAY])), begun: {} } });
 /** As the version of 2026-12-29 (commit 0fec5aa) wrote it. */
 const FIRST_VERSION = {
   "piano-fox": { app: "piano-fox", version: 1, last: "mjr2k1x0", sessions: [{ id: "mjr2k1x0", created: 1767000000000, updated: Date.now() - 26 * 3600 * 1000, time: { wider: 1.5 }, levels: levels(["listen", "ear", "eye"]) }] },
@@ -370,7 +370,7 @@ async function look() {
     await keep(`look-${name}-map`);
     await run(showFor("[data-name]"));
     await wait(1);
-    await add("level", check(".level-back, .level-way, .level-head h1, .level-stars, .level-stop, .level-words"));
+    await add("level", check(".level-back, .level-way, .level-head h1, .level-stop, .level-words"));
     await keep(`look-${name}-level`);
     tell(found.length === 0, `look, ${name}: ${found.join("; ") || "nothing covered, outside or too small"}`);
   }

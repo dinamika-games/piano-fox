@@ -1,5 +1,5 @@
-// How quickly a child reads, for a game which compares it with itself on an earlier day, as "Goose chase" does. It hurries nobody: it is only
-// looked at when all is won. What is measured, and why it is fair: docs/REPETITION.md, "The pace". Knows no browser.
+// How long a child needs for each note, for a game for reading as "Goose chase": a note which took long comes more often. It hurries nobody, and nothing of
+// it is shown. What is measured: docs/REPETITION.md, "The pace". Knows no browser.
 
 import type { Source } from "../input/played.ts";
 import type { NoteVerdict } from "./try.ts";
@@ -11,8 +11,6 @@ export const WAYS_TO_PLAY: readonly PlayedOn[] = ["microphone", "midi", "keys"];
 
 /** In seconds: whoever needs longer has done something else. It still counts as a long time. */
 const LONGEST = 60;
-/** With fewer notes, we do not know the pace. */
-const LEAST_NOTES = 16;
 /** More are not kept: whoever needs so many rounds is measured by the last ones. */
 const MOST_NOTES = 200;
 /** A note took long if it needed so many times the usual time, once so many are known. */
@@ -24,37 +22,6 @@ export interface TimesState {
   on: PlayedOn;
   /** In seconds, of each note in the phrases played to their end. */
   times: number[];
-}
-
-/** Where the pace of earlier days is kept. */
-export interface PaceShelf {
-  /** In seconds for a note, on the last day before today; `undefined`: there is none to compare with. */
-  earlier(on: PlayedOn): number | undefined;
-  add(on: PlayedOn, seconds: number): void;
-}
-
-/** Both in seconds for a note. */
-export interface Compared {
-  today: number;
-  earlier?: number;
-}
-
-/** Joins the rules, which measure, the page, which knows the shelf, and the game, which shows it. */
-export class PaceBook {
-  /** What came of the last game; `undefined`: too little was heard clearly. */
-  compared: Compared | undefined;
-  private shelf: PaceShelf | undefined;
-
-  /** Before the game begins. Without a shelf, nothing is compared. */
-  open(shelf: PaceShelf | undefined): void {
-    this.shelf = shelf;
-  }
-
-  /** All is won. */
-  close(pace: { on: PlayedOn; seconds: number } | undefined): void {
-    this.compared = pace && { today: pace.seconds, earlier: this.shelf?.earlier(pace.on) };
-    if (pace !== undefined) this.shelf?.add(pace.on, pace.seconds);
-  }
 }
 
 export function median(values: readonly number[]): number {
@@ -85,11 +52,6 @@ export class Times {
 
   get state(): TimesState {
     return { on: this.on, times: [...this.times] };
-  }
-
-  /** The usual time, also if a few notes took very long; `undefined`: too few. */
-  get pace(): { on: PlayedOn; seconds: number } | undefined {
-    return this.times.length < LEAST_NOTES ? undefined : { on: this.on, seconds: Math.round(100 * median(this.times)) / 100 };
   }
 
   /** Returns whether this note was right, but took long. A wrong key before it costs the time which it took, and nothing else. */

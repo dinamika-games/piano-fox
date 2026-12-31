@@ -51,7 +51,7 @@ function play(robot: Robot, { level, song, stop, game }: (typeof OFFERED)[number
   const at = SUBLEVELS.findIndex(({ name }) => name === stop);
   const won = (at < 0 ? SUBLEVELS : SUBLEVELS.slice(0, at)).map(({ name }) => name);
   const isWon = (store: ProgressStore) => store.level(level).done[stop] !== undefined;
-  const report = playLevel(robot, 1, { song, won, games: { [stop]: game }, until: isWon, minutes: 600, days: 1000, sitsAtMost: 1000, ...(stop === "extra" ? { only: stop } : {}) });
+  const report = playLevel(robot, 1, { song, won, games: { [stop]: game }, until: isWon, minutes: 600, sitsAtMost: 1000, ...(stop === "extra" ? { only: stop } : {}) });
   note(robot, game, level, report);
   return report;
 }
@@ -84,9 +84,7 @@ describe.each([1, 2, 3, 4, 5])("each game of world %i", (world) => {
     if (FLAWLESS.includes(robot)) {
       expect([sum(report, "mistakes"), sum(report, "offers"), sum(report, "unsure")]).toEqual([0, 0, 0]);
       expect(report.help).toEqual({ slower: 0, halves: 0, keys: 0, foxFirst: 0 });
-      if (one.stop === "phrases") expect(report.stars.notes !== undefined).toBe(robot.way !== "keys");
     }
-    if (one.stop === "concert") expect(report.stars.beat !== undefined).toBe(robot.way !== "keys");
   }, LIMIT);
 });
 
@@ -116,16 +114,10 @@ describe("the whole way", () => {
     let minutes = 0;
     const way = robot.way ?? "piano";
     const store = () => new ProgressStore(device.storage, () => device.date);
-    const today = () => new Date(device.date).toLocaleDateString("sv");
-    const next = () => nextLevel(store().session, way, today(), WAY);
+    const next = () => nextLevel(store().session, way, WAY);
     for (let i = 0; i < 1000; i++) {
       const level = next();
-      if (level === undefined) {
-        // Some third star may wait for tomorrow.
-        if (way !== "piano" || WAY.every((name) => store().level(name).stars.heart !== undefined)) break;
-        device.date += 24 * 3600 * 1000;
-        continue;
-      }
+      if (level === undefined) break;
       levels.push(level);
       const song = songs.get(level)!;
       const isFirst = store().level(level).done.listen === undefined;
@@ -133,7 +125,7 @@ describe("the whole way", () => {
         const all = gamesIn(name, song, way);
         return all.length === 0 ? [] : [[name, all[takes(WAY.indexOf(level)) % all.length]]];
       })) as Partial<Record<StopName, GameName>>;
-      const report = playLevel(robot, 1 + i, { song, device, games, until: () => next() !== level, minutes: 1200, days: 1000, sitsAtMost: 1000 });
+      const report = playLevel(robot, 1 + i, { song, device, games, until: () => next() !== level, minutes: 1200, sitsAtMost: 1000 });
       if (isFirst && games.extra !== undefined) {
         const extra = playLevel(robot, 1 + i, { song, device, games, only: "extra" });
         report.sittings.push(...extra.sittings);
@@ -158,16 +150,15 @@ describe("the whole way", () => {
         ] as const)
       : []),
   ];
-  it.each(WALKERS)("%s: from the first level to the last, and to all stars", (_, robot, takes) => {
+  it.each(WALKERS)("%s: from the first level to the last", (_, robot, takes) => {
     const { problems, played, levels, store, minutes } = walk(robot, takes);
     expect(problems).toEqual([]);
-    // One after the other: a level comes again only for a star.
+    // One after the other. A concert which was only begun is left to the child.
     expect([...new Set(levels)]).toEqual(WAY);
     for (const level of WAY) {
-      const { stars, done, begun } = store.level(level);
-      expect(isPassed({ stars, done }, robot.way ?? "piano"), level).toBe(true);
+      const { done, begun } = store.level(level);
+      expect(isPassed({ done }, robot.way ?? "piano"), level).toBe(true);
       expect(SUBLEVELS.filter(({ name }) => done[name] === undefined).map(({ name }) => name), level).toEqual([]);
-      expect(Object.keys(stars).length, level).toBe(robot.way === "keys" ? 0 : 3);
       // Of a concert which was won, only the band may still wait: the child left while it played.
       expect(Object.values(begun).filter(({ game, isWon }) => PLAN[game].in !== "concert" || isWon !== true), level).toEqual([]);
     }

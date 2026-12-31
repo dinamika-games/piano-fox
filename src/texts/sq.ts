@@ -37,7 +37,6 @@ export default {
     all: "I gjete të gjithë!",
     tap: "Prek figurën!",
     closed: "Jo ende!",
-    star: "Një yll!",
     fox: "Prek dhelprën tënde!",
     colours: "Zgjidh ngjyrat!",
     adult: "Thirr një të rritur!",
@@ -326,7 +325,7 @@ export default {
 
   map: {
     worlds: { meadow: "Livadhi", burrow: "Strofulla", river: "Dy brigjet e lumit", village: "Fshati me borë", mountain: "Mali natën" },
-    stop: "Niveli {number}, {title}: {state}, {stars}",
+    stop: "Niveli {number}, {title}: {state}",
     world: "{world}: {state}",
     back: "Te harta",
     opening: "Për një të rritur: prek një nivel dhe hapen të gjitha deri tek ai.",
@@ -361,7 +360,6 @@ export default {
       northernlights: "Agimi polar",
     },
     states: { done: "u krye", next: "është në radhë", open: "hapur", closed: "ende mbyllur" },
-    stars: "{count} nga 3 yje",
     language: "Gjuha",
     choose: "Cila lojë?",
     way: {
@@ -383,7 +381,7 @@ export default {
       damaged: "Për një të rritur: disa të dhëna të ruajtura janë dëmtuar dhe u lanë mënjanë.",
       outdated: "Për një të rritur: kjo faqe është e vjetër dhe nuk ruan më asgjë. Ringarkoje, të lutem.",
     },
-    home: { note: "Për një të rritur: ky shfletues mund t’i fshijë yjet.", how: "Çfarë të bësh", later: "Jo tani" },
+    home: { note: "Për një të rritur: ky shfletues mund t’i fshijë këngët e fituara.", how: "Çfarë të bësh", later: "Jo tani" },
     failed: "Për një të rritur: kënga nuk u ngarkua dot. A ka lidhje interneti? ({reason})",
     tryAgain: "↻ Provo përsëri",
   },
@@ -413,7 +411,7 @@ export default {
     delete: "Fshi këtë dhelpër…",
     deleting: {
       title: "{who}: të fshihet përgjithmonë?",
-      what: "Yjet dhe gjithçka që u fitua me këtë dhelpër do të humbasin dhe askush nuk mund t’i kthejë. Dhelprat e tjera nuk humbin asgjë.",
+      what: "Gjithçka që u fitua me këtë dhelpër do të humbasë dhe askush nuk mund ta kthejë. Dhelprat e tjera nuk humbin asgjë.",
       sum: "Për ta fshirë, një i rritur zgjidh: {one}\u00a0×\u00a0{other}\u00a0=",
       keep: "Mos e fshi",
       delete: "Fshije përgjithmonë",
@@ -423,8 +421,8 @@ export default {
   home: {
     title: "Vendose Piano Fox në ekranin bazë",
     close: "Mbyll",
-    why: "Nëse këtu nuk luhet për ca kohë, ndoshta vetëm një javë, ky shfletues mund t’i fshijë të gjitha yjet. Nga ekrani bazë, kjo nuk pritet të ndodhë.",
-    apart: "Yjet nuk kalojnë vetë atje: loja në ekranin bazë fillon bosh. Prandaj merri me vete në një kopje rezervë.",
+    why: "Nëse këtu nuk luhet për ca kohë, ndoshta vetëm një javë, ky shfletues mund t’i fshijë të gjitha këngët e fituara. Nga ekrani bazë, kjo nuk pritet të ndodhë.",
+    apart: "Këngët e fituara nuk kalojnë vetë atje: loja në ekranin bazë fillon bosh. Prandaj merri me vete në një kopje rezervë.",
     steps: {
       backup: "Ruaj në një skedar një kopje rezervë të të gjitha dhelprave.",
       share: "Prek “Share” (ndaj me të tjerët). Nëse nuk e sheh, është te menyja pranë adresës.",
@@ -448,7 +446,7 @@ export default {
     },
     save: {
       title: "Kopja rezervë",
-      what: "Një skedar i vetëm me të gjitha dhelprat e kësaj pajisjeje: emrat dhe ngjyrat, yjet dhe deri ku ka arritur secila.",
+      what: "Një skedar i vetëm me të gjitha dhelprat e kësaj pajisjeje: emrat dhe ngjyrat, dhe deri ku ka arritur secila.",
       names: "Skedari përmban emrat e fëmijëve, prandaj ruaje aty ku mund ta hapësh vetëm ti.",
       nothingSent: "Asgjë nuk dërgohet askund. Për të kaluar në një pajisje tjetër, çoje vetë skedarin atje.",
       device: "Akordimi i pianos nuk është në të: çdo pajisje e gjen vetë.",
@@ -466,7 +464,7 @@ export default {
       button: "Zgjidh një skedar…",
     },
     keep: {
-      title: "A i ruan yjet ky shfletues?",
+      title: "A i ruan këngët e fituara ky shfletues?",
       yes: "Po: ka premtuar t’i ruajë, edhe kur i mbaron hapësira. Vetëm ti mund t’i fshish, te cilësimet e tij.",
       no: "Nuk e ka premtuar. Mund t’i fshijë kur i mbaron hapësira, ndonëse kjo ndodh rrallë. Më mirë bëj një kopje rezervë.",
       unknown: "Ky shfletues nuk e tregon. Më mirë bëj një kopje rezervë.",
@@ -519,7 +517,7 @@ export default {
       really: "Zëvendëso përgjithmonë",
     },
     done: { title: "U krye!", all: "Tani në këtë pajisje janë këto dhelpra:", play: "Te loja" },
-    reached: { stars: "Yje: {count}", won: "Lojëra të fituara: {count}", phrases: "Fraza të tjera të fituara: {count}", nothing: "Ende asgjë e fituar", played: "Hera e fundit: {when}" },
+    reached: { won: "Lojëra të fituara: {count}", phrases: "Fraza të tjera të fituara: {count}", nothing: "Ende asgjë e fituar", played: "Hera e fundit: {when}" },
     inFile: "Një kopje rezervë e lojës Piano Fox. Për ta rikthyer, hap lojën, prek butonin lart djathtas, pastaj Faqja për prindërit dhe pastaj Kopja rezervë dhe rikthimi.",
   },
 
@@ -556,7 +554,7 @@ export default {
     },
     skip: {
       title: "Një ndihmë për të ecur përpara",
-      what: "Nëse diçka mbetet shumë e vështirë, mund të anashkalohet, domethënë të lihet pa luajtur. Gjithçka që është fituar mbetet. Për atë që anashkalohet, nuk ka yll.",
+      what: "Nëse diçka mbetet shumë e vështirë, mund të anashkalohet, domethënë të lihet pa luajtur. Gjithçka që është fituar mbetet.",
       part: "{game}, pjesa {number} nga {of}",
       skipPart: "Anashkalo këtë pjesë",
       partSkipped: "Pjesa u anashkalua. Loja vazhdon me tjetrën.",

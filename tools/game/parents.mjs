@@ -33,7 +33,7 @@ const dayOf = (age) => {
   const at = new Date(Date.now() - DAY * age);
   return [at.getFullYear(), at.getMonth() + 1, at.getDate()].map((one) => String(one).padStart(2, "0")).join("-");
 };
-const level = (count, age, more = {}) => ({ stars: count > 4 ? { notes: dayOf(age) } : {}, done: Object.fromEntries(NAMES.slice(0, count).map((name) => [name, dayOf(age)])), begun: {}, ...more });
+const level = (count, age, more = {}) => ({ done: Object.fromEntries(NAMES.slice(0, count).map((name) => [name, dayOf(age)])), begun: {}, ...more });
 const phrase = (number, age, mistakes, steady) => ({ phrase: number, day: dayOf(age), mistakes, steady });
 const note = (key, first, seconds) => ({ key, day: dayOf(1), first, seconds });
 const at = (count, value) => Array(count).fill(value);
@@ -181,12 +181,12 @@ async function does() {
 
   await tap(".parents-skip button", TEXTS.skip.skipPart);
   let child = await stored();
-  tell(child.levels["1-07"].begun.phrases.state.progress.won === 2 && child.levels["1-07"].stars.notes === undefined, "a part is left out");
+  tell(child.levels["1-07"].begun.phrases.state.progress.won === 2, "a part is left out");
   tell((await said()).includes("part 3 of 4") && (await run("document.activeElement.textContent")) === TEXTS.skip.partSkipped, "that is told, and has the focus");
   await keep("skipped");
   for (let i = 0; i < 2; i++) await tap(".parents-skip button", TEXTS.skip.skipPart);
   child = await stored();
-  tell(child.levels["1-07"].begun.phrases === undefined && child.levels["1-07"].done.phrases === dayOf(0) && child.levels["1-07"].stars.notes === undefined, "after the last part, the game is over, without a star");
+  tell(child.levels["1-07"].begun.phrases === undefined && child.levels["1-07"].done.phrases === dayOf(0), "after the last part, the game is over");
   tell(child.played === played, "none of it counts as playing");
   const next = () => run(`[...document.querySelectorAll(".parents-skip p")].at(-1).textContent`);
   const before = await next();

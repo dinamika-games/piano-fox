@@ -97,11 +97,6 @@
    "seconds": 0.778,
    "sha256": "68a6f7216205705c7998d50814efd035e11eed02102db4a722be47899a8496ab"
   },
-  "star": {
-   "text": "¡Una estrella!",
-   "seconds": 0.975,
-   "sha256": "0cf8d896326537cc97b5841452a369614a529e7538c170907b7bad2c3d163dc4"
-  },
   "fox": {
    "text": "¡Toca tu zorro!",
    "seconds": 0.929,

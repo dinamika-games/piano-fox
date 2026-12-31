@@ -32,7 +32,6 @@ export default {
     all: "Tous trouvés !",
     tap: "Touche l’image !",
     closed: "Pas encore !",
-    star: "Une étoile !",
     fox: "Touche ton renard !",
     colours: "Choisis tes couleurs !",
     adult: "Demande à un adulte !",
@@ -321,7 +320,7 @@ export default {
 
   map: {
     worlds: { meadow: "La prairie", burrow: "Le terrier", river: "Les deux rives", village: "Le village sous la neige", mountain: "La montagne la nuit" },
-    stop: "Niveau {number}, {title} : {state}, {stars}",
+    stop: "Niveau {number}, {title} : {state}",
     world: "{world} : {state}",
     back: "Retour à la carte",
     opening: "Pour un adulte : touchez un niveau, et tous les niveaux jusqu’à celui-ci s’ouvrent.",
@@ -356,7 +355,6 @@ export default {
       northernlights: "Aurore boréale",
     },
     states: { done: "c’est fait", next: "vient ensuite", open: "disponible", closed: "pas encore disponible" },
-    stars: "{count} sur 3 étoiles",
     language: "Langue",
     choose: "Quel jeu ?",
     way: {
@@ -378,7 +376,7 @@ export default {
       damaged: "Pour un adulte : certaines données enregistrées sont endommagées et ont été mises de côté.",
       outdated: "Pour un adulte : cette page est ancienne et ne garde plus rien. Rechargez-la, s’il vous plaît.",
     },
-    home: { note: "Pour un adulte : ce navigateur peut effacer les étoiles.", how: "Que faire ?", later: "Pas maintenant" },
+    home: { note: "Pour un adulte : ce navigateur peut effacer les chansons réussies.", how: "Que faire ?", later: "Pas maintenant" },
     failed: "Pour un adulte : la chanson n’a pas pu être chargée. Y a-t-il une connexion ? ({reason})",
     tryAgain: "↻ Réessayer",
   },
@@ -408,7 +406,7 @@ export default {
     delete: "Supprimer ce renard…",
     deleting: {
       title: "Supprimer définitivement : {who} ?",
-      what: "Les étoiles et tout ce qui a été gagné avec ce renard seront perdus, et personne ne pourra les récupérer. Les autres renards gardent les leurs.",
+      what: "Tout ce qui a été gagné avec ce renard sera perdu, et personne ne pourra le récupérer. Les autres renards gardent les leurs.",
       sum: "Pour supprimer, un adulte calcule : {one} × {other} =",
       keep: "Ne pas supprimer",
       delete: "Supprimer définitivement",
@@ -418,8 +416,8 @@ export default {
   home: {
     title: "Mettre Piano Fox sur l’écran d’accueil",
     close: "Fermer",
-    why: "Si personne ne joue ici pendant un certain temps, peut-être une semaine seulement, ce navigateur peut effacer toutes les étoiles. Depuis l’écran d’accueil, cela ne devrait pas arriver.",
-    apart: "Les étoiles n’y vont pas toutes seules : le jeu sur l’écran d’accueil est vide au début. Emportez-les donc dans une sauvegarde.",
+    why: "Si personne ne joue ici pendant un certain temps, peut-être une semaine seulement, ce navigateur peut effacer toutes les chansons réussies. Depuis l’écran d’accueil, cela ne devrait pas arriver.",
+    apart: "Les chansons réussies n’y vont pas toutes seules : le jeu sur l’écran d’accueil est vide au début. Emportez-les donc dans une sauvegarde.",
     steps: {
       backup: "Enregistrez une sauvegarde de tous les renards dans un fichier.",
       share: "Touchez « Partager ». Si vous ne le voyez pas, il est dans le menu à côté de l’adresse.",
@@ -443,7 +441,7 @@ export default {
     },
     save: {
       title: "Sauvegarder",
-      what: "Un seul fichier avec tous les renards de cet appareil : leurs prénoms et leurs couleurs, leurs étoiles, et où en est chacun.",
+      what: "Un seul fichier avec tous les renards de cet appareil : leurs prénoms et leurs couleurs, et où en est chacun.",
       names: "Le fichier contient les prénoms des enfants : gardez-le là où personne d’autre ne peut l’ouvrir.",
       nothingSent: "Rien n’est envoyé nulle part. Pour changer d’appareil, transférez le fichier vous-même.",
       device: "L’accord du piano n’y est pas : chaque appareil le trouve lui-même.",
@@ -461,7 +459,7 @@ export default {
       button: "Choisir un fichier…",
     },
     keep: {
-      title: "Ce navigateur garde-t-il les étoiles ?",
+      title: "Ce navigateur garde-t-il les chansons réussies ?",
       yes: "Oui : il a promis de les garder, même s’il manque de place. Elles ne peuvent être effacées que par vous, dans ses paramètres.",
       no: "Il ne l’a pas promis. Il peut les effacer s’il manque de place, mais c’est rare. Mieux vaut faire une sauvegarde.",
       unknown: "Ce navigateur ne le dit pas. Mieux vaut faire une sauvegarde.",
@@ -514,7 +512,7 @@ export default {
       really: "Remplacer définitivement",
     },
     done: { title: "C’est fait !", all: "Ces renards sont maintenant sur cet appareil :", play: "Aller au jeu" },
-    reached: { stars: "Étoiles : {count}", won: "Jeux réussis : {count}", phrases: "Autres phrases réussies : {count}", nothing: "Encore rien de gagné", played: "Dernière partie : {when}" },
+    reached: { won: "Jeux réussis : {count}", phrases: "Autres phrases réussies : {count}", nothing: "Encore rien de gagné", played: "Dernière partie : {when}" },
     inFile: "Une sauvegarde du jeu Piano Fox. Pour la restaurer, ouvrez le jeu, touchez le bouton en haut à droite, puis La page des parents, puis Sauvegarder et restaurer.",
   },
 
@@ -551,7 +549,7 @@ export default {
     },
     skip: {
       title: "Un coup de pouce",
-      what: "Si quelque chose reste trop difficile, on peut le sauter. Tout ce qui a été gagné reste. Pour ce qui est sauté, il n’y a pas d’étoile.",
+      what: "Si quelque chose reste trop difficile, on peut le sauter. Tout ce qui a été gagné reste.",
       part: "{game}, partie {number} sur {of}",
       skipPart: "Sauter cette partie",
       partSkipped: "Cette partie est sautée. Le jeu continue avec la suivante.",

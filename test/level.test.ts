@@ -2,7 +2,6 @@
 
 import { describe, expect, it } from "vitest";
 import { progressOf, rulesOf } from "../src/game/rules.ts";
-import { starsAfter } from "../src/game/stars.ts";
 import type { DeviceStorage } from "../src/hearing/pianostore.ts";
 import { SITTING } from "../src/hearing/clapstore.ts";
 import { keepingOf } from "../src/level/keeping.ts";
@@ -16,7 +15,7 @@ import { LEVEL_TEXTS } from "../src/texts.ts";
 const TODAY = "2026-12-29";
 const EARLIER = "2026-12-28";
 const NAMES = SUBLEVELS.map(({ name }) => name);
-const reached = (names: readonly SublevelName[], stars: Reached["stars"] = {}): Reached => ({ stars, done: Object.fromEntries(names.map((name) => [name, EARLIER])) });
+const reached = (names: readonly SublevelName[]): Reached => ({ done: Object.fromEntries(names.map((name) => [name, EARLIER])) });
 
 function storage(start: Record<string, string> = {}): DeviceStorage & { all: Map<string, string> } {
   const all = new Map(Object.entries(start));
@@ -29,29 +28,27 @@ describe("which sublevel is open", () => {
       const now = reached(NAMES.slice(0, won));
       for (const way of ["piano", "keys"] as const) {
         expect(NAMES.filter((name) => isOpen(now, name, way))).toEqual(NAMES.slice(0, won + 1));
-        expect(nextOf(now, way, TODAY)).toBe(NAMES[won]);
+        expect(nextOf(now, way)).toBe(NAMES[won]);
       }
     }
   });
 
   it("offers only what works to who only claps, and it is not stuck before the piano", () => {
-    expect(nextOf(reached([]), "claps", TODAY)).toBe("listen");
-    expect(nextOf(reached(["listen"]), "claps", TODAY)).toBe("beat");
-    expect(nextOf(reached(["listen", "beat"]), "claps", TODAY)).toBeUndefined();
+    expect(nextOf(reached([]), "claps")).toBe("listen");
+    expect(nextOf(reached(["listen"]), "claps")).toBe("beat");
+    expect(nextOf(reached(["listen", "beat"]), "claps")).toBeUndefined();
     expect(NAMES.filter((name) => isOpen(reached(NAMES), name, "claps"))).toEqual(["listen", "beat"]);
     // Back at the piano, the others come in their order, and what was clapped stays won.
-    expect(nextOf(reached(["listen", "beat"]), "piano", TODAY)).toBe("ear");
+    expect(nextOf(reached(["listen", "beat"]), "piano")).toBe("ear");
     expect(isOpen(reached(["listen", "beat"]), "beat", "piano")).toBe(true);
-    expect(nextOf(reached(["listen", "beat", "ear", "eye"]), "piano", TODAY)).toBe("phrases");
+    expect(nextOf(reached(["listen", "beat", "ear", "eye"]), "piano")).toBe("phrases");
   });
 
-  it("asks for the concert again only as long as it brings a star today", () => {
-    expect(nextOf(reached(NAMES), "piano", TODAY)).toBe("concert");
-    expect(nextOf(reached(NAMES), "keys", TODAY)).toBeUndefined();
-    expect(nextOf(reached(NAMES, { notes: TODAY, beat: TODAY }), "piano", TODAY)).toBeUndefined();
-    expect(nextOf(reached(NAMES, { notes: EARLIER, beat: EARLIER }), "piano", TODAY)).toBe("concert");
-    expect(nextOf(reached(NAMES, { notes: EARLIER, beat: EARLIER, heart: TODAY }), "piano", TODAY)).toBeUndefined();
-    for (const way of ["piano", "keys"] as const) for (const name of NAMES) expect(isOpen(reached(NAMES), name, way)).toBe(true);
+  it("asks for nothing more when all is won, and all stays open", () => {
+    for (const way of ["piano", "keys"] as const) {
+      expect(nextOf(reached(NAMES), way)).toBeUndefined();
+      for (const name of NAMES) expect(isOpen(reached(NAMES), name, way)).toBe(true);
+    }
   });
 });
 
@@ -63,12 +60,11 @@ describe("what is kept", () => {
     const own = storage();
     new ProgressStore(own).changeLevel(level, (one, session) => {
       one.done.listen = TODAY;
-      one.stars = { notes: TODAY };
       one.begun.phrases = { game: "run", on: TODAY, state };
       session.time = { wider: 2 };
     });
     const later = new ProgressStore(own);
-    expect(later.level(level)).toEqual({ done: { listen: TODAY }, stars: { notes: TODAY }, begun: { phrases: { game: "run", on: TODAY, state } } });
+    expect(later.level(level)).toEqual({ done: { listen: TODAY }, begun: { phrases: { game: "run", on: TODAY, state } } });
     expect(later.session.time).toEqual({ wider: 2 });
     expect(shareOf(later.level(level), "phrases")).toBe(0.5);
     expect(goesOnAt(later.level(level), "phrases", "run", TODAY)).toEqual(state);
@@ -113,14 +109,14 @@ describe("what is kept", () => {
   });
 
   it("puts aside what it cannot read, and leaves out what makes no sense", () => {
-    for (const text of ["{", "[]", '{"app":"piano-fox","version":2,"sessions":[]}']) {
+    for (const text of ["{", "[]", '{"app":"piano-fox","version":3,"sessions":[]}']) {
       const own = storage({ [PROGRESS_STORAGE_KEY]: text });
-      expect(new ProgressStore(own, () => 7).level(level)).toEqual({ stars: {}, done: {}, begun: {} });
+      expect(new ProgressStore(own, () => 7).level(level)).toEqual({ done: {}, begun: {} });
       expect(own.all.get(`${PROGRESS_STORAGE_KEY}-unreadable-7`)).toBe(text);
     }
     const read = readProgress({ app: "piano-fox", version: 1, last: "a", sessions: [null, { id: "a", levels: { "1-01": { stars: { notes: 5, beat: TODAY }, done: { listen: "yes", ear: TODAY, other: TODAY }, begun: { eye: { game: "hurdles", on: TODAY, state }, beat: 3 } } } }] });
     expect(read?.sessions).toHaveLength(1);
-    expect(read?.sessions[0].levels["1-01"]).toEqual({ stars: { beat: TODAY }, done: { ear: TODAY }, begun: {} });
+    expect(read?.sessions[0].levels["1-01"]).toEqual({ done: { concert: TODAY, ear: TODAY }, begun: {} });
   });
 
   it("knows how one plays only for one sitting", () => {
@@ -177,22 +173,15 @@ describe("where all stands", () => {
 describe("what the fox says", () => {
   const { says } = LEVEL_TEXTS;
   it("invites to each step", () => {
-    NAMES.forEach((_, i) => expect(lineOf(reached(NAMES.slice(0, i)), "piano", TODAY)).toBe(says.go));
+    NAMES.forEach((_, i) => expect(lineOf(reached(NAMES.slice(0, i)), "piano")).toBe(says.go));
   });
 
-  it("tells of a new star first, and of none where there is none", () => {
-    const phrases = [{ skipped: false, helped: false, onPiano: true }];
-    const one = starsAfter({}, { of: "song", phrases }, TODAY);
-    expect(lineOf(reached(NAMES.slice(0, 5), one), "piano", TODAY, { from: "phrases", isDone: true, before: {} })).toBe(says.star);
-    const two = starsAfter(one, { of: "concert", phrases }, TODAY);
-    expect(lineOf(reached(NAMES, two), "piano", TODAY, { from: "concert", isDone: true, before: one })).toBe(says.star);
-    expect(lineOf(reached(NAMES, two), "piano", TODAY)).toBe(says.done);
-    expect(lineOf(reached(NAMES, two), "piano", "2026-12-30")).toBe(says.go);
-    const three = starsAfter(two, { of: "concert", phrases }, "2026-12-30");
-    expect(lineOf(reached(NAMES, three), "piano", "2026-12-30", { from: "concert", isDone: true, before: two })).toBe(says.star);
-    expect(lineOf(reached(NAMES, three), "piano", "2026-12-30")).toBe(says.done);
-    expect(lineOf(reached(NAMES), "keys", TODAY, { from: "concert", isDone: true, before: {} })).toBe(says.done);
-    expect(lineOf(reached(NAMES), "piano", TODAY)).toBe(says.go);
-    expect(lineOf(reached(["listen", "beat"]), "claps", TODAY)).toBe(says.done);
+  it("praises after the whole song and when all is won", () => {
+    expect(lineOf(reached(NAMES.slice(0, 5)), "piano", { from: "phrases", isDone: true })).toBe(says.done);
+    expect(lineOf(reached(NAMES.slice(0, 5)), "piano", { from: "phrases", isDone: false })).toBe(says.go);
+    expect(lineOf(reached(NAMES.slice(0, 2)), "piano", { from: "ear", isDone: true })).toBe(says.go);
+    expect(lineOf(reached(NAMES), "piano", { from: "concert", isDone: true })).toBe(says.done);
+    expect(lineOf(reached(NAMES), "piano")).toBe(says.done);
+    expect(lineOf(reached(["listen", "beat"]), "claps")).toBe(says.done);
   });
 });

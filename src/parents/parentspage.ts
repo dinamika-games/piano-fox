@@ -7,7 +7,7 @@ import { CREDITS, CREDITS_NOTE, LICENSES, NOTICE_LINK } from "../credits.ts";
 import { addTo } from "../dom.ts";
 import { PAINTED } from "../game/coat.ts";
 import { ICONS } from "../game/icons.ts";
-import type { Day } from "../game/stars.ts";
+import type { Day } from "../game/day.ts";
 import { createWaitingSign } from "../game/waiting.ts";
 import type { Way } from "../hello/flow.ts";
 import { putWorldNoteAway } from "../keep/worldnote.ts";
@@ -242,7 +242,7 @@ export function openParents(parent: HTMLElement, { storage, child: first, way, t
 
   function addSkipping(to: HTMLElement, session: Session): void {
     const games = openGames(session).filter(({ level }) => songs.has(level)).slice(0, MOST_OPEN);
-    const next = levelToSkip(store, way, today(), levels);
+    const next = levelToSkip(store, way, levels);
     if (games.length === 0 && next?.after === undefined && told === undefined) return;
     const box = addBox(to, TEXTS.skip.title);
     addTo(box, "p", TEXTS.skip.what);
@@ -328,7 +328,7 @@ export function openParents(parent: HTMLElement, { storage, child: first, way, t
       group.label = MAP_TEXTS.worlds[worldBy(world).name];
       for (const level of all.filter((one) => worldOf(one) === world)) addTo(group, "option", `${numberOf(level)}. ${titleIn(level)}`).value = level;
     }
-    select.value = levelToSkip(store, way, today(), levels)?.level ?? all[0];
+    select.value = levelToSkip(store, way, levels)?.level ?? all[0];
     const withFingers = addTo(box, "label", "", "parents-check");
     const fingers = addTo(withFingers, "input");
     Object.assign(fingers, { type: "checkbox", checked: true });

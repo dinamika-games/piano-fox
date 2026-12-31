@@ -1,7 +1,7 @@
 // How long a child has played on its last days, for the page for the parents. Plain data, kept with the child (docs/LEVEL.md, "What is kept"). Knows no
 // browser.
 
-import type { Day } from "../game/stars.ts";
+import type { Day } from "../game/day.ts";
 
 export interface PlayedDay {
   day: Day;

@@ -2,7 +2,7 @@
 // they were. Knows no browser and no clock. Why so: docs/SESSIONS.md, "The morning round".
 
 import type { KeptGame } from "../game/keeping.ts";
-import type { Day } from "../game/stars.ts";
+import type { Day } from "../game/day.ts";
 import type { Phrase, Song } from "../music/song.ts";
 import { finishedIn, type PhraseRecord, RESTS, withPlayed } from "./phrases.ts";
 import type { LevelProgress, ProgressStore, Session } from "./store.ts";
@@ -29,7 +29,7 @@ function urgencyOf({ day, steady }: Pick<PhraseRecord, "day" | "steady">, today:
 }
 
 /** The day on which all phrases of the level were won; `undefined`: not yet, so the child still works at them there. */
-const wonOn = ({ stars, done }: LevelProgress): Day | undefined => done.phrases ?? stars.notes;
+const wonOn = ({ done }: LevelProgress): Day | undefined => done.phrases;
 
 /** Of a level which was won before anything was written down of its phrases, nobody knows how shaky they were. */
 const unknown = (phrase: number, day: Day): PhraseRecord => ({ phrase, day, mistakes: 0, steady: 1 });
@@ -66,7 +66,7 @@ function phrasesOf({ phrases }: Pick<Song, "phrases">): Phrase[] {
  */
 export function chooseRound({ levels }: Pick<Session, "levels">, songs: ReadonlyMap<string, Song>, today: Day): RoundPhrase[] {
   const due = [...songs].flatMap(([level, song]) => {
-    const { phrases: records = [], ...progress } = levels[level] ?? { stars: {}, done: {} };
+    const { phrases: records = [], ...progress } = levels[level] ?? { done: {} };
     const day = wonOn({ ...progress, begun: {} });
     if (day === undefined) return [];
     return phrasesOf(song).map((phrase) => {
@@ -104,7 +104,7 @@ export function afterRound(level: LevelProgress, song: Song, phrase: number, res
   return all.filter((one) => soundOf(one) === sound).reduce((now, { written }) => withPlayed(now, written, result, today), records);
 }
 
-/** For `openGame`: writes down each phrase as soon as it is over. Nothing else of the levels changes, so no star comes or goes. */
+/** For `openGame`: writes down each phrase as soon as it is over. Nothing else of the levels changes. */
 export function keepRound(store: ProgressStore, round: readonly RoundPhrase[], songs: ReadonlyMap<string, Song>, today: () => Day): (state: KeptGame) => void {
   let counted = 0;
   return ({ time, rules }) => {

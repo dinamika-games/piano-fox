@@ -1,15 +1,14 @@
-// "Listen" and the concert without a browser: what sounds, what the child gets back after a mistake, the band, and the stars.
+// "Listen" and the concert without a browser: what sounds, what the child gets back after a mistake, and the band.
 
 import { describe, expect, it } from "vitest";
 import { Frame, type Status } from "../src/game/frame.ts";
 import type { GameEvent } from "../src/game/game.ts";
 import { type Part, type RulesChoice, rulesOf } from "../src/game/rules.ts";
-import { dayOf, type Performance, PerformanceWatcher, starCount, type Stars, starsAfter } from "../src/game/stars.ts";
+import { dayOf } from "../src/game/day.ts";
 import { FRIEND_COUNT, friendsAfter, hopAt } from "../src/games/friends.ts";
 import { isBeside } from "../src/games/therun.ts";
 import type { Source } from "../src/input/played.ts";
 import { passageOf } from "../src/judge/passage.ts";
-import type { RepetitionState } from "../src/judge/repetition.ts";
 import { Timekeeper } from "../src/judge/timekeeper.ts";
 import { type BandNote, bandOf } from "../src/music/band.ts";
 import { Air } from "../src/sound/air.ts";
@@ -17,21 +16,18 @@ import { isSounded } from "../src/sound/strike.ts";
 import { SONGS } from "./game.ts";
 
 const SONG = SONGS["Hot Cross Buns"];
-const COUNT = SONG.phrases.length;
 
 /** `wrong`: at which questions with a beat, counted from 0, another key is struck. */
-function open(choice: RulesChoice & { kind: "listen" | "concert" | "song" }, { wrong = [] as number[], source = "microphone" as Source, state = undefined as unknown, watched = undefined as unknown, heardUntil = undefined as number | undefined } = {}) {
+function open(choice: RulesChoice & { kind: "listen" | "concert" | "song" }, { wrong = [] as number[], source = "microphone" as Source, state = undefined as unknown, heardUntil = undefined as number | undefined } = {}) {
   const clock = { currentTime: 0, state: "running" as AudioContextState, outputLatency: 0 };
   const parts: Part[] = [];
   const events: GameEvent[] = [];
   const changes: string[] = [];
   const sounded: { from: number; band?: readonly BandNote[] }[] = [];
   const statuses: Status["is"][] = [];
-  const won: Performance[] = [];
   let coming: { key: number; at: number }[] = [];
   let asks = 0;
   const rules = rulesOf(choice, state);
-  const watcher = choice.kind === "listen" ? undefined : new PerformanceWatcher(choice.kind, choice.song, watched);
   const air = new Air(clock, () => () => {}, { onDeaf() {}, onTick() {}, onTicking() {} });
   const frame = new Frame({
     rules, air,
@@ -51,7 +47,6 @@ function open(choice: RulesChoice & { kind: "listen" | "concert" | "song" }, { w
           coming.push({ key: (event.note.keys as number[])[0] + (isWrong ? 6 : 0), at: event.due ?? clock.currentTime + 0.5 });
         },
       },
-      ...(watcher === undefined ? [] : [watcher]),
     ],
     sound({ notes, length }, beat, band) {
       expect(notes.length).toBeGreaterThan(0);
@@ -63,13 +58,12 @@ function open(choice: RulesChoice & { kind: "listen" | "concert" | "song" }, { w
     onStatus: ({ is }) => statuses.push(is),
     onChange(change) {
       changes.push(change);
-      if (change === "all won" && watcher !== undefined) won.push(watcher.resultOf((rules.state as RepetitionState).finished));
     },
   });
   if (heardUntil !== undefined) frame.setHeardUntil(heardUntil);
   frame.start();
   return {
-    frame, rules, parts, events, changes, sounded, statuses, won, clock, watcher,
+    frame, rules, parts, events, changes, sounded, statuses, clock,
     run(seconds: number, isOver = () => false) {
       const until = clock.currentTime + seconds;
       while (clock.currentTime < until && !isOver()) {
@@ -123,7 +117,7 @@ describe("the concert", () => {
     const last = one.events.map(({ what }) => what).lastIndexOf("verdict");
     expect(one.events.findIndex(({ what }) => what === "sounds")).toBeGreaterThan(last);
     expect(one.sounded).toHaveLength(1);
-    expect(one.won).toEqual([{ of: "concert", phrases: Array(COUNT).fill({ skipped: false, helped: false, onPiano: true }) }]);
+    expect(one.changes.filter((change) => change === "all won")).toHaveLength(1);
   });
 
   it("goes on from the current phrase after a mistake, not from the beginning", () => {
@@ -132,15 +126,6 @@ describe("the concert", () => {
     one.run(200, () => one.frame.status.is === "done");
     expect(one.parts.map(({ do: what, phrase }) => [what, phrase])).toEqual([["play", 0], ["find", 2], ["play", 2], ["hear", 0]]);
     expect(one.parts[2].passage.notes.length).toBe(8 + 3);
-    // One mistake brings no help yet.
-    expect(one.won[0].phrases.map(({ helped }) => helped)).toEqual([false, false, false, false]);
-  });
-
-  it("tells which phrase needed help", () => {
-    const one = open(concert, { wrong: [3, 4, 5] });
-    one.run(300, () => one.frame.status.is === "done");
-    expect(one.frame.status.is).toBe("done");
-    expect(one.won[0].phrases.map(({ helped }) => helped)).toEqual([false, true, false, false]);
   });
 
   it("does not wait for the hearing while the band plays", () => {
@@ -155,7 +140,6 @@ describe("the concert", () => {
   it("keeps the band for later if the child leaves before", () => {
     const one = open(concert);
     one.run(200, () => one.changes.includes("all won"));
-    expect(one.won).toHaveLength(1);
     const later = open(concert, { state: JSON.parse(JSON.stringify(one.rules.state)) });
     expect(later.parts[0].do).toBe("hear");
     later.run(60, () => later.frame.status.is === "done");
@@ -174,44 +158,16 @@ describe("the concert", () => {
     expect(one.changes.slice(-2)).toEqual(["stopped", "heard"]);
   });
 
-  it("gives no stars for the keys of the computer, but for the phrases which were then played on the piano", () => {
-    const one = open(concert, { source: "computer keys" });
-    one.run(200, () => one.frame.status.is === "done");
-    expect(one.won[0].phrases.every(({ onPiano }) => !onPiano)).toBe(true);
-    const digital = open(concert, { source: "midi" });
-    digital.run(200, () => digital.frame.status.is === "done");
-    expect(digital.won[0].phrases.every(({ onPiano }) => onPiano)).toBe(true);
-    // Two phrases by finger, then the third one stops; the state goes on with a piano.
-    const some = open(concert, { source: "screen", wrong: [8] });
-    some.run(200, () => some.parts.length === 2);
-    const later = open(concert, { state: some.rules.state, watched: JSON.parse(JSON.stringify(some.watcher?.state)) });
-    later.run(200, () => later.frame.status.is === "done");
-    expect(later.won[0].phrases.map(({ onPiano }) => onPiano)).toEqual([false, false, true, true]);
+  it("is won by whatever kind of keys", () => {
+    for (const source of ["computer keys", "screen", "midi"] as const) {
+      const one = open(concert, { source });
+      one.run(200, () => one.frame.status.is === "done");
+      expect(one.changes, source).toContain("all won");
+    }
   });
 });
 
-describe("the stars", () => {
-  const all = (of: Performance["of"], other: Partial<Performance["phrases"][number]> = {}): Performance => ({ of, phrases: [{ skipped: false, helped: false, onPiano: true }, { skipped: false, helped: false, onPiano: true, ...other }] });
-
-  it("come one after the other, the third one on another day", () => {
-    let stars: Stars = starsAfter({}, all("song", { helped: true }), "2026-12-29");
-    expect(stars).toEqual({ notes: "2026-12-29" });
-    stars = starsAfter(stars, all("concert", { helped: true }), "2026-12-29");
-    expect(starCount(stars)).toBe(2);
-    expect(starsAfter(stars, all("concert"), "2026-12-29")).toEqual(stars);
-    expect(starsAfter(stars, all("concert", { helped: true }), "2026-12-30")).toEqual(stars);
-    stars = starsAfter(stars, all("concert"), "2026-12-30");
-    expect(stars).toEqual({ notes: "2026-12-29", beat: "2026-12-29", heart: "2026-12-30" });
-    // The first day stays.
-    expect(starsAfter(stars, all("concert"), "2027-01-05")).toEqual(stars);
-  });
-
-  it("are not for skipped phrases, nor for the keys of the computer; and the concert brings the first one, too", () => {
-    for (const of of ["song", "concert"] as const) for (const other of [{ skipped: true }, { onPiano: false }]) expect(starsAfter({}, all(of, other), "2026-12-29")).toEqual({});
-    expect(starsAfter({}, { of: "concert", phrases: [] }, "2026-12-29")).toEqual({});
-    expect(starCount(starsAfter({}, all("concert"), "2026-12-29"))).toBe(2);
-  });
-
+describe("the days", () => {
   it("take the day of the child, not that of Greenwich", () => {
     expect(dayOf(new Date(2026, 0, 5, 0, 1))).toBe("2026-01-05");
     expect(dayOf(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");

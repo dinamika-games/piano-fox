@@ -1,5 +1,5 @@
 // A robot which plays a whole level as a child does, without a browser: it sees what is open, opens the next sublevel, plays it, leaves
-// it in the midst, and comes back another day. Real are the song, the rules, the frame of the games, the beat, the times, the stars and
+// it in the midst, and comes back another day. Real are the song, the rules, the frame of the games, the beat, the times and
 // all which is stored; made up are the child, the microphone and the clock. The robot knows only what a game is told.
 //
 // While it plays, it looks for whatever breaks a promise to the child, and compares with its own notes of what was really struck, so a
@@ -10,7 +10,7 @@ import { ownSongRules } from "../src/game/ownsong.ts";
 import type { GameEvent } from "../src/game/game.ts";
 import { keeperOf } from "../src/game/keeping.ts";
 import { type AnyChange, type Answer, type Part, progressOf, type Rules, type RulesChoice, rulesOf } from "../src/game/rules.ts";
-import { type Day, dayOf, PerformanceWatcher, starCount, type Stars } from "../src/game/stars.ts";
+import { type Day, dayOf } from "../src/game/day.ts";
 import type { DeviceStorage } from "../src/hearing/pianostore.ts";
 import type { Way } from "../src/hello/flow.ts";
 import type { Played, Source } from "../src/input/played.ts";
@@ -24,7 +24,7 @@ import { hasClaps, type Song } from "../src/music/song.ts";
 import { loadSong } from "../src/music/songs.ts";
 import type { GameName } from "../src/progress/plan.ts";
 import { nameOfLevel, placeOf, ProgressStore, reachedOf } from "../src/progress/store.ts";
-import { isOpen, nextOf, type StopName, STOPS, type SublevelName, SUBLEVELS } from "../src/progress/sublevels.ts";
+import { canPlay, isOpen, nextOf, type StopName, STOPS, type SublevelName, SUBLEVELS } from "../src/progress/sublevels.ts";
 import { loadWay, saveWay } from "../src/progress/way.ts";
 import { isOnlyVoice } from "../src/hearing/deaf.ts";
 import { Air } from "../src/sound/air.ts";
@@ -99,7 +99,6 @@ export interface Report {
   /** Each names the child, the seed and the place. */
   problems: string[];
   done: SublevelName[];
-  stars: Stars;
   /** What comes next in the end. */
   next: SublevelName | undefined;
   minutes: number;
@@ -143,8 +142,6 @@ export interface RobotOptions {
   song?: Song;
   /** Won already, as if it was the day before. */
   won?: readonly SublevelName[];
-  /** It stops after so many days, or minutes of playing. */
-  days?: number;
   /** Nor does it sit down more often. */
   sitsAtMost?: number;
   minutes?: number;
@@ -200,14 +197,14 @@ interface Struck {
   heard: "clearly" | "unclearly" | "not";
 }
 
-export function playLevel(robot: Robot, seed: number, { song: levelSong = FIRST, won = [], days = 60, minutes = 90, sitsAtMost = 200, only, games = {}, repeats = false, sibling = false, talks = false, device = newDevice(), until }: RobotOptions = {}): Report {
+export function playLevel(robot: Robot, seed: number, { song: levelSong = FIRST, won = [], minutes = 90, sitsAtMost = 200, only, games = {}, repeats = false, sibling = false, talks = false, device = newDevice(), until }: RobotOptions = {}): Report {
   const { world, level: number } = levelSong.written;
   const LEVEL = nameOfLevel(world, number);
   const random = randomNumbers(seed);
   const { storage } = device;
   let store = new ProgressStore(storage, () => device.date);
   const today = () => dayOf(new Date(device.date));
-  const report: Report = { unplugged: 0, said: 0, hushed: 0, sittings: [], problems: [], done: [], stars: {}, next: undefined, minutes: 0, help: { slower: 0, halves: 0, keys: 0, foxFirst: 0 } };
+  const report: Report = { unplugged: 0, said: 0, hushed: 0, sittings: [], problems: [], done: [], next: undefined, minutes: 0, help: { slower: 0, halves: 0, keys: 0, foxFirst: 0 } };
   /** So late the microphone hears the game, and the child is as late. */
   const loop = 0.06 + 0.12 * random();
   const habit = -0.03 + 0.05 * random();
@@ -232,20 +229,19 @@ export function playLevel(robot: Robot, seed: number, { song: levelSong = FIRST,
     others = JSON.stringify(store.session);
     store.play(own);
   }
-  const firstDay = device.date;
   let hasRepeated = false;
   for (let round = 0; round < sitsAtMost; round++) {
     if (sibling) takeTurns();
     const reached = reachedOf(store.level(LEVEL));
     const way = loadWay(storage, device.date);
-    const next = nextOf(reached, way, today());
+    const next = nextOf(reached, way);
     const place = `on ${today()}, on the screen of the level`;
     for (const { name } of SUBLEVELS) {
       const isDone = reached.done[name] !== undefined;
       if (way === "claps" && !["listen", "beat"].includes(name)) continue;
       if (isOpen(reached, name, way) !== (isDone || name === next)) problem(place, `${name} is ${isDone ? "won, but not" : name === next ? "the next step, but not" : "already"} open`);
     }
-    if (lineOf(reached, way, today()) === "") problem(place, "the fox says nothing");
+    if (lineOf(reached, way) === "") problem(place, "the fox says nothing");
     if (minutesPlayed() > minutes) break;
     const one = only ?? next;
     if (one === undefined) {
@@ -258,14 +254,9 @@ export function playLevel(robot: Robot, seed: number, { song: levelSong = FIRST,
         checkKept("concert", reached, sitting);
         continue;
       }
-      // Something may be left for another day.
-      if (way !== "piano" || reached.stars.heart !== undefined || (device.date - firstDay) / (24 * 3600 * 1000) >= days) break;
-      if (reached.stars.beat === undefined) {
-        problem(place, "there is no next step, though a star is missing");
-        break;
-      }
-      tomorrow();
-      continue;
+      const missing = SUBLEVELS.filter((other) => canPlay(other, way) && reached.done[other.name] === undefined);
+      if (missing.length > 0) problem(place, `there is no next step, though ${missing.map(({ name }) => name).join(", ")} is missing`);
+      break;
     }
     const sitting = play(one, way);
     report.sittings.push(sitting);
@@ -274,8 +265,8 @@ export function playLevel(robot: Robot, seed: number, { song: levelSong = FIRST,
     if (only !== undefined || until?.(store) === true) break;
     if (!sitting.isDone && random() < 0.5) tomorrow();
   }
-  const { done, stars } = store.level(LEVEL);
-  return { ...report, done: SUBLEVELS.map(({ name }) => name).filter((name) => done[name] !== undefined), stars, next: nextOf({ done, stars }, loadWay(storage, device.date), today()), minutes: minutesPlayed() };
+  const { done } = store.level(LEVEL);
+  return { ...report, done: SUBLEVELS.map(({ name }) => name).filter((name) => done[name] !== undefined), next: nextOf({ done }, loadWay(storage, device.date)), minutes: minutesPlayed() };
 
   /** The page is opened anew, the other child wins something, and then this one is back. */
   function takeTurns(): void {
@@ -288,7 +279,6 @@ export function playLevel(robot: Robot, seed: number, { song: levelSong = FIRST,
     const { name } = SUBLEVELS[report.sittings.length % SUBLEVELS.length];
     page.changeLevel(LEVEL, (level, session) => {
       level.done[name] = today();
-      level.stars = { notes: today() };
       session.time = { wider: 1 + ((session.time?.wider ?? 1) % 3) };
     });
     others = JSON.stringify(page.session);
@@ -298,17 +288,14 @@ export function playLevel(robot: Robot, seed: number, { song: levelSong = FIRST,
   }
 
   /** After a game was closed, in whatever way. */
-  function checkKept(one: StopName, before: { stars: Stars; done: object }, { isDone }: Sitting): void {
+  function checkKept(one: StopName, before: { done: object }, { isDone }: Sitting): void {
     const place = `after ${one}`;
     // As if the browser had been closed.
     const page = new ProgressStore(storage, () => device.date);
     if (sibling) page.play(own);
     const now = page.level(LEVEL);
     for (const [name, day] of Object.entries(before.done)) if (now.done[name as StopName] !== day) problem(place, `${name} was won, and is lost`);
-    for (const [name, day] of Object.entries(before.stars)) if (now.stars[name as keyof Stars] !== day) problem(place, `the star "${name}" is lost`);
     if (isDone && now.done[one] === undefined) problem(place, "played to its end, but not won");
-    if (now.stars.heart !== undefined && now.stars.heart === now.stars.beat) problem(place, "the third star came on the day of the second one");
-    if (starCount(now.stars) > starCount(before.stars) && loadWay(storage, device.date) !== "piano") problem(place, "a star without a piano");
   }
 
   /** Opens a game, and plays it to its end, or until the child leaves. */
@@ -319,7 +306,6 @@ export function playLevel(robot: Robot, seed: number, { song: levelSong = FIRST,
     saveWay(storage, way, device.date);
     // The page draws by the lot of the browser, and we by the seed.
     const choice = ("drawn" in plain ? { ...plain, drawn: { ...plain.drawn, random } } : "cases" in plain ? { ...plain, cases: { ...plain.cases, random } } : "snowed" in plain ? { ...plain, snowed: { ...plain.snowed, random } } : "echoes" in plain ? { ...plain, echoes: { ...plain.echoes, random } } : "unknown" in plain ? { ...plain, unknown: { ...plain.unknown, random } } : "lineUps" in plain ? { ...plain, lineUps: { ...plain.lineUps, random } } : "rhythms" in plain ? { ...plain, random } : plain) as RulesChoice;
-    if (choice.kind === "reading" && "drawn" in choice) choice.drawn.pace?.open(keeping.paces);
     if (choice.kind === "free" && "own" in choice) choice.own = ownSongRules(levelSong, random);
     const invented = choice.kind === "free" && "own" in choice ? choice.own : undefined;
     invented?.open(keeping.songs);
@@ -330,7 +316,6 @@ export function playLevel(robot: Robot, seed: number, { song: levelSong = FIRST,
     const notesOf = (phrase: number) => (song === undefined ? [] : passageOf(song, [song.phrases[phrase]]).notes);
     /** In "The mill", the claps come between the keys. */
     const isMixed = choice.kind === "song" && hasClaps(choice.song);
-    const watcher = (choice.kind === "song" && !isMixed) || choice.kind === "concert" ? new PerformanceWatcher(choice.kind, choice.song, kept.watched) : undefined;
     const keeper = new Timekeeper(kept.time);
     const listens = way !== "keys" && choice.kind !== "listen" && robot.midi !== true;
     const source: Source = way === "keys" ? "computer keys" : robot.midi === true ? "midi" : "microphone";
@@ -559,7 +544,7 @@ export function playLevel(robot: Robot, seed: number, { song: levelSong = FIRST,
     }
     const amountOf = ({ showKeys, soundsFirst, tempo = 0, passage }: Part) => (showKeys ? 1 : 0) + (soundsFirst ? 1 : 0) + (100 - tempo / 2) + (passage.notes.length < notesOf(last!.part.phrase).length ? 1 : 0);
 
-    const onKept = keeperOf({ rules, time: keeper, watcher, phrases: song?.phrases.length, progress: kept.progress }, keeping);
+    const onKept = keeperOf({ rules, time: keeper, phrases: song?.phrases.length, progress: kept.progress }, keeping);
     let answers = 0;
     let wonUntilNow = progressOf(rules, song?.phrases.length)?.won ?? 0;
     const talker = talks ? new Talker(randomNumbers(seed + 1000 * report.sittings.length), clock, air, bad) : undefined;
@@ -610,7 +595,6 @@ export function playLevel(robot: Robot, seed: number, { song: levelSong = FIRST,
             return 1.2;
           },
         },
-        ...(watcher === undefined ? [] : [watcher]),
       ],
       sound({ notes }, beat) {
         const ends = notes.map(({ start, length }) => beat.secondsAt(start + length));

@@ -4,7 +4,6 @@
 import { addTo } from "../dom.ts";
 import { ICONS } from "../game/icons.ts";
 import { shape } from "../game/shape.ts";
-import { starCount } from "../game/stars.ts";
 import { createThing } from "../game/things.ts";
 import { currentLanguage } from "../language/current.ts";
 import { titleOf } from "../level/titles.ts";
@@ -57,7 +56,7 @@ export function createMap(screen: MainScreen, { from, isOpening = false, world: 
   place.append(path);
 
   const childNow = () => store.session;
-  const nextNow = () => nextLevel(childNow(), screen.way(), screen.today(), ALL_LEVELS);
+  const nextNow = () => nextLevel(childNow(), screen.way(), ALL_LEVELS);
   const isOpen = (name: string) => isLevelOpen(childNow(), name, screen.way(), ALL_LEVELS);
   /** Where the child is; if nothing is left to do, in the last open world. */
   const worldOfNext = () => worldOf(nextNow() ?? ALL_LEVELS.filter(isOpen).at(-1) ?? ALL_LEVELS[0]);
@@ -164,11 +163,8 @@ export function createMap(screen: MainScreen, { from, isOpening = false, world: 
       const badge = addTo(button, "span", "", "level-needs");
       badge.innerHTML = ICONS.goOn;
     }
-    const count = starCount(progress.stars);
-    const before = isFresh && from?.name === name ? starCount(from.before.stars) : count;
     const isNews = isFresh && from?.name === name && isDone && !isPassed(from.before, way);
-    if (count > 0) button.append(drawStars(count, before));
-    else if (isDone) {
+    if (isDone) {
       const print = createThing("paw-print", { x: 0.88 * size, y: 0.16 * size }, 1.6 * radius, "level-done");
       print.classList.toggle("level-new", isNews);
       button.append(print);
@@ -184,23 +180,10 @@ export function createMap(screen: MainScreen, { from, isOpening = false, world: 
     return svg;
   }
 
-  function drawStars(count: number, before: number): HTMLElement {
-    const stars = document.createElement("span");
-    stars.className = "map-stars";
-    stars.append(...[0, 1, 2].map((i) => {
-      const star = createThing(i < count ? "star" : "star-outline", { x: 0, y: 0 }, 60);
-      star.removeAttribute("style");
-      star.classList.toggle("level-new", i >= before && i < count);
-      return star;
-    }));
-    return stars;
-  }
-
   function drawTitles(): void {
     for (const [i, name] of levels.entries()) {
-      const count = starCount(levelIn(childNow(), name).stars);
       const state = LEVEL_TEXTS.states[buttons[i].dataset.state as keyof typeof LEVEL_TEXTS.states];
-      const label = fill(TEXTS.stop, { number: numberOf(name), title: titles.get(name) ?? "…", state, stars: fill(LEVEL_TEXTS.stars, { count }) });
+      const label = fill(TEXTS.stop, { number: numberOf(name), title: titles.get(name) ?? "…", state });
       buttons[i].setAttribute("aria-label", label);
       buttons[i].title = titles.get(name) ?? "";
     }

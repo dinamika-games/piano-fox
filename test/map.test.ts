@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { needsWorldNote, putWorldNoteAway } from "../src/keep/worldnote.ts";
-import { planMap, STARS } from "../src/map/mapplan.ts";
+import { planMap } from "../src/map/mapplan.ts";
 import { WORLDS } from "../src/map/worlds.ts";
 import { type Child, isLevelOpen, isPassed, isWorldOpen, isWorldWon, nextLevel } from "../src/progress/levels.ts";
 import { mergeChild } from "../src/progress/merge.ts";
@@ -11,11 +11,11 @@ import { upgraded, VERSION } from "../src/progress/versions.ts";
 const DAY = "2026-12-29";
 const TODAY = "2026-12-30";
 const ALL = Array.from({ length: 50 }, (_, i) => nameOfLevel(Math.floor(i / 10) + 1, (i % 10) + 1));
-const level = (done: readonly StopName[], stars = {}): LevelProgress => ({ stars, done: Object.fromEntries(done.map((name) => [name, DAY])), begun: {} });
-const WON = level(["listen", "ear", "eye", "beat", "phrases", "concert"], { notes: DAY, beat: DAY, heart: TODAY });
+const level = (done: readonly StopName[]): LevelProgress => ({ done: Object.fromEntries(done.map((name) => [name, DAY])), begun: {} });
+const WON = level(["listen", "ear", "eye", "beat", "phrases", "concert"]);
 const child = (levels: Record<string, LevelProgress>, opened?: string): Child => ({ levels, ...(opened === undefined ? {} : { opened }) });
 const upTo = (last: string) => Object.fromEntries(ALL.filter((name) => name <= last).map((name) => [name, WON]));
-const next = (one: Child, way: "piano" | "claps" | "keys" = "piano") => nextLevel(one, way, TODAY, ALL);
+const next = (one: Child, way: "piano" | "claps" | "keys" = "piano") => nextLevel(one, way, ALL);
 const open = (one: Child, name: string, way: "piano" | "claps" | "keys" = "piano") => isLevelOpen(one, name, way, ALL);
 
 describe("which level is open", () => {
@@ -24,15 +24,15 @@ describe("which level is open", () => {
     expect(next(child({}))).toBe("1-01");
   });
 
-  it("opens the next one with a star, and not before", () => {
+  it("opens the next one when the run is won, and not before", () => {
     expect(open(child({ "1-01": level(["listen", "ear", "eye", "beat"]) }), "1-02")).toBe(false);
-    const one = child({ "1-01": level(["listen", "ear", "eye", "beat", "phrases"], { notes: DAY }) });
+    const one = child({ "1-01": level(["listen", "ear", "eye", "beat", "phrases"]) });
     expect(open(one, "1-02")).toBe(true);
     expect(open(one, "1-03")).toBe(false);
   });
 
   it("lets the child try the concert first, but does not wait until it is won", () => {
-    const passed = level(["listen", "ear", "eye", "beat", "phrases"], { notes: DAY });
+    const passed = level(["listen", "ear", "eye", "beat", "phrases"]);
     expect(next(child({ "1-01": passed }))).toBe("1-01");
     expect(next(child({ "1-01": { ...passed, begun: { concert: { game: "concert", on: DAY, state: {} } } } }))).toBe("1-02");
   });
@@ -62,19 +62,13 @@ describe("which level is open", () => {
   it("never leaves anybody stuck, however they play", () => {
     for (const way of ["piano", "claps", "keys"] as const) {
       const levels: Record<string, LevelProgress> = {};
-      const done = way === "claps" ? level(["listen", "beat"]) : level(["listen", "ear", "eye", "beat", "phrases", "concert"], way === "piano" ? { notes: DAY, beat: DAY, heart: TODAY } : {});
+      const done = way === "claps" ? level(["listen", "beat"]) : level(["listen", "ear", "eye", "beat", "phrases", "concert"]);
       for (const name of ALL) {
         expect(next(child(levels), way)).toBe(name);
         levels[name] = done;
       }
       expect(next(child(levels), way)).toBeUndefined();
     }
-  });
-
-  it("comes back for a third star when all is passed", () => {
-    const levels = upTo("5-10");
-    levels["2-03"] = level(["listen", "ear", "eye", "beat", "phrases", "concert"], { notes: DAY, beat: DAY });
-    expect(next(child(levels))).toBe("2-03");
   });
 
   it("follows an adult, who can open more", () => {
@@ -119,6 +113,19 @@ describe("the stored children", () => {
     expect(mergeChild(one, other).opened).toBe("2-01");
   });
 
+  it("of the first version lose their stars and paces, and keep what these told", () => {
+    const levels = {
+      "1-01": { stars: { notes: DAY, beat: TODAY, heart: TODAY }, done: { listen: DAY }, begun: {}, paces: [{ day: DAY, on: "midi", seconds: 2 }] },
+      "1-02": { stars: { notes: TODAY }, done: { phrases: DAY }, begun: {} },
+      "1-03": { stars: {}, done: {}, begun: {} },
+    };
+    const kept = storage(JSON.stringify({ app: "piano-fox", version: 1, last: "a", sessions: [session({ levels })] }));
+    const store = new ProgressStore(kept as never);
+    expect(store.wasDamaged).toBe(false);
+    expect(store.session.levels).toEqual({ "1-01": { done: { listen: DAY, phrases: DAY, concert: TODAY }, begun: {} }, "1-02": { done: { phrases: DAY }, begun: {} }, "1-03": { done: {}, begun: {} } });
+    expect(upgraded([{ levels: { "1-01": 5, "1-02": { stars: "x" } } }, { levels: null }], 1)).toEqual([{ levels: { "1-01": 5, "1-02": {} } }, { levels: null }]);
+  });
+
   it("of an older version go through each step, and of a later one are not touched", () => {
     const steps = { 1: (one: Record<string, unknown>) => ({ ...one, a: 1 }), 2: (one: Record<string, unknown>) => ({ ...one, b: Number(one.a) + 1 }) };
     expect(upgraded([{}, "nonsense"], 1, steps, 3)).toEqual([{ a: 1, b: 2 }, "nonsense"]);
@@ -156,7 +163,7 @@ describe("where the levels stand on the map", () => {
         expect(x - radius).toBeGreaterThanOrEqual(-0.5);
         expect(x + radius).toBeLessThanOrEqual(width + 0.5);
         expect(y - radius - (i === next ? 0.97 * fox : 0)).toBeGreaterThanOrEqual(-0.5);
-        expect(y + (1 + STARS / 2) * radius).toBeLessThanOrEqual(height + 0.5);
+        expect(y + radius).toBeLessThanOrEqual(height + 0.5);
         for (const other of stops.slice(i + 1)) expect(Math.hypot(x - other.x, y - other.y)).toBeGreaterThan(radius + other.radius);
       }
     }

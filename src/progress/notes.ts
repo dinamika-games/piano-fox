@@ -4,7 +4,7 @@
 
 import type { GameKind } from "../game/game.ts";
 import type { RulesChoice } from "../game/rules.ts";
-import type { Day } from "../game/stars.ts";
+import type { Day } from "../game/day.ts";
 
 export interface NoteRecord {
   /** The note which was to be read, as a MIDI number. */

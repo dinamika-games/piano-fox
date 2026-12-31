@@ -5,7 +5,7 @@
 import type { Hand } from "../music/abc.ts";
 import type { Song } from "../music/song.ts";
 import { songOfKeys, type SongOfKeysOptions } from "../music/songofkeys.ts";
-import { type PaceBook, Times, type TimesState } from "./pace.ts";
+import { Times, type TimesState } from "./pace.ts";
 import { type Passage, passageOf } from "./passage.ts";
 import { type Round, type RoundChange, Rounds, type RoundsState } from "./rounds.ts";
 import type { News, NoteVerdict } from "./try.ts";
@@ -57,8 +57,8 @@ export interface DrawnNotesOptions {
   notes?: number;
   /** Without it, each tone is drawn by itself. */
   way?: Way;
-  /** The time is measured, notes which take long come more often, and at the end the pace is written here. */
-  pace?: PaceBook;
+  /** The time is measured, and notes which take long come more often. */
+  isTimed?: boolean;
   /** From 0 to 1, as `Math.random`. */
   random?: () => number;
 }
@@ -72,7 +72,7 @@ export interface DrawnNotesState {
   missed: number[];
   /** Whose turn it is, as an index of `hands`. */
   turn?: number;
-  /** Only with `pace`. */
+  /** Only with `isTimed`. */
   times?: TimesState;
 }
 
@@ -121,7 +121,6 @@ export class DrawnNotes {
   private readonly hands: readonly (Hand | undefined)[];
   private readonly written: Pick<DrawnNotesOptions, "sharps" | "spellings">;
   private readonly way: Way | undefined;
-  private readonly pace: PaceBook | undefined;
   private readonly times: Times | undefined;
   private readonly notes: number;
   private readonly random: () => number;
@@ -134,12 +133,11 @@ export class DrawnNotes {
   /** The present note was wrong already. */
   private wasWrong = false;
 
-  constructor({ tones, hands, sharps, spellings, phrases = PHRASES, notes = NOTES, way, pace, random = Math.random }: DrawnNotesOptions, state?: unknown) {
+  constructor({ tones, hands, sharps, spellings, phrases = PHRASES, notes = NOTES, way, isTimed = false, random = Math.random }: DrawnNotesOptions, state?: unknown) {
     this.hands = hands?.map(({ hand }) => hand) ?? [undefined];
     this.tones = (hands ?? [{ tones }]).flatMap((one, turn) => one.tones.map((key) => ({ key, turn })));
     this.written = { sharps, spellings };
     this.way = way;
-    this.pace = pace;
     this.notes = notes;
     this.random = random;
     this.phrases = phrases;
@@ -147,7 +145,7 @@ export class DrawnNotes {
     // The rounds need to know only how many there are, as the notes are drawn when their turn comes.
     this.rounds = new Rounds(Array.from({ length: phrases }, () => ({ notes: [], length: 0, beatsPerBar: 4, upbeat: 0 })), kept.rounds);
     const { missed, keys, turn } = kept;
-    this.times = pace && new Times(kept.times);
+    this.times = isTimed ? new Times(kept.times) : undefined;
     const kinds = way?.kinds ?? this.tones.length;
     const isMissed = Array.isArray(missed) && missed.length === kinds && missed.every((one) => typeof one === "number" && one >= 0 && one <= MOST_MISSED);
     this.missed = isMissed ? [...missed] : Array<number>(kinds).fill(0);
@@ -185,7 +183,6 @@ export class DrawnNotes {
     if (step.do === "ask" && step.showKeys) times?.skip();
     if (news.what !== "end") return change;
     times?.end(change !== undefined && change !== "stopped");
-    if (change === "all won") this.pace?.close(times?.pace);
     this.wasWrong = false;
     // Whoever only made a break finds the same notes again.
     if (change !== undefined && change !== "stopped") this.next();

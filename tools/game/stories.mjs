@@ -18,7 +18,7 @@ const isWanted = (name) => positionals.length === 0 || positionals.includes(name
 const { stories, game } = (await load(`src/texts/${values.language}.ts`)).default;
 const { pause } = game;
 const DAY = "2026-12-28";
-const WON = { stars: { notes: DAY }, done: Object.fromEntries(["listen", "ear", "eye", "beat", "phrases", "concert"].map((name) => [name, DAY])), begun: {} };
+const WON = { done: Object.fromEntries(["listen", "ear", "eye", "beat", "phrases", "concert"].map((name) => [name, DAY])), begun: {} };
 let failed = 0;
 const tell = (isGood, text) => {
   if (!isGood) failed++;

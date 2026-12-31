@@ -40,7 +40,6 @@ export default {
     all: "Sve je tu!",
     tap: "Dodirni sliku!",
     closed: "Još ne!",
-    star: "Zvjezdica!",
     fox: "Dodirni svoju lisicu!",
     colours: "Izaberi boje!",
     adult: "Pozovi odrasle!",
@@ -354,7 +353,7 @@ export default {
 
   map: {
     worlds: { meadow: "Livada", burrow: "Jazbina", river: "Dvije obale rijeke", village: "Selo u snijegu", mountain: "Planina noću" },
-    stop: "Nivo {number}, {title}: {state}, {stars}",
+    stop: "Nivo {number}, {title}: {state}",
     world: "{world}: {state}",
     back: "Na mapu",
     opening: "Za odrasle: dodirni nivo, i otvaraju se on i svi prije njega.",
@@ -389,7 +388,6 @@ export default {
       northernlights: "Polarna svjetlost",
     },
     states: { done: "gotovo", next: "na redu", open: "otvoreno", closed: "još zatvoreno" },
-    stars: "zvjezdice: {count} od 3",
     language: "Jezik",
     choose: "Koja igra?",
     way: {
@@ -411,7 +409,7 @@ export default {
       damaged: "Za odrasle: dio sačuvanih podataka je oštećen, pa je stavljen sa strane.",
       outdated: "Za odrasle: ova stranica je zastarjela i više ništa ne čuva. Učitaj je ponovo.",
     },
-    home: { note: "Za odrasle: ovaj preglednik može obrisati zvjezdice.", how: "Kako to spriječiti", later: "Ne sada" },
+    home: { note: "Za odrasle: ovaj preglednik može obrisati osvojene pjesme.", how: "Kako to spriječiti", later: "Ne sada" },
     failed: "Za odrasle: pjesma se nije učitala. Ima li veze s internetom? ({reason})",
     tryAgain: "↻ Pokušaj ponovo",
   },
@@ -448,7 +446,7 @@ export default {
     delete: "Obriši ovu lisicu …",
     deleting: {
       title: "Obrisati zauvijek: {who}?",
-      what: "Brišu se zvjezdice i sve što je osvojeno s ovom lisicom, i to se više ne može vratiti. Druge lisice zadržavaju svoje.",
+      what: "Briše se sve što je osvojeno s ovom lisicom, i to se više ne može vratiti. Druge lisice zadržavaju svoje.",
       sum: "Za brisanje odrasla osoba treba izračunati: {one}\u00a0×\u00a0{other}\u00a0=",
       keep: "Ne briši",
       delete: "Obriši zauvijek",
@@ -458,8 +456,8 @@ export default {
   home: {
     title: "Stavi Piano Fox na početni ekran",
     close: "Zatvori",
-    why: "Ako se ovdje neko vrijeme ne igra, možda samo sedam dana, ovaj preglednik može obrisati sve zvjezdice. Kad se igra s početnog ekrana, to se ne bi trebalo dogoditi.",
-    apart: "Zvjezdice se tamo ne sele same: igra na početnom ekranu počinje prazna. Zato ih ponesi u rezervnoj kopiji.",
+    why: "Ako se ovdje neko vrijeme ne igra, možda samo sedam dana, ovaj preglednik može obrisati sve osvojene pjesme. Kad se igra s početnog ekrana, to se ne bi trebalo dogoditi.",
+    apart: "Osvojene pjesme se tamo ne sele same: igra na početnom ekranu počinje prazna. Zato ih ponesi u rezervnoj kopiji.",
     steps: {
       backup: "Sačuvaj rezervnu kopiju svih lisica u datoteku.",
       share: "Dodirni „Dijeli” („Share”). Ako to ne vidiš, nalazi se u meniju pored adrese.",
@@ -483,7 +481,7 @@ export default {
     },
     save: {
       title: "Napravi kopiju",
-      what: "Jedna datoteka sa svim lisicama s ovog uređaja: njihova imena i boje, njihove zvjezdice i dokle je koja stigla.",
+      what: "Jedna datoteka sa svim lisicama s ovog uređaja: njihova imena i boje, i dokle je koja stigla.",
       names: "U datoteci su imena djece, zato je čuvaj tamo gdje je samo ti možeš otvoriti.",
       nothingSent: "Ništa se ne šalje. Za prelazak na drugi uređaj prenesi datoteku tamo.",
       device: "Štim klavira nije u njoj: svaki uređaj ga sam otkriva.",
@@ -501,7 +499,7 @@ export default {
       button: "Izaberi datoteku …",
     },
     keep: {
-      title: "Čuva li ovaj preglednik zvjezdice?",
+      title: "Čuva li ovaj preglednik osvojene pjesme?",
       yes: "Da: obećao je da će ih čuvati, i kad mu ponestane prostora. Samo ti ih možeš obrisati, u njegovim postavkama.",
       no: "Nije to obećao. Može ih obrisati kad mu ponestane prostora, ali to je rijetko. Rezervna kopija pomaže.",
       unknown: "Ovaj preglednik to ne kaže. Rezervna kopija pomaže.",
@@ -555,7 +553,6 @@ export default {
     },
     done: { title: "Gotovo!", all: "Na ovom uređaju su sada ove lisice:", play: "U igru" },
     reached: {
-      stars: "Zvjezdice: {count}",
       won: "Osvojene igre: {count}",
       phrases: "Još osvojenih odlomaka: {count}",
       nothing: "Još ništa nije osvojeno",
@@ -601,7 +598,7 @@ export default {
     },
     skip: {
       title: "Ako negdje zapne",
-      what: "Ako je nešto i dalje preteško, može se preskočiti. Sve osvojeno ostaje. Za ono što se preskoči nema zvjezdice.",
+      what: "Ako je nešto i dalje preteško, može se preskočiti. Sve osvojeno ostaje.",
       part: "{game}, dio {number} od {of}",
       skipPart: "Preskoči ovaj dio",
       partSkipped: "Dio je preskočen. Igra se nastavlja sljedećim.",

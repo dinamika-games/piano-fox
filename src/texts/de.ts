@@ -32,7 +32,6 @@ export default {
     all: "Alle gefunden!",
     tap: "Tipp auf das Bild!",
     closed: "Noch nicht!",
-    star: "Ein Stern!",
     fox: "Tipp auf deinen Fuchs!",
     colours: "Such dir Farben aus!",
     adult: "Hol einen Erwachsenen!",
@@ -322,7 +321,7 @@ export default {
 
   map: {
     worlds: { meadow: "Die Wiese", burrow: "Der Bau", river: "Die zwei Flussufer", village: "Das Dorf im Schnee", mountain: "Der Berg bei Nacht" },
-    stop: "Level {number}, „{title}“: {state}, {stars}",
+    stop: "Level {number}, „{title}“: {state}",
     world: "{world}: {state}",
     back: "Zur Karte",
     opening: "Für Erwachsene: Tippe auf ein Level, um alle bis dorthin freizuschalten.",
@@ -357,7 +356,6 @@ export default {
       northernlights: "Nordlichter",
     },
     states: { done: "geschafft", next: "kommt als Nächstes", open: "offen", closed: "noch nicht offen" },
-    stars: "{count} von 3 Sternen",
     language: "Sprache",
     choose: "Welches Spiel?",
     way: {
@@ -379,7 +377,7 @@ export default {
       damaged: "Für Erwachsene: Einige gespeicherte Daten sind beschädigt und wurden beiseitegelegt.",
       outdated: "Für Erwachsene: Diese Seite ist veraltet und speichert nichts mehr. Bitte lade sie neu.",
     },
-    home: { note: "Für Erwachsene: Dieser Browser löscht vielleicht die Sterne.", how: "Was hilft", later: "Jetzt nicht" },
+    home: { note: "Für Erwachsene: Dieser Browser löscht vielleicht die geschafften Lieder.", how: "Was hilft", later: "Jetzt nicht" },
     failed: "Für Erwachsene: Das Lied konnte nicht geladen werden. Besteht eine Verbindung zum Internet? ({reason})",
     tryAgain: "↻ Noch einmal versuchen",
   },
@@ -410,7 +408,7 @@ export default {
     delete: "Diesen Fuchs löschen …",
     deleting: {
       title: "Endgültig löschen: {who}?",
-      what: "Die Sterne und alles, was mit diesem Fuchs geschafft wurde, gehen verloren, und niemand kann sie zurückholen. Bei den anderen Füchsen bleibt alles, wie es ist.",
+      what: "Alles, was mit diesem Fuchs geschafft wurde, geht verloren, und niemand kann es zurückholen. Bei den anderen Füchsen bleibt alles, wie es ist.",
       sum: "Zum Löschen muss ein Erwachsener diese Aufgabe lösen: {one} × {other} =",
       keep: "Nicht löschen",
       delete: "Endgültig löschen",
@@ -420,8 +418,8 @@ export default {
   home: {
     title: "Piano Fox auf den Home-Bildschirm legen",
     close: "Schließen",
-    why: "Wenn hier eine Zeit lang niemand spielt, vielleicht nur eine Woche, löscht dieser Browser womöglich alle Sterne. Auf dem Home-Bildschirm ist das nicht zu erwarten.",
-    apart: "Die Sterne ziehen nicht von selbst dorthin um: Das Spiel auf dem Home-Bildschirm beginnt leer. Nimm sie deshalb in einer Sicherung mit.",
+    why: "Wenn hier eine Zeit lang niemand spielt, vielleicht nur eine Woche, löscht dieser Browser womöglich alle geschafften Lieder. Auf dem Home-Bildschirm ist das nicht zu erwarten.",
+    apart: "Die geschafften Lieder ziehen nicht von selbst dorthin um: Das Spiel auf dem Home-Bildschirm beginnt leer. Nimm sie deshalb in einer Sicherung mit.",
     steps: {
       backup: "Speichere eine Sicherung aller Füchse in einer Datei.",
       share: "Tippe auf „Teilen“. Wenn du es nicht siehst, ist es im Menü neben der Adresse.",
@@ -445,7 +443,7 @@ export default {
     },
     save: {
       title: "Sichern",
-      what: "Eine Datei mit allen Füchsen dieses Geräts: ihre Namen und Farben, ihre Sterne, und wie weit jeder von ihnen ist.",
+      what: "Eine Datei mit allen Füchsen dieses Geräts: ihre Namen und Farben, und wie weit jeder von ihnen ist.",
       names: "In der Datei stehen die Namen der Kinder. Bewahre sie deshalb dort auf, wo nur du sie öffnen kannst.",
       nothingSent: "Es wird nichts verschickt. Wenn du auf ein anderes Gerät umziehst, bring die Datei selbst dorthin.",
       device: "Die Stimmung des Klaviers ist nicht dabei: Die findet jedes Gerät selbst heraus.",
@@ -463,7 +461,7 @@ export default {
       button: "Datei wählen …",
     },
     keep: {
-      title: "Behält dieser Browser die Sterne?",
+      title: "Behält dieser Browser die geschafften Lieder?",
       yes: "Ja: Er hat versprochen, sie zu behalten, auch wenn der Speicherplatz knapp wird. Nur du kannst sie löschen, in seinen Einstellungen.",
       no: "Er hat es nicht versprochen. Wenn der Speicherplatz knapp wird, löscht er sie vielleicht, aber das ist selten. Eine Sicherung hilft.",
       unknown: "Dieser Browser verrät es nicht. Eine Sicherung hilft.",
@@ -516,7 +514,7 @@ export default {
       really: "Endgültig ersetzen",
     },
     done: { title: "Fertig!", all: "Diese Füchse sind jetzt auf diesem Gerät:", play: "Zum Spiel" },
-    reached: { stars: "Sterne: {count}", won: "Spiele geschafft: {count}", phrases: "Weitere Abschnitte geschafft: {count}", nothing: "Noch nichts geschafft", played: "Gespielt: {when}" },
+    reached: { won: "Spiele geschafft: {count}", phrases: "Weitere Abschnitte geschafft: {count}", nothing: "Noch nichts geschafft", played: "Gespielt: {when}" },
     inFile: "Eine Sicherung des Spiels Piano Fox. Um sie wiederherzustellen, öffne das Spiel, tippe auf die Schaltfläche in der oberen rechten Ecke, dann auf Die Seite für Eltern, und dann auf Sichern & wiederherstellen.",
   },
 
@@ -553,7 +551,7 @@ export default {
     },
     skip: {
       title: "Weiterhelfen",
-      what: "Wenn etwas zu schwer bleibt, kannst du es auslassen. Alles Geschaffte bleibt. Für Ausgelassenes gibt es keinen Stern.",
+      what: "Wenn etwas zu schwer bleibt, kannst du es auslassen. Alles Geschaffte bleibt.",
       part: "{game}, Teil {number} von {of}",
       skipPart: "Diesen Teil auslassen",
       partSkipped: "Der Teil ist ausgelassen. Das Spiel geht mit dem nächsten weiter.",

@@ -32,7 +32,6 @@ export default {
     all: "¡Ya están todos!",
     tap: "¡Toca el dibujo!",
     closed: "¡Todavía no!",
-    star: "¡Una estrella!",
     fox: "¡Toca tu zorro!",
     colours: "¡Elige tus colores!",
     adult: "¡Avisa a un adulto!",
@@ -321,7 +320,7 @@ export default {
 
   map: {
     worlds: { meadow: "El prado", burrow: "La madriguera", river: "Las dos orillas del río", village: "El pueblo nevado", mountain: "La montaña de noche" },
-    stop: "Nivel {number}, {title}: {state}, {stars}",
+    stop: "Nivel {number}, {title}: {state}",
     world: "{world}: {state}",
     back: "Al mapa",
     opening: "Para un adulto: toca un nivel, y se abren todos hasta ese.",
@@ -356,7 +355,6 @@ export default {
       northernlights: "Aurora boreal",
     },
     states: { done: "ya está", next: "viene ahora", open: "disponible", closed: "todavía no disponible" },
-    stars: "{count} de 3 estrellas",
     language: "Idioma",
     choose: "¿Qué juego?",
     way: {
@@ -378,7 +376,7 @@ export default {
       damaged: "Para un adulto: algunos datos guardados están dañados y se han apartado.",
       outdated: "Para un adulto: esta página es antigua y ya no guarda nada. Vuelve a cargarla, por favor.",
     },
-    home: { note: "Para un adulto: este navegador podría borrar las estrellas.", how: "Qué hacer", later: "Ahora no" },
+    home: { note: "Para un adulto: este navegador podría borrar las canciones superadas.", how: "Qué hacer", later: "Ahora no" },
     failed: "Para un adulto: no se pudo cargar la canción. ¿Hay conexión? ({reason})",
     tryAgain: "↻ Volver a intentarlo",
   },
@@ -410,7 +408,7 @@ export default {
     delete: "Borrar este zorro…",
     deleting: {
       title: "{who}: ¿borrar para siempre?",
-      what: "Las estrellas y todo lo conseguido con este zorro se perderán, y nadie podrá recuperarlo. Los otros zorros conservan lo suyo.",
+      what: "Todo lo conseguido con este zorro se perderá, y nadie podrá recuperarlo. Los otros zorros conservan lo suyo.",
       sum: "Para borrar, un adulto resuelve: {one}\u00a0×\u00a0{other}\u00a0=",
       keep: "No borrar",
       delete: "Borrar para siempre",
@@ -420,8 +418,8 @@ export default {
   home: {
     title: "Poner Piano Fox en la pantalla de inicio",
     close: "Cerrar",
-    why: "Si nadie juega aquí durante algún tiempo, quizá solo una semana, este navegador puede borrar todas las estrellas. Desde la pantalla de inicio no es de esperar que ocurra.",
-    apart: "Las estrellas no pasan solas: el juego de la pantalla de inicio empieza vacío. Por eso, llévalas en una copia de seguridad.",
+    why: "Si nadie juega aquí durante algún tiempo, quizá solo una semana, este navegador puede borrar todas las canciones superadas. Desde la pantalla de inicio no es de esperar que ocurra.",
+    apart: "Las canciones superadas no pasan solas: el juego de la pantalla de inicio empieza vacío. Por eso, llévalas en una copia de seguridad.",
     steps: {
       backup: "Guarda una copia de seguridad de todos los zorros en un archivo.",
       share: "Toca “Compartir”. Si no lo ves, está en el menú junto a la dirección.",
@@ -445,7 +443,7 @@ export default {
     },
     save: {
       title: "Guardar una copia de seguridad",
-      what: "Un solo archivo con todos los zorros de este dispositivo: sus nombres y colores, sus estrellas y hasta dónde ha llegado cada uno.",
+      what: "Un solo archivo con todos los zorros de este dispositivo: sus nombres y colores, y hasta dónde ha llegado cada uno.",
       names: "El archivo contiene los nombres de los niños y las niñas. Guárdalo donde solo tú puedas abrirlo.",
       nothingSent: "No se envía nada a ninguna parte. Para pasar a otro dispositivo, tienes que llevar allí el archivo.",
       device: "La afinación del piano no está incluida: cada dispositivo la averigua por su cuenta.",
@@ -463,7 +461,7 @@ export default {
       button: "Elegir un archivo…",
     },
     keep: {
-      title: "¿Conserva este navegador las estrellas?",
+      title: "¿Conserva este navegador las canciones superadas?",
       yes: "Sí: ha prometido conservarlas, incluso cuando le falte espacio. Solo tú puedes borrarlas, en su configuración.",
       no: "No lo ha prometido. Puede borrarlas cuando le falte espacio, aunque es raro. Conviene guardar una copia de seguridad.",
       unknown: "Este navegador no lo dice. Conviene guardar una copia de seguridad.",
@@ -516,7 +514,7 @@ export default {
       really: "Reemplazar para siempre",
     },
     done: { title: "¡Listo!", all: "Ahora están en este dispositivo estos zorros:", play: "Al juego" },
-    reached: { stars: "Estrellas: {count}", won: "Juegos superados: {count}", phrases: "Más frases superadas: {count}", nothing: "Todavía nada superado", played: "Última vez: {when}" },
+    reached: { won: "Juegos superados: {count}", phrases: "Más frases superadas: {count}", nothing: "Todavía nada superado", played: "Última vez: {when}" },
     inFile: "Una copia de seguridad del juego Piano Fox. Para restaurarla, abre el juego, toca el botón de la esquina superior derecha, luego Página para padres y después Guardar y restaurar copias.",
   },
 
@@ -553,7 +551,7 @@ export default {
     },
     skip: {
       title: "Ayudar a avanzar",
-      what: "Si algo sigue siendo demasiado difícil, se puede saltar. Todo lo conseguido se conserva. Por lo que se salta no hay estrella.",
+      what: "Si algo sigue siendo demasiado difícil, se puede saltar. Todo lo conseguido se conserva.",
       part: "{game}, parte {number} de {of}",
       skipPart: "Saltar esta parte",
       partSkipped: "Esta parte se salta. El juego sigue con la siguiente.",

@@ -29,8 +29,8 @@ const dayOf = (days) => {
   const at = new Date(Date.now() + 24 * HOUR * days);
   return [at.getFullYear(), at.getMonth() + 1, at.getDate()].map((one) => String(one).padStart(2, "0")).join("-");
 };
-const level = (count, age, stars = ["notes", "beat"]) => ({ stars: Object.fromEntries(stars.map((name) => [name, dayOf(-age)])), done: Object.fromEntries(NAMES.slice(0, count).map((name) => [name, dayOf(-age)])), begun: {} });
-const LEVELS = { "1-01": level(6, 9), "1-02": level(6, 7), "1-03": level(6, 5), "1-04": level(1, 0, []) };
+const level = (count, age) => ({ done: Object.fromEntries(NAMES.slice(0, count).map((name) => [name, dayOf(-age)])), begun: {} });
+const LEVELS = { "1-01": level(6, 9), "1-02": level(6, 7), "1-03": level(6, 5), "1-04": level(1, 0) };
 const child = (levels = LEVELS, more = {}) => ({ id: "c0", created: 1, updated: 1, played: 1, levels, ...more });
 const way = (by) => ({ "piano-fox-way": { version: 1, by, at: Date.now() } });
 const KEYS = way("keys");
@@ -131,7 +131,7 @@ async function round() {
   await use("computer");
   for (const [text, children, more] of [
     ["a new child", [child({})], KEYS],
-    ["a child in its first level", [child({ "1-01": level(4, 3, []) })], KEYS],
+    ["a child in its first level", [child({ "1-01": level(4, 3) })], KEYS],
     ["a child who won the first level yesterday", [child({ "1-01": level(6, 1) })], KEYS],
     ["who only claps", [child()], way("claps")],
     ["who has played just now", [child()], { ...KEYS, ...sat(100) }],
@@ -193,7 +193,7 @@ async function round() {
   await wait(0.5);
   await keep("round-done");
   const after = await stored();
-  for (const [name, { stars, done, begun }] of Object.entries(before)) tell(JSON.stringify([stars, done, begun]) === JSON.stringify([after.levels[name].stars, after.levels[name].done, after.levels[name].begun]), `${name} keeps its stars and all which was done`);
+  for (const [name, { done, begun }] of Object.entries(before)) tell(JSON.stringify([done, begun]) === JSON.stringify([after.levels[name].done, after.levels[name].begun]), `${name} keeps all which was done`);
   const all = Object.entries(after.levels).flatMap(([name, { phrases = [] }]) => phrases.filter(({ day }) => day === dayOf(3)).map(({ phrase, mistakes, steady }) => `${name}/${phrase}: ${mistakes} mistakes, steady ${steady}`));
   console.log(`     ${all.join("; ")}`);
   tell(all.some((one) => one.endsWith("steady 0")) && all.some((one) => one.endsWith("steady 2")), "the wrong phrase is shaky, the right ones are steadier");
@@ -221,7 +221,7 @@ async function playShortly() {
   await run(`[...document.querySelectorAll(".game:not(.level) button")].find((one) => one.checkVisibility() && one.textContent === ${JSON.stringify(TEXTS.game.pauses.leave)}).click()`);
   await must(`document.querySelector(".game:not(.level)") === null`);
 }
-const later = { ...LEVELS, "1-04": level(1, 0, []) };
+const later = { ...LEVELS, "1-04": level(1, 0) };
 
 async function rest() {
   await use("computer");

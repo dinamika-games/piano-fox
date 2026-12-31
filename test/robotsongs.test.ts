@@ -47,12 +47,11 @@ describe.each([1, 2, 3, 4, 5])("the songs of world %i", (world) => {
   it.each(own.flatMap((one) => ERRING.map((robot) => [one.file, robot.name, one, robot] as const)))("%s as a child which %s: it reaches the end, and no promise is broken", async (_, __, one, robot) => {
     const song = await loadSong(one.world, one.level);
     for (const seed of SEEDS) {
-      const report = playLevel(robot, seed, { song, minutes: 1200, days: 2000, sitsAtMost: 2000 });
+      const report = playLevel(robot, seed, { song, minutes: 1200, sitsAtMost: 2000 });
       const known = robot === UNSTEADY ? report.problems.filter(isDelay) : [];
       expect(known.length).toBeLessThanOrEqual(TOO_LATE);
       expect(report.problems.filter((one) => !known.includes(one))).toEqual([]);
       expect(report.done).toEqual(ALL);
-      expect(report.stars.heart).toBeDefined();
     }
   }, LIMIT);
 });

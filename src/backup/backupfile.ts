@@ -1,7 +1,7 @@
 // The file of a backup: all children of this device, and nothing which belongs to the device (docs/BACKUP.md). A file can come from anywhere, so
 // each value is checked when it is read. Knows no browser.
 
-import { type Day, dayOf } from "../game/stars.ts";
+import { type Day, dayOf } from "../game/day.ts";
 import { STEADIEST } from "../judge/timekeeper.ts";
 import { WIDE } from "../judge/timing.ts";
 import { isUntouched, mergeChildren, portable } from "../progress/merge.ts";
@@ -98,12 +98,11 @@ function readChild(data: unknown): Session[] {
   return [portable({ ...rest, ...(isRealDay(morning) ? { morning } : {}), ...(realDays.length > 0 ? { days: realDays } : {}), ...(realNotes.length > 0 ? { notes: realNotes } : {}), time, levels: Object.fromEntries(levels.map(([name, level]) => [name, readLevel(level)])) })];
 }
 
-function readLevel({ stars, done, begun, paces = [], phrases = [] }: LevelProgress): LevelProgress {
-  const days = paces.filter(({ day }) => isRealDay(day));
+function readLevel({ done, begun, phrases = [] }: LevelProgress): LevelProgress {
   const played = phrases.filter(({ day }) => isRealDay(day));
   const real = <Days extends object>(days: Days) => Object.fromEntries(Object.entries(days).filter(([, day]) => isRealDay(day))) as Days;
   return {
-    stars: real(stars), done: real(done), ...(days.length > 0 ? { paces: days } : {}), ...(played.length > 0 ? { phrases: played } : {}),
+    done: real(done), ...(played.length > 0 ? { phrases: played } : {}),
     begun: Object.fromEntries(Object.entries(begun).flatMap(([name, one]) => {
       const state = isRealDay(one.on) ? readState(one.state) : undefined;
       return state === undefined ? [] : [[name, { ...one, state }]];
@@ -111,14 +110,13 @@ function readLevel({ stars, done, begun, paces = [], phrases = [] }: LevelProgre
   };
 }
 
-/** NOTE: What is in `rules` and `watched`, the games themselves check, as only they know what fits to the song. */
+/** NOTE: What is in `rules`, the games themselves check, as only they know what fits to the song. */
 function readState(data: Record<string, unknown>): Begun["state"] | undefined {
   if (JSON.stringify(data).length > LONGEST_STATE) return undefined;
-  const { rules, watched, progress } = data;
+  const { rules, progress } = data;
   const { won, of } = isObject(progress) ? progress : {};
   return {
     ...(isObject(rules) ? { rules } : {}),
-    ...(isObject(watched) ? { watched } : {}),
     ...(isCount(won) && isCount(of) && won <= of ? { progress: { won, of } } : {}),
   };
 }

@@ -6,7 +6,6 @@ import { addTo } from "../dom.ts";
 import { openGame } from "../game/gamepage.ts";
 import { ICONS } from "../game/icons.ts";
 import { shape } from "../game/shape.ts";
-import { starCount } from "../game/stars.ts";
 import { createThing } from "../game/things.ts";
 import { watched } from "../game/watched.ts";
 import { needsHello, type What } from "../hello/hellopage.ts";
@@ -21,7 +20,7 @@ import { loadSong } from "../music/songs.ts";
 import { isRead, noted } from "../progress/notes.ts";
 import { PLAN } from "../progress/plan.ts";
 import { nameOfLevel, reachedOf, shareOf } from "../progress/store.ts";
-import { canPlay, type GameName, isOpen, nextOf, STOPS, type StopName, SUBLEVELS, waitsForAnotherDay } from "../progress/sublevels.ts";
+import { canPlay, type GameName, isOpen, nextOf, STOPS, type StopName, SUBLEVELS } from "../progress/sublevels.ts";
 import { saveWay } from "../progress/way.ts";
 import type { Moment } from "../stories/names.ts";
 import { isAfterDue, isBeforeDue } from "../stories/stories.ts";
@@ -72,8 +71,6 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
   head.className = "level-head";
   const title = addTo(head, "h1");
   title.dir = "auto";
-  const starRow = addTo(head, "div", "", "level-stars");
-  starRow.setAttribute("role", "img");
   const place = document.createElement("div");
   place.className = "level-place";
   const path = shape("svg", { class: "level-path", "aria-hidden": "true" });
@@ -110,7 +107,7 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
     const progress = store.level(name);
     const reached = reachedOf(progress);
     const way = screen.way();
-    const next = nextOf(reached, way, screen.today());
+    const next = nextOf(reached, way);
     stops = STOPS.filter((stop) => gamesOf(stop.name).length > 0);
     const { clientWidth, clientHeight } = place;
     plan = planLevel(clientWidth, clientHeight, stops.length, next === undefined ? undefined : indexOf(next));
@@ -122,10 +119,8 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
       const state = stop.name === next ? "next" : !isOpen(reached, stop.name, way) ? "closed" : isDone ? "done" : "open";
       drawStop(buttons[i], i, state, isDone, isFresh);
     }
-    const { stars } = progress;
-    drawStars(starCount(stars), waitsForAnotherDay(stars, screen.today()), isFresh && back !== undefined ? starCount(back.before) : undefined);
     if (song === undefined) return;
-    const line = lineOf(reached, way, screen.today(), back);
+    const line = lineOf(reached, way, back);
     // Or "Not yet!" would vanish when the fox has been loaded.
     if (line !== said || isFresh) screen.say((said = line));
   }
@@ -165,24 +160,10 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
     return svg;
   }
 
-  function drawStars(count: number, isAsleep: boolean, before = count): void {
-    starRow.setAttribute("aria-label", fill(TEXTS.stars, { count }));
-    starRow.replaceChildren(...[0, 1, 2].map((i) => {
-      const box = document.createElement("span");
-      const star = createThing(i < count ? "star" : "star-outline", { x: 0, y: 0 }, 100);
-      star.removeAttribute("style");
-      if (i >= before && i < count) star.className = "level-new";
-      box.append(star);
-      // It is won on another day: so a moon stands there.
-      if (i === 2 && isAsleep) box.insertAdjacentHTML("beforeend", '<svg class="level-moon" viewBox="0 0 32 32"><path d="M19 4A12.500 12.500 0 1 0 28 20A10 10 0 0 1 19 4Z"/></svg>');
-      return box;
-    }));
-  }
-
   /** On the next stop, or where it was, if there is none. */
   function placeFox(isNew: boolean): void {
     const progress = store.level(name);
-    const next = nextOf(reachedOf(progress), screen.way(), screen.today());
+    const next = nextOf(reachedOf(progress), screen.way());
     const last = SUBLEVELS.map(({ name: one }) => progress.done[one] !== undefined).lastIndexOf(true);
     const came = back;
     const goal = onTop[next !== undefined ? indexOf(next) : came !== undefined ? indexOf(came.from) : Math.max(0, last)];
@@ -269,9 +250,8 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
     saveWay(storage, way);
     const { id, coat } = store.session;
     const was = store.level(name);
-    const before = was.stars;
     const { game: kind, rules } = gameOf(game, song);
-    const { kept, keep, onWon, onReached, songs, paces } = keepingOf(store, name, one, game, screen.today, songPlayedIn(rules));
+    const { kept, keep, onReached, songs } = keepingOf(store, name, one, game, screen.today, songPlayedIn(rules));
     openGame(document.body, {
       game: screen.sitting.timed(watched(isRead(rules) ? noted(kind, (readings) => store.addReadings(readings)) : kind), id),
       rules,
@@ -284,10 +264,8 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
       kept,
       closes: true,
       keep,
-      onWon,
       onReached,
       songs,
-      paces,
       onAgain() {
         forget(store, name, one, game);
         play(one, game);
@@ -295,7 +273,7 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
       onWay: (by) => screen.changeWay(by, PLAN[game].with === "hands"),
       onClose(isDone) {
         if (isDone) forget(store, name, one, game);
-        back = { from: one, isDone, before };
+        back = { from: one, isDone };
         screen.uncover();
         if (isAfterDue(name, was, store.level(name), screen.way())) {
           due = "after";
@@ -318,7 +296,7 @@ export function createLevel(screen: MainScreen, { world, level, onLeave }: Level
         song = loaded;
         title.textContent = titleOf(loaded, currentLanguage().code);
         // What comes next, too, so that it is there at the tap.
-        const next = nextOf(reachedOf(store.level(name)), screen.way(), screen.today());
+        const next = nextOf(reachedOf(store.level(name)), screen.way());
         if (next !== undefined) loadVoice(gamesOf(next).flatMap((game) => filesIn(offerOf(game).says)));
         if (!screen.isCovered && place.isConnected) screen.draw();
       },

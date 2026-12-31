@@ -1,26 +1,19 @@
 // What the fox says on the screen of the level. What to tap, it shows by standing on it. Knows no browser.
 
-import { type Day, starCount, type Stars } from "../game/stars.ts";
 import type { Way } from "../hello/flow.ts";
 import { nextOf, type Reached, type StopName } from "../progress/sublevels.ts";
 import { LEVEL_TEXTS } from "../texts.ts";
 
 const { says } = LEVEL_TEXTS;
 
-/** From which game the child comes back, and what it knew before. */
+/** From which game the child comes back. */
 export interface Return {
   from: StopName;
   isDone: boolean;
-  before: Stars;
 }
 
-export function lineOf(reached: Reached, way: Way, today: Day, back?: Return): string {
-  const { stars } = reached;
-  const count = starCount(stars);
-  if (back?.isDone === true) {
-    // The star is the news, and where to go the fox shows by jumping there.
-    if (count > starCount(back.before)) return says.star;
-    if (way === "keys" && (back.from === "concert" || back.from === "phrases") && stars.beat === undefined) return says.done;
-  }
-  return nextOf(reached, way, today) !== undefined ? says.go : says.done;
+export function lineOf(reached: Reached, way: Way, back?: Return): string {
+  // The whole song was played.
+  if (back?.isDone === true && (back.from === "concert" || back.from === "phrases")) return says.done;
+  return nextOf(reached, way) !== undefined ? says.go : says.done;
 }

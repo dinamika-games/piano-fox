@@ -186,7 +186,6 @@ open.addEventListener("click", async () => {
     midi: true,
     kept: stuck.checked ? { ...kept.get(name), rules: afterFive(rules) } : kept.get(name),
     keep: (state) => kept.set(name, state),
-    onWon: (performance) => events.push({ event: "won", ...performance }),
     onClose(isDone) {
       if (isDone) kept.delete(name);
       open.disabled = false;

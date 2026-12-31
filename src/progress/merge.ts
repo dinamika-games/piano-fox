@@ -2,11 +2,10 @@
 // which of the two is merged into which makes no difference. Knows no browser.
 
 import { type Coat, freeCoat, isSameCoat, PAINTED } from "../game/coat.ts";
-import type { Day } from "../game/stars.ts";
+import type { Day } from "../game/day.ts";
 import { mergeDays } from "./days.ts";
 import { mergeNotes } from "./notes.ts";
 import { mergeSongs } from "./ownsongs.ts";
-import { mergePaces } from "./paces.ts";
 import { mergePhrases } from "./phrases.ts";
 import { type Begun, type LevelProgress, PLACES, type Session } from "./store.ts";
 
@@ -58,9 +57,8 @@ function firstDays<Name extends string>(one: Partial<Record<Name, Day>>, other: 
 const furthest = ({ isWon, on, state }: Begun): Key => [isWon ? 0 : (state.progress?.won ?? 0), isWon ? 1 : 0, on, textOf(state)];
 
 function mergeLevels(one: LevelProgress, other: LevelProgress): LevelProgress {
-  const paces = mergePaces(one.paces ?? [], other.paces ?? []);
   const phrases = mergePhrases(one.phrases ?? [], other.phrases ?? []);
-  const level: LevelProgress = { stars: firstDays(one.stars, other.stars), done: firstDays(one.done, other.done), begun: {}, ...(paces.length > 0 ? { paces } : {}), ...(phrases.length > 0 ? { phrases } : {}) };
+  const level: LevelProgress = { done: firstDays(one.done, other.done), begun: {}, ...(phrases.length > 0 ? { phrases } : {}) };
   for (const { place, name } of PLACES) {
     // NOTE: Who has not won it yet is behind who has, however far it is on the way there. What was begun after winning it goes on.
     const sides = [one, other].filter(({ done }) => (done[name] !== undefined) === (level.done[name] !== undefined));

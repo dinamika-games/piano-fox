@@ -32,8 +32,8 @@ const tell = (isGood, text) => {
 
 const DAY = "2026-12-28";
 const STOPS = ["listen", "ear", "eye", "beat", "phrases", "concert"];
-const level = (count, stars = {}) => ({ stars, done: Object.fromEntries(STOPS.slice(0, count).map((name) => [name, DAY])), begun: {} });
-const upTo = (last) => Object.fromEntries(NAMES_OF_LEVELS.filter((name) => name <= last).map((name) => [name, level(6, { notes: DAY, beat: DAY })]));
+const level = (count) => ({ done: Object.fromEntries(STOPS.slice(0, count).map((name) => [name, DAY])), begun: {} });
+const upTo = (last) => Object.fromEntries(NAMES_OF_LEVELS.filter((name) => name <= last).map((name) => [name, level(6)]));
 const TUNES = [[60, 62, 64, 65, 67], [67, 65, 64, 62], [60, 64, 67, 72], [72, 71, 69, 67, 65, 64], [64, 64, 65, 67], [69, 67, 65, 64, 62, 60, 62, 64], [48, 55, 60, 64], [60, 60, 67, 67, 69, 69, 67], [62, 66, 69], [65, 69, 72, 69], [71, 67, 62, 67], [60, 72, 60, 72]];
 const own = (i, more = {}) => ({ made: 1000 + i, level: "1-08", sharps: 0, beatsPerBar: 4, tempo: 90, question: [{ key: 60, start: 0, length: 4 }, { key: 67, start: 4, length: 4 }], answer: TUNES[i % 12].map((key, at) => ({ key, start: at, length: 1 })), ...more });
 const TWELVE = Array.from({ length: 12 }, (_, i) => own(i));
@@ -284,7 +284,7 @@ async function play() {
     tell(await flowers() > 0, `${name}: and can be played once more`);
     await leave();
     const { songs: _s, days: _d, played: _p, updated: _u, ...after } = await stored();
-    tell(JSON.stringify(after) === JSON.stringify(before), `${name}: no star, no phrase, no reading has changed`);
+    tell(JSON.stringify(after) === JSON.stringify(before), `${name}: nothing won, no phrase, no reading has changed`);
   }
 }
 

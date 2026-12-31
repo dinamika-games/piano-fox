@@ -1,7 +1,6 @@
 // What a backup changes, child by child, and how it is told. Knows no browser.
 
 import { type Coat, isSameCoat, PAINTED } from "../game/coat.ts";
-import { starCount } from "../game/stars.ts";
 import { isSameContent, isUntouched, mergeChildren, portable } from "../progress/merge.ts";
 import type { Session } from "../progress/store.ts";
 import { BACKUP_TEXTS, fill } from "../texts.ts";
@@ -40,13 +39,12 @@ export function rowsOf(mine: readonly Session[], theirs: readonly Session[]): Ro
   });
 }
 
-/** E.g., "Stars: 2 · Games won: 6 · Played: yesterday". */
+/** E.g., "Games won: 6 · Played: yesterday". */
 export function reachedBy({ levels, played }: Session, now: number): string {
   const { reached } = BACKUP_TEXTS;
   const all = Object.values(levels);
   const sum = (countOf: (level: (typeof all)[number]) => number) => all.reduce((total, level) => total + countOf(level), 0);
   const parts = [
-    [reached.stars, sum(({ stars }) => starCount(stars))],
     [reached.won, sum(({ done }) => Object.keys(done).length)],
     [reached.phrases, sum(({ begun }) => Object.values(begun).reduce((total, { isWon, state }) => total + (isWon === true ? 0 : (state.progress?.won ?? 0)), 0))],
   ] as const;

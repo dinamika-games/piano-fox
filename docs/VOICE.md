@@ -199,7 +199,7 @@ With `node tools/game/level.mjs`, on the built page in Chrome, with its Content 
   | *The run* | 55 s | 0 from the voice; 1 or 2 from the ticks of the count-in, B♭5 or B5, which are above all keys of the songs. They come with the voice switched off, too |
 
 * **The child strikes the right key half a second after the fox began** (`over`): 7 of 12 counted at once. The other 5 were not heard, and counted when struck again. None was called wrong. Once the voice itself was taken for a wrong key, and nothing happened.
-* **The whole level is still won:** on the keys of the computer in 7.4 minutes, without a mistake; with a recorded piano and recorded claps, also without a mistake and with two stars, but in two parts, as the computer was once too busy for the network. Only clapping: 17 of 17 right. After the page was opened anew in the midst of a sublevel, the fox spoke for 9 to 13 s until its end.
+* **The whole level is still won:** on the keys of the computer in 7.4 minutes, without a mistake; with a recorded piano and recorded claps, also without a mistake, but in two parts, as the computer was once too busy for the network. Only clapping: 17 of 17 right. After the page was opened anew in the midst of a sublevel, the fox spoke for 9 to 13 s until its end.
 * **Claps right at the beginning of a sentence may be lost:** in "Hello, hands!", two claps 0.6 s after "Now you! Clap four times." had begun were not heard, and the fox asked again.
 * **When the game says that the device is too busy,** the voice is not the reason: at a load of 40, it said so with the voice switched off as well.
 

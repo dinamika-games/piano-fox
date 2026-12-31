@@ -26,8 +26,8 @@ const tell = (isGood, text) => {
 
 const DAY = "2026-12-28";
 const NAMES = ["listen", "ear", "eye", "beat", "phrases", "concert"];
-const level = (count, stars = {}) => ({ stars, done: Object.fromEntries(NAMES.slice(0, count).map((name) => [name, DAY])), begun: {} });
-const WON = level(6, { notes: DAY, beat: DAY });
+const level = (count) => ({ done: Object.fromEntries(NAMES.slice(0, count).map((name) => [name, DAY])), begun: {} });
+const WON = level(6);
 const upTo = (last) => Object.fromEntries(LEVELS.filter((name) => name <= last).map((name) => [name, WON]));
 /** The day where the child lives, as the page writes it. */
 const TODAY = (({ y, m, d }) => `${y}-${m}-${d}`)(Object.fromEntries(new Intl.DateTimeFormat("en", { year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts().map(({ type, value }) => [type[0], value])));
@@ -135,7 +135,7 @@ function wrongIn(selector, isWhole) {
   return wrong;
 }
 const ON_MAP = ".level-who, .level-way, .level-globe, .level-head h1, .map-song, .map-world, .map-done, .map-stop, .level-words, .level-note";
-const IN_LEVEL = ".level-back, .level-way, .level-head h1, .level-stars, .level-stop, .level-words, .level-note";
+const IN_LEVEL = ".level-back, .level-way, .level-head h1, .level-stop, .level-words, .level-note";
 const openAdult = async ({ tap }) => {
   await tap(".level-way");
   await tap(".level-adult button", TEXTS.level.adult.open);
@@ -170,7 +170,7 @@ async function way({ use, open, tap, press, state, stored, run, keep, must }) {
   await keep(`way-${device}-won`);
   await wait(2.5);
   now = await state();
-  tell(now.next === "1-02" && now.open === "1-01,1-02", `back with a star, the next level is open: ${JSON.stringify(now)}`);
+  tell(now.next === "1-02" && now.open === "1-01,1-02", `back from the run and the concert, the next level is open: ${JSON.stringify(now)}`);
 
   await open([child({ ...upTo("1-09"), "1-10": level(4) })]);
   await tap('[data-level="1-10"]');
@@ -268,7 +268,7 @@ async function choice({ use, open, tap, check, keep, run, must, stored, send, ad
     const { begun } = (await stored()).sessions[0].levels["1-02"];
     tell(begun[place]?.game === game, `${game} is kept in its own place: ${Object.keys(begun).join()}`);
   }
-  await open([child({ ...upTo("1-07"), "1-08": level(5, { notes: DAY }) })], "&level=1-08");
+  await open([child({ ...upTo("1-07"), "1-08": level(5) })], "&level=1-08");
   await keep("choice-extra");
   tell((await run(`document.querySelector('[data-name="extra"]').dataset.state`)) === "open" && (await check(IN_LEVEL)).length === 0, "the fox's own song stands beside the way, and is not the next step");
   await open([child(upTo("1-09"))], "&level=1-10");
@@ -290,7 +290,7 @@ async function look({ use, open, tap, check, keep }) {
     };
     await open([]);
     await add("new");
-    await open([child({ ...upTo("1-04"), "1-02": { ...WON, stars: { notes: DAY, beat: DAY, heart: DAY } }, "1-05": level(3) })]);
+    await open([child({ ...upTo("1-04"), "1-05": level(3) })]);
     await add("midst");
     for (const [world, last] of [[2, "2-06"], [3, "3-09"], [4, "4-06"], [5, "5-10"]]) {
       await open([child(upTo(last))]);

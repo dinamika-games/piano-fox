@@ -28,7 +28,7 @@ Behind the pencil, in the box *For an adult*. It asks once more, with the pictur
 
 | Belongs to the child, in `piano-fox` | Why |
 |---|---|
-| What it won, its stars and their days, where it was in each game | It is its own way |
+| What it won and when, where it was in each game | It is its own way |
 | `time`: how late or early it plays, and the tolerance of its rhythm (`wider`) | It differs from child to child. A part of it is the device, so on another device it is learnt anew |
 | Name and colours of the fox | |
 | `songs`: what it has made in *The fox's own song* | [Below](#the-own-songs) |
@@ -88,7 +88,7 @@ What a child makes in [*The fox's own song*](GAMES.md#the-foxs-own-song) is kept
 
 ## The morning round
 
-A session starts with two or three short phrases from earlier levels ([DESIGN.md](../DESIGN.md#5-stars-and-progress), section 5).
+A session starts with two or three short phrases from earlier levels ([DESIGN.md](../DESIGN.md#5-progress), section 5).
 
 | File | What it does | Browser? |
 |---|---|---|

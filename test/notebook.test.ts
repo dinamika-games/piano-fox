@@ -17,7 +17,7 @@ import type { StopName } from "../src/progress/sublevels.ts";
 
 const DAY = "2026-12-29";
 const ALL = LEVELS.map(({ world, level }) => nameOfLevel(world, level));
-const level = (...done: StopName[]): LevelProgress => ({ stars: {}, done: Object.fromEntries(done.map((name) => [name, DAY])), begun: {} });
+const level = (...done: StopName[]): LevelProgress => ({ done: Object.fromEntries(done.map((name) => [name, DAY])), begun: {} });
 const WON = level("listen", "ear", "eye", "beat", "phrases", "concert");
 const upTo = (last: string): Child => ({ levels: Object.fromEntries(ALL.filter((name) => name <= last).map((name) => [name, WON])) });
 const found = (child: Child) => CLUES.filter((clue) => isFound(child, clue)).map(({ name }) => name);
@@ -46,7 +46,7 @@ describe("what is in the notebook", () => {
 
   it("tells the end of an adventure only to who has seen it", () => {
     for (const clue of CLUES.filter(({ level: at }) => at.endsWith("-10"))) {
-      expect(isFound({ levels: { [clue.level]: { ...level("listen", "ear", "eye", "beat", "phrases"), stars: { notes: DAY } } } }, clue)).toBe(false);
+      expect(isFound({ levels: { [clue.level]: level("listen", "ear", "eye", "beat", "phrases") } }, clue)).toBe(false);
       expect(isFound({ levels: { [clue.level]: WON } }, clue)).toBe(true);
     }
   });

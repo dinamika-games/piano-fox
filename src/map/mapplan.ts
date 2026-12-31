@@ -10,9 +10,9 @@ export interface MapPlan {
   readonly path: string;
 }
 
-/** In radii: the fox, and how far the stars reach below the picture. */
+/** In radii: the fox, and some air below the picture. */
 const FOX = 1.55;
-export const STARS = 0.42;
+export const BELOW = 0.12;
 /** In CSS pixels. */
 const LARGEST = 66;
 const GAP = 7;
@@ -39,14 +39,14 @@ export function planMap(width: number, height: number, count: number, next: numb
     const [at, along] = [Math.floor(i / columns), i % columns];
     const x = edge + slot * (at % 2 === 0 ? along : columns - 1 - along);
     const spare = row - highOf(radius) - hills;
-    const y = top + (at + 1) * row - spare / 2 - (STARS + LARGER) * radius - (i % 2 === 0 ? 0 : hills);
+    const y = top + (at + 1) * row - spare / 2 - (BELOW + LARGER) * radius - (i % 2 === 0 ? 0 : hills);
     return { x, y, radius: i === next ? LARGER * radius : radius };
   });
   return { stops, fox: FOX * radius, path: pathOf(stops) };
 }
 
-/** The fox stands above each, and the stars are below. */
-const highOf = (radius: number) => (FOX + 2 * LARGER + STARS) * radius;
+/** The fox stands above each. */
+const highOf = (radius: number) => (FOX + 2 * LARGER + BELOW) * radius;
 const hillsOf = (row: number, radius: number) => Math.max(0, Math.min(HILLS * radius, row - highOf(radius)));
 
 /** The first and the last one just fit; `[from the edge, between two]`. */

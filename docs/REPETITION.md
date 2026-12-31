@@ -52,7 +52,7 @@ After a mistake: `notes` (the missed one and the one before it, without the beat
 
 Each try without a mistake takes one help away: the fox no longer plays first and the phrase is whole again (*keys shown*), then without the keys (*slowest*), then 80%, then the full tempo. After *halves* comes *slowest*. **The phrase is won only by the last one**, `step.wins`. From the most help, that is six tries. A mistake on this way takes back [only one step](#a-mistake-while-the-help-is-taken-away).
 
-The full tempo is the slow one of the phrase, for the first star; in the concert, that of the song.
+The full tempo is the slow one of the phrase; in the concert, that of the song.
 
 ### What the design leaves open
 
@@ -203,7 +203,7 @@ The child must never pay for what the microphone did not hear, a missed tone mus
 
 * **A phrase is won when each of its tones was clearly right in the beat**, in tries one after the other in which the music never had to stop. A tone which was not clear is never taken for played.
 * **After three tries in a row which counted nothing**, comes `offer` with `why: "not sure"`. The place is kept, and so is what was clear.
-* **`trouble`** tells what may help, in each step: `"unclear"` and `"not heard"` (closer, or a little louder), `"some keys"` (together, and all of them louder), `"octave"`, `"other key"`, `"talking"`, `"missed one"`, `"lost sound"`. The words are in `TROUBLE_TEXTS`. At the offer, there are also "Hello, piano!", the keys of the computer or the screen, which earn no stars, and a break (`TROUBLE_OFFER_TEXTS`).
+* **`trouble`** tells what may help, in each step: `"unclear"` and `"not heard"` (closer, or a little louder), `"some keys"` (together, and all of them louder), `"octave"`, `"other key"`, `"talking"`, `"missed one"`, `"lost sound"`. The words are in `TROUBLE_TEXTS`. At the offer, there are also "Hello, piano!", the keys of the computer or the screen, and a break (`TROUBLE_OFFER_TEXTS`).
 * **Also when an unheard note counts as a mistake**, `trouble` is `"not heard"`, and the game should say only that. We know no more.
 * **Keys and the screen cannot be too soft**, so there a missing note counts at once.
 * **In the concert**, only the phrases from the first to the last one with an unclear tone come again. If a mistake comes after such a phrase, it does not count yet, as we go back before it.
@@ -525,14 +525,11 @@ In *Stepping stones*, `DrawnNotes` in `src/judge/drawnnotes.ts` draws the notes 
 
 ### The pace
 
-*Goose chase* compares a child with itself on an earlier day (`src/judge/pace.ts`, option `pace` of `DrawnNotes`). All numbers are our choice.
+In *Goose chase*, a note which took long comes more often (`src/judge/pace.ts`, option `isTimed` of `DrawnNotes`). The child sees nothing of it, and it is compared with no other day. All numbers are our choice.
 
-* **The time of a note** goes from the strike which was right before it to its own right strike. Both are the moments of the strikes, so it does not matter how late the microphone answers, nor how slow the device is. Whoever waits for the fox before going on is slower by the time of the answer, but so it was the day before; and ways to play are never compared with each other.
+* **The time of a note** goes from the strike which was right before it to its own right strike. Both are the moments of the strikes, so it does not matter how late the microphone answers, nor how slow the device is. If the child changes from the piano to the keys of the screen, or back, the measuring begins anew.
 * **A wrong key** costs the time which it took, and nothing else.
 * **What does not count:** the first note of each try; a note at which we were not sure; a note after which the keys are shown, as then nobody has to read; and all of a try which was broken off, as after a pause the same notes come again.
-* **The pace is the median**, so it does not matter if somebody came in at the door. Below 16 notes there is none, and only today's goose runs.
-* **Only the first chase of a day counts,** as the second one is easier. So one never has to beat what one did when warmed up.
-* **Less than a fifth apart is the same.** Computed for a child who reads equally well on both days, with times which vary by a factor of about 1.5: 91% of the pairs are told as the same. Of who became quicker by a fifth, 65% are told so, and by three tenths 95%.
 * **A note which took long** (1.6 times the median, once 8 are known) counts as half a miss in the lot; one which was right and quick takes half a miss away, as before.
 
 ### Calls drawn by lot
@@ -543,7 +540,7 @@ In *Hide and seek*, `DrawnCalls` in `src/judge/drawncalls.ts` gives one tone aft
 * **It gets easier by itself:** where an animal was found, nobody has to look any more. The last one is known without listening.
 * **A wrong key costs nothing.** What was found with wrong keys is found, and does not come again. So `Rounds`, "helped" and the offer of a break are not used here, and there is no help.
 * **Nobody gets stuck:** after eight wrong keys at one call, the animal comes out by itself and counts as found (`MOST_WRONG`). So also a child who always strikes the same key gets to the end. "Not sure" never counts as wrong.
-* **The sublevel is won when all eight are out,** however they were found: whoever only guesses wins it, too. It brings no star. That is the price of a game which a child without a trained ear can finish.
+* **The sublevel is won when all eight are out,** however they were found: whoever only guesses wins it, too. That is the price of a game which a child without a trained ear can finish.
 * **How long it takes,** computed for a child at the microphone who strikes a key 1 s after each tone, 100 games each (`test/hideandseek.test.ts`): who knows the tones 31 s; who looks at each burrow once, and not where an animal is, 79 s in the middle and 109 s at most; who strikes any of the eight blindly 144 s in the middle and 193 s at most.
 * **A game kept by the first version** (up to 2026-12-29) begins anew. Whoever had won the sublevel has won it.
 

@@ -53,7 +53,7 @@ notes: [{ key: 64, day: "2026-12-30", first: [64, 65, 64], seconds: [1.2, 0.9] }
 
 ## What one can set
 
-* **Leave out a part** of the game in which the child is: the same `skip` as in the rules, done on what is stored (`skipPart`). It works in each game but *Listen* and *The fox's own song*. The child goes on with the next part. After the last one, the game counts as played, and the next game is open, but there is no star. A phrase which was left out is among the hard ones, and comes back in the morning round.
+* **Leave out a part** of the game in which the child is: the same `skip` as in the rules, done on what is stored (`skipPart`). It works in each game but *Listen* and *The fox's own song*. The child goes on with the next part. After the last one, the game counts as played, and the next game is open. A phrase which was left out is among the hard ones, and comes back in the morning round.
 * **Leave out a level** (`levelToSkip`): it sets `opened` to the level after the next one, as *Open levels …* does. Nothing counts as won, and the level stays open. It can be undone until the page is closed.
 * **How exact the rhythm is:** *As usual*, *More patient* and *Very patient* are 1, 1.5 and 2 for `Timekeeper.setWider` ([TIMING.md](TIMING.md)). It holds from the next game on, in each game in time, and never beyond 0.45 beats, as the next beat begins at a half. *Hurdles* in the first level and the games in the fog are as patient as 1.5 by themselves, so there only *Very patient* changes something.
 * None of this counts as playing (`isByAdult` of `ProgressStore`).

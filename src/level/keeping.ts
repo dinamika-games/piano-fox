@@ -1,9 +1,8 @@
-// What a game leaves behind in the level: where to go on, what is won, the stars. For `openGame`. Knows no browser, so the robot of
+// What a game leaves behind in the level: where to go on, and what is won. For `openGame`. Knows no browser, so the robot of
 // the tests keeps all in the same way.
 
 import type { Keeping, KeptGame } from "../game/keeping.ts";
-import { type Day, starsAfter } from "../game/stars.ts";
-import { earlierPace, withPace } from "../progress/paces.ts";
+import type { Day } from "../game/day.ts";
 import type { Song } from "../music/song.ts";
 import { finishedIn, withFinished } from "../progress/phrases.ts";
 import { type Begun, goesOnAt, placeOf, type ProgressStore } from "../progress/store.ts";
@@ -36,12 +35,6 @@ export function keepingOf(store: ProgressStore, level: string, one: StopName, ga
       },
       add: (song) => store.addSong(song),
     },
-    paces: {
-      earlier: (on) => earlierPace(store.session.levels, level, on, today()),
-      add: (on, seconds) => store.changeLevel(level, (reached) => {
-        reached.paces = withPace(reached.paces ?? [], { day: today(), on, seconds });
-      }),
-    },
     keep({ time: learned, ...now }) {
       store.changeLevel(level, (reached, session) => {
         const { begun, done } = reached;
@@ -52,11 +45,6 @@ export function keepingOf(store: ProgressStore, level: string, one: StopName, ga
         finished = count;
         begun[place] = { game, on: today(), ...(isWon ? { isWon } : {}), state: now };
         known = JSON.stringify(begun[place]);
-      });
-    },
-    onWon(performance) {
-      store.changeLevel(level, (reached) => {
-        reached.stars = starsAfter(reached.stars, performance, today());
       });
     },
     onReached() {

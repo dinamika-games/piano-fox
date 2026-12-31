@@ -34,7 +34,6 @@ export default {
     all: "Są wszystkie!",
     tap: "Dotknij obrazka!",
     closed: "Jeszcze nie!",
-    star: "Masz gwiazdkę!",
     fox: "Dotknij swojego liska!",
     colours: "Wybierz kolory!",
     adult: "Zawołaj kogoś dorosłego!",
@@ -353,7 +352,7 @@ export default {
 
   map: {
     worlds: { meadow: "Łąka", burrow: "Norka", river: "Dwa brzegi rzeki", village: "Wioska w śniegu", mountain: "Góra nocą" },
-    stop: "Poziom {number}, {title}: {state}, {stars}",
+    stop: "Poziom {number}, {title}: {state}",
     world: "{world}: {state}",
     back: "Do mapy",
     opening: "Dla dorosłych: stuknij w poziom, a otworzą się wszystkie aż do niego.",
@@ -388,7 +387,6 @@ export default {
       northernlights: "Zorza polarna",
     },
     states: { done: "ukończone", next: "następne", open: "otwarte", closed: "jeszcze zamknięte" },
-    stars: "gwiazdki: {count} z 3",
     language: "Język",
     choose: "Która gra?",
     way: {
@@ -410,7 +408,7 @@ export default {
       damaged: "Dla dorosłych: część zapisanych danych jest uszkodzona i została odłożona na bok.",
       outdated: "Dla dorosłych: ta strona jest nieaktualna i niczego już nie zapisuje. Odśwież ją.",
     },
-    home: { note: "Dla dorosłych: ta przeglądarka może usunąć gwiazdki.", how: "Co zrobić", later: "Nie teraz" },
+    home: { note: "Dla dorosłych: ta przeglądarka może usunąć zdobyte piosenki.", how: "Co zrobić", later: "Nie teraz" },
     failed: "Dla dorosłych: nie udało się wczytać piosenki. Czy jest połączenie z internetem? ({reason})",
     tryAgain: "↻ Spróbuj ponownie",
   },
@@ -442,7 +440,7 @@ export default {
     delete: "Usuń tego liska…",
     deleting: {
       title: "Usunąć na zawsze? {who}",
-      what: "Gwiazdki i wszystko, co zdobyto z tym liskiem, przepadnie i nikt nie zdoła tego odzyskać. Pozostałe liski zachowają swoje.",
+      what: "Wszystko, co zdobyto z tym liskiem, przepadnie i nikt nie zdoła tego odzyskać. Pozostałe liski zachowają swoje.",
       sum: "Aby usunąć liska, ktoś dorosły musi obliczyć: {one}\u00a0×\u00a0{other}\u00a0=",
       keep: "Nie usuwaj",
       delete: "Usuń na zawsze",
@@ -452,8 +450,8 @@ export default {
   home: {
     title: "Dodaj Piano Fox do ekranu głównego",
     close: "Zamknij",
-    why: "Jeśli przez jakiś czas, może nawet tylko przez tydzień, nikt tu nie gra, ta przeglądarka może usunąć wszystkie gwiazdki. Przy grze z ekranu głównego nie powinno się to zdarzyć.",
-    apart: "Gwiazdki nie przeniosą się tam same: gra na ekranie głównym zaczyna się od zera. Dlatego zabierz je ze sobą w kopii zapasowej.",
+    why: "Jeśli przez jakiś czas, może nawet tylko przez tydzień, nikt tu nie gra, ta przeglądarka może usunąć wszystkie zdobyte piosenki. Przy grze z ekranu głównego nie powinno się to zdarzyć.",
+    apart: "Zdobyte piosenki nie przeniosą się tam same: gra na ekranie głównym zaczyna się od zera. Dlatego zabierz je ze sobą w kopii zapasowej.",
     steps: {
       backup: "Zapisz do pliku kopię zapasową wszystkich lisków.",
       share: "Stuknij w „Udostępnij”. Jeśli nie widzisz tego przycisku, jest w menu obok adresu.",
@@ -477,7 +475,7 @@ export default {
     },
     save: {
       title: "Kopia zapasowa",
-      what: "Jeden plik ze wszystkimi liskami z tego urządzenia: ich imiona i kolory, gwiazdki oraz to, jak daleko zaszedł każdy z nich.",
+      what: "Jeden plik ze wszystkimi liskami z tego urządzenia: ich imiona i kolory oraz to, jak daleko zaszedł każdy z nich.",
       names: "W pliku są imiona dzieci, więc trzymaj go tam, gdzie tylko ty możesz go otworzyć.",
       nothingSent: "Nic nie jest nigdzie wysyłane. Aby przejść na inne urządzenie, przenieś tam plik samodzielnie.",
       device: "Nie ma w nim informacji o strojeniu pianina: każde urządzenie samo je sprawdza.",
@@ -495,7 +493,7 @@ export default {
       button: "Wybierz plik…",
     },
     keep: {
-      title: "Czy ta przeglądarka zachowa gwiazdki?",
+      title: "Czy ta przeglądarka zachowa zdobyte piosenki?",
       yes: "Tak: obiecała je zachować, nawet gdy zabraknie jej miejsca. Tylko ty możesz je usunąć w jej ustawieniach.",
       no: "Nie obiecała tego. Może je usunąć, gdy zabraknie jej miejsca, choć zdarza się to rzadko. Pomaga kopia zapasowa.",
       unknown: "Ta przeglądarka tego nie podaje. Pomaga kopia zapasowa.",
@@ -548,7 +546,7 @@ export default {
       really: "Zastąp na zawsze",
     },
     done: { title: "Gotowe!", all: "Te liski są teraz na tym urządzeniu:", play: "Do gry" },
-    reached: { stars: "Gwiazdki: {count}", won: "Ukończone gry: {count}", phrases: "Inne ukończone fragmenty: {count}", nothing: "Jeszcze nic nie zdobyto", played: "Ostatnia gra: {when}" },
+    reached: { won: "Ukończone gry: {count}", phrases: "Inne ukończone fragmenty: {count}", nothing: "Jeszcze nic nie zdobyto", played: "Ostatnia gra: {when}" },
     inFile: "Kopia zapasowa gry Piano Fox. Aby ją przywrócić, otwórz grę, stuknij w przycisk w prawym górnym rogu, potem Strona dla rodziców, a następnie Kopia zapasowa i przywracanie.",
   },
 
@@ -590,7 +588,7 @@ export default {
     },
     skip: {
       title: "Pomoc w przejściu dalej",
-      what: "Jeśli coś wciąż jest za trudne, można to pominąć. Wszystko, co zdobyte, zostaje. Za pominięte nie ma gwiazdki.",
+      what: "Jeśli coś wciąż jest za trudne, można to pominąć. Wszystko, co zdobyte, zostaje.",
       part: "{game}, część {number} z {of}",
       skipPart: "Pomiń tę część",
       partSkipped: "Część pominięta. Gra przejdzie do następnej.",

@@ -21,7 +21,7 @@ const FIRST_VERSION = {
   sessions: [{
     id: "mjr2k1x0", created: 1767000000000, updated: 1767000900000,
     time: { wider: 1.5 },
-    levels: { [LEVEL]: { stars: { notes: DAY }, done: { listen: DAY, ear: DAY }, begun: { eye: { game: "stones", on: DAY, state: { rules: { some: [1, 2] }, progress: { won: 2, of: 5 } } } } } },
+    levels: { [LEVEL]: { done: { listen: DAY, ear: DAY }, begun: { eye: { game: "stones", on: DAY, state: { rules: { some: [1, 2] }, progress: { won: 2, of: 5 } } } } } },
   }],
 };
 
@@ -33,7 +33,7 @@ describe("what was stored before there were several children", () => {
     expect(store.children).toEqual([{ ...before, played: before.updated }]);
     expect(store.session.id).toBe(before.id);
     store.add({ coat: { fur: "silver", scarf: "red" } });
-    expect(store.level(LEVEL)).toEqual({ stars: {}, done: {}, begun: {} });
+    expect(store.level(LEVEL)).toEqual({ done: {}, begun: {} });
     store.play(before.id);
     expect(store.level(LEVEL)).toEqual(before.levels[LEVEL]);
     expect(store.session.time).toEqual(before.time);
@@ -59,12 +59,12 @@ describe("several children", () => {
       session.time = { wider: 2 };
     });
     store.play(one);
-    store.changeLevel(LEVEL, (level) => void (level.stars = { notes: DAY }));
+    store.changeLevel(LEVEL, (level) => void (level.done.phrases = DAY));
     const later = new ProgressStore(own, () => 2000);
     expect(later.session.id).toBe(one);
     expect(later.children.map(({ id, name, coat, time, levels }) => ({ id, name, coat, time, level: levels[LEVEL] }))).toEqual([
-      { id: one, name: undefined, coat: undefined, time: undefined, level: { stars: { notes: DAY }, done: {}, begun: {} } },
-      { id: other, name: "Ana Marija", coat: { fur: "night", scarf: "pink" }, time: { wider: 2 }, level: { stars: {}, done: { listen: DAY }, begun: {} } },
+      { id: one, name: undefined, coat: undefined, time: undefined, level: { done: { phrases: DAY }, begun: {} } },
+      { id: other, name: "Ana Marija", coat: { fur: "night", scarf: "pink" }, time: { wider: 2 }, level: { done: { listen: DAY }, begun: {} } },
     ]);
   });
 

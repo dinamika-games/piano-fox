@@ -28,33 +28,6 @@
   text-align: center;
 }
 
-.level-stars {
-  display: flex;
-  gap: 0.35rem;
-}
-
-.level-stars > span {
-  position: relative;
-  display: block;
-  width: clamp(2.25rem, 1.9rem + 1.2cqw, 3.25rem);
-}
-
-.level-stars img {
-  display: block;
-  width: 100%;
-}
-
-.level-moon {
-  position: absolute;
-  right: -0.35rem;
-  bottom: -0.1rem;
-  width: 55%;
-  fill: #cfdcf2;
-  stroke: #2f66b0;
-  stroke-width: 2.4;
-  stroke-linejoin: round;
-}
-
 .level-corner {
   position: absolute;
   z-index: 2;

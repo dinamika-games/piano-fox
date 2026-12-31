@@ -16,12 +16,13 @@ import { chooseRound, isMorning, keepRound, levelsForRound, mayHaveRound, pieceO
 import { type PhraseRecord, RESTS, withFinished, withPlayed } from "../src/progress/phrases.ts";
 import { LONG_ENOUGH, PAUSED, PlayTime, Sitting } from "../src/progress/sitting.ts";
 import { type LevelProgress, nameOfLevel, PROGRESS_STORAGE_KEY, ProgressStore } from "../src/progress/store.ts";
+import { VERSION } from "../src/progress/versions.ts";
 
 const ALL = new Map<string, Song>(await Promise.all(LEVELS.map(async ({ world, level }) => [nameOfLevel(world, level), await loadSong(world, level)] as const)));
 const day = (count: number) => new Date(Date.UTC(2027, 0, 1 + count)).toISOString().slice(0, 10);
 const record = (phrase: number, age: number, steady = 1, mistakes = 0): PhraseRecord => ({ phrase, day: day(-age), mistakes, steady });
 const TODAY = day(0);
-const won = (age: number, phrases?: PhraseRecord[]): LevelProgress => ({ stars: { notes: day(-age) }, done: { phrases: day(-age) }, begun: {}, ...(phrases === undefined ? {} : { phrases }) });
+const won = (age: number, phrases?: PhraseRecord[]): LevelProgress => ({ done: { phrases: day(-age) }, begun: {}, ...(phrases === undefined ? {} : { phrases }) });
 const choose = (levels: Record<string, LevelProgress>, next?: string, today = TODAY) => {
   const names = levelsForRound({ levels }, next, today);
   return chooseRound({ levels }, new Map(names.map((name) => [name, ALL.get(name)!])), today).map(({ level, phrase }) => `${level}/${phrase}`);
@@ -90,7 +91,7 @@ describe("what is kept of a phrase", () => {
 describe("which phrases come back", () => {
   it("are none for a new child, in the first level, and right after a level", () => {
     expect(choose({})).toEqual([]);
-    expect(choose({ "1-01": { stars: {}, done: { listen: day(-9) }, begun: {} } }, "1-01")).toEqual([]);
+    expect(choose({ "1-01": { done: { listen: day(-9) }, begun: {} } }, "1-01")).toEqual([]);
     expect(choose({ "1-01": won(9) }, "1-01")).toEqual([]);
     expect(choose({ "1-01": won(0) }, "1-02")).toEqual([]);
     expect(choose({ "1-01": won(1) }, "1-02")).toEqual([]);
@@ -218,11 +219,11 @@ describe("the rules of the round", () => {
 });
 
 describe("what stays of a round", () => {
-  const levels = { "1-01": won(5), "1-02": { ...won(4), stars: { notes: day(-4), beat: day(-3) }, begun: { concert: { game: "concert" as const, on: day(-3), state: {} } } } };
+  const levels = { "1-01": won(5), "1-02": { ...won(4), begun: { concert: { game: "concert" as const, on: day(-3), state: {} } } } };
   const songs = new Map(["1-01", "1-02"].map((name) => [name, ALL.get(name)!]));
   const ROUND = [{ level: "1-01", phrase: 0 }, { level: "1-02", phrase: 1 }];
 
-  it("is only how the phrases went: no star comes or goes, and nothing which was begun", () => {
+  it("is only how the phrases went: nothing which was won or begun changes", () => {
     const store = new ProgressStore(shelf());
     store.change((session) => void (session.levels = structuredClone(levels)));
     const keep = keepRound(store, ROUND, songs, () => TODAY);
@@ -262,7 +263,7 @@ describe("what stays of a round", () => {
     const again = new ProgressStore(own, () => 6);
     expect(again.session).toEqual(store.session);
     expect(again.wasDamaged).toBe(false);
-    expect(JSON.parse(own.all.get(PROGRESS_STORAGE_KEY)!).version).toBe(1);
+    expect(JSON.parse(own.all.get(PROGRESS_STORAGE_KEY)!).version).toBe(VERSION);
   });
 });
 

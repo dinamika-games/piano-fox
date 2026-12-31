@@ -44,7 +44,6 @@ import { filesForGame } from "../voice/sentences.ts";
 import { createSpeaker, loadVoice, voiceIsOver } from "../voice/voice.ts";
 import { createVoiceSwitch } from "../voice/words.ts";
 import { watchPlayed } from "./watched.ts";
-import { PerformanceWatcher } from "./stars.ts";
 import { Stage } from "./stage.ts";
 import { createWaitingSign } from "./waiting.ts";
 
@@ -100,16 +99,13 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
   const isListened = choice.kind === "listen";
   const own = "song" in choice ? choice.song : undefined;
   if ("own" in choice) choice.own.open(options.songs);
-  if (choice.kind === "reading" && "drawn" in choice) choice.drawn.pace?.open(options.paces);
   const rules = rulesOf(choice, kept.rules);
   const song = own ?? ("song" in rules.next ? rules.next.song : undefined);
   /** What is clapped stands on one line; only in *Fox detective*, it is compared with the tones, so they are there. */
   const rhythm: Hand | undefined = isClapped && song !== undefined && !("cases" in choice) ? ((choice as { hand?: Hand }).hand ?? song.written.hands[0].hand) : undefined;
-  // NOTE: A tune with claps is not the whole song, so it brings no star.
-  const watcher = (choice.kind === "song" && !isMixed) || choice.kind === "concert" ? new PerformanceWatcher(choice.kind, choice.song, kept.watched) : undefined;
   const clock = new PageClock();
   const keeper = new Timekeeper(kept.time);
-  const onKept = keeperOf({ rules, time: keeper, watcher, phrases: song?.phrases.length, progress: kept.progress }, options);
+  const onKept = keeperOf({ rules, time: keeper, phrases: song?.phrases.length, progress: kept.progress }, options);
   let sound: GameSound | undefined;
   let frame: Frame | undefined;
   /** Plays along with the child: only in the concert, and only without the microphone, which would take it for the child. */
@@ -529,7 +525,7 @@ export function openGame(parent: HTMLElement, options: GameOptions): { element: 
     frame = new Frame({
       rules, keeper,
       air: opened.air,
-      games: [stage, help, game, corner, ...(watcher === undefined ? [] : [watcher])],
+      games: [stage, help, game, corner],
       now: () => clock.now(),
       sound: play,
       along: band && { band, soundsKeys: midi === undefined },

@@ -139,7 +139,7 @@ const filesIn = (name) => Object.entries(JSON.parse(readFileSync(join(dist(name)
 const wantedIn = (name) => new Set(filesIn(name).map(([, [hash]]) => hash)).size;
 /** The piano is known, so a game listens at once. */
 const KNOWN = {
-  "piano-fox": { app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 0, updated: 0, levels: { "1-01": { stars: {}, done: { listen: "2026-01-02", ear: "2026-01-02", eye: "2026-01-02" }, begun: {} } } }] },
+  "piano-fox": { app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 0, updated: 0, levels: { "1-01": { done: { listen: "2026-01-02", ear: "2026-01-02", eye: "2026-01-02" }, begun: {} } } }] },
   "piano-fox-way": { version: 1, by: "piano", at: 0 },
   "piano-fox-piano": { version: 1, cents: 0, certainty: 1, level: -30, measuredAt: 0 },
 };

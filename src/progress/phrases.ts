@@ -1,7 +1,7 @@
 // How well each phrase went and when, for the morning round (`morning.ts`), and later for the page for the parents. Plain data, kept in each level
 // (docs/LEVEL.md, "What is kept"). Knows no browser. Why so: docs/SESSIONS.md, "The morning round".
 
-import type { Day } from "../game/stars.ts";
+import type { Day } from "../game/day.ts";
 
 export interface PhraseRecord {
   /** Which of `written.phrases` of the song it is. */

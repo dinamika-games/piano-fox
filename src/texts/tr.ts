@@ -32,7 +32,6 @@ export default {
     all: "Hepsini buldun!",
     tap: "Resme dokun!",
     closed: "Henüz değil!",
-    star: "Bir yıldız!",
     fox: "Tilkine dokun!",
     colours: "Renklerini seç!",
     adult: "Bir büyüğünü çağır!",
@@ -321,7 +320,7 @@ export default {
 
   map: {
     worlds: { meadow: "Çayır", burrow: "Tilki yuvası", river: "Nehrin iki yakası", village: "Karlı köy", mountain: "Dağda gece" },
-    stop: "{number}. seviye, {title}: {state}, {stars}",
+    stop: "{number}. seviye, {title}: {state}",
     world: "{world}: {state}",
     back: "Haritaya dön",
     opening: "Yetişkinler için: bir seviyeye dokun; o seviye ve öncekilerin hepsi açılır.",
@@ -356,7 +355,6 @@ export default {
       northernlights: "Kuzey ışıkları",
     },
     states: { done: "tamamlandı", next: "sıradaki", open: "açık", closed: "henüz kapalı" },
-    stars: "3 üzerinden {count} yıldız",
     language: "Dil",
     choose: "Hangi oyun?",
     way: {
@@ -379,7 +377,7 @@ export default {
       damaged: "Yetişkinler için: kayıtlı verilerin bir kısmı bozulmuş ve kenara ayrıldı.",
       outdated: "Yetişkinler için: bu sayfa eski ve artık hiçbir şey kaydetmiyor. Lütfen sayfayı yenile.",
     },
-    home: { note: "Yetişkinler için: bu tarayıcı yıldızları silebilir.", how: "Ne yapabilirim?", later: "Şimdi değil" },
+    home: { note: "Yetişkinler için: bu tarayıcı kazanılan şarkıları silebilir.", how: "Ne yapabilirim?", later: "Şimdi değil" },
     failed: "Yetişkinler için: şarkı yüklenemedi. İnternet bağlantısı var mı? ({reason})",
     tryAgain: "↻ Yeniden dene",
   },
@@ -410,7 +408,7 @@ export default {
     delete: "Bu tilkiyi sil…",
     deleting: {
       title: "{who} kalıcı olarak silinsin mi?",
-      what: "Yıldızlar ve bu tilkiyle kazanılan her şey kaybolur; kimse geri getiremez. Diğer tilkilerin kazandıkları kalır.",
+      what: "Bu tilkiyle kazanılan her şey kaybolur; kimse geri getiremez. Diğer tilkilerin kazandıkları kalır.",
       sum: "Silmek için bir yetişkin çözsün: {one}\u00a0×\u00a0{other}\u00a0=",
       // NOTE: Not "Silme", which can also be read as "deletion".
       keep: "Vazgeç",
@@ -421,8 +419,8 @@ export default {
   home: {
     title: "Piano Fox’u ana ekrana ekle",
     close: "Kapat",
-    why: "Burada bir süre, belki yalnızca bir hafta, kimse oynamazsa bu tarayıcı bütün yıldızları silebilir. Oyun ana ekrandan açılırsa bunun olması beklenmez.",
-    apart: "Yıldızlar oraya kendiliğinden geçmez: ana ekrandaki oyun boş başlar. Bu yüzden onları bir yedek dosyasıyla oraya taşı.",
+    why: "Burada bir süre, belki yalnızca bir hafta, kimse oynamazsa bu tarayıcı kazanılan bütün şarkıları silebilir. Oyun ana ekrandan açılırsa bunun olması beklenmez.",
+    apart: "Kazanılan şarkılar oraya kendiliğinden geçmez: ana ekrandaki oyun boş başlar. Bu yüzden onları bir yedek dosyasıyla oraya taşı.",
     steps: {
       backup: "Bütün tilkilerin yedeğini bir dosyaya kaydet.",
       share: "“Paylaş” düğmesine dokun. Göremiyorsan adresin yanındaki menüdedir.",
@@ -446,7 +444,7 @@ export default {
     },
     save: {
       title: "Yedekle",
-      what: "Bu cihazdaki bütün tilkiler tek bir dosyada: adları ve renkleri, yıldızları ve her birinin nereye kadar geldiği.",
+      what: "Bu cihazdaki bütün tilkiler tek bir dosyada: adları, renkleri ve her birinin nereye kadar geldiği.",
       names: "Dosyada çocukların adları var; onu yalnızca senin açabileceğin bir yerde sakla.",
       nothingSent: "Hiçbir yere bir şey gönderilmez. Başka bir cihaza geçmek için dosyayı oraya kendin taşı.",
       device: "Piyanonun akordu dosyada yok: her cihaz bunu kendisi bulur.",
@@ -464,7 +462,7 @@ export default {
       button: "Dosya seç…",
     },
     keep: {
-      title: "Bu tarayıcı yıldızları saklar mı?",
+      title: "Bu tarayıcı kazanılan şarkıları saklar mı?",
       yes: "Evet: yeri azaldığında bile saklayacağına söz verdi. Onları yalnızca sen, tarayıcının ayarlarından silebilirsin.",
       no: "Söz vermedi. Yeri azaldığında silebilir, ama bu nadiren olur. Yedek almak iyi olur.",
       unknown: "Bu tarayıcı bunu söylemiyor. Yedek almak iyi olur.",
@@ -518,7 +516,7 @@ export default {
       really: "Kalıcı olarak değiştir",
     },
     done: { title: "Tamamlandı!", all: "Şimdi bu cihazdaki tilkiler:", play: "Oyuna geç" },
-    reached: { stars: "Yıldızlar: {count}", won: "Tamamlanan oyunlar: {count}", phrases: "Ayrıca başarılan müzik cümleleri: {count}", nothing: "Henüz bir şey kazanılmadı", played: "Son oyun: {when}" },
+    reached: { won: "Tamamlanan oyunlar: {count}", phrases: "Ayrıca başarılan müzik cümleleri: {count}", nothing: "Henüz bir şey kazanılmadı", played: "Son oyun: {when}" },
     inFile: "Piano Fox oyununun yedeği. Geri yüklemek için oyunu aç, sağ üst köşedeki düğmeye, sonra sırayla Ebeveyn sayfası ve Yedekle ve geri yükle düğmelerine dokun.",
   },
 
@@ -555,7 +553,7 @@ export default {
     },
     skip: {
       title: "İlerlemeye yardım",
-      what: "Bir şey hep zor geliyorsa atlanabilir. Kazanılan her şey kalır. Atlananlar için yıldız verilmez.",
+      what: "Bir şey hep zor geliyorsa atlanabilir. Kazanılan her şey kalır.",
       part: "{game}, kısım {number} / {of}",
       skipPart: "Bu kısmı atla",
       partSkipped: "Bu kısım atlandı. Oyun bir sonrakiyle devam eder.",

@@ -147,7 +147,6 @@ const seen = (page) => page.run(`({
   states: Object.fromEntries([...document.querySelectorAll(".level-stop")].map(({ dataset }) => [dataset.name, dataset.state])),
   next: document.querySelector('.level-stop[data-state="next"]')?.dataset.name,
   ring: document.querySelector('.level-stop[data-state="next"] .level-ring circle')?.getAttribute("stroke-dasharray"),
-  stars: document.querySelector(".level-stars").getAttribute("aria-label"),
   words: document.querySelector(".level-words").textContent,
 })`);
 const isOnLevel = `!document.querySelector(".level").hidden && document.querySelector(".game:not(.level)") === null`;
@@ -183,7 +182,7 @@ async function touch(page, { x, y }, device) {
 async function begin(page, device, from = values.from, more = {}) {
   await open(page, device);
   const done = Object.fromEntries(NAMES.slice(0, NAMES.indexOf(from)).map((name) => [name, "2026-01-02"]));
-  await page.run(`localStorage.clear(); indexedDB.deleteDatabase("piano-fox"); localStorage.setItem("piano-fox", ${JSON.stringify(JSON.stringify({ app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 0, updated: 0, levels: { "1-01": { stars: {}, done, begun: {}, ...more } } }] }))})`);
+  await page.run(`localStorage.clear(); indexedDB.deleteDatabase("piano-fox"); localStorage.setItem("piano-fox", ${JSON.stringify(JSON.stringify({ app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 0, updated: 0, levels: { "1-01": { done, begun: {}, ...more } } }] }))})`);
   if (from === "listen" && Object.keys(more).length === 0) await page.run(`localStorage.clear(); indexedDB.deleteDatabase("piano-fox")`);
   await open(page, device);
 }
@@ -566,10 +565,10 @@ async function play(page, by) {
       const counts = (how) => events.filter((one) => one.event === "verdict" && one.how === how).length;
       const after = await seen(page);
       await keep(page, `${by}-after-${name}`);
-      const { done, begun, stars } = await saved(page);
+      const { done, begun } = await saved(page);
       const { pieces, seconds } = await spokenIn(page);
       const mistakes = events.filter(({ event, how }) => event === "verdict" && how === "mistake");
-      tell(done[name] !== undefined && begun[name] === undefined, `${by}: ${said}${name} won in ${((performance.now() - start) / 1000).toFixed(0)} s; ${counts("right")} right, ${counts("unsure")} not sure, ${mistakes.length} mistakes${mistakes.map(({ keys, result, time, heard }) => ` (${keys}: ${result}, ${time}, ${heard})`).join("")}; the fox spoke ${pieces} pieces, ${seconds.toFixed(0)} s since the page was opened; ${after.stars} ${JSON.stringify(stars)}; "${after.words}"`);
+      tell(done[name] !== undefined && begun[name] === undefined, `${by}: ${said}${name} won in ${((performance.now() - start) / 1000).toFixed(0)} s; ${counts("right")} right, ${counts("unsure")} not sure, ${mistakes.length} mistakes${mistakes.map(({ keys, result, time, heard }) => ` (${keys}: ${result}, ${time}, ${heard})`).join("")}; the fox spoke ${pieces} pieces, ${seconds.toFixed(0)} s since the page was opened; "${after.words}"`);
       if (isWrong) {
         const own = events.filter(({ event }) => event === "erred").length;
         const unjust = events.filter(({ event }) => event === "unjust");
@@ -583,11 +582,11 @@ async function play(page, by) {
       await wait(1.5);
     }
     if (isVoice) await tellPhrases(page);
-    const { stars, states } = await seen(page);
+    const { states } = await seen(page);
     // Otherwise it would have shown nothing.
     if (isWrong) tell(allErred >= 5, `${by}: ${allErred} mistakes were made on purpose`);
-    const wanted = by === "piano" || isMidi ? "2 of 3 stars" : "0 of 3 stars";
-    tell(stars === wanted, `${by}: ${stars} at the end, ${JSON.stringify(states)}, after ${((performance.now() - began) / 60000).toFixed(1)} minutes`);
+    const { done } = await saved(page);
+    tell(all.every((name) => done[name] !== undefined), `${by}: at the end, all is won which can be played, ${JSON.stringify(states)}, after ${((performance.now() - began) / 60000).toFixed(1)} minutes`);
     if (listens) tell(await page.run(`(() => { const [claps, all] = ["piano-fox-claps", "piano-fox"].map((key) => JSON.parse(localStorage.getItem(key))); return claps.claps.length === 1 && claps.claps[0].child === all.sessions[0].id; })()`), `${by}: the loudness of the claps is kept for this child`);
     await keep(page, `${by}-end`);
   } finally {
@@ -855,14 +854,12 @@ async function saving() {
 
 async function look(page) {
   const DAY = "2026-01-02";
-  const today = await page.run(`(() => { const now = new Date(); return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((one) => String(one).padStart(2, "0")).join("-"); })()`);
   const all = Object.fromEntries(NAMES.map((name) => [name, DAY]));
   const states = {
     first: ["listen", {}],
     midst: ["eye", { begun: { eye: { game: "stones", on: DAY, state: { progress: { won: 2, of: 5 } } } } }],
-    "one-star": ["concert", { stars: { notes: DAY } }],
-    "two-stars": ["concert", { done: all, stars: { notes: today, beat: today } }],
-    "three-stars": ["concert", { done: all, stars: { notes: DAY, beat: DAY, heart: DAY } }],
+    concert: ["concert", {}],
+    all: ["concert", { done: all }],
   };
   for (const device of values.device === undefined ? Object.keys(DEVICES) : [values.device]) {
     const found = [];
@@ -888,7 +885,6 @@ function overlaps() {
     if (right > left) boxes.push({ name, left, top, right, bottom });
   };
   add("title", document.querySelector(".level-head h1"));
-  add("stars", document.querySelector(".level-stars"));
   add("way", document.querySelector(".level-way"));
   add("back", document.querySelector(".level-back"));
   add("words", document.querySelector(".level-words"));

@@ -4,13 +4,27 @@
  * NOTE: Raise it only when something which is there gets another meaning or place, and write into `STEPS` how to get there from the version before. A new
  * field which may be missing needs no new version: then a page of before, still open in another tab, can go on with the rest.
  */
-export const VERSION = 1;
+export const VERSION = 2;
 
 /** From this version to the next one: changes one child, as it was stored, before anything of it was checked. */
 export type Steps = Readonly<Record<number, (child: Record<string, unknown>) => Record<string, unknown>>>;
-const STEPS: Steps = {};
-
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * Until 31 December 2026, there were three stars for each level, and the pace of earlier days in "Goose chase". Both are gone. The first star told that all
+ * phrases were won, the second one the concert: so that stays won.
+ */
+function withoutRewards(level: unknown): unknown {
+  if (!isObject(level)) return level;
+  const { stars, paces: _paces, ...rest } = level;
+  const { notes, beat } = isObject(stars) ? stars : {};
+  const won = { ...(notes === undefined ? {} : { phrases: notes }), ...(beat === undefined ? {} : { concert: beat }) };
+  return { ...rest, ...(isObject(rest.done) || Object.keys(won).length > 0 ? { done: { ...won, ...(isObject(rest.done) ? rest.done : {}) } } : {}) };
+}
+
+const STEPS: Steps = {
+  1: (child) => (isObject(child.levels) ? { ...child, levels: Object.fromEntries(Object.entries(child.levels).map(([name, level]) => [name, withoutRewards(level)])) } : child),
+};
 
 /**
  * The children in the form of today. "newer": a later version of the game has stored them, and we would damage them. `undefined`: there is no such version.

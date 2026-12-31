@@ -73,7 +73,6 @@ THINGS = {
     # Signs, held by their middle.
     "paw-print": Thing(0.25, anchor=(232, 224)),
     "star": Thing(0.4, anchor=(228, 221)),
-    "star-outline": Thing(0.4, anchor=(229, 221)),
     "goose": Thing(1.0),
     "bear-asleep": Thing(1.2),
     "bear-grunt": Thing(1.35),

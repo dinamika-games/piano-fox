@@ -59,7 +59,7 @@ async function playAll(device, level) {
   };
   await open();
   // Without the microphone, so neither of the two Hellos comes; all is won, so all is open. It has just sat down, or the fox would suggest a break.
-  const progress = { app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 0, updated: 0, levels: { [level]: { stars: { notes: "2026-01-02" }, done: DONE, begun: {} } } }] };
+  const progress = { app: "piano-fox", version: 1, last: "a", sessions: [{ id: "a", created: 0, updated: 0, levels: { [level]: { done: DONE, begun: {} } } }] };
   await page.run(`localStorage.setItem("piano-fox", ${JSON.stringify(JSON.stringify(progress))}); localStorage.setItem("piano-fox-way", JSON.stringify({ version: 1, by: "keys", at: Date.now() })); localStorage.removeItem("piano-fox-sitting"); indexedDB.deleteDatabase("piano-fox")`);
   await open();
   const stops = await page.run(`[...document.querySelectorAll(".level-place > .level-stop:not([hidden])")].map(({ dataset }) => dataset.name)`);

@@ -62,8 +62,6 @@ export default {
     tap: "Tap the picture!",
     /** This game, level or world is not open yet: another one comes first. In the notebook: there is nothing here yet. */
     closed: "Not yet!",
-    /** The child has won one, for its level. */
-    star: "A star!",
     /** Several children play on this device, and each has a fox of its own. */
     fox: "Tap your fox!",
     /** For a new fox: its fur and its scarf. */
@@ -421,9 +419,9 @@ export default {
     worlds: { meadow: "The meadow", burrow: "The burrow", river: "The two river banks", village: "The village in the snow", mountain: "The mountain at night" },
     /**
      * For whoever cannot see the pictures: a level, with `{title}` of its song; and a world, a game or a clue in the notebook, with its name as `{world}`.
-     * `{state}` is from `level.states`, `{stars}` is `level.stars`.
+     * `{state}` is from `level.states`.
      */
-    stop: "Level {number}, {title}: {state}, {stars}",
+    stop: "Level {number}, {title}: {state}",
     world: "{world}: {state}",
     /** The button from a level to the map. */
     back: "To the map",
@@ -469,8 +467,6 @@ export default {
     },
     /** For whoever cannot see the pictures: of a game, a level, a world, a song or a clue. So take forms which fit all of them. */
     states: { done: "done", next: "comes next", open: "open", closed: "not open yet" },
-    /** `{count}` is from 0 to 3. */
-    stars: "{count} of 3 stars",
     /** For the button with the globe: here one chooses the language. */
     language: "Language",
     /** Over two large pictures, for whoever cannot see them: a child chooses one. */
@@ -502,7 +498,7 @@ export default {
       outdated: "For an adult: this page is old, and keeps nothing any more. Please load it again.",
     },
     /** On an iPhone or iPad, below the pictures: a sentence, a button, and what puts it away. */
-    home: { note: "For an adult: this browser may delete the stars.", how: "What helps", later: "Not now" },
+    home: { note: "For an adult: this browser may delete the songs won.", how: "What helps", later: "Not now" },
     /** `{reason}` is from the browser, often in English. */
     failed: "For an adult: the song could not be loaded. Is there a connection? ({reason})",
     tryAgain: "↻ Try again",
@@ -544,7 +540,7 @@ export default {
     delete: "Delete this fox …",
     deleting: {
       title: "Delete {who} for good?",
-      what: "The stars and all that was won with this fox will be lost, and nobody can bring them back. The other foxes keep theirs.",
+      what: "All that was won with this fox will be lost, and nobody can bring it back. The other foxes keep theirs.",
       sum: "To delete, an adult solves this: {one} × {other} =",
       keep: "Do not delete",
       delete: "Delete for good",
@@ -555,8 +551,8 @@ export default {
   home: {
     title: "Put Piano Fox on the home screen",
     close: "Close",
-    why: "If nobody plays here for some time, perhaps only a week, this browser may delete all stars. From the home screen, this is not expected to happen.",
-    apart: "The stars do not move there by themselves: the game on the home screen begins empty. So take them along in a backup.",
+    why: "If nobody plays here for some time, perhaps only a week, this browser may delete all songs won. From the home screen, this is not expected to happen.",
+    apart: "The songs won do not move there by themselves: the game on the home screen begins empty. So take them along in a backup.",
     /** The words in “…” are those of iOS and Safari, but in `open`: these are `level.adult.parents` and `parents.game.backup`, so with the same words. */
     steps: {
       backup: "Save a backup of all foxes to a file.",
@@ -583,7 +579,7 @@ export default {
     },
     save: {
       title: "Back up",
-      what: "One file with all foxes of this device: their names and colours, their stars, and how far each of them is.",
+      what: "One file with all foxes of this device: their names and colours, and how far each of them is.",
       names: "The file holds the names of the children, so keep it where only you can open it.",
       nothingSent: "Nothing is sent anywhere. To move to another device, bring the file there yourself.",
       device: "The tuning of the piano is not in it: each device finds that out itself.",
@@ -604,7 +600,7 @@ export default {
     },
     /** Whether the browser has promised to keep the data. */
     keep: {
-      title: "Does this browser keep the stars?",
+      title: "Does this browser keep the songs won?",
       yes: "Yes: it has promised to keep them, also when it runs out of room. Only you can delete them, in its settings.",
       no: "It has not promised it. It may delete them when it runs out of room, though this is rare. A backup helps.",
       unknown: "This browser does not tell. A backup helps.",
@@ -664,7 +660,7 @@ export default {
     },
     done: { title: "Done!", all: "These foxes are on this device now:", play: "To the game" },
     /** What a child has reached, side by side with " · " between. "Phrases" are those of a song. `{when}` is from `who.played`. */
-    reached: { stars: "Stars: {count}", won: "Games won: {count}", phrases: "More phrases won: {count}", nothing: "Nothing won yet", played: "Played: {when}" },
+    reached: { won: "Games won: {count}", phrases: "More phrases won: {count}", nothing: "Nothing won yet", played: "Played: {when}" },
     /** Written into the file, for whoever opens it. It names `level.adult.parents` and `title`, so with the same words. */
     inFile: "A backup of the game Piano Fox. To restore it, open the game, tap the button in the upper right corner, then The page for parents, and then Back up & restore.",
   },
@@ -715,7 +711,7 @@ export default {
     },
     skip: {
       title: "Helping on",
-      what: "If something stays too hard, it can be left out. All which was won stays. For what is left out, there is no star.",
+      what: "If something stays too hard, it can be left out. All which was won stays.",
       /** Where the child is in a game: `{game}` is from `level.names`. */
       part: "{game}, part {number} of {of}",
       skipPart: "Leave out this part",

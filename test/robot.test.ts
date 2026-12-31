@@ -35,14 +35,11 @@ const most = ({ sittings }: Report) => Math.max(...sittings.map(({ most: tries }
 const sum = ({ sittings }: Report, what: "mistakes" | "offers" | "unsure") => sittings.reduce((all, one) => all + one[what], 0);
 
 describe("the robot plays the whole level", () => {
-  it.each(AT_THE_PIANO.map((robot) => [robot.name, robot] as const))("as a child which %s: it reaches the end and all three stars, and no promise is broken", (name, robot) => {
+  it.each(AT_THE_PIANO.map((robot) => [robot.name, robot] as const))("as a child which %s: it reaches the end, and no promise is broken", (name, robot) => {
     for (const seed of SEEDS) {
       const report = levelOf(robot, seed);
       expect(report.problems, by(name, seed)).toEqual([]);
       expect(report.done, by(name, seed)).toEqual(ALL);
-      const { notes, beat, heart } = report.stars;
-      expect(notes !== undefined && beat !== undefined && heart !== undefined, `${by(name, seed)}: ${JSON.stringify(report.stars)}`).toBe(true);
-      expect(heart! > beat!, by(name, seed)).toBe(true);
       expect(report.next, by(name, seed)).toBeUndefined();
       expect(minutesToConcert(report), by(name, seed)).toBeLessThan(MOST_MINUTES);
       expect(most(report), by(name, seed)).toBeLessThan(MOST_TRIES);
@@ -54,16 +51,16 @@ describe("the robot plays the whole level", () => {
       const report = levelOf(PERFECT, seed);
       expect([sum(report, "mistakes"), sum(report, "offers"), sum(report, "unsure"), most(report)], by(PERFECT.name, seed)).toEqual([0, 0, 0, 1]);
       expect(report.help, by(PERFECT.name, seed)).toEqual({ slower: 0, halves: 0, keys: 0, foxFirst: 0 });
-      expect(report.sittings.map(({ sublevel }) => sublevel)).toEqual([...ALL, "concert"]);
+      expect(report.sittings.map(({ sublevel }) => sublevel)).toEqual(ALL);
       expect(minutesToConcert(report)).toBeLessThan(8);
     }
   }, LIMIT);
 
-  it("without mistakes, but it cannot wait: the third star comes only on another day", () => {
-    const { problems, stars, sittings } = playLevel(PERFECT, 1, { repeats: true });
+  it("without mistakes, and the concert once more: nothing of it is lost", () => {
+    const { problems, sittings, next } = playLevel(PERFECT, 1, { repeats: true });
     expect(problems).toEqual([]);
-    expect(sittings.filter(({ sublevel }) => sublevel === "concert").map(({ day }) => day)).toEqual([stars.beat, stars.beat, stars.heart]);
-    expect(stars.heart).not.toBe(stars.beat);
+    expect(sittings.filter(({ sublevel }) => sublevel === "concert")).toHaveLength(2);
+    expect(next).toBeUndefined();
   }, LIMIT);
 
   it("taking turns with another child: each keeps its own", () => {
@@ -115,22 +112,22 @@ describe("the robot plays the whole level", () => {
     expect(new Set(sittings.map(({ day }) => day)).size).toBeGreaterThan(2);
   }, LIMIT);
 
-  it("on the keys of the computer: to the end, but without a star", () => {
+  it("on the keys of the computer: to the end", () => {
     for (const seed of SEEDS) {
       const report = levelOf(BY_KEYS, seed);
-      expect(report, by(BY_KEYS.name, seed)).toMatchObject({ problems: [], done: ALL, stars: {}, next: undefined });
+      expect(report, by(BY_KEYS.name, seed)).toMatchObject({ problems: [], done: ALL, next: undefined });
     }
   }, LIMIT);
 
   it("only by clapping: to where a piano is needed, and no further", () => {
     for (const seed of SEEDS) {
       const report = levelOf(ONLY_CLAPS, seed);
-      expect(report, by(ONLY_CLAPS.name, seed)).toMatchObject({ problems: [], done: ["listen", "beat"], stars: {}, next: undefined });
+      expect(report, by(ONLY_CLAPS.name, seed)).toMatchObject({ problems: [], done: ["listen", "beat"], next: undefined });
     }
   }, LIMIT);
 });
 
-/** In *Hide and seek*, the child may guess, so also whoever strikes any keys gets to its end. It brings no star. */
+/** In *Hide and seek*, the child may guess, so also whoever strikes any keys gets to its end. */
 const STRIKES_KEYS = NONSENSE.filter(({ name }) => !/silent|claps/.test(name));
 
 describe("nobody wins by nonsense", () => {
@@ -138,12 +135,12 @@ describe("nobody wins by nonsense", () => {
     for (const seed of SEEDS) {
       const report = playLevel(robot, seed, { minutes: 5 });
       const guesses = STRIKES_KEYS.includes(robot);
-      expect(report, by(name, seed)).toMatchObject({ problems: [], done: guesses ? ["listen", "ear"] : ["listen"], stars: {}, next: guesses ? "eye" : "ear" });
+      expect(report, by(name, seed)).toMatchObject({ problems: [], done: guesses ? ["listen", "ear"] : ["listen"], next: guesses ? "eye" : "ear" });
       for (const [i, only] of ALL.entries()) {
         if (only === "listen" || (guesses && only === "ear")) continue;
         const won = ALL.slice(0, i);
         const later = playLevel(robot, seed, { won, only, minutes: 4 });
-        expect(later, `${by(name, seed)}, ${only}`).toMatchObject({ problems: [], done: won, stars: {} });
+        expect(later, `${by(name, seed)}, ${only}`).toMatchObject({ problems: [], done: won });
         // Who is not there makes no mistake: at most once, as we hear claps well.
         if (robot === NONSENSE[0]) expect(sum(later, "mistakes"), `${by(name, seed)}, ${only}`).toBeLessThanOrEqual(2);
       }

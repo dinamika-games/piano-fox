@@ -202,21 +202,6 @@
   font-size: 0.55em;
 }
 
-.map-stars {
-  position: absolute;
-  left: 50%;
-  top: 88%;
-  display: flex;
-  justify-content: center;
-  width: 84%;
-  translate: -50% 0;
-}
-
-.map-stars img {
-  display: block;
-  width: 33%;
-}
-
 .map-stop[data-state="closed"] .map-number {
   color: #6d5c4d;
 }

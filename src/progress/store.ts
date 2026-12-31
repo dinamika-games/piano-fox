@@ -1,17 +1,16 @@
-// What a child has reached, kept in the browser of this device: the stars, which sublevels were won, and where it was in the
+// What a child has reached, kept in the browser of this device: which sublevels were won, and where it was in the
 // midst of one. All under one key, as a list of sessions, one for each child (DESIGN.md, section 11). What belongs to a child and what to
 // the device: docs/SESSIONS.md. Backing up: `../backup/`.
 
 import { type Coat, coatOr, PAINTED } from "../game/coat.ts";
 import type { KeptGame } from "../game/keeping.ts";
-import { type Day, dayOf, type Stars } from "../game/stars.ts";
+import { type Day, dayOf } from "../game/day.ts";
 import type { DeviceStorage, GameStorage } from "../hearing/pianostore.ts";
 import type { TimekeeperState } from "../judge/timekeeper.ts";
 import { type PlayedDay, readDays, withSeconds } from "./days.ts";
 import { mergeChildren, portable, withDevice } from "./merge.ts";
 import { type NoteRecord, readNotes, type Reading, withReading } from "./notes.ts";
 import { mergeSongs, type OwnSong, readOwnSongs, withHeart } from "./ownsongs.ts";
-import { type Pace, readPaces } from "./paces.ts";
 import { type PhraseRecord, readPhrases } from "./phrases.ts";
 import { type GameName, type Reached, type StopName, STOPS } from "./sublevels.ts";
 import { upgraded, VERSION } from "./versions.ts";
@@ -33,12 +32,9 @@ export interface Begun {
 }
 
 export interface LevelProgress {
-  stars: Stars;
   done: Partial<Record<StopName, Day>>;
   /** By `placeOf`: each game has a place of its own, so nothing is lost when the child chooses the other one. */
   begun: Partial<Record<Place, Begun>>;
-  /** How quickly it has read here on its last days, for "Goose chase"; missing if it never did. */
-  paces?: Pace[];
   /** How well each phrase went and when, for the morning round; missing if it was never played, or won before 30 December 2026. */
   phrases?: PhraseRecord[];
 }
@@ -108,12 +104,11 @@ export const isDay = (value: unknown): value is Day => typeof value === "string"
 const numberOr = (value: unknown, other: number): number => (typeof value === "number" && Number.isFinite(value) ? value : other);
 
 function readLevel(data: unknown): LevelProgress {
-  const { stars, done, begun, paces: kept, phrases: played } = isObject(data) ? data : {};
-  const paces = readPaces(kept);
+  const { done, begun, phrases: played } = isObject(data) ? data : {};
   const phrases = readPhrases(played);
   const daysOf = <Name extends string>(value: unknown, names: readonly Name[]): Partial<Record<Name, Day>> =>
     Object.fromEntries(names.flatMap((name) => (isObject(value) && isDay(value[name]) ? [[name, value[name]]] : []))) as Partial<Record<Name, Day>>;
-  const level: LevelProgress = { stars: daysOf(stars, ["notes", "beat", "heart"]), done: daysOf(done, STOPS.map(({ name }) => name)), begun: {}, ...(paces.length > 0 ? { paces } : {}), ...(phrases.length > 0 ? { phrases } : {}) };
+  const level: LevelProgress = { done: daysOf(done, STOPS.map(({ name }) => name)), begun: {}, ...(phrases.length > 0 ? { phrases } : {}) };
   for (const { place, game } of PLACES) {
     const one = isObject(begun) ? begun[place] : undefined;
     if (!isObject(one) || !isDay(one.on) || !isObject(one.state)) continue;
@@ -242,7 +237,7 @@ export class ProgressStore {
   }
 
   level(name: string): LevelProgress {
-    return this.session.levels[name] ?? { stars: {}, done: {}, begun: {} };
+    return this.session.levels[name] ?? { done: {}, begun: {} };
   }
 
   /** From now on, this child plays. */
@@ -367,7 +362,7 @@ export class ProgressStore {
   }
 
   changeLevel(name: string, what: (level: LevelProgress, session: Session) => void): void {
-    this.change((session) => what((session.levels[name] ??= { stars: {}, done: {}, begun: {} }), session));
+    this.change((session) => what((session.levels[name] ??= { done: {}, begun: {} }), session));
   }
 
   /** It has made a song. If there are too many, the oldest one without a heart goes. */
@@ -492,4 +487,4 @@ export function shareOf({ begun }: LevelProgress, name: StopName, game?: GameNam
   return Math.min(1, won / of);
 }
 
-export const reachedOf = ({ stars, done }: LevelProgress): Reached => ({ stars, done });
+export const reachedOf = ({ done }: LevelProgress): Reached => ({ done });

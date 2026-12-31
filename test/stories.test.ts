@@ -9,7 +9,7 @@ import { LEVELS } from "../src/music/songs.ts";
 import { nameOfLevel } from "../src/progress/store.ts";
 
 const DAY = "2026-12-31" as const;
-const level = (...done: (keyof LevelProgress["done"])[]): LevelProgress => ({ stars: {}, done: Object.fromEntries(done.map((name) => [name, DAY])), begun: {} });
+const level = (...done: (keyof LevelProgress["done"])[]): LevelProgress => ({ done: Object.fromEntries(done.map((name) => [name, DAY])), begun: {} });
 
 describe("the stories", () => {
   it("have a sentence and a picture each, and belong to a level", () => {

@@ -24,7 +24,7 @@ Below the two, the same page tells whether the browser has promised to keep the 
 ```
 
 * **All children, always.** DESIGN.md says so, and nobody has to think of whom they have forgotten.
-* **In it:** what belongs to a child ([SESSIONS.md](SESSIONS.md#what-belongs-to-whom)): name, colours, stars and their days, where it was in each game, its [own songs](SESSIONS.md#the-own-songs), and of its time how steady it plays (`share`) and the tolerance an adult has set (`wider`).
+* **In it:** what belongs to a child ([SESSIONS.md](SESSIONS.md#what-belongs-to-whom)): name, colours, what it has won and when, where it was in each game, its [own songs](SESSIONS.md#the-own-songs), and of its time how steady it plays (`share`) and the tolerance an adult has set (`wider`).
 * **Not in it:** what belongs to the device: the tuning and loudness of the piano, its delay, how one plays, the voice, the loudness of the claps. Also not when the child struck lately (`strikes`), as the delay of this device is a part of that. The other device learns it anew within some phrases. If the file comes back to its own device, what is known there stays.
 * **The names of the children are in it**, and the screen says so.
 * **Older versions** are read by the same steps as the data in the browser ([WORLDS.md](WORLDS.md#what-is-kept)); so far there is only version 1. A newer one is refused.
@@ -35,16 +35,15 @@ Children are the same if their `id` is, which is drawn by lot when a child begin
 
 | What | Which one stays |
 |---|---|
-| Stars, and won sublevels | Those of both, each with the earlier day |
+| Won sublevels | Those of both, each with the earlier day |
 | Where it is in a game | Where more phrases are won; with as many, the later one. Never a mixture of both |
 | A game begun on one side, and won on the other | It is won. What was begun after winning it goes on |
 | Name and colours | Those which were chosen later. For this, `dressed` is stored since this version; before, the side which was changed last |
-| `paces`, how quickly it has read (*Goose chase*) | Of both, the last two days for each way to play; of the same day, the slower one, which is kinder |
 | `phrases`, how well each phrase went | For each phrase the later day; of the same day, the shakier one, so that it comes back rather sooner |
 | `morning`, the day of the last morning round | The later one, so there are no two on one day |
 | `days`, how long it played | For each day the longer time, of the last 14 days. Not both together, or the same file twice would add it twice; so who played on both devices on one day has a little too little |
 | `notes`, how it reads each note | For each note the side which has read it later; of the same day, the one which knows more |
-| Its own songs | Those of both, each once; if there are more than 12, all with a heart and the newest of the others. Of a heart, what was changed later counts. Besides `paces`, this is the only thing which can get less |
+| Its own songs | Those of both, each once; if there are more than 12, all with a heart and the newest of the others. Of a heart, what was changed later counts. This is the only thing which can get less |
 | `share`, `wider` | Those of the side which was changed last |
 
 So it makes no difference which device is merged into which, nothing which was won gets less, and the same file twice changes nothing.

@@ -19,7 +19,7 @@ What a child sees first, after the language and who plays: one world with its te
 ## What one sees
 
 * **One world at a time.** For whoever has just begun, that is one bright picture with the fox on it, and nine pale ones. The five worlds are small signs above; the closed ones are pale, with a broken edge.
-* **A level** is its number, and in the last one the guest of the big adventure. Below it are its stars. An orange ring tells how many of its sublevels are won; a paw print, that it is done without a star, as by clapping.
+* **A level** is its number, and in the last one the guest of the big adventure. An orange ring tells how many of its sublevels are won; a paw print, that it is passed.
 * **The next step** has the glowing edge, the sign ▶ and the fox, as in a level. If it is in another world, the sign of that world glows. If nothing is left to do in a level, its button to the map glows.
 * **Who comes back** sees the fox where it was. If the level was just passed, it cheers, and jumps on.
 * **Once a day**, a card may lie over the map when the child comes: the morning round. One tap leaves it out.
@@ -31,14 +31,14 @@ What a child sees first, after the language and who plays: one world with its te
 
 ## What is open
 
-DESIGN.md, [section 5](../DESIGN.md#5-stars-and-progress), says: ★ opens the next level. All else here is our choice:
+DESIGN.md, [section 5](../DESIGN.md#5-progress), says: a level which is passed opens the next one. All else here is our choice:
 
-* **Without a star, too:** only the piano earns stars, but the user decided that who plays on the screen or claps goes on as well. So a level is *passed* with ★, or when its last sublevel before the concert is won which can be played now: *The run* on the keys, the beat game for claps.
+* **A level is passed** when its last sublevel before the concert is won which can be played now: *The run* at the piano and on the keys, the beat game for claps. That who plays on the screen or claps goes on as well was decided by the user.
 * **The concert need not be won** to go on, but the map first leads to it, until it was begun once.
 * **The next world** opens with level 10 of the one before, by the same rule.
-* **What was begun or won stays open** for ever, however one plays now. Who came by clapping to level 5 finds at the piano levels 1 to 5 open, and the map leads to the first one with a star to win.
+* **What was begun or won stays open** for ever, however one plays now. Who came by clapping to level 5 finds at the piano levels 1 to 5 open, and the map leads to the first one which is not passed there.
 * **A song which is missing** (none now) would not be on the map, and the level after it would follow the one before it.
-* **When all is passed**, the map leads to the first level which brings a star today; then nowhere, and the child plays what it likes.
+* **When all is passed**, the map leads nowhere, and the child plays what it likes.
 * **An adult** can open more: the button in the corner, *For an adult*, *Open levels …*, then tap a level of any world. All up to it are open, and the map leads there. The first level takes it back; nothing won is lost. It asks for no sum, also since there is [the page for the parents](PARENTS.md), which has a sum and leads here, too.
 
 `test/map.test.ts` goes through all levels at the piano, on the keys and by clapping, and there is always a next one.

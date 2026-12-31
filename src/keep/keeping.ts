@@ -1,7 +1,7 @@
 // Asks the browser to keep the data of this page, also when it needs room; and remembers for how long an adult does not want to read about the
 // home screen. The rules of each browser: docs/KEEPING.md.
 
-import type { Day } from "../game/stars.ts";
+import type { Day } from "../game/day.ts";
 import type { DeviceStorage } from "../hearing/pianostore.ts";
 import type { Session } from "../progress/store.ts";
 import { asksThePerson, type Browser, isAppleTouch, isOnAppleHomeScreen } from "./devices.ts";
